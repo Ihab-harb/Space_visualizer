@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "mercury",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 2439.7,
@@ -95,6 +95,12 @@
       "max": 0.007,
       "sourceId": "nssdca-mercury-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

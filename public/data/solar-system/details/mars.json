@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "mars",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 3389.5,
@@ -195,6 +195,15 @@
   "magnetosphere": {
     "kind": "none",
     "sourceId": "nssdca-planetary-fact-sheet"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": {
+      "text": "Mars has no global magnetic field, but does have many pockets of strong magnetism locked up in its crust, as indicated in this map, based on measurements made with NASA's Mars Global Surveyor (MGS).",
+      "sourceId": "esa-mars-express-crustal-fields"
+    }
   },
   "missions": [
     {

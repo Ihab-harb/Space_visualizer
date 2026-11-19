@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "jupiter",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 69911,
@@ -166,6 +166,21 @@
       "max": 13,
       "sourceId": "nssdca-jupiter-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": {
+      "from": 3000000,
+      "to": 7000000,
+      "unit": "km",
+      "noseRadii": 98.041962,
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    "aurora": {
+      "text": "Jupiter's magnetic field also causes some of the solar system's most spectacular aurorae at the planet's poles.",
+      "sourceId": "nasa-science-jupiter-facts"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

@@ -6,6 +6,26 @@ import { BodyDetailsSchema } from './schema';
 
 const ctx = { radiusKm: 3389.5, knownSources: new Set(TEST_SOURCES.map((s) => s.id)) };
 
+describe('checkDetails fields', () => {
+  const ok = { aurora: { text: 'Earth has aurorae at its poles.', sourceId: 'nasa-sun' }, auroraLatitude: { from: 65, to: 70, sourceId: 'nasa-sun' } };
+  const withFields = (fields: Partial<ReturnType<typeof makeMarsDetails>['fields']>) => {
+    const d = makeMarsDetails();
+    return { ...d, fields: { ...d.fields, ...fields } };
+  };
+  const knownId = TEST_SOURCES[0]!.id;
+  it('passes a latitude with an aurora sentence and a nose above 1 radius', () => {
+    const a = { text: ok.aurora.text, sourceId: knownId };
+    expect(checkDetails(withFields({ aurora: a, auroraLatitude: { from: 65, to: 70, sourceId: knownId }, magnetopause: { from: 6, to: 10, unit: 'radii', noseRadii: 10, sourceId: knownId } }), ctx)).toEqual([]);
+  });
+  it('rejects a latitude outside (0, 90], a nose of 1 or less, and a latitude without an aurora', () => {
+    const a = { text: ok.aurora.text, sourceId: knownId };
+    expect(checkDetails(withFields({ aurora: a, auroraLatitude: { from: 0, to: 70, sourceId: knownId } }), ctx).join()).toContain('auroral latitude 0 outside (0, 90]');
+    expect(checkDetails(withFields({ aurora: a, auroraLatitude: { from: 65, to: 95, sourceId: knownId } }), ctx).join()).toContain('auroral latitude 95 outside (0, 90]');
+    expect(checkDetails(withFields({ magnetopause: { from: 1, to: null, unit: 'radii', noseRadii: 1, sourceId: knownId } }), ctx).join()).toContain('nose 1 radii is not above 1');
+    expect(checkDetails(withFields({ auroraLatitude: { from: 65, to: null, sourceId: knownId } }), ctx).join()).toContain('auroral latitude without an aurora sentence');
+  });
+});
+
 describe('checkDetails (spec §5)', () => {
   it('passes valid fixtures', () => {
     expect(checkDetails(makeMarsDetails(), ctx)).toEqual([]);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "venus",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 6051.8,
@@ -172,6 +172,12 @@
   "magnetosphere": {
     "kind": "none",
     "sourceId": "nssdca-planetary-fact-sheet"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

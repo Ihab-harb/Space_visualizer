@@ -3,7 +3,7 @@ import { realCatalog, realDetails } from '../../test/realData';
 import { surfaceDirection } from '../frames/surfacePoint';
 import { RAD } from '../math/angles';
 import { angleBetween, distance, dot, length, normalize, scale, type Vec3 } from '../math/vec3';
-import { auroralOval, fieldLine, magneticAxis, TILT_LONGITUDE_SENSE, tiltLongitudeToEast } from './dipole';
+import { auroralOval, fieldLine, magneticAxis, TILT_CONVENTION, tiltLongitudeToEast } from './dipole';
 
 const NORTH: Vec3 = [0, 0, 1];
 const SATURN_FLATTENING = 54364 / 60268;
@@ -25,14 +25,24 @@ describe('magneticAxis', () => {
     expect(distance(axis, surfaceDirection(80.65, 287.32))).toBeLessThan(1e-9);
   });
 
-  it('uses the cited Uranus tilt and converts its longitude to the body frame', () => {
+  it('puts the Uranus axis through IAU latitude -31.4, longitude 53.6 E (the sheet names the southern end)', () => {
     const axis = magneticAxis('uranus', realDetails('uranus').magnetosphere)!;
-    const longitude = tiltLongitudeToEast(Math.atan2(axis[1], axis[0]) * RAD, 'east');
     expect(angleBetween(axis, NORTH) * RAD).toBeCloseTo(58.6, 9);
-    expect(longitude).toBeCloseTo(tiltLongitudeToEast(53.6, TILT_LONGITUDE_SENSE.uranus!), 9);
+    expect(axis[2]).toBeGreaterThan(0);
+    expect(Math.abs(dot(axis, surfaceDirection(-31.4, 53.6)))).toBeCloseTo(1, 9);
   });
 
-  it('uses the provisional west-positive longitude for Jupiter', () => {
+  it('has a convention for Jupiter, Neptune and Uranus only', () => {
+    expect(Object.keys(TILT_CONVENTION).sort()).toEqual(['jupiter', 'neptune', 'uranus']);
+    expect(TILT_CONVENTION.uranus).toEqual({ sense: 'east', pole: 'south' });
+  });
+
+  it('puts the Neptune axis through the cited tilt at longitude 288 E', () => {
+    const axis = magneticAxis('neptune', realDetails('neptune').magnetosphere)!;
+    expect(distance(axis, surfaceDirection(90 - dipole('neptune').tiltDeg!.value, 288))).toBeLessThan(1e-9);
+  });
+
+  it('uses the west-positive System III longitude for Jupiter', () => {
     const axis = magneticAxis('jupiter', realDetails('jupiter').magnetosphere)!;
     // Under this convention the reported 200.1° longitude is 159.9° east.
     expect(distance(axis, surfaceDirection(80.6, 159.9))).toBeLessThan(1e-9);

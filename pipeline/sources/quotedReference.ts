@@ -79,10 +79,29 @@ interface Num { value: number; start: number; end: number }
 
 const NUM = /(?<![\d.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)/g;
 
-function scan(text: string): Num[] {
+const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const NUMBER_WORD = new RegExp(`(?<![A-Za-z])(${WORDS.join('|')})(?![A-Za-z])`, 'gi');
+const MILLION = /^\s+million(?![A-Za-z])/i;
+
+/** Digit numbers; with `words`, also the number words one to twenty, and a following "million" multiplies the number. */
+function scan(text: string, words = false): Num[] {
   const out: Num[] = [];
   for (const m of text.matchAll(NUM)) {
     out.push({ value: Number(m[1]!.replace(/,/g, '')), start: m.index!, end: m.index! + m[0].length });
+  }
+  if (words) {
+    for (const m of text.matchAll(NUMBER_WORD)) {
+      out.push({ value: WORDS.indexOf(m[1]!.toLowerCase()) + 1, start: m.index!, end: m.index! + m[0].length });
+    }
+    out.sort((a, b) => a.start - b.start);
+    const millions = out.map((n) => MILLION.exec(text.slice(n.end)));
+    for (let i = out.length - 1; i >= 0; i--) {
+      const n = out[i]!;
+      const next = out[i + 1];
+      // "three to seven million": the million belongs to both ends of the range.
+      const shared = !millions[i] && next !== undefined && millions[i + 1] !== null && /^\s*(?:-|to|and)\s*$/i.test(text.slice(n.end, next.start));
+      if (millions[i]) { n.value *= 1e6; n.end += millions[i]![0].length; } else if (shared) n.value *= 1e6;
+    }
   }
   return out;
 }
@@ -128,7 +147,7 @@ function isRange(t: string, n: Num, next: Num): boolean {
 /** Numbers followed by the unit, or the first number of a range whose second number is. */
 function withUnit(text: string, unit: RegExp): number[] {
   const t = normaliseQuote(text);
-  const nums = scan(t);
+  const nums = scan(t, true);
   const hit: boolean[] = new Array<boolean>(nums.length).fill(false);
   for (let i = nums.length - 1; i >= 0; i--) {
     const n = nums[i]!;
@@ -149,8 +168,14 @@ function afterKmLabel(text: string): number[] {
   return out;
 }
 
+// "6 radii", "18 Uranus radii", "6 to 10 times the radius of the Earth", "20 and 35 times Saturn's radius".
+const RADII_UNIT = /^\s*(?:(?:[A-Za-z]+\s+)?radii|times\s+(?:the\s+)?(?:[A-Za-z']+\s+)?radius)(?![A-Za-z])/i;
+const DEGREE_UNIT = /^\s*(?:°|degrees?(?![A-Za-z]))/i;
+
 export const kmIn = (text: string): number[] => [...withUnit(text, KM_UNIT), ...afterKmLabel(text)];
 export const percentIn = (text: string): number[] => withUnit(text, PERCENT_UNIT);
+export const radiiIn = (text: string): number[] => withUnit(text, RADII_UNIT);
+export const degreesIn = (text: string): number[] => withUnit(text, DEGREE_UNIT);
 export const quoteHasKm = (quote: string, n: number): boolean => kmIn(quote).some((v) => same(v, n));
 export const quoteHasPercent = (quote: string, n: number): boolean => percentIn(quote).some((v) => same(v, n));
 

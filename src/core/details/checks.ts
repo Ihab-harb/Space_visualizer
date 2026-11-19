@@ -128,6 +128,14 @@ export function checkDetails(details: BodyDetails, ctx: { radiusKm: number; know
     if (mag.tiltDeg && (mag.tiltDeg.value < 0 || mag.tiltDeg.value > 180)) errors.push(`${p} dipole tilt ${mag.tiltDeg.value} outside [0, 180]`);
     if (mag.offsetRadii && (mag.offsetRadii.value < 0 || mag.offsetRadii.value > 1)) errors.push(`${p} dipole offset ${mag.offsetRadii.value} outside [0, 1]`);
   }
+  const fl = details.fields;
+  if (fl.auroraLatitude) {
+    const { from, to } = fl.auroraLatitude;
+    for (const v of to === null ? [from] : [from, to]) if (!(v > 0 && v <= 90)) errors.push(`${p} auroral latitude ${v} outside (0, 90]`);
+    if (to !== null && to < from) errors.push(`${p} auroral latitude to ${to} below from ${from}`);
+  }
+  if (fl.magnetopause && !(fl.magnetopause.noseRadii > 1)) errors.push(`${p} magnetopause nose ${fl.magnetopause.noseRadii} radii is not above 1`);
+  if (fl.auroraLatitude && !fl.aurora) errors.push(`${p} auroral latitude without an aurora sentence`);
   errors.push(...findUnresolvedSources(details, ctx.knownSources).map((e) => `${p} ${e}`));
   return errors;
 }

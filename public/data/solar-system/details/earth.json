@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "earth",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 6371,
@@ -220,6 +220,25 @@
       "max": 0.66,
       "sourceId": "nssdca-earth-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": {
+      "from": 6,
+      "to": 10,
+      "unit": "radii",
+      "noseRadii": 10,
+      "sourceId": "nasa-image-earths-magnetosphere"
+    },
+    "aurora": {
+      "text": "These air molecules then begin to glow and cause aurorae, or the northern and southern lights.",
+      "sourceId": "nasa-science-earth"
+    },
+    "auroraLatitude": {
+      "from": 65,
+      "to": 70,
+      "sourceId": "esa-cluster-high-latitude-auroras"
+    },
+    "note": null
   },
   "missions": [
     {

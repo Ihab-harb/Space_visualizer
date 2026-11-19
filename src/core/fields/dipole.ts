@@ -5,12 +5,21 @@ import { add, cross, dot, normalize, scale, sub, type Vec3 } from '../math/vec3'
 
 export type LongitudeSense = 'east' | 'west';
 
-// Task 2 will check these provisional model longitude conventions against official sources. Neptune's sheet says
-// "288 degrees (IAU convention)", which does not say east or west; a wrong sense mirrors the axis across the meridian.
-export const TILT_LONGITUDE_SENSE: Readonly<Record<string, LongitudeSense>> = {
-  jupiter: 'west',
-  uranus: 'east',
-  neptune: 'east',
+/**
+ * How each sheet's "Longitude of tilt" is read. `sense` is east or west; `pole` is the end of the axis the longitude names
+ * (the end in the IAU northern or southern hemisphere).
+ * - Jupiter: NASA SPDF, Voyager magnetometer page: "Longitude for standard System III is measured west." The north end.
+ * - Neptune: NTRS abstract of "The magnetic field of Neptune" (19920029286): "tilted by 47 deg toward 72 deg west longitude",
+ *   which is 288 deg east, the sheet's value. The north end.
+ * - Uranus: not stated in words. Derived from the Q3 dipole terms in JPL Publication 15-7 (g11 0.11579, h11 -0.15684):
+ *   the model's +Z is the IAU south pole, so the dipole points 58.6 deg from it at east longitude 360 - 306.4 = 53.6 deg.
+ *   The sheet's longitude therefore names the southern end, at IAU latitude -31.4 deg.
+ * A body not listed has no known convention and no axis is drawn.
+ */
+export const TILT_CONVENTION: Readonly<Record<string, { sense: LongitudeSense; pole: 'north' | 'south' }>> = {
+  jupiter: { sense: 'west', pole: 'north' },
+  neptune: { sense: 'east', pole: 'north' },
+  uranus: { sense: 'east', pole: 'south' },
 };
 
 const SPIN_NORTH: Vec3 = [0, 0, 1];
@@ -35,9 +44,12 @@ export function magneticAxis(bodyId: string, magnetosphere: Magnetosphere): Vec3
   if (tilt === 0) return SPIN_NORTH;
 
   const longitude = magnetosphere.tiltLongitudeDeg?.value;
-  const sense = TILT_LONGITUDE_SENSE[bodyId];
-  if (longitude === undefined || sense === undefined) return null;
-  return surfaceDirection(90 - tilt, tiltLongitudeToEast(longitude, sense));
+  const convention = TILT_CONVENTION[bodyId];
+  if (longitude === undefined || convention === undefined) return null;
+  const lonE = tiltLongitudeToEast(longitude, convention.sense);
+  if (convention.pole === 'north') return surfaceDirection(90 - tilt, lonE);
+  // The sheet names the southern end; the axis is returned pointing into the northern hemisphere.
+  return scale(surfaceDirection(-(90 - tilt), lonE), -1);
 }
 
 function magneticBasis(axis: Vec3): { x: Vec3; y: Vec3; z: Vec3 } {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "uranus",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 25362,
@@ -118,6 +118,15 @@
       "max": 1,
       "sourceId": "nssdca-uranus-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": {
+      "text": "Uranus has auroras, but they are not in line with the poles like they are on Earth, Jupiter, and Saturn.",
+      "sourceId": "nasa-science-uranus-facts"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

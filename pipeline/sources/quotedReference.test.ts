@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OFFICIAL_HOSTS, OPEN_COPY_HOSTS, TRUSTED_JOURNALS, canonicalJournal, quotePageUrl, type CuratedSource, kmIn, normaliseQuote, numbersIn, pageText, percentIn, quoteHasDate, quoteHasKm, quoteHasNumber, quoteHasPercent, quoteOnPage, verifyInteriors, verifyMissions } from './quotedReference';
+import { OFFICIAL_HOSTS, OPEN_COPY_HOSTS, TRUSTED_JOURNALS, canonicalJournal, quotePageUrl, type CuratedSource, degreesIn, kmIn, normaliseQuote, numbersIn, pageText, percentIn, radiiIn, quoteHasDate, quoteHasKm, quoteHasNumber, quoteHasPercent, quoteOnPage, verifyInteriors, verifyMissions } from './quotedReference';
 
 const html = '<html><script>x</script><p>Mars has a core about 2,100 miles (3,400 km)&nbsp;wide &mdash; it&rsquo;s liquid.</p><p>Mariner 4 launched on Nov. 28, 1964, and flew past Mars on July 14, 1965.</p></html>';
 
@@ -108,6 +108,34 @@ describe('kmIn and percentIn', () => {
     expect(percentIn('55 km and 30 %')).toEqual([30]);
     expect(quoteHasPercent('about 55% of the radius', 55)).toBe(true);
     expect(quoteHasPercent('about 55% of the radius', 5)).toBe(false);
+  });
+});
+
+describe('number words and "million"', () => {
+  it('reads number words one to twenty as a range with a unit', () => {
+    expect(kmIn('which extends three to seven million kilometers toward the Sun')).toEqual([3e6, 7e6]);
+    expect(kmIn('a depth of twelve kilometers')).toEqual([12]);
+    expect(kmIn('between nineteen and twenty km')).toEqual([19, 20]);
+  });
+  it('reads a million multiplier on digits and decimals', () => {
+    expect(kmIn('about 2 million kilometers away')).toEqual([2e6]);
+    expect(kmIn('1.5 million km')).toEqual([1.5e6]);
+  });
+  it('does not read a word inside another word, or a word without the unit', () => {
+    expect(kmIn('someone walked tenfold farther than eleven miles')).toEqual([]);
+    expect(kmIn('one of the craters is 40 km wide')).toEqual([40]);
+  });
+  it('reads radii, including "N to M times the radius of ..."', () => {
+    expect(radiiIn('a distance of only 6 to 10 times the radius of the Earth')).toEqual([6, 10]);
+    expect(radiiIn('about six to 10 times the radius of the Earth')).toEqual([6, 10]);
+    expect(radiiIn("between 20 and 35 times Saturn's radius")).toEqual([20, 35]);
+    expect(radiiIn('at 18 Uranus radii and 3 radii')).toEqual([18, 3]);
+    expect(radiiIn('a radius of 6371 km')).toEqual([]);
+  });
+  it('reads degrees', () => {
+    expect(degreesIn('lies at around 65–70 degrees north or south of the equator')).toEqual([65, 70]);
+    expect(degreesIn('tilted by 47° toward the east')).toEqual([47]);
+    expect(degreesIn('about 65 percent of 70 km')).toEqual([]);
   });
 });
 
