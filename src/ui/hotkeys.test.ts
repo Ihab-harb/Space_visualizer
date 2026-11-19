@@ -247,6 +247,17 @@ describe('Explore keys', () => {
     expect(useExploreStore.getState().active).toBe(false);
   });
 
+  it('Esc on Fields closes the field card first, then leaves Explore', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().setView('fields');
+    expect(useExploreStore.getState().fieldsCardOpen).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, view: 'fields', fieldsCardOpen: false });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
   it('T and X are ignored while active', () => {
     renderHook(() => useHotkeys());
     useExploreStore.getState().enter('earth');

@@ -24,6 +24,8 @@ interface ExploreState {
   /** Bumped by every selectFeature(id !== null), also for the same id, so the camera turns to it again. */
   featureSeq: number;
   featureListOpen: boolean;
+  /** The Fields card is open by default on Fields; Esc or its close button shuts it until Fields is chosen again. */
+  fieldsCardOpen: boolean;
   saved: { playing: boolean; rateIndex: number } | null;
   enter(bodyId: string): void;
   leave(): void;
@@ -34,9 +36,10 @@ interface ExploreState {
   setTab(tab: ExploreTab): void;
   selectFeature(id: string | null): void;
   toggleFeatureList(open?: boolean): void;
+  closeFieldsCard(): void;
 }
 
-const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false };
+const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true };
 
 export const useExploreStore = create<ExploreState>()((set, get) => ({
   ...IDLE,
@@ -68,7 +71,7 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
       ...(view === 'whole'
         ? { selectedLayerId: null }
         : view === 'fields'
-          ? { selectedLayerId: null, selectedFeatureId: null, featureListOpen: false }
+          ? { selectedLayerId: null, selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true }
           : { lastInteriorView: view, selectedFeatureId: null, featureListOpen: false }),
     })),
   setProgress: (progress) => set({ progress: Math.min(Math.max(progress, 0), 1) }),
@@ -77,6 +80,7 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
   setTab: (tab) => get().setView(tab === 'surface' ? 'whole' : tab === 'fields' ? 'fields' : get().lastInteriorView),
   selectFeature: (id) =>
     set((s) => (id === null ? { selectedFeatureId: null } : { selectedFeatureId: id, view: 'whole' as ExploreView, selectedLayerId: null, featureSeq: s.featureSeq + 1 })),
+  closeFieldsCard: () => set({ fieldsCardOpen: false }),
   toggleFeatureList: (open) =>
     set((s) => {
       const featureListOpen = open ?? !s.featureListOpen;

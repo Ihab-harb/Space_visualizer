@@ -81,6 +81,11 @@ export function detailsSourceOrder(details: BodyDetails | null | undefined): str
     add(l.sizeSourceId ?? undefined);
   }
   for (const t of Object.values(details.featureTypes)) add(t.sourceId);
+  // The Fields card's own citations (magnetopause, aurora, auroral latitude, note): appended last, so no number moves.
+  add(details.fields.magnetopause?.sourceId);
+  add(details.fields.aurora?.sourceId);
+  add(details.fields.auroraLatitude?.sourceId);
+  add(details.fields.note?.sourceId);
   return ids;
 }
 

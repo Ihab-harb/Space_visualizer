@@ -19,7 +19,7 @@ function setWidth(narrow: boolean) {
   })) as unknown as typeof window.matchMedia;
 }
 
-function explore(bodyId: string, tab: 'surface' | 'interior' = 'surface') {
+function explore(bodyId: string, tab: 'surface' | 'interior' | 'fields' = 'surface') {
   useDetailsStore.setState({ entries: { [bodyId]: { status: 'ready', details: realDetails(bodyId) } } });
   useSelectionStore.setState({ selectedId: bodyId });
   act(() => {
@@ -52,7 +52,7 @@ describe('ExploreOverlay', () => {
     explore('earth');
     render(<ExploreOverlay catalog={catalog} />);
     const group = screen.getByRole('radiogroup', { name: 'Explore section' });
-    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Surface', 'Interior']);
+    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Surface', 'Interior', 'Fields']);
     expect(within(group).getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
     expect(within(group).getByRole('radio', { name: 'Interior' })).toHaveAttribute('aria-checked', 'false');
   });
@@ -62,6 +62,7 @@ describe('ExploreOverlay', () => {
     render(<ExploreOverlay catalog={catalog} />);
     expect(screen.getByRole('radio', { name: 'Surface' })).toHaveAttribute('title', 'Surface (key 1)');
     expect(screen.getByRole('radio', { name: 'Interior' })).toHaveAttribute('title', 'Interior (keys 2, 3)');
+    expect(screen.getByRole('radio', { name: 'Fields' })).toHaveAttribute('title', 'Fields (key 4)');
   });
 
   it('keeps focus in the overlay when a key leaves Interior while the sub-switch has focus', () => {
@@ -188,6 +189,75 @@ describe('ExploreOverlay', () => {
     expect(screen.queryByText(FEATURE_LIGHT_LABEL)).toBeNull();
     expect(screen.getByText('Explore · Fields')).toBeInTheDocument();
     act(() => useFeatureLightStore.setState({ shown: false }));
+  });
+
+  describe('the Fields tab', () => {
+    it('is a radio named Fields, checked when the view is fields, and clicking it opens the Fields view', async () => {
+      explore('earth');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('radio', { name: 'Fields' })).toHaveAttribute('aria-checked', 'false');
+      await userEvent.click(screen.getByRole('radio', { name: 'Fields' }));
+      expect(useExploreStore.getState().view).toBe('fields');
+      expect(screen.getByRole('radio', { name: 'Fields' })).toHaveAttribute('aria-checked', 'true');
+    });
+
+    it('shows the card with its rows, and both illustrative labels for Earth, only on Fields', async () => {
+      explore('earth');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.queryByText('Field lines · illustrative shape')).toBeNull();
+      expect(screen.queryByText('Aurora · illustrative')).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
+      await userEvent.click(screen.getByRole('radio', { name: 'Fields' }));
+      expect(screen.getByText('Field lines · illustrative shape')).toBeInTheDocument();
+      expect(screen.getByText('Aurora · illustrative')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Magnetic field' })).toHaveTextContent('0.306 G·R³');
+      await userEvent.click(screen.getByRole('radio', { name: 'Interior' }));
+      expect(screen.queryByText('Field lines · illustrative shape')).toBeNull();
+      expect(screen.queryByText('Aurora · illustrative')).toBeNull();
+    });
+
+    it('Mercury has lines but no aurora label; Venus has neither label', () => {
+      explore('mercury', 'fields');
+      const { unmount } = render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByText('Field lines · illustrative shape')).toBeInTheDocument();
+      expect(screen.queryByText('Aurora · illustrative')).toBeNull();
+      unmount();
+      act(() => useExploreStore.getState().leave());
+      explore('venus', 'fields');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.queryByText('Field lines · illustrative shape')).toBeNull();
+      expect(screen.queryByText('Aurora · illustrative')).toBeNull();
+      expect(screen.getByRole('region', { name: 'Magnetic field' })).toHaveTextContent('No global magnetic field');
+    });
+
+    it('closes the card with its button and reopens it when Fields is chosen again', async () => {
+      explore('earth', 'fields');
+      render(<ExploreOverlay catalog={catalog} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Close field card' }));
+      expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
+      await userEvent.click(screen.getByRole('radio', { name: 'Surface' }));
+      await userEvent.click(screen.getByRole('radio', { name: 'Fields' }));
+      expect(screen.getByRole('region', { name: 'Magnetic field' })).toBeInTheDocument();
+    });
+
+    it('while loading: a status line and no card; after a failed load: a message and Retry', async () => {
+      const retry = vi.fn().mockResolvedValue(undefined);
+      useDetailsStore.setState({ entries: { earth: { status: 'loading' } }, retry });
+      useSelectionStore.setState({ selectedId: 'earth' });
+      act(() => {
+        useExploreStore.getState().enter('earth');
+        useExploreStore.getState().setTab('fields');
+      });
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading the field data…');
+      expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
+      act(() => useDetailsStore.setState({ entries: { earth: { status: 'error', message: 'x' } } }));
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent('Could not load the field data.');
+      expect(screen.queryByText('Field lines · illustrative shape')).toBeNull();
+      await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
+      expect(retry).toHaveBeenCalledWith('earth');
+    });
   });
 
   describe('Surface while the details are not ready', () => {

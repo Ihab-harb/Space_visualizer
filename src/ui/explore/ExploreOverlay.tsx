@@ -13,6 +13,8 @@ import { interiorNotes, layerLabelText } from '../interiorText';
 import { CompositionChart, Cite, CiteTargetContext, type CiteTarget } from './CompositionChart';
 import { compositionModel, compositionPreview } from './compositionModel';
 import { FeatureCard } from './FeatureCard';
+import { FieldsCard } from './FieldsCard';
+import { AURORA_LABEL, FIELD_LINES_LABEL, hasAurora, hasDipole } from './fieldsModel';
 import { FeatureList } from './FeatureList';
 import { isUnknownFeature } from './featureModel';
 import { COLOURS_NOTE_ID, LayerCard } from './LayerCard';
@@ -37,6 +39,7 @@ type Choice<T extends string> = { value: T; name: string; key?: string; keys?: s
 const TABS: Array<Choice<ExploreTab>> = [
   { value: 'surface', name: 'Surface', key: '1' },
   { value: 'interior', name: 'Interior', key: '2', keys: ['2', '3'] },
+  { value: 'fields', name: 'Fields', key: '4' },
 ];
 const INTERIOR_VIEWS: Array<Choice<'exploded' | 'section'>> = [
   { value: 'exploded', name: 'Exploded', key: '2' },
@@ -75,7 +78,7 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
   );
 }
 
-/** Top centre: Surface · Interior (keys 1–3 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views). */
+/** Top centre: Surface · Interior · Fields (keys 1–3 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views). */
 function SectionSwitch() {
   const view = useExploreStore((s) => s.view);
   const setTab = useExploreStore((s) => s.setTab);
@@ -232,6 +235,8 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const selectFeature = useExploreStore((s) => s.selectFeature);
   const featureListOpen = useExploreStore((s) => s.featureListOpen);
   const leave = useExploreStore((s) => s.leave);
+  const fieldsCardOpen = useExploreStore((s) => s.fieldsCardOpen);
+  const closeFieldsCard = useExploreStore((s) => s.closeFieldsCard);
   const narrow = useNarrowViewport();
   const root = useRef<HTMLDivElement>(null);
   const openChart = useRef<HTMLButtonElement>(null);
@@ -261,12 +266,16 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const onInterior = tab === 'interior';
   // Pins, the feature list and card, the feature light and the radar tag belong to Surface alone, not to Fields.
   const onSurface = tab === 'surface';
+  const onFields = tab === 'fields';
   // Surface notes: Venus's radar tag, and a plain line for a body whose ready details name no features at all.
   const radarTag = onSurface && !!details && radarOn && radarShown(body, true);
   // The feature light is illustrative, so it is labelled while it lights ground.
   const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
   const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
   const showInteriorNotes = onInterior && layers.length > 0;
+  // Fields notes: the drawn lines and the aurora are illustrative, so each is labelled while it shows.
+  const linesTag = onFields && !!details && hasDipole(details);
+  const auroraTag = onFields && !!details && hasAurora(details);
 
   // On entry, focus moves into the overlay: the checked view.
   useEffect(() => {
@@ -348,6 +357,25 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               </button>
             </p>
           )}
+          {onFields && status === 'loading' && (
+            <p className="explore-notes" role="status" data-explore-reserved="notes">
+              <span className="explore-note-text">Loading the field data…</span>
+            </p>
+          )}
+          {onFields && status === 'error' && (
+            <p className="explore-notes" role="alert" data-explore-reserved="notes">
+              <span className="explore-note-text">Could not load the field data.</span>
+              <button type="button" className="explore-link" onClick={() => void retry(body.id)}>
+                Retry
+              </button>
+            </p>
+          )}
+          {(linesTag || auroraTag) && (
+            <p className="explore-notes" data-explore-reserved="notes">
+              {linesTag && <span className="tag tag--illustrative">{FIELD_LINES_LABEL}</span>}
+              {auroraTag && <span className="tag tag--illustrative">{AURORA_LABEL}</span>}
+            </p>
+          )}
           {showInteriorNotes && (
             <p className="explore-notes" data-explore-reserved="notes">
               {notes.estimate && (
@@ -374,6 +402,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
         {details && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
           <FeatureCard catalog={catalog} body={body} details={details} featureId={selectedFeatureId} onClose={() => selectFeature(null)} />
         )}
+        {details && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} onClose={closeFieldsCard} />}
         {details && selectedLayerId && (
           <LayerCard catalog={catalog} body={body} details={details} layerId={selectedLayerId} drawn={drawn} onClose={() => selectLayer(null)} />
         )}
