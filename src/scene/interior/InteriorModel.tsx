@@ -10,7 +10,7 @@ import { useExploreStore } from '../../state/exploreStore';
 import { useRenderStore } from '../../state/renderStore';
 import { useFrameState } from '../FrameStateContext';
 import { writeMatrix4 } from '../threeMath';
-import { rayHitShell } from './exploreFrame';
+import { interiorOpen, rayHitShell } from './exploreFrame';
 import { createInteriorMaterial, createSharedUniforms, writeLayerTable } from './interiorMaterial';
 import { interiorKind } from './interiorPalette';
 import { drawnForDetails } from './useExploreTransition';
@@ -73,7 +73,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
     const ex = frame.explore;
     const group = root.current;
     if (!group) return;
-    const open = !!ex && ex.bodyId === body.id && ex.progress > 0 && ex.drawn === drawn && drawn.length > 0;
+    const open = !!ex && ex.bodyId === body.id && interiorOpen(ex) && ex.drawn === drawn && drawn.length > 0;
     group.visible = open;
     if (!open || !ex) return;
     const pos = frame.bodyPositionsKm.get(body.id);
@@ -148,7 +148,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
       const g = groups.current[i];
       const layer = drawn[i];
       // Only the interior views are pickable: Fields draws no layers.
-      if (!ex || ex.bodyId !== body.id || ex.progress <= 0 || (ex.view !== 'exploded' && ex.view !== 'section') || !g || !layer) return;
+      if (!ex || ex.bodyId !== body.id || !interiorOpen(ex) || !g || !layer) return;
       const R = g.scale.x;
       scratch.inv.copy(g.matrixWorld).invert();
       scratch.ray.copy(raycaster.ray).applyMatrix4(scratch.inv);

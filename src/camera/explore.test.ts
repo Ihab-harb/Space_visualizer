@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { cross, dot, length, normalize, sub } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsHalfHeightRadii, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { readFileSync } from 'node:fs';
+import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
 
 describe('orbitUp', () => {
@@ -176,5 +178,23 @@ describe('advanceTurn', () => {
   });
   it('does nothing without a turn', () => {
     expect(advanceTurn(null, 10, false, false)).toEqual({ turn: null, view: null });
+  });
+});
+
+describe('fieldsHalfHeightRadii', () => {
+  const real = (id: string): BodyDetails => JSON.parse(readFileSync(`public/data/solar-system/details/${id}.json`, 'utf8')) as BodyDetails;
+  it('frames Earth by its nose distance (10 radii) plus the margin', () => {
+    expect(fieldsHalfHeightRadii(real('earth'))).toBeCloseTo(10 * FIELDS_FRAME_MARGIN);
+    expect(FIELDS_FRAME_MARGIN).toBe(1.15);
+  });
+  it('frames Jupiter by the outermost drawn line when it is the larger', () => {
+    expect(fieldsHalfHeightRadii(real('jupiter'))).toBeCloseTo(98.04 * FIELDS_FRAME_MARGIN, 1);
+  });
+  it('uses the outermost drawn shell when there is no magnetopause (Saturn: 3)', () => {
+    expect(fieldsHalfHeightRadii(real('saturn'))).toBeCloseTo(3 * FIELDS_FRAME_MARGIN);
+  });
+  it('is 1 for a body with no dipole, and with no details', () => {
+    expect(fieldsHalfHeightRadii(real('venus'))).toBe(1);
+    expect(fieldsHalfHeightRadii(null)).toBe(1);
   });
 });

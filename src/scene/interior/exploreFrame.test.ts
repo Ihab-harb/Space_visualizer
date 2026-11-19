@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dot, length, type Vec3 } from '../../core/math/vec3';
 import type { DrawnLayer } from '../../core/interior/geometry';
-import { bodyPickable, cutAmounts, drawnExtent, EXPLORE_DIM, exploreShellUniforms, layerAtRadius, rayHitShell, sectionNormal, type ExploreFrame } from './exploreFrame';
+import { bodyPickable, exploreHalfHeight, interiorOpen, cutAmounts, drawnExtent, EXPLORE_DIM, exploreShellUniforms, layerAtRadius, rayHitShell, sectionNormal, type ExploreFrame } from './exploreFrame';
 
 const layer = (id: string, outer: number, inner: number): DrawnLayer => ({
   id, name: id, outer, inner, outerBand: 0, innerBand: 0, thickened: false, sizeKind: 'cited', state: 'solid', gradual: false,
@@ -106,7 +106,7 @@ describe('exploreShellUniforms', () => {
 });
 
 describe('bodyPickable', () => {
-  const ex = (bodyId: string, progress: number) => ({ bodyId, progress }) as ExploreFrame;
+  const ex = (bodyId: string, progress: number, view: ExploreFrame['view'] = 'exploded') => ({ bodyId, progress, view }) as ExploreFrame;
   it('outside Explore every shown body can be clicked; a hidden satellite cannot', () => {
     expect(bodyPickable(null, 'mars', true)).toBe(true);
     expect(bodyPickable(null, 'moon', false)).toBe(false);
@@ -118,5 +118,32 @@ describe('bodyPickable', () => {
   it('the explored body is clicked through its own sphere only while closed (Whole); open, its interior does the picking', () => {
     expect(bodyPickable(ex('earth', 0), 'earth', true)).toBe(true);
     expect(bodyPickable(ex('earth', 0.4), 'earth', true)).toBe(false);
+  });
+  it('Fields opens like Surface: the body sphere stays clickable', () => {
+    expect(bodyPickable(ex('earth', 1, 'fields'), 'earth', true)).toBe(true);
+  });
+});
+
+describe('interiorOpen', () => {
+  const ex = (progress: number, view: ExploreFrame['view']) => ({ progress, view }) as ExploreFrame;
+  it('is true only for an opened Exploded or Half-section view', () => {
+    expect(interiorOpen(ex(0.5, 'exploded'))).toBe(true);
+    expect(interiorOpen(ex(0.5, 'section'))).toBe(true);
+    expect(interiorOpen(ex(0, 'section'))).toBe(false);
+    expect(interiorOpen(ex(1, 'fields'))).toBe(false);
+    expect(interiorOpen(ex(1, 'whole'))).toBe(false);
+    expect(interiorOpen(null)).toBe(false);
+  });
+});
+
+describe('exploreHalfHeight', () => {
+  it('Fields eases from 1 to the fields extent with the progress', () => {
+    expect(exploreHalfHeight('fields', 0, 1, 11.5)).toBe(1);
+    expect(exploreHalfHeight('fields', 0.5, 1, 11.5)).toBeCloseTo(6.25);
+    expect(exploreHalfHeight('fields', 1, 1, 11.5)).toBe(11.5);
+  });
+  it('other views keep the drawn extent', () => {
+    expect(exploreHalfHeight('exploded', 1, 2.4, 11.5)).toBe(2.4);
+    expect(exploreHalfHeight('whole', 0, 1, 11.5)).toBe(1);
   });
 });

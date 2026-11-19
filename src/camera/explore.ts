@@ -1,3 +1,5 @@
+import type { BodyDetails } from '../core/details/schema';
+import { drawnShells } from '../core/fields/magnetopause';
 import { DEG } from '../core/math/angles';
 import type { Vec3 } from '../core/math/vec3';
 import type { InputDeltas } from './types';
@@ -35,6 +37,20 @@ export function exploreFitScale(halfHeightRadii: number, fovRad: number, aspect:
   if (!(halfHeightRadii > 0)) return 1;
   const entry = exploreFrameRadii(fovRad, aspect);
   return Math.max(1, ((halfHeightRadii / EXPLORE_FIT_HALF_HEIGHT) * EXPLORE_CAMERA.frameRadii) / entry);
+}
+
+/** Room around the magnetosphere in the Fields framing (spec §4). */
+export const FIELDS_FRAME_MARGIN = 1.15;
+
+/**
+ * Half-height (body radii) the Fields view asks the camera to fit: the larger of the outermost drawn field line and the
+ * magnetopause nose distance, with a margin. 1 for a body without a dipole. `exploreFitScale` turns it into a distance.
+ */
+export function fieldsHalfHeightRadii(details: BodyDetails | null): number {
+  if (!details || details.magnetosphere.kind !== 'dipole') return 1;
+  const nose = details.fields?.magnetopause?.noseRadii ?? null;
+  const shells = drawnShells(nose);
+  return Math.max(shells[shells.length - 1] ?? 0, nose ?? 0) * FIELDS_FRAME_MARGIN;
 }
 
 /** Half the body's width the framing keeps in view, in body radii (the body plus a little room either side). */

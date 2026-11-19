@@ -80,6 +80,31 @@ describe('stepTransition', () => {
     expect(s.focus).toBe(1);
   });
 
+  it('Fields opens from Whole without closing anything and reaches progress 1', () => {
+    const whole = run(CLOSED, input({ view: 'whole' }), OPEN_SECONDS);
+    const first = stepTransition(whole, input({ view: 'fields' }), 1 / 60);
+    expect(first.view).toBe('fields');
+    expect(first.t).toBeGreaterThan(0);
+    const done = run(whole, input({ view: 'fields' }), OPEN_SECONDS + 0.1);
+    expect(done.view).toBe('fields');
+    expect(done.t).toBe(1);
+  });
+
+  it('leaving Explore while Fields is half open reaches CLOSED', () => {
+    const mid = run(CLOSED, input({ view: 'fields' }), OPEN_SECONDS / 2);
+    expect(mid.t).toBeGreaterThan(0);
+    const closed = run(mid, input({ view: 'fields', active: false, bodyId: null }), OPEN_SECONDS + 0.1);
+    expect(closed).toEqual(CLOSED);
+  });
+
+  it('switching body while on Fields closes it, then opens the new body on Surface', () => {
+    const open = run(CLOSED, input({ view: 'fields' }), OPEN_SECONDS);
+    const later = run(open, input({ view: 'whole', bodyId: 'mars' }), 2 * OPEN_SECONDS);
+    expect(later.bodyId).toBe('mars');
+    expect(later.view).toBe('whole');
+    expect(later.t).toBe(0);
+  });
+
   it('stays closed until the layers are ready', () => {
     const waiting = run(CLOSED, input({ ready: false }), 0.5);
     expect(waiting.t).toBe(0);
