@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Vec3 } from '../math/vec3';
-import { drawnShells, FIELD_SHELLS, insideMagnetopause, magnetopauseRadius } from './magnetopause';
+import { drawnShells, FIELD_SHELLS, insideMagnetopause, magnetopauseAngleAt, magnetopauseRadius } from './magnetopause';
 
 describe('magnetopauseRadius', () => {
   it('starts at the standoff radius and flares into an open tail', () => {
@@ -14,6 +14,28 @@ describe('magnetopauseRadius', () => {
       expect(radius).toBeGreaterThan(previousRadius);
       previousRadius = radius;
     }
+  });
+
+  it('is symmetric about the Sun line and open at both ends of the tail', () => {
+    expect(magnetopauseRadius(10, -Math.PI / 2)).toBeCloseTo(magnetopauseRadius(10, Math.PI / 2), 9);
+    expect(magnetopauseRadius(10, -Math.PI)).toBe(Infinity);
+    expect(magnetopauseRadius(10, 4)).toBe(Infinity);
+  });
+});
+
+describe('magnetopauseAngleAt', () => {
+  it('inverts the radius so a tail can stop at a set length', () => {
+    expect(magnetopauseAngleAt(10, 10)).toBe(0);
+    expect(magnetopauseAngleAt(10, 10 * 2 ** 0.6)).toBeCloseTo(Math.PI / 2, 9);
+    const angle = magnetopauseAngleAt(10, 200);
+    expect(angle).toBeLessThan(Math.PI);
+    expect(magnetopauseRadius(10, angle)).toBeCloseTo(200, 6);
+  });
+
+  it('returns 0 inside the nose and NaN for bad input', () => {
+    expect(magnetopauseAngleAt(10, 5)).toBe(0);
+    expect(magnetopauseAngleAt(0, 5)).toBeNaN();
+    expect(magnetopauseAngleAt(10, Infinity)).toBeNaN();
   });
 });
 

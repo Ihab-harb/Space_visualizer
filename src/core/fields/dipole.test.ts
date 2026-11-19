@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { realCatalog, realDetails } from '../../test/realData';
 import { surfaceDirection } from '../frames/surfacePoint';
 import { RAD } from '../math/angles';
-import { angleBetween, distance, dot, length, scale, type Vec3 } from '../math/vec3';
+import { angleBetween, distance, dot, length, normalize, scale, type Vec3 } from '../math/vec3';
 import { auroralOval, fieldLine, magneticAxis, TILT_LONGITUDE_SENSE, tiltLongitudeToEast } from './dipole';
 
 const NORTH: Vec3 = [0, 0, 1];
+const SATURN_FLATTENING = 54364 / 60268;
+
+function dipole(id: string) {
+  const magnetosphere = realDetails(id).magnetosphere;
+  if (magnetosphere.kind !== 'dipole') throw new Error(`Expected a dipole for ${id}`);
+  return magnetosphere;
+}
+
+/** Ellipsoid norm: 1 on the surface of a body with equatorial radius 1 and polar radius `flattening`. */
+function ellipsoidNorm(p: Vec3, flattening: number): number {
+  return Math.hypot(p[0], p[1], p[2] / flattening);
+}
 
 describe('magneticAxis', () => {
   it('uses the cited Earth dipole pole in east longitude', () => {
@@ -30,12 +42,25 @@ describe('magneticAxis', () => {
     expect(magneticAxis(id, realDetails(id).magnetosphere)).toEqual(NORTH);
   });
 
-  it('uses the spin axis for missing tilt and longitude zero for missing azimuth', () => {
-    const magnetosphere = realDetails('uranus').magnetosphere;
-    if (magnetosphere.kind !== 'dipole') throw new Error('Expected a dipole for Uranus');
+  it('uses the spin axis for a missing tilt', () => {
+    const magnetosphere = dipole('uranus');
     expect(magneticAxis('uranus', { ...magnetosphere, tiltDeg: null })).toEqual(NORTH);
-    const axis = magneticAxis('uranus', { ...magnetosphere, tiltLongitudeDeg: null })!;
-    expect(distance(axis, surfaceDirection(31.4, 0))).toBeLessThan(1e-9);
+  });
+
+  it('draws no axis for a tilt with no stated direction', () => {
+    // A guessed direction would draw a fact the sources do not give.
+    expect(magneticAxis('uranus', { ...dipole('uranus'), tiltLongitudeDeg: null })).toBeNull();
+    expect(magneticAxis('earth', { ...dipole('earth'), dipolePole: null, tiltDeg: dipole('jupiter').tiltDeg })).toBeNull();
+  });
+
+  it('draws no axis for a tilt longitude with no known convention', () => {
+    expect(magneticAxis('pluto', dipole('uranus'))).toBeNull();
+  });
+
+  it('uses a cited dipole pole for any body', () => {
+    const pole = { latDeg: 60, lonDegE: 30, sourceId: 'test' };
+    const axis = magneticAxis('neptune', { ...dipole('neptune'), dipolePole: pole })!;
+    expect(distance(axis, surfaceDirection(60, 30))).toBeLessThan(1e-9);
   });
 
   it.each(['venus', 'mars', 'moon', 'sun'])('returns no axis for %s', (id) => {
@@ -91,9 +116,30 @@ describe('fieldLine', () => {
     expect(distance(fieldLine(NORTH, 3, Math.PI / 2, 2)[1]!, [0, 3, 0])).toBeLessThan(1e-9);
   });
 
-  it('omits shells that do not reach the surface or have too few steps', () => {
+  it('omits shells that never leave the surface or have too few steps', () => {
     expect(fieldLine(NORTH, 0.5, 0, 64)).toEqual([]);
+    expect(fieldLine(NORTH, 1, 0, 64)).toEqual([]);
     expect(fieldLine(NORTH, 3, 0, 0)).toEqual([]);
+  });
+
+  it.each<[string, Vec3]>([
+    ['an aligned', NORTH],
+    ['a tilted', surfaceDirection(31.4, 53.6)],
+  ])('ends both feet on a flattened surface for %s axis', (_, axis) => {
+    const line = fieldLine(axis, 3, 0.7, 64, SATURN_FLATTENING);
+    expect(line).toHaveLength(65);
+    expect(ellipsoidNorm(line[0]!, SATURN_FLATTENING)).toBeCloseTo(1, 9);
+    expect(ellipsoidNorm(line[64]!, SATURN_FLATTENING)).toBeCloseTo(1, 9);
+    for (const point of line.slice(1, -1)) {
+      const radius = length(point);
+      const sinLatitude = dot(axis, point) / radius;
+      expect(radius).toBeCloseTo(3 * (1 - sinLatitude ** 2), 9);
+      expect(ellipsoidNorm(point, SATURN_FLATTENING)).toBeGreaterThan(1);
+    }
+    expect(dot(axis, line[32]!)).toBeCloseTo(0, 9);
+    // The feet reach further toward the poles than on the unit sphere.
+    const sphereLine = fieldLine(axis, 3, 0.7, 64);
+    expect(dot(axis, normalize(line[64]!))).toBeGreaterThan(dot(axis, normalize(sphereLine[64]!)));
   });
 });
 
@@ -107,6 +153,14 @@ describe('auroralOval', () => {
     for (const point of oval) {
       expect(length(point)).toBeCloseTo(1, 9);
       expect(angleBetween(point, pole) * RAD).toBeCloseTo(23, 9);
+    }
+  });
+
+  it('lies on a flattened surface at the same magnetic latitude', () => {
+    const axis = surfaceDirection(31.4, 53.6);
+    for (const point of auroralOval(axis, 75, 96, 1, SATURN_FLATTENING)) {
+      expect(ellipsoidNorm(point, SATURN_FLATTENING)).toBeCloseTo(1, 9);
+      expect(angleBetween(point, axis) * RAD).toBeCloseTo(15, 9);
     }
   });
 
