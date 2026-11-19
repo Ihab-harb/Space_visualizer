@@ -147,7 +147,8 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
       const ex = frame.explore;
       const g = groups.current[i];
       const layer = drawn[i];
-      if (!ex || ex.bodyId !== body.id || ex.progress <= 0 || !g || !layer) return;
+      // Only the interior views are pickable: Fields draws no layers.
+      if (!ex || ex.bodyId !== body.id || ex.progress <= 0 || (ex.view !== 'exploded' && ex.view !== 'section') || !g || !layer) return;
       const R = g.scale.x;
       scratch.inv.copy(g.matrixWorld).invert();
       scratch.ray.copy(raycaster.ray).applyMatrix4(scratch.inv);

@@ -167,6 +167,45 @@ describe('Surface and Interior tabs, features and the list', () => {
     expect(s().featureListOpen).toBe(false);
   });
 
+  it('Fields is its own tab: tabOf, setTab and setView', () => {
+    expect(tabOf('fields')).toBe('fields');
+    s().enter('mars');
+    s().setView('section');
+    s().setTab('fields');
+    expect(s().view).toBe('fields');
+    expect(tabOf(s().view)).toBe('fields');
+    expect(s().lastInteriorView).toBe('section');
+  });
+
+  it('Fields clears the feature, the list and the layer, and leaves the interior memory alone', () => {
+    s().enter('mars');
+    s().setView('section');
+    s().setView('whole');
+    s().selectFeature('olympus-mons');
+    s().toggleFeatureList(true);
+    s().setView('fields');
+    expect(s()).toMatchObject({ view: 'fields', selectedFeatureId: null, featureListOpen: false, selectedLayerId: null, lastInteriorView: 'section' });
+    s().setTab('interior');
+    expect(s().view).toBe('section');
+    s().selectLayer('core');
+    s().setView('fields');
+    expect(s().selectedLayerId).toBeNull();
+  });
+
+  it('opening the list from Fields switches to Surface', () => {
+    s().enter('mars');
+    s().setView('fields');
+    s().toggleFeatureList(true);
+    expect(s()).toMatchObject({ view: 'whole', featureListOpen: true });
+  });
+
+  it('selecting a feature from Fields goes to Surface', () => {
+    s().enter('mars');
+    s().setView('fields');
+    s().selectFeature('olympus-mons');
+    expect(s()).toMatchObject({ view: 'whole', selectedFeatureId: 'olympus-mons' });
+  });
+
   it('the chart opens on both tabs', () => {
     s().enter('mars');
     s().toggleChart(true);

@@ -66,7 +66,7 @@ export function parseUrlOverrides(search: string): UrlOverrides {
   if (p.get('explore') === '1') o.explore = true;
   const view = p.get('view');
   if (view === 'whole' || view === 'surface') o.exploreView = 'whole';
-  else if (view === 'exploded' || view === 'section') o.exploreView = view;
+  else if (view === 'exploded' || view === 'section' || view === 'fields') o.exploreView = view;
   const feature = p.get('feature');
   if (feature && /^[a-z0-9-]+$/.test(feature)) o.featureId = feature;
   return o;

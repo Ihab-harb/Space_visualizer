@@ -6,7 +6,7 @@ import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 
-export type HotkeyAction = 'orbit' | 'follow' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreBack';
+export type HotkeyAction = 'orbit' | 'follow' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreBack';
 
 /** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
 const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
@@ -22,8 +22,8 @@ const KEYS: Record<string, HotkeyAction> = {
   '1': 'orbit', Escape: 'orbit', '2': 'follow', t: 'tour', T: 'tour', q: 'quality', Q: 'quality', e: 'effects', E: 'effects', f: 'drawer', F: 'drawer', x: 'explore', X: 'explore',
 };
 
-/** While Explore is open, 1/2/3 pick the view, Esc steps back and T is ignored. */
-const EXPLORE_KEYS: Record<string, HotkeyAction> = { '1': 'exploreView1', '2': 'exploreView2', '3': 'exploreView3', Escape: 'exploreBack' };
+/** While Explore is open, 1/2/3/4 pick the view, Esc steps back and T is ignored. */
+const EXPLORE_KEYS: Record<string, HotkeyAction> = { '1': 'exploreView1', '2': 'exploreView2', '3': 'exploreView3', '4': 'exploreView4', Escape: 'exploreBack' };
 /** T would start a tour, X is already in, and F would open a drawer that is not on screen. */
 const BLOCKED_IN_EXPLORE = new Set<HotkeyAction>(['tour', 'explore', 'drawer']);
 
@@ -65,6 +65,7 @@ export function useHotkeys(): void {
       } else if (action === 'exploreView1') useExploreStore.getState().setView('whole');
       else if (action === 'exploreView2') useExploreStore.getState().setView('exploded');
       else if (action === 'exploreView3') useExploreStore.getState().setView('section');
+      else if (action === 'exploreView4') useExploreStore.getState().setView('fields');
       else if (action === 'exploreBack') {
         // Esc steps back one thing at a time: the chart, the layer card, the feature card, the feature list, then Explore itself.
         const ex = useExploreStore.getState();

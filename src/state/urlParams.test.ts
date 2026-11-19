@@ -76,6 +76,13 @@ describe('surface and feature parameters', () => {
     expect(parseUrlOverrides('?view=surface').exploreView).toBe('whole');
     expect(parseUrlOverrides('?view=whole').exploreView).toBe('whole');
   });
+  it('view=fields opens Fields', () => {
+    expect(parseUrlOverrides('?target=earth&explore=1&view=fields')).toEqual({ target: 'earth', explore: true, exploreView: 'fields' });
+    useExploreStore.getState().leave();
+    applyUrlOverrides({ target: 'earth', explore: true, exploreView: 'fields' }, catalog);
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'earth', view: 'fields' });
+    useExploreStore.getState().leave();
+  });
   it('feature=olympus-mons selects it; a malformed id is ignored', () => {
     expect(parseUrlOverrides('?target=mars&explore=1&feature=olympus-mons')).toMatchObject({ featureId: 'olympus-mons' });
     expect(parseUrlOverrides('?feature=Olympus_Mons')).not.toHaveProperty('featureId');
