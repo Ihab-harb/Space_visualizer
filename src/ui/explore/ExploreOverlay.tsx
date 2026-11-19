@@ -259,11 +259,13 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const status = entry?.status ?? 'loading';
   const noInterior = status === 'missing' || (!!details && !details.interior);
   const onInterior = tab === 'interior';
+  // Pins, the feature list and card, the feature light and the radar tag belong to Surface alone, not to Fields.
+  const onSurface = tab === 'surface';
   // Surface notes: Venus's radar tag, and a plain line for a body whose ready details name no features at all.
-  const radarTag = !onInterior && !!details && radarOn && radarShown(body, true);
+  const radarTag = onSurface && !!details && radarOn && radarShown(body, true);
   // The feature light is illustrative, so it is labelled while it lights ground.
-  const lightTag = useFeatureLightStore((s) => s.shown) && !onInterior && selectedFeatureId !== null;
-  const noFeatures = !onInterior && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
+  const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
+  const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
   const showInteriorNotes = onInterior && layers.length > 0;
 
   // On entry, focus moves into the overlay: the checked view.
@@ -300,7 +302,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
       <div ref={root} className={narrow ? 'explore-overlay is-narrow' : 'explore-overlay'} style={{ ['--body-accent' as string]: body.display.color } as CSSProperties}>
         <div className="explore-top">
           <div className="explore-title" data-explore-reserved="title">
-            <p className="explore-kicker">{onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
+            <p className="explore-kicker">{tab === 'fields' ? 'Explore · Fields' : onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
             <h1 className="explore-title__name">{body.name}</h1>
           </div>
           <SectionSwitch />
@@ -333,12 +335,12 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               {noFeatures && <span className="explore-note-text">No named surface features</span>}
             </p>
           )}
-          {!onInterior && status === 'loading' && (
+          {onSurface && status === 'loading' && (
             <p className="explore-notes" role="status" data-explore-reserved="notes">
               <span className="explore-note-text">Loading surface features…</span>
             </p>
           )}
-          {!onInterior && status === 'error' && (
+          {onSurface && status === 'error' && (
             <p className="explore-notes" role="alert" data-explore-reserved="notes">
               <span className="explore-note-text">Could not load the surface features.</span>
               <button type="button" className="explore-link" onClick={() => void retry(body.id)}>
@@ -367,9 +369,9 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               </button>
             </p>
           )}
-          {details && !onInterior && !narrow && <FeatureList catalog={catalog} body={body} details={details} />}
+          {details && onSurface && !narrow && <FeatureList catalog={catalog} body={body} details={details} />}
         </div>
-        {details && !onInterior && selectedFeatureId && !(narrow && featureListOpen) && (
+        {details && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
           <FeatureCard catalog={catalog} body={body} details={details} featureId={selectedFeatureId} onClose={() => selectFeature(null)} />
         )}
         {details && selectedLayerId && (
@@ -377,7 +379,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
         )}
         {details && (
           <div className="explore-bottom">
-            {narrow && !onInterior && <FeatureList catalog={catalog} body={body} details={details} />}
+            {narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
             {narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
             <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />
           </div>

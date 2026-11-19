@@ -163,6 +163,33 @@ describe('ExploreOverlay', () => {
     expect(screen.queryByText('Radar view · not visible light')).toBeNull();
   });
 
+  it('keeps the Surface-only lines (no features, radar tag, feature light) off Fields', async () => {
+    const { FEATURE_LIGHT_LABEL, useFeatureLightStore } = await import('../../state/featureLightStore');
+    explore('jupiter');
+    render(<ExploreOverlay catalog={catalog} />);
+    expect(screen.getByText('No named surface features')).toBeInTheDocument();
+    act(() => useExploreStore.getState().setView('fields'));
+    expect(screen.queryByText('No named surface features')).toBeNull();
+    act(() => useExploreStore.getState().leave());
+
+    explore('venus');
+    expect(screen.getByText('Radar view · not visible light')).toBeInTheDocument();
+    act(() => useExploreStore.getState().setView('fields'));
+    expect(screen.queryByText('Radar view · not visible light')).toBeNull();
+    act(() => useExploreStore.getState().leave());
+
+    explore('mars');
+    // The store clears the feature on Fields, so set it after the switch: the tag must still not show.
+    act(() => {
+      useExploreStore.getState().setView('fields');
+      useExploreStore.setState({ selectedFeatureId: 'hellas-planitia' });
+      useFeatureLightStore.setState({ shown: true });
+    });
+    expect(screen.queryByText(FEATURE_LIGHT_LABEL)).toBeNull();
+    expect(screen.getByText('Explore · Fields')).toBeInTheDocument();
+    act(() => useFeatureLightStore.setState({ shown: false }));
+  });
+
   describe('Surface while the details are not ready', () => {
     const enterSurface = (entry: { status: 'loading' } | { status: 'error'; message: string }, retry = vi.fn().mockResolvedValue(undefined)) => {
       useDetailsStore.setState({ entries: { venus: entry }, retry });
