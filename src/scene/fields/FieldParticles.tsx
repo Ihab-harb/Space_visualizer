@@ -1,12 +1,13 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { AdditiveBlending, BufferGeometry, Color, DataTexture, Float32BufferAttribute, FloatType, NearestFilter, RGBAFormat, ShaderMaterial, Vector2 } from 'three';
 import type { ParticleTracks } from './fieldsGeometry';
 import { PARTICLE_LOOK, TRACK_POINTS } from './fieldsLook';
-import { FRAGMENT_OUTRO, type FieldsUniforms } from './fieldsUniforms';
+import { FIELDS_SUN_GLSL, FRAGMENT_OUTRO, type FieldsUniforms } from './fieldsUniforms';
 
 const VERTEX = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
+${FIELDS_SUN_GLSL}
 uniform sampler2D uTracks;
 uniform vec2 uTrackSize;
 uniform float uTime;
@@ -14,8 +15,8 @@ uniform float uPixelRatio;
 uniform float uSize;
 attribute vec3 aParticle;
 varying float vFade;
-vec3 trackPoint(float row, float i) {
-  return texture2D(uTracks, vec2((i + 0.5) / uTrackSize.x, (row + 0.5) / uTrackSize.y)).xyz;
+vec4 trackPoint(float row, float i) {
+  return texture2D(uTracks, vec2((i + 0.5) / uTrackSize.x, (row + 0.5) / uTrackSize.y));
 }
 void main() {
   // aParticle: track row, phase, cycles per second. Each track runs from a line's apex down to its foot.
@@ -23,8 +24,10 @@ void main() {
   float x = t * (uTrackSize.x - 1.0);
   float i0 = floor(x);
   float i1 = min(i0 + 1.0, uTrackSize.x - 1.0);
-  vec3 p = mix(trackPoint(aParticle.x, i0), trackPoint(aParticle.x, i1), x - i0);
-  vFade = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.8, 1.0, t));
+  // The texture holds the track before the Sun is applied (w = its shell): stretch the tail, hide beyond the magnetopause.
+  vec4 q = mix(trackPoint(aParticle.x, i0), trackPoint(aParticle.x, i1), x - i0);
+  vec3 p = tailStretch(q.xyz, q.w);
+  vFade = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.8, 1.0, t)) * insideMagnetopause(p);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   gl_PointSize = max(uSize * uPixelRatio, 1.0);
   #include <logdepthbuf_vertex>
@@ -51,6 +54,7 @@ const jitter = (n: number) => (n * 0.6180339887) % 1;
 /**
  * Small bright points flowing down the field lines toward the poles (illustrative speed). One Points draw: each point
  * reads its track from a float texture and moves along it with the shared time uniform (frozen under reduced motion).
+ * The tracks are built once per body and quality level; the Sun's tail stretch and cut are applied in the shader.
  */
 export function FieldParticles({ tracks, perTrack, shared }: { tracks: ParticleTracks; perTrack: number; shared: FieldsUniforms }) {
   const texture = useMemo(() => {
@@ -87,8 +91,8 @@ export function FieldParticles({ tracks, perTrack, shared }: { tracks: ParticleT
       new ShaderMaterial({
         uniforms: {
           ...shared,
-          uTracks: { value: texture },
-          uTrackSize: { value: new Vector2(TRACK_POINTS, Math.max(tracks.rows, 1)) },
+          uTracks: { value: null },
+          uTrackSize: { value: new Vector2(TRACK_POINTS, 1) },
           uSize: { value: PARTICLE_LOOK.sizePx },
           uColor: { value: new Color(PARTICLE_LOOK.color) },
         },
@@ -98,9 +102,15 @@ export function FieldParticles({ tracks, perTrack, shared }: { tracks: ParticleT
         depthWrite: false,
         blending: AdditiveBlending,
       }),
-    [shared, texture, tracks.rows],
+    [shared],
   );
   useEffect(() => () => material.dispose(), [material]);
+  // A new body or quality level brings new tracks: swap the texture, never the material (no shader recompile). A layout
+  // effect, so no frame draws the new geometry with the old texture.
+  useLayoutEffect(() => {
+    material.uniforms.uTracks!.value = texture;
+    (material.uniforms.uTrackSize!.value as Vector2).set(TRACK_POINTS, Math.max(tracks.rows, 1));
+  }, [material, texture, tracks.rows]);
 
   if (tracks.rows === 0 || perTrack === 0) return null;
   return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={4} raycast={() => undefined} />;

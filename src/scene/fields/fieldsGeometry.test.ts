@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { realDetails } from '../../test/realData';
 import { magneticAxis } from '../../core/fields/dipole';
-import { drawnShells, insideMagnetopause } from '../../core/fields/magnetopause';
+import { drawnShells, insideMagnetopause, MAGNETOPAUSE_FLARE } from '../../core/fields/magnetopause';
 import { DEG } from '../../core/math/angles';
-import { dot, length, normalize, type Vec3 } from '../../core/math/vec3';
-import { AURORA_LIFT, FIELD_LINE_STEPS, FIELD_LONGITUDES, TAIL_LENGTH, TAIL_STRETCH, TRACK_POINTS } from './fieldsLook';
-import { buildAuroraBand, buildFieldLines, buildMagnetopause, buildParticleTracks, fieldRuns } from './fieldsGeometry';
+import { dot, length, normalize, scale, type Vec3 } from '../../core/math/vec3';
+import { AURORA_LIFT, FIELD_LINE_STEPS, FIELD_LONGITUDES, TAIL_LENGTH, TAIL_SHELL, TAIL_STRETCH, TRACK_POINTS } from './fieldsLook';
+import { buildAuroraBand, buildFieldLines, buildMagnetopause, buildParticleTracks, fieldShellLines, lineSegmentBuffers, tailStretch } from './fieldsGeometry';
+import { FIELDS_SUN_GLSL } from './fieldsUniforms';
 
 const SUN: Vec3 = normalize([1, 0.3, -0.2]);
 const EARTH_FLATTENING = 6356.7519 / 6378.1366;
@@ -72,15 +73,56 @@ describe('buildFieldLines', () => {
   });
 
   it('draws nothing for a nose at or inside the body', () => {
-    expect(buildFieldLines(earthAxis, 0.5, SUN, 'high', 1).every(Number.isFinite)).toBe(true);
+    expect(buildFieldLines(earthAxis, 0.5, SUN, 'high', 1)).toHaveLength(0);
+    expect(buildFieldLines(earthAxis, 1, SUN, 'high', 1)).toHaveLength(0);
+    expect(fieldShellLines(earthAxis, 0.5, 'high', 1)).toEqual([]);
+  });
+});
+
+describe('the Sun is applied per vertex, not by rebuilding', () => {
+  // The scene uploads lineSegmentBuffers once per body and quality level (fieldShellLines takes no Sun); the line shader
+  // then applies tailStretch and the magnetopause cut from uSunDirObj each frame. This CPU replay of that per-vertex step
+  // must give the reference drawing for any Sun, so the buffers never need rebuilding as the body turns.
+  const buffers = lineSegmentBuffers(fieldShellLines(earthAxis, 10, 'high', EARTH_FLATTENING));
+  const replay = (sun: Vec3) => {
+    const out: number[] = [];
+    for (let k = 0; k < buffers.shells.length; k += 2) {
+      const a = tailStretch(points(buffers.positions.subarray(k * 3, k * 3 + 3))[0]!, buffers.shells[k]!, sun, 10);
+      const b = tailStretch(points(buffers.positions.subarray(k * 3 + 3, k * 3 + 6))[0]!, buffers.shells[k + 1]!, sun, 10);
+      if (insideMagnetopause(a, sun, 10) && insideMagnetopause(b, sun, 10)) out.push(...a, ...b);
+    }
+    return new Float32Array(out);
+  };
+
+  it.each([[SUN], [normalize([-0.2, 1, 0.4])], [normalize([0.1, -0.3, -1])]] as Vec3[][])('matches buildFieldLines for the Sun at %j', (sun) => {
+    const reference = buildFieldLines(earthAxis, 10, sun, 'high', EARTH_FLATTENING);
+    const replayed = replay(sun);
+    expect(replayed.length).toBe(reference.length);
+    for (let i = 0; i < reference.length; i++) expect(replayed[i]).toBeCloseTo(reference[i]!, 4);
+  });
+
+  it('tags every vertex with its shell, and stretches only tail shells, only with a magnetopause', () => {
+    expect(buffers.shells.length * 3).toBe(buffers.positions.length);
+    expect(new Set(buffers.shells)).toEqual(new Set(drawnShells(10)));
+    const night: Vec3 = scale(SUN, -4);
+    expect(tailStretch(night, TAIL_SHELL, SUN, 10)).not.toEqual(night);
+    expect(tailStretch(night, TAIL_SHELL - 2, SUN, 10)).toEqual(night);
+    expect(tailStretch(night, TAIL_SHELL, SUN, null)).toEqual(night);
+    expect(tailStretch(scale(SUN, 4), TAIL_SHELL, SUN, 10)).toEqual(scale(SUN, 4));
+  });
+
+  it('the shader twin uses the same constants', () => {
+    expect(FIELDS_SUN_GLSL).toContain(`shell < ${TAIL_SHELL.toFixed(4)}`);
+    expect(FIELDS_SUN_GLSL).toContain(`${(TAIL_STRETCH - 1).toFixed(4)}`);
+    expect(FIELDS_SUN_GLSL).toContain(`${(1 / MAGNETOPAUSE_FLARE).toFixed(6)}`);
   });
 });
 
 describe('buildParticleTracks', () => {
   it('splits each line at its apex into two tracks that run down to the surface', () => {
-    const runs = fieldRuns(earthAxis, 10, SUN, 'high', EARTH_FLATTENING);
-    const tracks = buildParticleTracks(runs);
-    expect(tracks.rows).toBe(2 * runs.length);
+    const lines = fieldShellLines(earthAxis, 10, 'high', EARTH_FLATTENING);
+    const tracks = buildParticleTracks(lines);
+    expect(tracks.rows).toBe(2 * lines.length);
     expect(tracks.data.length).toBe(tracks.rows * TRACK_POINTS * 4);
     expect(tracks.data.every(Number.isFinite)).toBe(true);
     for (let row = 0; row < tracks.rows; row++) {
@@ -91,6 +133,8 @@ describe('buildParticleTracks', () => {
       expect(length(at(0))).toBeGreaterThan(length(at(TRACK_POINTS - 1)));
       expect(ellipsoidNorm(at(TRACK_POINTS - 1), EARTH_FLATTENING)).toBeCloseTo(1, 3);
       expect(tracks.lengths[row]).toBeGreaterThan(0);
+      // w carries the shell, for the shader's tail stretch.
+      expect(drawnShells(10)).toContain(tracks.data[row * TRACK_POINTS * 4 + 3]);
     }
   });
 

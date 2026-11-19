@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { Matrix4, Quaternion, type Group } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { magneticAxis } from '../../core/fields/dipole';
 import { drawnShells } from '../../core/fields/magnetopause';
 import { apply, transpose } from '../../core/math/mat3';
-import { angleBetween, normalize, sub, type Vec3 } from '../../core/math/vec3';
+import { normalize, sub } from '../../core/math/vec3';
 import { PRESETS } from '../../render/quality';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
@@ -15,8 +15,8 @@ import { writeMatrix4 } from '../threeMath';
 import { AuroraOvals } from './AuroraOvals';
 import { FieldLines } from './FieldLines';
 import { FieldParticles } from './FieldParticles';
-import { buildParticleTracks, fieldRuns, runSegments } from './fieldsGeometry';
-import { auroraBand, auroraLook, SUN_REBUILD_RAD } from './fieldsLook';
+import { buildParticleTracks, fieldShellLines, lineSegmentBuffers } from './fieldsGeometry';
+import { auroraBand, auroraLook } from './fieldsLook';
 import { createFieldsUniforms } from './fieldsUniforms';
 import { Magnetopause } from './Magnetopause';
 
@@ -42,12 +42,11 @@ export function FieldsModel({ body, bodies }: { body: Body; bodies: readonly Bod
   const perTrack = PRESETS[level].fieldParticles;
   const sunId = useMemo(() => bodies.find((b) => b.category === 'star')?.id, [bodies]);
   const shared = useMemo(createFieldsUniforms, []);
-  // The Sun direction (body frame) the lines were last built for; rebuilt when it moves by SUN_REBUILD_RAD.
-  const [builtSun, setBuiltSun] = useState<Vec3 | null>(null);
-
-  const runs = useMemo(() => (axis && builtSun ? fieldRuns(axis, nose, builtSun, level, flattening) : null), [axis, nose, builtSun, level, flattening]);
-  const segments = useMemo(() => (runs ? runSegments(runs) : null), [runs]);
-  const tracks = useMemo(() => (runs && perTrack > 0 ? buildParticleTracks(runs) : null), [runs, perTrack]);
+  // Built once per body and quality level. The Sun turns with the body's spin, so the tail stretch and the magnetopause cut
+  // are applied in the shaders from uSunDirObj every frame: nothing is rebuilt while time plays.
+  const lines = useMemo(() => (axis ? fieldShellLines(axis, nose, level, flattening) : null), [axis, nose, level, flattening]);
+  const segments = useMemo(() => (lines && lines.length > 0 ? lineSegmentBuffers(lines) : null), [lines]);
+  const tracks = useMemo(() => (lines && lines.length > 0 && perTrack > 0 ? buildParticleTracks(lines) : null), [lines, perTrack]);
   const extent = useMemo(() => {
     const shells = drawnShells(nose);
     return shells[shells.length - 1] ?? 1;
@@ -76,10 +75,10 @@ export function FieldsModel({ body, bodies }: { body: Body; bodies: readonly Bod
     const toSun = sunPos ? normalize(sub(sunPos, pos)) : normalize(sub(frame.cameraPositionKm, pos));
     const sunDir = toObj ? apply(toObj, toSun) : toSun;
     shared.uSunDirObj.value.set(...sunDir);
+    shared.uNose.value = nose ?? 0;
     shared.uOpacity.value = ex.progress;
     shared.uTime.value = prefersReducedMotion() ? 0 : state.clock.elapsedTime;
     shared.uPixelRatio.value = state.gl.getPixelRatio();
-    if (!builtSun || angleBetween(builtSun, sunDir) > SUN_REBUILD_RAD) setBuiltSun(sunDir);
   }, FIELDS_PRIORITY);
 
   if (!axis) return null;

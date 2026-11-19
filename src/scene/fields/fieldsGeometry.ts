@@ -15,65 +15,80 @@ const smoothstep = (x: number) => {
 };
 
 /**
- * Night-side stretch of a tail shell: the anti-sunward part of a point moves further from the Sun, by up to
- * TAIL_STRETCH at the line's far end. The feet stay on the surface; |result| ≤ TAIL_STRETCH × |p|.
+ * One drawn field line in the body frame, before the Sun is applied: a closed dipole loop and the shell it belongs to.
+ * The night-side tail and the magnetopause cut depend on the Sun, which turns with the body's spin; they are applied per
+ * vertex in the shaders (`FIELDS_SUN_GLSL`), so these buffers are built once per body and quality level, never per frame.
  */
-function stretchTail(p: Vec3, sunDir: Vec3, shellL: number): Vec3 {
-  const s = dot(p, sunDir);
-  if (s >= 0) return p;
-  const w = smoothstep((length(p) - 1) / (shellL - 1));
-  return add(p, scale(sunDir, s * (TAIL_STRETCH - 1) * w));
+export interface ShellLine {
+  shell: number;
+  points: Vec3[];
 }
 
 /**
- * The drawn field lines as continuous runs of points. Each drawn shell (`drawnShells`) is sampled at the level's magnetic
- * longitudes; with a magnetopause, shells from TAIL_SHELL on are stretched into the night-side tail, and points beyond the
- * magnetopause are dropped (a line it cuts becomes two runs). `sunDir` is the unit Sun direction in the body frame.
+ * The drawn shells (`drawnShells`) at the level's magnetic longitudes. Empty for a nose at or inside the body (no
+ * magnetosphere to draw).
  */
-export function fieldRuns(axis: Vec3, noseRadii: number | null, sunDir: Vec3, quality: QualityLevel, flattening: number): Vec3[][] {
+export function fieldShellLines(axis: Vec3, noseRadii: number | null, quality: QualityLevel, flattening: number): ShellLine[] {
+  if (noseRadii !== null && !(noseRadii > 1)) return [];
   const longitudes = PRESETS[quality].fieldLongitudes;
-  const runs: Vec3[][] = [];
+  const lines: ShellLine[] = [];
   for (const shell of drawnShells(noseRadii)) {
     for (let i = 0; i < longitudes; i++) {
-      let points = fieldLine(axis, shell, (2 * Math.PI * i) / longitudes, FIELD_LINE_STEPS, flattening);
-      if (noseRadii !== null && shell >= TAIL_SHELL) points = points.map((p) => stretchTail(p, sunDir, shell));
-      let run: Vec3[] = [];
-      for (const p of points) {
-        if (noseRadii === null || insideMagnetopause(p, sunDir, noseRadii)) {
-          run.push(p);
-          continue;
-        }
-        if (run.length >= 2) runs.push(run);
-        run = [];
-      }
-      if (run.length >= 2) runs.push(run);
+      const points = fieldLine(axis, shell, (2 * Math.PI * i) / longitudes, FIELD_LINE_STEPS, flattening);
+      if (points.length >= 2) lines.push({ shell, points });
     }
   }
-  return runs;
+  return lines;
 }
 
-/** Runs as line-segment pairs (x, y, z of each end), for one LineSegments. */
-export function runSegments(runs: readonly Vec3[][]): Float32Array {
-  const count = runs.reduce((n, run) => n + run.length - 1, 0);
-  const out = new Float32Array(count * 6);
+/**
+ * Night-side stretch of a tail shell (the CPU twin of `tailStretch` in FIELDS_SUN_GLSL): with a magnetopause, the
+ * anti-sunward part of a point on a shell from TAIL_SHELL on moves further from the Sun, by up to TAIL_STRETCH at the
+ * line's far end. The feet stay on the surface; |result| <= TAIL_STRETCH x |p|.
+ */
+export function tailStretch(p: Vec3, shell: number, sunDir: Vec3, noseRadii: number | null): Vec3 {
+  if (noseRadii === null || shell < TAIL_SHELL) return p;
+  const s = dot(p, sunDir);
+  if (s >= 0) return p;
+  const w = smoothstep((length(p) - 1) / Math.max(shell - 1, 1e-3));
+  return add(p, scale(sunDir, s * (TAIL_STRETCH - 1) * w));
+}
+
+/** Line-segment pairs and each vertex's shell, for one LineSegments whose shader applies the Sun. */
+export function lineSegmentBuffers(lines: readonly ShellLine[]): { positions: Float32Array; shells: Float32Array } {
+  const count = lines.reduce((n, line) => n + line.points.length - 1, 0);
+  const positions = new Float32Array(count * 6);
+  const shells = new Float32Array(count * 2);
   let k = 0;
-  for (const run of runs) {
-    for (let i = 1; i < run.length; i++) {
-      out.set(run[i - 1]!, k);
-      out.set(run[i]!, k + 3);
-      k += 6;
+  for (const line of lines) {
+    for (let i = 1; i < line.points.length; i++) {
+      positions.set(line.points[i - 1]!, k * 6);
+      positions.set(line.points[i]!, k * 6 + 3);
+      shells[k * 2] = line.shell;
+      shells[k * 2 + 1] = line.shell;
+      k++;
     }
   }
-  return out;
+  return { positions, shells };
 }
 
-/** Field lines as segment pairs in body radii (see `fieldRuns`). */
+/**
+ * Field lines for one Sun direction, as segment pairs in body radii: the tail stretched and every segment with an end
+ * beyond the magnetopause dropped. This is what the line shader draws for that Sun (it cuts per pixel rather than per
+ * segment); the scene itself uploads `lineSegmentBuffers` once and lets the shader apply the Sun.
+ */
 export function buildFieldLines(axis: Vec3, noseRadii: number | null, sunDirObj: Vec3, quality: QualityLevel, flattening: number): Float32Array {
-  return runSegments(fieldRuns(axis, noseRadii, sunDirObj, quality, flattening));
+  const pairs: number[] = [];
+  for (const line of fieldShellLines(axis, noseRadii, quality, flattening)) {
+    const points = line.points.map((p) => tailStretch(p, line.shell, sunDirObj, noseRadii));
+    const inside = points.map((p) => noseRadii === null || insideMagnetopause(p, sunDirObj, noseRadii));
+    for (let i = 1; i < points.length; i++) if (inside[i - 1] && inside[i]) pairs.push(...points[i - 1]!, ...points[i]!);
+  }
+  return new Float32Array(pairs);
 }
 
 export interface ParticleTracks {
-  /** RGBA rows of TRACK_POINTS points each (xyz, w = 1), for a float data texture. */
+  /** RGBA rows of TRACK_POINTS points each (xyz before the Sun is applied, w = the shell), for a float data texture. */
   data: Float32Array;
   rows: number;
   /** Arc length of each track, body radii. */
@@ -99,25 +114,25 @@ function resample(points: readonly Vec3[], count: number): { points: Vec3[]; len
 }
 
 /**
- * Particle tracks: each run is split at its farthest point (its apex) into two halves that run down toward the poles,
- * each resampled by arc length to TRACK_POINTS points.
+ * Particle tracks: each line is split at its farthest point (its apex) into two halves that run down toward the poles,
+ * each resampled by arc length to TRACK_POINTS points. The shader stretches and cuts them for the current Sun.
  */
-export function buildParticleTracks(runs: readonly Vec3[][]): ParticleTracks {
-  const tracks: Array<{ points: Vec3[]; length: number }> = [];
-  for (const run of runs) {
+export function buildParticleTracks(lines: readonly ShellLine[]): ParticleTracks {
+  const tracks: Array<{ points: Vec3[]; length: number; shell: number }> = [];
+  for (const { points, shell } of lines) {
     let apex = 0;
-    run.forEach((p, i) => {
-      if (length(p) > length(run[apex]!)) apex = i;
+    points.forEach((p, i) => {
+      if (length(p) > length(points[apex]!)) apex = i;
     });
-    for (const half of [run.slice(0, apex + 1).reverse(), run.slice(apex)]) {
+    for (const half of [points.slice(0, apex + 1).reverse(), points.slice(apex)]) {
       if (half.length < 2) continue;
       const track = resample(half, TRACK_POINTS);
-      if (track.length > 0) tracks.push(track);
+      if (track.length > 0) tracks.push({ ...track, shell });
     }
   }
   const data = new Float32Array(tracks.length * TRACK_POINTS * 4);
   tracks.forEach((track, row) => {
-    track.points.forEach((p, i) => data.set([p[0], p[1], p[2], 1], (row * TRACK_POINTS + i) * 4));
+    track.points.forEach((p, i) => data.set([p[0], p[1], p[2], track.shell], (row * TRACK_POINTS + i) * 4));
   });
   return { data, rows: tracks.length, lengths: tracks.map((t) => t.length) };
 }

@@ -16,8 +16,6 @@ export const TAIL_SHELL = 5;
 export const TAIL_STRETCH = 3;
 /** The magnetopause tail ends at this many nose distances from the body; it fades out before it ends. */
 export const TAIL_LENGTH = 3;
-/** The Sun direction (body frame) may move this far before the lines and particles are rebuilt. */
-export const SUN_REBUILD_RAD = (1 * Math.PI) / 180;
 
 /**
  * Field lines: the body's colour near the planet (its saturation raised so pale colours still read), turning to a cool
