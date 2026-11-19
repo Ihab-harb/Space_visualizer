@@ -308,6 +308,46 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+/**
+ * Explore Fields (M2b.4b spec §6 and §8): at every viewport, Earth on Fields (two illustrative labels in the notes row, the
+ * longest field card), the card, the tab switch, title, ✕ and notes never overlap. Above phone width the card also keeps clear
+ * of the composition strip; on a phone the card is a bottom sheet that opens over the strip (as the layer and feature cards
+ * do), so there it is checked against the top bar only.
+ */
+for (const vp of VIEWPORTS) {
+  test(`Explore Fields at ${vp.width}x${vp.height}: the field card, the tab switch and the top bar stay apart`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+    const phone = vp.width <= 720;
+    await page.goto('/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1&view=fields');
+    await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForFunction(() => {
+      const e = window.__svExplore?.();
+      return !!e && e.bodyId === 'earth' && e.view === 'fields' && e.progress >= 1 && e.focus >= 1;
+    }, null, { timeout: 30_000 });
+    await expect(page.getByRole('region', { name: 'Magnetic field', exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.explore-notes .tag--illustrative')).toHaveCount(2);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const reserved = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-explore-reserved]')].map((el) => ({ name: el.dataset.exploreReserved!, r: el.getBoundingClientRect().toJSON() as DOMRect })),
+    );
+    const names = reserved.map((x) => x.name);
+    for (const name of ['title', 'switch', 'leave', 'notes', 'card']) expect(names, name).toContain(name);
+    const card = reserved.find((x) => x.name === 'card')!;
+    const others = reserved.filter((x) => x !== card && x.r.width > 0 && (!phone || /^(title|switch|leave|notes)$/.test(x.name)));
+    if (!phone) expect(others.map((x) => x.name)).toContain('strip');
+    for (const o of others) expect(intersects(card.r, o.r), `card overlaps ${o.name}`).toBe(false);
+    // The top bar's parts keep apart from one another too.
+    const top = reserved.filter((x) => /^(title|switch|leave|notes)$/.test(x.name));
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) expect(intersects(top[i]!.r, top[j]!.r), `${top[i]!.name} overlaps ${top[j]!.name}`).toBe(false);
+    // The card stays inside the screen.
+    expect(card.r.left).toBeGreaterThanOrEqual(-0.5);
+    expect(card.r.right).toBeLessThanOrEqual(vp.width + 0.5);
+    expect(card.r.bottom).toBeLessThanOrEqual(vp.height + 0.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+    await page.close();
+  });
+}
+
 test('three tabs would fit on a phone', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto('/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1');

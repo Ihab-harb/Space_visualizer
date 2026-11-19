@@ -24,7 +24,7 @@ export const TAIL_LENGTH = 3;
 export const LINE_LOOK = {
   coolTint: '#7cc8ff',
   /** How far the outer colour is moved from the body's colour to the cool tint (0 to 1). */
-  tintMix: 0.75,
+  tintMix: 0.85,
   /** HSL saturation of the inner colour is raised to at least this. */
   innerSaturation: 0.55,
   /** Brightness at the surface and at the outermost drawn shell (and beyond, in the tail). */
@@ -40,10 +40,10 @@ export const LINE_LOOK = {
 
 /** Particles flowing along the lines toward the poles. */
 export const PARTICLE_LOOK = {
-  color: '#bfe6ff',
-  opacity: 0.85,
+  color: '#6cc8ff',
+  opacity: 0.55,
   /** Sprite diameter in CSS pixels. */
-  sizePx: 2.6,
+  sizePx: 1.8,
   /** Track cycles per second for a track one body radius long; longer tracks run slower in cycles, faster in radii. */
   speed: 0.32,
 } as const;
@@ -66,14 +66,14 @@ export const MAGNETOPAUSE_LOOK = {
 /** Aurora colours. Earth is green with a red fringe; the giants are a pale violet. */
 export const AURORA_LOOK = {
   earth: { core: '#5cff9a', fringe: '#ff5a5a' },
-  giant: { core: '#c9a6ff', fringe: '#c9a6ff' },
+  giant: { core: '#c9a6ff', fringe: '#8f6bff' },
 } as const;
 /** Magnetic latitude of an oval whose latitude no source states; the card then says "position illustrative". */
 export const AURORA_DEFAULT_LAT_DEG = 70;
 /** Width of a band whose extent no source states (degrees of magnetic latitude). */
 export const AURORA_DEFAULT_WIDTH_DEG = 5;
 /** The soft glow beyond each edge of the band (degrees of magnetic latitude). */
-export const AURORA_SOFT_DEG = 2.5;
+export const AURORA_SOFT_DEG = 3.5;
 /** The band is drawn this far off the flattened surface (1 %). */
 export const AURORA_LIFT = 1.01;
 /** Segments around an oval. */
@@ -81,7 +81,7 @@ export const AURORA_STEPS = 160;
 /** Shimmer speed (radians of phase per second) and depth (0 none, 1 full). */
 export const SHIMMER = { speed: 0.5, depth: 0.3 } as const;
 /** Aurora brightness. */
-export const AURORA_GAIN = 1.4;
+export const AURORA_GAIN = 1.0;
 
 export interface AuroraBand {
   fromDeg: number;
