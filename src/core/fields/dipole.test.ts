@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { realCatalog, realDetails } from '../../test/realData';
+import { surfaceDirection } from '../frames/surfacePoint';
+import { RAD } from '../math/angles';
+import { angleBetween, distance, dot, length, scale, type Vec3 } from '../math/vec3';
+import { auroralOval, fieldLine, magneticAxis, TILT_LONGITUDE_SENSE, tiltLongitudeToEast } from './dipole';
+
+const NORTH: Vec3 = [0, 0, 1];
+
+describe('magneticAxis', () => {
+  it('uses the cited Earth dipole pole in east longitude', () => {
+    const axis = magneticAxis('earth', realDetails('earth').magnetosphere)!;
+    expect(distance(axis, surfaceDirection(80.65, 287.32))).toBeLessThan(1e-9);
+  });
+
+  it('uses the cited Uranus tilt and converts its longitude to the body frame', () => {
+    const axis = magneticAxis('uranus', realDetails('uranus').magnetosphere)!;
+    const longitude = tiltLongitudeToEast(Math.atan2(axis[1], axis[0]) * RAD, 'east');
+    expect(angleBetween(axis, NORTH) * RAD).toBeCloseTo(58.6, 9);
+    expect(longitude).toBeCloseTo(tiltLongitudeToEast(53.6, TILT_LONGITUDE_SENSE.uranus!), 9);
+  });
+
+  it('uses the provisional west-positive longitude for Jupiter', () => {
+    const axis = magneticAxis('jupiter', realDetails('jupiter').magnetosphere)!;
+    // Under this convention the reported 200.1° longitude is 159.9° east.
+    expect(distance(axis, surfaceDirection(80.6, 159.9))).toBeLessThan(1e-9);
+  });
+
+  it.each(['mercury', 'saturn'])('uses the spin axis for aligned %s', (id) => {
+    expect(magneticAxis(id, realDetails(id).magnetosphere)).toEqual(NORTH);
+  });
+
+  it('uses the spin axis for missing tilt and longitude zero for missing azimuth', () => {
+    const magnetosphere = realDetails('uranus').magnetosphere;
+    if (magnetosphere.kind !== 'dipole') throw new Error('Expected a dipole for Uranus');
+    expect(magneticAxis('uranus', { ...magnetosphere, tiltDeg: null })).toEqual(NORTH);
+    const axis = magneticAxis('uranus', { ...magnetosphere, tiltLongitudeDeg: null })!;
+    expect(distance(axis, surfaceDirection(31.4, 0))).toBeLessThan(1e-9);
+  });
+
+  it.each(['venus', 'mars', 'moon', 'sun'])('returns no axis for %s', (id) => {
+    expect(magneticAxis(id, realDetails(id).magnetosphere)).toBeNull();
+  });
+
+  it('returns finite unit axes for the committed dipoles', () => {
+    for (const { id } of realCatalog().bodies) {
+      const magnetosphere = realDetails(id).magnetosphere;
+      const axis = magneticAxis(id, magnetosphere);
+      if (magnetosphere.kind === 'dipole') {
+        expect(axis?.every(Number.isFinite), id).toBe(true);
+        expect(length(axis!), id).toBeCloseTo(1, 9);
+      } else {
+        expect(axis, id).toBeNull();
+      }
+    }
+  });
+});
+
+describe('tiltLongitudeToEast', () => {
+  it('converts west longitude and wraps both senses to [0, 360)', () => {
+    expect(tiltLongitudeToEast(200.1, 'west')).toBeCloseTo(159.9, 9);
+    expect(tiltLongitudeToEast(53.6, 'east')).toBe(53.6);
+    expect(tiltLongitudeToEast(0, 'west')).toBe(0);
+    expect(tiltLongitudeToEast(-45, 'east')).toBe(315);
+    expect(tiltLongitudeToEast(405, 'west')).toBe(315);
+  });
+});
+
+describe('fieldLine', () => {
+  it.each([64, 7])('runs from the southern foot to the northern foot through the equator in %s segments', (steps) => {
+    const axis = surfaceDirection(31.4, 53.6);
+    const line = fieldLine(axis, 3, 0.7, steps);
+    expect(line).toHaveLength(steps + 1);
+    for (const point of line) {
+      const radius = length(point);
+      const sinLatitude = dot(axis, point) / radius;
+      expect(radius).toBeCloseTo(3 * (1 - sinLatitude ** 2), 9);
+    }
+
+    const southFoot = line[0]!;
+    const northFoot = line[steps]!;
+    expect(length(southFoot)).toBeCloseTo(1, 9);
+    expect(length(northFoot)).toBeCloseTo(1, 9);
+    expect(dot(axis, southFoot)).toBeLessThan(0);
+    expect(dot(axis, northFoot)).toBeGreaterThan(0);
+    expect(dot(axis, line[Math.floor(steps / 2)]!)).toBeCloseTo(0, 9);
+    expect(Math.max(...line.map(length))).toBeCloseTo(3, 9);
+  });
+
+  it('defines magnetic longitude for an aligned dipole', () => {
+    expect(distance(fieldLine(NORTH, 3, Math.PI / 2, 2)[1]!, [0, 3, 0])).toBeLessThan(1e-9);
+  });
+
+  it('omits shells that do not reach the surface or have too few steps', () => {
+    expect(fieldLine(NORTH, 0.5, 0, 64)).toEqual([]);
+    expect(fieldLine(NORTH, 3, 0, 0)).toEqual([]);
+  });
+});
+
+describe('auroralOval', () => {
+  it.each([1, -1] as const)('closes a unit-sphere ring 23 degrees from pole %s', (hemisphere) => {
+    const axis = surfaceDirection(31.4, 53.6);
+    const pole = scale(axis, hemisphere);
+    const oval = auroralOval(axis, 67, 96, hemisphere);
+    expect(oval).toHaveLength(97);
+    expect(oval.at(-1)).toEqual(oval[0]);
+    for (const point of oval) {
+      expect(length(point)).toBeCloseTo(1, 9);
+      expect(angleBetween(point, pole) * RAD).toBeCloseTo(23, 9);
+    }
+  });
+
+  it('omits rings with too few steps', () => {
+    expect(auroralOval(NORTH, 67, 0, 1)).toEqual([]);
+  });
+});
