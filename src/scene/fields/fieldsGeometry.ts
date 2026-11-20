@@ -44,7 +44,8 @@ export function fieldShellLines(axis: Vec3, noseRadii: number | null, quality: Q
 /**
  * Night-side stretch of a tail shell (the CPU twin of `tailStretch` in FIELDS_SUN_GLSL): with a magnetopause, the
  * anti-sunward part of a point on a shell from TAIL_SHELL on moves further from the Sun, by up to TAIL_STRETCH at the
- * line's far end. The feet stay on the surface; |result| <= TAIL_STRETCH x |p|.
+ * line's far end. The feet stay on the surface; |result| <= TAIL_STRETCH x |p|. Used only by tests and
+ * `buildFieldLines`: it replays the shader on the CPU so the shape can be checked; the scene never calls it.
  */
 export function tailStretch(p: Vec3, shell: number, sunDir: Vec3, noseRadii: number | null): Vec3 {
   if (noseRadii === null || shell < TAIL_SHELL) return p;
@@ -75,7 +76,8 @@ export function lineSegmentBuffers(lines: readonly ShellLine[]): { positions: Fl
 /**
  * Field lines for one Sun direction, as segment pairs in body radii: the tail stretched and every segment with an end
  * beyond the magnetopause dropped. This is what the line shader draws for that Sun (it cuts per pixel rather than per
- * segment); the scene itself uploads `lineSegmentBuffers` once and lets the shader apply the Sun.
+ * segment); the scene itself uploads `lineSegmentBuffers` once and lets the shader apply the Sun. Test-only: a CPU
+ * replay of the shader, so the tests can check what is drawn; the scene never calls it.
  */
 export function buildFieldLines(axis: Vec3, noseRadii: number | null, sunDirObj: Vec3, quality: QualityLevel, flattening: number): Float32Array {
   const pairs: number[] = [];

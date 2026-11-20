@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useSelectionStore } from '../../state/selectionStore';
+import { useViewStore } from '../../state/viewStore';
 import { realCatalog, realDetails } from '../../test/realData';
 import { ExploreOverlay } from './ExploreOverlay';
 
@@ -164,7 +165,7 @@ describe('ExploreOverlay', () => {
     expect(screen.queryByText('Radar view · not visible light')).toBeNull();
   });
 
-  it('keeps the Surface-only lines (no features, radar tag, feature light) off Fields', async () => {
+  it('keeps the Surface-only lines (no features, feature light) off Fields; the radar tag shows whenever the globe shows radar', async () => {
     const { FEATURE_LIGHT_LABEL, useFeatureLightStore } = await import('../../state/featureLightStore');
     explore('jupiter');
     render(<ExploreOverlay catalog={catalog} />);
@@ -176,7 +177,11 @@ describe('ExploreOverlay', () => {
     explore('venus');
     expect(screen.getByText('Radar view · not visible light')).toBeInTheDocument();
     act(() => useExploreStore.getState().setView('fields'));
+    // Explore turns the radar on for Surface only; Fields shows it when the global radar toggle is on, and labels it then.
     expect(screen.queryByText('Radar view · not visible light')).toBeNull();
+    act(() => useViewStore.setState({ venusRadar: true }));
+    expect(screen.getByText('Radar view · not visible light')).toBeInTheDocument();
+    act(() => useViewStore.setState({ venusRadar: false }));
     act(() => useExploreStore.getState().leave());
 
     explore('mars');
@@ -238,6 +243,20 @@ describe('ExploreOverlay', () => {
       await userEvent.click(screen.getByRole('radio', { name: 'Surface' }));
       await userEvent.click(screen.getByRole('radio', { name: 'Fields' }));
       expect(screen.getByRole('region', { name: 'Magnetic field' })).toBeInTheDocument();
+    });
+
+    it('a body with no details file says "No field data yet"', () => {
+      useDetailsStore.setState({ entries: { moon: { status: 'missing' } } });
+      useSelectionStore.setState({ selectedId: 'moon' });
+      act(() => {
+        useExploreStore.getState().enter('moon');
+        useExploreStore.getState().setTab('fields');
+      });
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByText('No field data yet')).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
+      act(() => useExploreStore.getState().setTab('surface'));
+      expect(screen.queryByText('No field data yet')).toBeNull();
     });
 
     it('while loading: a status line and no card; after a failed load: a message and Retry', async () => {

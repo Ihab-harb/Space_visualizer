@@ -136,6 +136,8 @@ describe('number words and "million"', () => {
     expect(degreesIn('lies at around 65–70 degrees north or south of the equator')).toEqual([65, 70]);
     expect(degreesIn('tilted by 47° toward the east')).toEqual([47]);
     expect(degreesIn('about 65 percent of 70 km')).toEqual([]);
+    expect(degreesIn('a mean of 15 degrees Celsius, up to 40 degrees F and 300 degrees Kelvin')).toEqual([]);
+    expect(degreesIn('about 464 °C at the surface')).toEqual([]);
   });
 });
 

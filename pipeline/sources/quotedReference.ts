@@ -170,7 +170,8 @@ function afterKmLabel(text: string): number[] {
 
 // "6 radii", "18 Uranus radii", "6 to 10 times the radius of the Earth", "20 and 35 times Saturn's radius".
 const RADII_UNIT = /^\s*(?:(?:[A-Za-z]+\s+)?radii|times\s+(?:the\s+)?(?:[A-Za-z']+\s+)?radius)(?![A-Za-z])/i;
-const DEGREE_UNIT = /^\s*(?:°|degrees?(?![A-Za-z]))/i;
+// Angles only: a temperature ("15 degrees Celsius", "464 °C", "40 degrees F") is not read as degrees.
+const DEGREE_UNIT = /^\s*(?:°|degrees?(?![A-Za-z]))(?!\s*(?:celsius|fahrenheit|kelvin|[CFK](?![A-Za-z])))/i;
 
 export const kmIn = (text: string): number[] => [...withUnit(text, KM_UNIT), ...afterKmLabel(text)];
 export const percentIn = (text: string): number[] => withUnit(text, PERCENT_UNIT);

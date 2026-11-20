@@ -78,7 +78,7 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
   );
 }
 
-/** Top centre: Surface · Interior · Fields (keys 1–3 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views). */
+/** Top centre: Surface · Interior · Fields (keys 1–4 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views, 4 is Fields). */
 function SectionSwitch() {
   const view = useExploreStore((s) => s.view);
   const setTab = useExploreStore((s) => s.setTab);
@@ -264,11 +264,12 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const status = entry?.status ?? 'loading';
   const noInterior = status === 'missing' || (!!details && !details.interior);
   const onInterior = tab === 'interior';
-  // Pins, the feature list and card, the feature light and the radar tag belong to Surface alone, not to Fields.
+  // Pins, the feature list and card and the feature light belong to Surface alone, not to Fields.
   const onSurface = tab === 'surface';
   const onFields = tab === 'fields';
-  // Surface notes: Venus's radar tag, and a plain line for a body whose ready details name no features at all.
-  const radarTag = onSurface && !!details && radarOn && radarShown(body, true);
+  // Venus's radar tag wherever the whole globe shows its radar imagery (Surface and Fields), and a plain line on Surface
+  // for a body whose ready details name no features at all.
+  const radarTag = !onInterior && !!details && radarOn && radarShown(body, true);
   // The feature light is illustrative, so it is labelled while it lights ground.
   const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
   const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
@@ -360,6 +361,11 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
           {onFields && status === 'loading' && (
             <p className="explore-notes" role="status" data-explore-reserved="notes">
               <span className="explore-note-text">Loading the field data…</span>
+            </p>
+          )}
+          {onFields && status === 'missing' && (
+            <p className="explore-notes" data-explore-reserved="notes">
+              <span className="explore-note-text">No field data yet</span>
             </p>
           )}
           {onFields && status === 'error' && (

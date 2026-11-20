@@ -33,7 +33,8 @@ void main() {
   float a = abs(vAcross);
   // Full across the band, a soft glow out to uSoft beyond its edges.
   float profile = a <= 1.0 ? 1.0 - 0.3 * smoothstep(0.2, 1.0, a) : 0.7 * (1.0 - smoothstep(1.0, max(uSoft, 1.001), a));
-  // A slow shimmer along the oval (drifting waves of uneven length); frozen when time is frozen.
+  // A slow shimmer along the oval (drifting waves of uneven length). uTime is wall-clock time: it runs while the
+  // simulation is paused and freezes only under reduced motion.
   float s = uTime * ${SHIMMER.speed.toFixed(3)};
   float x = vAlong * 6.2831853;
   float w = 0.5 + 0.25 * sin(x * 5.0 + s) + 0.25 * sin(x * 13.0 - s * 1.6 + vAcross * 0.8);
