@@ -229,3 +229,20 @@ describe('Surface and Interior tabs, features and the list', () => {
     expect(s()).toMatchObject({ active: false, selectedFeatureId: null });
   });
 });
+
+describe('the phone sheet inset', () => {
+  const s = () => useExploreStore.getState();
+  it('holds the sheet height as a share of the screen, kept within 0 and 0.8, and clears on leave', () => {
+    s().enter('earth');
+    expect(s().insetBottom).toBe(0);
+    s().setInsetBottom(0.45);
+    expect(s().insetBottom).toBe(0.45);
+    s().setInsetBottom(2);
+    expect(s().insetBottom).toBe(0.8);
+    s().setInsetBottom(Number.NaN);
+    expect(s().insetBottom).toBe(0);
+    s().setInsetBottom(0.3);
+    s().leave();
+    expect(s().insetBottom).toBe(0);
+  });
+});

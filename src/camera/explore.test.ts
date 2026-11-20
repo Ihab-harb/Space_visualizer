@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cross, dot, length, normalize, sub } from '../core/math/vec3';
+import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsHalfHeightRadii, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -136,6 +136,9 @@ describe('featureTurnPlan', () => {
     expect(featureTurnPlan('exploded', 'tycho', 2, 1)).toBe('cancel');
     expect(featureTurnPlan('section', null, 0, 0)).toBe('cancel');
   });
+  it('keeps a turn running on Fields (the turn to the side-on view)', () => {
+    expect(featureTurnPlan('fields', null, 0, 0)).toBe('keep');
+  });
   it('ends a turn in progress when the tab changes, and starts none on returning to Surface with nothing selected', () => {
     const store = useExploreStore.getState();
     store.enter('moon');
@@ -181,20 +184,147 @@ describe('advanceTurn', () => {
   });
 });
 
-describe('fieldsHalfHeightRadii', () => {
+describe('fieldsFrame', () => {
   const real = (id: string): BodyDetails => JSON.parse(readFileSync(`public/data/solar-system/details/${id}.json`, 'utf8')) as BodyDetails;
-  it('frames Earth by its nose distance (10 radii) plus the margin', () => {
-    expect(fieldsHalfHeightRadii(real('earth'))).toBeCloseTo(10 * FIELDS_FRAME_MARGIN);
+  it('frames Earth by its nose distance (10 radii) plus the margin; nothing is cut off', () => {
+    expect(fieldsFrame(real('earth')).frame).toBeCloseTo(10 * FIELDS_FRAME_MARGIN);
+    expect(fieldsFrame(real('earth')).full).toBeCloseTo(10 * FIELDS_FRAME_MARGIN);
     expect(FIELDS_FRAME_MARGIN).toBe(1.15);
   });
-  it('frames Jupiter by the outermost drawn line when it is the larger', () => {
-    expect(fieldsHalfHeightRadii(real('jupiter'))).toBeCloseTo(98.04 * FIELDS_FRAME_MARGIN, 1);
+  it('frames Jupiter at the cap, so the globe and its inner shells show; full still reaches the nose', () => {
+    const jupiter = real('jupiter');
+    const nose = jupiter.fields.magnetopause!.noseRadii!;
+    expect(nose).toBeGreaterThan(FIELDS_FRAME_CAP_RADII);
+    expect(fieldsFrame(jupiter).frame).toBeCloseTo(FIELDS_FRAME_CAP_RADII * FIELDS_FRAME_MARGIN);
+    expect(fieldsFrame(jupiter).full).toBeCloseTo(nose * FIELDS_FRAME_MARGIN);
   });
-  it('uses the outermost drawn shell when there is no magnetopause (Saturn: 3)', () => {
-    expect(fieldsHalfHeightRadii(real('saturn'))).toBeCloseTo(3 * FIELDS_FRAME_MARGIN);
+  it('uses the outermost drawn shell when there is no magnetopause (Saturn, Uranus: 3)', () => {
+    expect(fieldsFrame(real('saturn'))).toEqual({ frame: 3 * FIELDS_FRAME_MARGIN, full: 3 * FIELDS_FRAME_MARGIN });
+    expect(fieldsFrame(real('uranus')).frame).toBeCloseTo(3 * FIELDS_FRAME_MARGIN);
   });
-  it('is 1 for a body with no dipole, and with no details', () => {
-    expect(fieldsHalfHeightRadii(real('venus'))).toBe(1);
-    expect(fieldsHalfHeightRadii(null)).toBe(1);
+  it('is 1 for a body with no dipole, with no details, and with a dipole whose axis is not drawn', () => {
+    expect(fieldsFrame(real('venus'))).toEqual({ frame: 1, full: 1 });
+    expect(fieldsFrame(null)).toEqual({ frame: 1, full: 1 });
+    const uranus = real('uranus');
+    const noAxis = { ...uranus, magnetosphere: { ...uranus.magnetosphere, tiltLongitudeDeg: null } } as BodyDetails;
+    expect(fieldsFrame(noAxis)).toEqual({ frame: 1, full: 1 });
+  });
+});
+
+describe('fieldsFitScale (both axes, and the phone sheet)', () => {
+  const fov = (50 * Math.PI) / 180;
+  const t = Math.tan(fov / 2);
+  const desktop = 1280 / 720;
+  const phone = 390 / 844;
+  const distance = (frame: number, aspect: number, inset: number) => fieldsFitScale(frame, fov, aspect, inset) * exploreFrameRadii(fov, aspect);
+  it('on a landscape screen fits the frame to the height', () => {
+    expect(t * distance(11.5, desktop, 0)).toBeCloseTo(11.5, 10);
+  });
+  it('on a portrait phone fits the frame to the width', () => {
+    expect(t * phone * distance(11.5, phone, 0)).toBeCloseTo(11.5, 10);
+  });
+  it('fits the frame into the free area above the sheet: its width or its height, whichever is smaller', () => {
+    // A sheet over half the screen leaves a free area taller than the phone is wide: the width still binds.
+    expect(distance(11.5, phone, 0.5)).toBeCloseTo(distance(11.5, phone, 0), 10);
+    // A sheet over 70 % leaves a short free area: its height binds.
+    expect(t * 0.3 * distance(11.5, phone, 0.7)).toBeCloseTo(11.5, 10);
+    expect(t * phone * distance(11.5, phone, 0.7)).toBeGreaterThan(11.5);
+  });
+  it('never moves in closer than the entry framing', () => {
+    expect(fieldsFitScale(1, fov, desktop, 0)).toBe(1);
+    expect(fieldsFitScale(1, fov, phone, 0)).toBe(1);
+  });
+  it('is 1 for bad input, and treats a bad inset as none', () => {
+    expect(fieldsFitScale(Number.NaN, fov, desktop, 0)).toBe(1);
+    expect(fieldsFitScale(0, fov, desktop, 0)).toBe(1);
+    expect(fieldsFitScale(11.5, fov, 0, 0)).toBe(1);
+    expect(fieldsFitScale(11.5, fov, desktop, 1)).toBe(1);
+    expect(fieldsFitScale(11.5, fov, desktop, Number.NaN)).toBeCloseTo(fieldsFitScale(11.5, fov, desktop, 0));
+  });
+});
+
+describe('fieldsZoomFit (the zoom range on Fields)', () => {
+  const fit = 7.3;
+  const entry = 3.4;
+  it('is the full fit at the entry distance and beyond it', () => {
+    expect(fieldsZoomFit(fit, entry, entry)).toBeCloseTo(fit);
+    expect(fieldsZoomFit(fit, 20, entry)).toBeCloseTo(fit);
+  });
+  it('is 1 at the closest zoom, so the camera reaches 1.2 radii', () => {
+    expect(fieldsZoomFit(fit, 1.2, entry)).toBe(1);
+  });
+  it('is continuous, and the distance grows steadily with the orbit', () => {
+    let prev = 0;
+    for (let orbit = 1.2; orbit <= 30; orbit += 0.01) {
+      const d = orbit * fieldsZoomFit(fit, orbit, entry);
+      expect(d).toBeGreaterThan(prev);
+      if (prev > 0) expect(d - prev).toBeLessThan(0.01 * fit * 3);
+      prev = d;
+    }
+  });
+  it('is 1 without a fit, and safe for an entry at the floor', () => {
+    expect(fieldsZoomFit(1, 2, entry)).toBe(1);
+    expect(fieldsZoomFit(fit, 2, 1.2)).toBe(fit);
+  });
+});
+
+describe('fieldsMaxOrbitRadii', () => {
+  it('lets the zoom-out reach the whole magnetosphere where the frame is capped', () => {
+    expect(fieldsMaxOrbitRadii({ frame: 11.5, full: 11.5 })).toBe(EXPLORE_CAMERA.maxRadii);
+    expect(fieldsMaxOrbitRadii({ frame: 13.8, full: 112.7 })).toBeCloseTo((EXPLORE_CAMERA.maxRadii * 112.7) / 13.8);
+  });
+});
+
+describe('fieldsAzimuth (the Sun to the side)', () => {
+  it('looks across the Sun line, on the side nearer the current view', () => {
+    // From a body at +x the Sun lies at azimuth pi; the sides are pi/2 and -pi/2.
+    expect(fieldsAzimuth([1, 0, 0], [0, 0, 0], 0.3)).toBeCloseTo(Math.PI / 2);
+    expect(Math.cos(fieldsAzimuth([1, 0, 0], [0, 0, 0], -1) + Math.PI / 2)).toBeCloseTo(1);
+  });
+  it('is at right angles to the Sun direction', () => {
+    const sunAz = Math.atan2(4, -3);
+    for (const cur of [-3, -1, 0, 1, 2.5]) expect(Math.cos(fieldsAzimuth([3, -4, 1], [0, 0, 0], cur) - sunAz)).toBeCloseTo(0);
+  });
+  it('picks the nearer side across the wrap at pi', () => {
+    // The Sun at azimuth 0: from 3.0 rad, pi/2 is 1.43 away and -pi/2 is 1.71 away.
+    expect(fieldsAzimuth([0, 0, 0], [1, 0, 0], 3.0)).toBeCloseTo(Math.PI / 2);
+    expect(Math.cos(fieldsAzimuth([0, 0, 0], [1, 0, 0], -3.0) + Math.PI / 2)).toBeCloseTo(1);
+  });
+});
+
+describe('fieldsInsetOffset (the body in the free area above the phone sheet)', () => {
+  const fov = (50 * Math.PI) / 180;
+  it('moves the camera and its look-at so the body sits at the middle of the free area, looking the same way', () => {
+    for (const [az, el] of [[0.3, 0.2], [-2, -0.5], [1, 1.1]] as const) {
+      const pose = orbitPose({ targetId: 'x', distanceKm: 50, azimuthRad: az, elevationRad: el, panOffsetKm: [0, 0, 0] }, [0, 0, 0]);
+      const inset = 0.45;
+      const off = fieldsInsetOffset(pose.positionKm, pose.lookAtKm, pose.up, inset, fov);
+      const pos = add(pose.positionKm, off);
+      const look = add(pose.lookAtKm, off);
+      const m = lookRotation(pos, look, pose.up);
+      // Camera-space height and depth of the body centre (the origin); NDC y = height / (depth * tan(fov / 2)).
+      const rel = sub([0, 0, 0], pos);
+      const camUp: Vec3 = [m[1]!, m[4]!, m[7]!];
+      const camFwd = normalize(sub(look, pos));
+      expect(dot(rel, camUp) / (dot(rel, camFwd) * Math.tan(fov / 2))).toBeCloseTo(inset, 6);
+      expect(dot(camFwd, normalize(sub(pose.lookAtKm, pose.positionKm)))).toBeCloseTo(1);
+    }
+  });
+  it('is zero without an inset', () => {
+    const pose = orbitPose({ targetId: 'x', distanceKm: 50, azimuthRad: 0.3, elevationRad: 0.2, panOffsetKm: [0, 0, 0] }, [0, 0, 0]);
+    expect(length(fieldsInsetOffset(pose.positionKm, pose.lookAtKm, pose.up, 0, fov))).toBe(0);
+  });
+});
+
+describe('approachInset', () => {
+  it('eases toward the sheet height, and cuts under reduced motion', () => {
+    const a = approachInset(0, 0.5, 1 / 60, false);
+    expect(a).toBeGreaterThan(0);
+    expect(a).toBeLessThan(0.5);
+    let v = 0;
+    for (let i = 0; i < 120; i++) v = approachInset(v, 0.5, 1 / 60, false);
+    expect(v).toBeCloseTo(0.5, 3);
+    expect(approachInset(0, 0.5, 1 / 60, true)).toBe(0.5);
+    expect(approachInset(0.2, 0.5, Number.NaN, false)).toBe(0.2);
   });
 });

@@ -26,6 +26,8 @@ interface ExploreState {
   featureListOpen: boolean;
   /** The Fields card is open by default on Fields; Esc or its close button shuts it until Fields is chosen again. */
   fieldsCardOpen: boolean;
+  /** On a phone, the share of the screen height the Fields card's bottom sheet covers (0 when it is not shown). */
+  insetBottom: number;
   saved: { playing: boolean; rateIndex: number } | null;
   enter(bodyId: string): void;
   leave(): void;
@@ -37,9 +39,10 @@ interface ExploreState {
   selectFeature(id: string | null): void;
   toggleFeatureList(open?: boolean): void;
   closeFieldsCard(): void;
+  setInsetBottom(frac: number): void;
 }
 
-const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true };
+const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0 };
 
 export const useExploreStore = create<ExploreState>()((set, get) => ({
   ...IDLE,
@@ -81,6 +84,10 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
   selectFeature: (id) =>
     set((s) => (id === null ? { selectedFeatureId: null } : { selectedFeatureId: id, view: 'whole' as ExploreView, selectedLayerId: null, featureSeq: s.featureSeq + 1 })),
   closeFieldsCard: () => set({ fieldsCardOpen: false }),
+  setInsetBottom: (frac) => {
+    const insetBottom = Number.isFinite(frac) ? Math.min(0.8, Math.max(0, frac)) : 0;
+    if (insetBottom !== get().insetBottom) set({ insetBottom });
+  },
   toggleFeatureList: (open) =>
     set((s) => {
       const featureListOpen = open ?? !s.featureListOpen;

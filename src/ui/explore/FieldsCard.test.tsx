@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { realCatalog, realDetails } from '../../test/realData';
+import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../citations';
 import { FIELDS_NOTE } from './fieldsModel';
 import { FieldsCard } from './FieldsCard';
@@ -70,6 +71,24 @@ describe('FieldsCard', () => {
     const shown = items.map((li) => Number(/\[(\d+)\]/.exec(li.textContent ?? '')![1]));
     expect(shown).toEqual([...shown].sort((a, b) => a - b));
     expect(new Set(links.map((a) => a.getAttribute('href'))).size).toBe(items.length);
+  });
+
+  it('on a phone, reports the sheet height as a share of the screen while it shows, and 0 once it closes', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(422);
+    const height = window.innerHeight;
+    try {
+      const body = catalog.bodyById.get('earth')!;
+      const props = { catalog, body, details: realDetails('earth'), onClose: vi.fn() };
+      const desk = render(<FieldsCard {...props} />);
+      expect(useExploreStore.getState().insetBottom).toBe(0);
+      desk.unmount();
+      const phone = render(<FieldsCard {...props} narrow />);
+      expect(useExploreStore.getState().insetBottom).toBeCloseTo(422 / height);
+      phone.unmount();
+      expect(useExploreStore.getState().insetBottom).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('closes with the button', async () => {

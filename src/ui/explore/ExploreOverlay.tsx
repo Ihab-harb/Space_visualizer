@@ -408,7 +408,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
         {details && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
           <FeatureCard catalog={catalog} body={body} details={details} featureId={selectedFeatureId} onClose={() => selectFeature(null)} />
         )}
-        {details && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} onClose={closeFieldsCard} />}
+        {details && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} narrow={narrow} onClose={closeFieldsCard} />}
         {details && selectedLayerId && (
           <LayerCard catalog={catalog} body={body} details={details} layerId={selectedLayerId} drawn={drawn} onClose={() => selectLayer(null)} />
         )}

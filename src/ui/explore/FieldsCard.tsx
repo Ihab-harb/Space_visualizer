@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
+import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../citations';
 import { Cite, CiteTargetContext } from './CompositionChart';
 import { fieldsRows, fieldsSentences, FIELDS_NOTE } from './fieldsModel';
@@ -11,6 +12,8 @@ export interface FieldsCardProps {
   catalog: Catalog;
   body: Body;
   details: BodyDetails;
+  /** A phone: the card is a bottom sheet, and its height is reported so the camera keeps the body above it. */
+  narrow?: boolean;
   onClose(): void;
 }
 
@@ -21,8 +24,26 @@ const SOURCE_PREFIX = 'fields-source-';
  * has one, and the fixed line saying the drawing is illustration. Every value carries its own `[n]`; "not stated" and
  * "position illustrative" carry none, because they say nothing the sources state.
  */
-export function FieldsCard({ catalog, body, details, onClose }: FieldsCardProps) {
+export function FieldsCard({ catalog, body, details, narrow = false, onClose }: FieldsCardProps) {
   const titleId = useId();
+  const root = useRef<HTMLElement>(null);
+  // While the card is a bottom sheet, the store holds the share of the screen it covers (0 otherwise, and once it closes).
+  useEffect(() => {
+    const setInset = useExploreStore.getState().setInsetBottom;
+    const el = root.current;
+    if (!narrow || !el) return;
+    // offsetHeight, not the box on screen: the sheet slides in with a transform, which does not change the space it takes.
+    const measure = () => setInset(el.offsetHeight / Math.max(window.innerHeight, 1));
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      setInset(0);
+    };
+  }, [narrow]);
   const { numbers } = citationModel(catalog, body, details);
   const cite = (id: string | null | undefined): ReactNode => (id && numbers.has(id) ? <Cite sourceId={id} numbers={numbers} /> : null);
   const rowData = fieldsRows(details);
@@ -48,7 +69,7 @@ export function FieldsCard({ catalog, body, details, onClose }: FieldsCardProps)
   );
   return (
     <CiteTargetContext.Provider value={{ prefix: SOURCE_PREFIX, title: (id) => sourceTitle(catalog, id) }}>
-      <section className="explore-card glass" aria-labelledby={titleId} data-explore-reserved="card">
+      <section ref={root} className="explore-card glass" aria-labelledby={titleId} data-explore-reserved="card">
         <div className="explore-card__head">
           <div>
             <p className="explore-kicker">{body.name}</p>
