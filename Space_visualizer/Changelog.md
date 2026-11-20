@@ -206,6 +206,12 @@ Back to [[Home]]
 - **New curated data:** `pipeline/reference/fields.json`, quote-checked like the other curated files. Earth's magnetopause (6 to 10 radii) and oval latitude (65 to 70 degrees); Jupiter's magnetopause (three to seven million km, from the Voyager fact sheet); aurora sentences for Earth, Jupiter, Saturn, Uranus and Neptune. No NASA or ESA page states a magnetopause distance for Mercury, Saturn, Uranus or Neptune, so none is drawn. 222 sources. Data note [[Magnetosphere and aurora sentences (curated)]].
 - **Tilt directions:** Jupiter's tilt longitude is read west and Neptune's east, from NASA pages; Uranus's names the southern end of the axis (from the model's coefficients). Uranus and Neptune's cards say "direction as at the Voyager 2 flyby".
 - **Tests:** 1,375 unit tests in 131 files, typecheck clean; the focused end-to-end set passed 128 of 128 in one run. Four new golden views in `Assets/m2b4b/`.
-- **Open:** the Fields framing (on a phone the card hides the lower magnetosphere; the sunlit entry puts the tail into the screen; Jupiter's globe is nearly invisible; Earth is small), for the whole-branch review's fix wave.
 - Spec [[2026-11-19-m2b4b-fields-and-aurora-design]] ("Amended while building" in §12), plan [[2026-11-19-m2b4b-fields-and-aurora]] (rulings in its Execution record), session [[2026-11-19-session-m2b4b-fields]]. Carry-over: [[2026-10-05-m2a1-carry-over]] ("From M2b.4b").
-- **Status:** on branch `m2b4b-fields` (from `m2b4a-pins`). The whole-branch review is still to do. Not pushed; no PR is open.
+- **Status:** on branch `m2b4b-fields` (from `m2b4a-pins`). Not pushed; no PR is open.
+
+## 2026-11-20 — M2b.4b final review fixes
+- **Fields framing:** choosing Fields turns the view so the Sun is to the side: the magnetosphere is seen side-on, with the tail across the screen. The frame is capped at 12 radii, so Jupiter opens on its inner shells with its globe clearly visible; zooming out shows its whole field. The frame fits the screen both ways. Zooming in reaches the cloud tops and the aurora. On a phone the body sits in the free area above the card. See [[camera]].
+- **Fields card:** the Sources list now lists every source the card cites, also the aurora and note sentences; Venus, Mars, the Moon and the Sun now have a list.
+- **Small fixes:** "No field data yet" for a body with no details file; Venus's radar tag on Fields when the radar toggle is on; the quote checker no longer reads a temperature as an angle; comments and one end-to-end check tightened.
+- **Tests:** 1,405 unit tests in 131 files, typecheck clean; the focused end-to-end set: 128 of 128 passed in one run (17.6 min). The four Fields goldens re-shot in `Assets/m2b4b/`.
+- Plan [[2026-11-19-m2b4b-fields-and-aurora]] ("Final review fix wave"); spec §12. A scoped re-review is still to do.

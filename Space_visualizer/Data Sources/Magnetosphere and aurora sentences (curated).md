@@ -60,7 +60,7 @@ Back to [[Home]] · Plan: [[2026-11-19-m2b4b-fields-and-aurora]] · Spec: [[2026
 - **Uranus, NTRS abstract "Magnetic fields at Uranus"** (https://ntrs.nasa.gov/citations/19860059520): "a magnetopause at 18.0 UR". A research paper.
 - **Mercury and Neptune:** only NASA technical reports and papers (for example NASA TM 86114, Mercury 1.45 R). Not allowed for field sentences; the rule stays (the user, same answer).
 - **Saturn, second choice, NASA Cassini "Saturn's Magnetosphere"** (https://science.nasa.gov/mission/cassini/science/magnetosphere/): "For example, Cassini's cameras took images of auroras formed by charged particles slamming into the planet's upper atmosphere." Kept as a second choice.
-- **Neptune, the Voyager sheet:** "The spacecraft also detected auroras, but much weaker than those on Earth and other planets." Its subject is unclear on its own. The Webb page also says "Instead of being confined to the planet's northern and southern poles, Neptune's auroras are located at the planet's geographic mid-latitudes"; that agrees with ovals about a 47° tilted axis, but is not used.
+- **Neptune, the Voyager sheet:** "The spacecraft also detected auroras, but much weaker than those on Earth and other planets." Its subject is unclear on its own. The Webb page also says "Instead of being confined to the planet’s northern and southern poles, Neptune’s auroras are located at the planet’s geographic mid-latitudes"; that agrees with ovals about a 47° tilted axis, but is not used.
 - **Mercury, ESA's BepiColombo MIXS page:** an "auroral zone" the instrument aims to confirm. An aim, not a finding, so Mercury gets no aurora.
 - **Mars:** two JPL pages on crustal magnetism refused the script (HTTP 403) and were not used.
 

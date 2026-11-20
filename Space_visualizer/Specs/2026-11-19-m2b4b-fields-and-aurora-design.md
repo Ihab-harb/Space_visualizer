@@ -44,7 +44,7 @@ M2b (rich body detail) promised "magnetic field lines with flowing particles and
 ## 4. Explore: the Fields tab
 - **Tabs:** Surface · Interior · **Fields** (the tab switch gains a third segment). Key **4** opens Fields (1 Surface, 2 Exploded, 3 Half-section stay). URL `view=fields`. *(my call)*
 - **Store:** `ExploreView` gains `'fields'`; `ExploreTab` gains `'fields'`. Choosing Fields drops a selected feature, the feature list and a selected layer (as Interior does).
-- **Camera:** on Fields the camera steps back so the magnetopause nose and the field lines fit: the framing extent is the larger of the outermost drawn field line and the nose distance, in body radii, with the same fit rule as the interior (`exploreFitScale`). It eases over the existing open time. Rotation and zoom stay; no pan. The body stays centred.
+- **Camera:** on Fields the camera steps back so the magnetopause nose and the field lines fit: the framing extent is the larger of the outermost drawn field line and the nose distance, in body radii, with the same fit rule as the interior (`exploreFitScale`). It eases over the existing open time. Rotation and zoom stay; no pan. The body stays centred. *(Amended: a framing cap, both axes, a zoom rule, a side-on entry and a phone inset; see §12.)*
 - **What shows:** the globe as on Surface (no pins, no cut), the field lines, the particles, the magnetopause, the aurora. Other bodies stay dimmed.
 - **Surface pins and interior labels** hide on Fields.
 - **Time:** as elsewhere in Explore, time is paused on entry; the field turns with the planet when time plays.
@@ -129,4 +129,9 @@ Changes made while building, with the reason. The plan's Execution record ([[202
 - **The Sun's effect is applied in the shaders (§5.1, §5.2).** The tail stretch and the magnetopause cut follow the Sun every frame in the shaders, so nothing is rebuilt while time plays.
 - **Fields keeps the rings and body clicks (§4),** as Surface does. Only an open interior view hides them.
 - **Esc on Fields** closes the card first, then leaves Explore.
-- **Open: the Fields framing (§4).** On a phone the card sheet hides the lower half of the magnetosphere. The entry view looks from the sunlit side, so the tail runs into the screen. For Jupiter the frame fits the 98-radii nose, so the globe is a few pixels wide. Earth is small. Left for the whole-branch review's fix wave.
+- **The Fields framing (§4; done in the final review's fix wave).** Four problems were found in Task 7: on a phone the card sheet hid the lower half of the magnetosphere; the sunlit entry put the tail into the screen; for Jupiter the frame fitted the 98-radii nose, so the globe was a few pixels wide; Earth was small. The fixes:
+  - **Framing cap.** The entry framing fits the larger of the outermost drawn line and the nose, with the 1.15 margin, but at most 12 radii (`FIELDS_FRAME_CAP_RADII`). Earth fits whole (11.5 R). Jupiter opens on its inner shells, to L = 12, with its globe clearly visible.
+  - **Both axes.** The frame fits the screen's height and its width (a portrait phone fits the width), replacing the height-only interior rule for Fields.
+  - **Zoom rule.** The step-back falls from the full fit at the entry distance to none at the closest zoom, so the zoom-in reaches 1.2 radii and the aurora. The zoom-out limit is raised by the cap's ratio (9 R x full / frame), so Jupiter's whole magnetosphere can be seen.
+  - **Side-on entry.** Choosing Fields (tab, key 4 or `view=fields`) turns the view so the Sun is 90 degrees to the side, on the side nearer the current view, in 0.8 s (the feature turn). Input cancels it; reduced motion cuts. A body with nothing drawn does not turn.
+  - **Phone inset.** While the card is a bottom sheet, the camera moves the body to the middle of the free area above it and fits the frame there.

@@ -37,6 +37,7 @@ Built in [[2026-11-15-m2b4a-feature-pins]] (Task 6).
 Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 3 and 6).
 - **View and tab:** `ExploreView` adds `fields` and `ExploreTab` adds `fields`; `tabOf('fields')` is Fields. `setTab('fields')` and `setView('fields')` drop the selected feature, the feature list and the selected layer, and leave `lastInteriorView` unchanged (Fields is not an interior). `toggleFeatureList(true)` or `selectFeature(id)` from Fields goes to Surface.
 - **Card:** `fieldsCardOpen` is true on entry and whenever Fields is chosen; `closeFieldsCard()` shuts it.
+- **Phone sheet (final review fix):** `insetBottom` is the share of the screen height the Fields card's bottom sheet covers, written by `FieldsCard` on a phone through `setInsetBottom(frac)` (kept within 0 and 0.8; 0 when the card closes or the screen is wide; reset on enter and leave). The camera reads it (see [[camera]]).
 - **Esc order (`hotkeys.ts`):** on Fields, the card, then leave Explore.
 - **Keys:** **4** opens Fields (`exploreView4`), in Explore only.
 - **URL:** `view=fields` (with `explore=1` and a valid target). The app has no URL writer, so it is parsed only.

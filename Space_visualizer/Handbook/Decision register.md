@@ -187,11 +187,13 @@ Each line: the ruling, then its reason or cost if wrong. The full text is in eac
 - Task 5: a quoted latitude range is a soft band from one end to the other; with no latitude, 70° and 5° wide, illustrative. Cost: a look change only.
 - Task 5: `TAIL_LENGTH` is in nose distances; any point outside the magnetopause is cut. The fix round moved the Sun's effect into the shaders, so nothing is rebuilt while time plays.
 - Task 6: the fixed "only the numbers above are data" line shows only on cards with rows. Cost: one condition.
-- Task 7: the four framing problems (phone sheet, sunlit entry, Jupiter's tiny globe, small Earth) go to the whole-branch review's fix wave as one item. Cost: the goldens are re-shot once. **Open.**
+- Task 7: the four framing problems (phone sheet, sunlit entry, Jupiter's tiny globe, small Earth) go to the whole-branch review's fix wave as one item. Cost: the goldens are re-shot once. **Done** in the final fix wave.
+- Final fix wave: the Fields frame is capped at 12 radii (Jupiter opens on its inner shells; the zoom-out reaches the whole field); it fits both axes, and on a phone the free area above the card sheet; the zoom-in reaches 1.2 radii; choosing Fields turns the Sun 90 degrees to the side, for a body with a drawn field only. The fit uses min(aspect, 1 − inset), not the fix list's product of the two (which halved the field on a phone). Cost if wrong: constants and one formula in `explore.ts`, and the four goldens.
+- Final fix wave: Venus's radar tag shows on Fields when the global radar toggle is on, because the globe shows radar there too.
 
 ## 7. Open decisions (waiting for the user)
 Kept current in the latest session notes, [[2026-11-15-session-m2b4-pins]] and [[2026-11-19-session-m2b4b-fields]] ("Open for the user"). At the time of writing:
-- The Fields framing (M2b.4b), for the whole-branch review's fix wave; then the M2b.4b review and PR.
+- M2b.4b: the scoped re-review of the final fix wave; then push and a PR stacked on `m2b4a-pins` when the user asks.
 - Push the latest commits to PR #9, and merge it.
 - Extend the Moon's Horizons table beyond 1800–2051 (from M2b.2).
 - Check the interior colours and the pins on a real GPU (from M2b.3 and M2b.4a).

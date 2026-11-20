@@ -77,7 +77,7 @@ What the app must do, how well, and the standards the code is held to.
 
 | Layer | Tool | What it covers | Size (2026-11-20) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,375 tests in 131 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,405 tests in 131 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
 | Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |
@@ -96,5 +96,5 @@ The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet; the interior colours and the feature light are unchecked on real GPUs.
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - The interior wording table lives in the UI instead of the data.
-- The Fields framing is open (phone card over the lower magnetosphere, sunlit entry, Jupiter's globe nearly invisible); the Fields view is unchecked on a real GPU.
+- The Fields view is unchecked on a real GPU (the framing was fixed in the M2b.4b final fix wave).
 - `schemaVersion` stays 1 though fields became required.

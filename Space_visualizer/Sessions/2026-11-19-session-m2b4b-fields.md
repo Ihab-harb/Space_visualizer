@@ -58,7 +58,7 @@ Subagent-driven, as before: a fresh implementer and a fresh reviewer per task. T
 Tests at the end: 1,375 unit tests in 131 files, typecheck clean, `npm run data:offline` clean; the focused end-to-end set passed 128 of 128 in one run.
 
 ## Open for the user
-1. **The Fields framing (open; for the whole-branch review's fix wave).** On a phone the card sheet hides the lower half of the magnetosphere. Explore enters on the sunlit side, so on Fields the tail runs into the screen. For Jupiter the frame fits the 98-radii nose, so the globe is nearly invisible (golden `9b`). Earth is small, and its aurora shows only after zooming in.
+1. ~~**The Fields framing.**~~ Done in the final fix wave (2026-11-20): a side-on entry, a 12-radii frame cap, a fit on both axes, a zoom-in to the surface and the phone inset. Look at the new goldens `9` to `9d` in `Assets/m2b4b/`.
 2. **Four planets have no magnetopause** (Mercury, Saturn, Uranus, Neptune): no NASA or ESA web page states the distance. They draw their three inner shells only.
 3. **Uranus's tilt direction** comes from the model's coefficients in a JPL report, not from a sentence. The derivation is in the plan's research log.
 4. **Check the Fields view on a real GPU.** It was checked on SwiftShader only.
@@ -66,4 +66,12 @@ Tests at the end: 1,375 unit tests in 131 files, typecheck clean, `npm run data:
 
 ## State
 - Branch `m2b4b-fields` (from `m2b4a-pins`), all eight tasks committed and review-clean. Not pushed; no PR.
-- Next: the whole-branch review on the most capable model, one fix wave (with the framing item), then a scoped re-review. The ledger `.superpowers/sdd/2026-11-19-m2b4b-fields-and-aurora/` is kept until then; its rulings and minors are already in the plan and in [[2026-10-05-m2a1-carry-over]] ("From M2b.4b").
+- The whole-branch review is done (verdict: with fixes). The fix wave is committed (see "Final review fix wave" below). Next: a scoped re-review, then push and a PR stacked on `m2b4a-pins` when the user asks. The ledger `.superpowers/sdd/2026-11-19-m2b4b-fields-and-aurora/` is kept until then; its rulings and minors are already in the plan and in [[2026-10-05-m2a1-carry-over]] ("From M2b.4b").
+
+## Final review fix wave (2026-11-20)
+- The whole-branch review asked for two Important fixes and eight minors. All are fixed; the details are in the plan's "Final review fix wave".
+- **Sources list:** the Fields card now lists every source it cites. Before, the sentence sources were missing, and four bodies had no list.
+- **Framing:** choosing Fields turns the Sun to the side. The frame is capped at 12 radii, fits both ways, and on a phone sits above the card. Zoom-in reaches the surface; zoom-out shows Jupiter's whole field.
+- **One change from the fix list:** the phone fit compares the free area's width and height, not their product. The product halved the field on a phone.
+- **Left for later (in the carry-over note):** the Explore `ready` gate needs interior layers; two exact quotes that read oddly alone; Jupiter's tilt row does not say "west".
+- Tests: 1,405 unit tests in 131 files, typecheck clean; the focused end-to-end set: 128 of 128 passed in one run (17.6 min).
