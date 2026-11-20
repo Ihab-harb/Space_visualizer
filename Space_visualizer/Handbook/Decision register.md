@@ -1,7 +1,7 @@
 ---
 title: Decision register
 tags: [handbook, decisions]
-date: 2026-11-19
+date: 2026-11-20
 ---
 
 # Decision register
@@ -70,6 +70,9 @@ Known gap: the per-task rulings of M2a.1 and M2a.2 were lost when their scratch 
 | **Other official names databases** (NOAA NCEI volcanoes, GEBCO undersea names, NRCan, LINZ) | The user: "it didn't work use other official sources that have similar data"; then "use the new sources" | NGA GNS was unreachable | 0010 second decision |
 | **Australia's Composite Gazetteer** under Geoscience Australia's site licence | The user: "keep australia" (the builder's reading recorded as a reading) | The dataset states no licence of its own | 0010 third decision |
 | **Common names on Earth cards, database name beside the position** | The user: "have both versions of the names" | Familiar and traceable | [[2026-11-15-m2b4a-feature-pins]], "Both names" |
+| **Magnetopause and aurora sentences curated and quoted** (`fields.json`), NASA and ESA pages only, no papers | Spec (my call 8) | General statements; the citation rule applies as for landmarks | [[2026-11-19-m2b4b-fields-and-aurora-design]] §7; [[Magnetosphere and aurora sentences (curated)]] |
+| **Jupiter's magnetopause from the Voyager fact sheet** ("three to seven million kilometers"), not NASA Science's "1 to 3 million" | The user, 2026-11-19: "go with your recommendation on these and continue" | The measuring mission's own page; the two ranges do not overlap | [[2026-11-19-m2b4b-fields-and-aurora]], Task 2 research |
+| **No magnetopause where no NASA or ESA page states one** (Mercury, Saturn, Uranus, Neptune); technical reports and abstracts not allowed | The user, same answer | The rule against papers stays | Same |
 
 ## 4. Interface and behaviour (the user's choices)
 
@@ -86,6 +89,8 @@ Known gap: the per-task rulings of M2a.1 and M2a.2 were lost when their scratch 
 | Night-side features: **light the area when selected**, and **label it** illustrative | M2b.4a follow-up | The user, 2026-11-16 |
 | List clutter and Tab reaching pins: **later** | M2b.4a follow-up | The user: "we will hande the UI clutter at a later point"; "will be handled later" |
 | Weak landmark sentences: **fix them** | M2b.4a follow-up | The user: "fix the weak scentences" |
+| The Fields spec's design calls (a third tab, key 4; a centred dipole from the cited tilt; illustrative shapes; aurora only where a sentence says so): **the builder's judgement** | M2b.4b | The user: "use your own judgement and dive in, once the plan is complete, tell me"; [[2026-11-19-m2b4b-fields-and-aurora-design]] §11 |
+| Uranus and Neptune's tilt: **"direction as at the Voyager 2 flyby"** on the card | M2b.4b | The user, 2026-11-19: "go with your recommendation on these and continue" |
 
 ## 5. Planning-time scope rulings (deviations from a spec, decided when the plan was written)
 
@@ -173,8 +178,20 @@ Each line: the ruling, then its reason or cost if wrong. The full text is in eac
 - Weak sentences, second pass (the user: "use your own judgement"): Apollodorus replaced; Elysium Planitia, Gula Mons, Sapas Mons, Mare Imbrium and Meridiani Planum kept with reasons; a USGS page showing a journal abstract counts as a research paper for landmarks.
 - Online build: Venera 7 and 13 cite the NSSDCA Venus Exploration Timeline; an empty page is a failed fetch; fetches time out after two minutes.
 
+### M2b.4b fields and aurora ([[2026-11-19-m2b4b-fields-and-aurora]])
+- Task 1: a nonzero tilt with no stated direction, or no known convention, draws nothing (no guessed direction); feet and ovals sit on the flattened surface; the field is drawn centred and the card says the offset is "not drawn".
+- Task 2 research: Jupiter's tilt longitude west, Neptune's east (NASA pages); Uranus's names the southern end, from the Q3 coefficients (`{ east, south }`). Cost if wrong: Uranus's axis mirrored, the same risk as before.
+- Task 2 research: Earth's oval "65–70 degrees north or south of the equator" is drawn about the magnetic pole ("encircling the polar caps"); the card quotes the sentence as written.
+- Task 2: a km distance is divided by the field's model radius (Jupiter 71,398 km). Cost: 0.13 % on Jupiter's nose.
+- Task 3: `view=fields` is parsed, never written (the app has no URL writer). Cost: none.
+- Task 5: a quoted latitude range is a soft band from one end to the other; with no latitude, 70° and 5° wide, illustrative. Cost: a look change only.
+- Task 5: `TAIL_LENGTH` is in nose distances; any point outside the magnetopause is cut. The fix round moved the Sun's effect into the shaders, so nothing is rebuilt while time plays.
+- Task 6: the fixed "only the numbers above are data" line shows only on cards with rows. Cost: one condition.
+- Task 7: the four framing problems (phone sheet, sunlit entry, Jupiter's tiny globe, small Earth) go to the whole-branch review's fix wave as one item. Cost: the goldens are re-shot once. **Open.**
+
 ## 7. Open decisions (waiting for the user)
-Kept current in the latest session note, [[2026-11-15-session-m2b4-pins]] ("Open for the user"). At the time of writing:
+Kept current in the latest session notes, [[2026-11-15-session-m2b4-pins]] and [[2026-11-19-session-m2b4b-fields]] ("Open for the user"). At the time of writing:
+- The Fields framing (M2b.4b), for the whole-branch review's fix wave; then the M2b.4b review and PR.
 - Push the latest commits to PR #9, and merge it.
 - Extend the Moon's Horizons table beyond 1800–2051 (from M2b.2).
 - Check the interior colours and the pins on a real GPU (from M2b.3 and M2b.4a).

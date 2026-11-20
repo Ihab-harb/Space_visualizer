@@ -1,7 +1,7 @@
 ---
 title: Code quality and requirements
 tags: [handbook, quality, requirements]
-date: 2026-11-19
+date: 2026-11-20
 ---
 
 # Code quality and requirements
@@ -13,7 +13,7 @@ What the app must do, how well, and the standards the code is held to.
 ## 1. Requirements
 
 ### 1.1 Goals and success criteria (design spec §1, M2 spec §1)
-| Requirement | Measure | Status (2026-11-19) |
+| Requirement | Measure | Status (2026-11-20) |
 |---|---|---|
 | Positions match JPL Horizons within each model's documented accuracy, for any date in range | Tests against committed Horizons vectors; measured error stored and shown | Met (planets within 3× nominal, Neptune Table 1 within 10×; Moon ≤ 0.904 km inside its table) |
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
@@ -31,7 +31,8 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.2 The Moon:** accurate Moon position, Earth off the barycentre, Moon imagery and shading, eclipses, phase. [[2026-10-29-m2b2-moon-design]]
 - **M2b.3 Explore:** Explore mode with Exploded and Half-section interior views, floating layer labels, depth ruler, composition chart. [[2026-10-30-m2b3-explore-interior-design]]
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
-- **Next:** M2b.4b magnetic field lines and aurora; M2b.5 chapters; M2c Exhibit mode; M3–M7 per the M2 spec §3.
+- **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
+- **Next:** M2b.5 chapters; M2c Exhibit mode; M3–M7 per the M2 spec §3.
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -44,7 +45,7 @@ What the app must do, how well, and the standards the code is held to.
 | **Responsive** | Panels become bottom sheets on phones; labels become numbered dots with a list; tested at five viewports | M2 spec §4, §7; `e2e/layout.spec.ts` |
 | **Size** | Committed textures ≤ 60 MB; the Moon table about 2 MB | [[0006-webp-tiers-ktx2-deferred]]; [[0008-moon-chebyshev-table]] |
 | **Reproducibility** | `npm run data:offline` rebuilds all data from the cache with no network | Design spec §4.3 |
-| **Honesty** | Illustrative visuals labelled; estimates labelled; measured accuracy shown; out-of-range positions marked | M2 spec §2; [[0004-measured-accuracy]]; [[0009-peer-reviewed-papers-for-estimates]] |
+| **Honesty** | Illustrative visuals labelled (Fields: lines, particles, shell and aurora, with a fixed line that only the numbers are data); estimates labelled; measured accuracy shown; out-of-range positions marked | M2 spec §2; [[0004-measured-accuracy]]; [[0009-peer-reviewed-papers-for-estimates]] |
 
 ## 2. Code standards
 
@@ -74,12 +75,12 @@ What the app must do, how well, and the standards the code is held to.
 
 ## 3. Testing
 
-| Layer | Tool | What it covers | Size (2026-11-19) |
+| Layer | Tool | What it covers | Size (2026-11-20) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,253 tests in 124 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,375 tests in 131 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 217 sources, 10 bodies, 10 details files |
-| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 8 spec files; the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
+| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |
 | Performance | `npm run perf` (real GPU, local only) | Frame time per preset; Auto settling | Measured on the integrated GPU only |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
@@ -95,4 +96,5 @@ The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet; the interior colours and the feature light are unchecked on real GPUs.
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - The interior wording table lives in the UI instead of the data.
+- The Fields framing is open (phone card over the lower magnetosphere, sunlit entry, Jupiter's globe nearly invisible); the Fields view is unchecked on a real GPU.
 - `schemaVersion` stays 1 though fields became required.
