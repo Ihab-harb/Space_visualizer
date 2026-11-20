@@ -136,6 +136,11 @@ test('Venus on Fields shows its no-field note, no rows and no labels', async ({ 
   await expect(card.locator('.explore-card__lead')).toContainText('[');
   await expect(card.locator('.explore-card__rows')).toHaveCount(0);
   await expect(card).not.toContainText('Magnetopause');
+  // The lead's [n] has its entry in the Sources list.
+  const sources = card.getByRole('list', { name: 'Sources' });
+  await expect(sources).toBeVisible();
+  const href = await card.locator('.explore-card__lead a').getAttribute('href');
+  await expect(sources.locator(`li[id="${href!.slice(1)}"]`)).toHaveCount(1);
   await settled(page, 'venus', 'fields');
   await expect(label(page, LINES_LABEL)).toHaveCount(0);
   await expect(label(page, AURORA_LABEL)).toHaveCount(0);
@@ -210,6 +215,7 @@ test('a leave while Fields opens returns the camera, rotation and interface exac
   // (SwiftShader under load: one frame can be longer than the whole close), the close took at least the dimming's fade-out
   // (FOCUS_SECONDS, 0.6 s; 0.54 s allows for timer rounding). A jump to closed would end within one ordinary frame.
   const closedAt = samples.find((s) => !s.open)?.at ?? Infinity;
+  expect(Number.isFinite(closedAt), 'the view closed').toBe(true);
   const reversed = samples.some((s) => s.open && s.progress < samples[0]!.progress);
   expect(reversed || closedAt - samples[0]!.at >= 540, `reversed=${reversed} closed after ${(closedAt - samples[0]!.at).toFixed(0)} ms`).toBe(true);
   // The header never shows while the body is still open.

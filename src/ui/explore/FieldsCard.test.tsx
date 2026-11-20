@@ -56,6 +56,22 @@ describe('FieldsCard', () => {
     expect(within(card).getByRole('link', { name: `Source ${numbers.get('esa-mars-express-crustal-fields')}` })).toBeInTheDocument();
   });
 
+  it.each(['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'])('%s: every [n] on the card has its entry in the Sources list, in number order', (id) => {
+    const { card } = show(id);
+    const links = within(card).queryAllByRole('link', { name: /^Source \d+$/ });
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) {
+      const target = a.getAttribute('href')!.slice(1);
+      const item = card.querySelector(`li#${CSS.escape(target)}`);
+      expect(item, `${a.textContent} -> #${target}`).not.toBeNull();
+      expect(target.startsWith('fields-source-')).toBe(true);
+    }
+    const items = [...card.querySelectorAll('ol[aria-label="Sources"] > li')];
+    const shown = items.map((li) => Number(/\[(\d+)\]/.exec(li.textContent ?? '')![1]));
+    expect(shown).toEqual([...shown].sort((a, b) => a - b));
+    expect(new Set(links.map((a) => a.getAttribute('href'))).size).toBe(items.length);
+  });
+
   it('closes with the button', async () => {
     const { card, onClose } = show('earth');
     await userEvent.click(within(card).getByRole('button', { name: 'Close field card' }));

@@ -24,14 +24,14 @@ const SOURCE_PREFIX = 'fields-source-';
 export function FieldsCard({ catalog, body, details, onClose }: FieldsCardProps) {
   const titleId = useId();
   const { numbers } = citationModel(catalog, body, details);
-  const used: string[] = [];
-  const cite = (id: string | null | undefined): ReactNode => {
-    if (!id || !numbers.has(id)) return null;
-    if (!used.includes(id)) used.push(id);
-    return <Cite sourceId={id} numbers={numbers} />;
-  };
-  // Built first so the Sources list below knows every source the card used.
-  const rows = fieldsRows(details).map((r) => (
+  const cite = (id: string | null | undefined): ReactNode => (id && numbers.has(id) ? <Cite sourceId={id} numbers={numbers} /> : null);
+  const rowData = fieldsRows(details);
+  const { lead, aurora, note } = fieldsSentences(details);
+  // Every source the card cites, from the data (rows and sentences), in the order they are numbered.
+  const sources = [...new Set([...rowData.map((r) => r.sourceId), lead?.sourceId, aurora?.sourceId, note?.sourceId])]
+    .filter((id): id is string => !!id && numbers.has(id))
+    .sort((a, b) => numbers.get(a)! - numbers.get(b)!);
+  const rows = rowData.map((r) => (
     <div key={r.label}>
       <dt>{r.label}</dt>
       <dd>
@@ -40,14 +40,12 @@ export function FieldsCard({ catalog, body, details, onClose }: FieldsCardProps)
       </dd>
     </div>
   ));
-  const { lead, aurora, note } = fieldsSentences(details);
   const sentence = (s: { text: string; sourceId: string }, className: string) => (
     <p className={className}>
       {s.text}
       {cite(s.sourceId)}
     </p>
   );
-  const sources = [...used].sort((a, b) => numbers.get(a)! - numbers.get(b)!);
   return (
     <CiteTargetContext.Provider value={{ prefix: SOURCE_PREFIX, title: (id) => sourceTitle(catalog, id) }}>
       <section className="explore-card glass" aria-labelledby={titleId} data-explore-reserved="card">
