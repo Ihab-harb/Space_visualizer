@@ -33,7 +33,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-30-m2b3-explore-interior|M2b.3 Explore mode, interior cutaway and composition charts]] — complete (merged, PR #8)
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
 - [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
-- [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review and its fix wave are still to do; not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
+- [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26 (close M2b.4, M2b.5 chapters, M2 hardening, M2c, M3 design)
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved

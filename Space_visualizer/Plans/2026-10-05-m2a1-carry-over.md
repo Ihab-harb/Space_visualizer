@@ -299,7 +299,7 @@ Minor findings from the per-task reviews, summarised from the execution ledger. 
 
 ## From M2b.5 (Tasks 1–9, 2026-11-26 to 2026-11-27)
 
-Minor findings from the per-task reviews, summarised from the execution ledger. Plan: [[2026-11-26-m2b5-chapters]] (the rulings and the full list by task are in its Execution record). The whole-branch review is still to do; the ones tagged [final wave] are candidates for the final fix wave.
+Minor findings from the per-task reviews, summarised from the execution ledger. Plan: [[2026-11-26-m2b5-chapters]] (the rulings and the full list by task are in its Execution record). The whole-branch review is done (2026-11-27); the items its fix wave fixed are struck through.
 - **Cloud shadows (M2b Earth chapters): still open.** Chapters do not need them. The item above stays as it is.
 - **Chapter model (Task 1):** text parts built from data strings rely on the data having no digits (the all-files test guards it); untested branches (dipole Fields rows, the Dipole strength fallback, the `other` quote, the innermost branches, the 3-landmark cap); a name ending in "." would render ". ."; one `beatDurationS` assertion restates the formula.
 - **Store (Task 2):** `start` and `open` outside Explore leave a session with Explore off; `goTo` and `finish` have no `bodyId` guard; no test of the "Explore on another body" branch, nor that `enter` resets the missions state.

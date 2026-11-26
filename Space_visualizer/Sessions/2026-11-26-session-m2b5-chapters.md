@@ -46,12 +46,18 @@ SwiftShader screenshots take longer than a beat, so the tests hold the beat time
 - `npm test`: 1,507 passed (1,405 at the start of the section). Typecheck clean.
 - Focused end-to-end set (chapters, golden, layout, explore, fields, features): run 1 passed 139 of 140 (one racy chapters test, since fixed); run 2 passed 133 of 140 on machine load (the 7 passed on a rerun); run 3 with `--workers=3` passed 140 of 140 in 24.1 min.
 
+## Final review
+- The whole-branch review (opus) found no Critical issue. Every number in every caption is cited. Two Important issues: the mission a beat marks was often below the fold of the Missions panel, and the Uranus and Neptune "From the outside in" captions named the layers with no citation.
+- One fix wave fixed both, plus the Earth Fields caption (now "Dipole pole: 80.65° N, 72.68° W"), a repeated Venus quote, "sample return", `aria-keyshortcuts` on the Chapters button, the `ChapterBar` and `ExploreOverlay` import cycle, a shared e2e timer helper, two test gaps and the docs. Rulings 5 and 6 are in the plan's Execution record.
+- The scoped re-review found every item addressed and no new breakage.
+- After the fix wave: 1,518 unit tests, typecheck clean; chapters, golden and layout end-to-end 110 of 110 (20.1 min, first run). The goldens were taken again.
+
 ## Open for the user
 1. Read the spec §11 calls and §12 "Amended while building".
 2. Look at the four goldens in `Assets/m2b5/`: 10-earth-chapter-overview, 10b-mars-chapter-interior, 10c-venus-chapter-missions, 10d-phone-mars-chapter-surface.
 3. Roadmap Step 1 (push `m2b4b-fields`, PR #10) still waits for "push". This branch also waits for "push".
-4. The "cloud shadows (M2b Earth chapters)" item in [[2026-10-05-m2a1-carry-over]] stays open; chapters do not need it. The deferred minors are in the carry-over note ("From M2b.5"); the ones tagged [final wave] are candidates for the final fix wave.
-5. Two looks to judge on a real GPU: the bar covers the lower body at 1280x720 (the camera does not leave room for it), and the Earth Fields caption reads "Tilt: Dipole pole 80.65° N, 72.68° W".
+4. The "cloud shadows (M2b Earth chapters)" item in [[2026-10-05-m2a1-carry-over]] stays open; chapters do not need it. The deferred minors are in the carry-over note ("From M2b.5"); the final fix wave fixed the ones tagged [final wave]; the rest stay open there.
+5. One look to judge on a real GPU: the bar covers the lower body at 1280x720 (the camera does not leave room for it). (The Earth Fields caption is fixed.)
 
 ## State at the end
-- Branch `m2b5-chapters`. The section is implemented. **The whole-branch review (opus), its fix wave and a scoped re-review are still to do.** Not pushed; no PR is open.
+- Branch `m2b5-chapters`. The section is complete: all nine tasks, the whole-branch review, its fix wave and the scoped re-review are done. Not pushed; no PR is open.

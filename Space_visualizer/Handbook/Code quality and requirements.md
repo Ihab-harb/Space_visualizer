@@ -32,7 +32,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.3 Explore:** Explore mode with Exploded and Half-section interior views, floating layer labels, depth ruler, composition chart. [[2026-10-30-m2b3-explore-interior-design]]
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
-- **Next:** the whole-branch review and fix wave of M2b.5 (chapters and the mission timeline, built 2026-11-26 to 2026-11-27, see [[2026-11-26-session-m2b5-chapters]]); then M2c Exhibit mode; M3–M7 per the M2 spec §3.
+- **Next:** push and PRs for M2b.4b and M2b.5 when the user asks (M2b.5, chapters and the mission timeline, is complete, see [[2026-11-26-session-m2b5-chapters]]); then M2 hardening and M2c Exhibit mode; M3–M7 per the M2 spec §3.
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |

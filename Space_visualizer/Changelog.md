@@ -222,4 +222,5 @@ Back to [[Home]]
 - **Mission timeline:** a **Missions** button in Explore opens a panel with one bar per mission on a time axis (launch, arrival, end; an open end for a mission still operating), each cited.
 - **Tests:** 1,507 unit tests, typecheck clean; the focused end-to-end set passed 140 of 140 (24.1 min). Four goldens in `Assets/m2b5/`.
 - Spec [[2026-11-26-m2b5-chapters-design]] (§12), plan [[2026-11-26-m2b5-chapters]] (rulings in its Execution record), session [[2026-11-26-session-m2b5-chapters]]. Carry-over: [[2026-10-05-m2a1-carry-over]] ("From M2b.5").
-- **Status:** on branch `m2b5-chapters` (from `m2b4b-fields`). The whole-branch review and its fix wave are still to do. Not pushed; no PR is open.
+- **Final review (2026-11-27):** the whole-branch review found no Critical issue. Its fix wave: the Missions panel scrolls the marked row into view; interior layer names are cited, and every caption must have a cited part; the Earth Fields caption says "Dipole pole"; Venus no longer repeats a quote; "sample return" is spelled out; the Chapters button has `aria-keyshortcuts`; an import cycle is gone. The scoped re-review found every finding addressed. 1,518 unit tests, typecheck clean; chapters, golden and layout end-to-end 110 of 110.
+- **Status:** on branch `m2b5-chapters` (from `m2b4b-fields`). Not pushed; no PR is open.
