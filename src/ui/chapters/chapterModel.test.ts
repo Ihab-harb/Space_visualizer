@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Mission } from '../../core/details/schema';
+import type { BodyDetails, Mission } from '../../core/details/schema';
 import { realCatalog, realDetails } from '../../test/realData';
 import { citationModel } from '../citations';
 import {
-  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, keyMissions, normalisePos, showsCite, stepBeat,
+  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, keyMissions, missionTypeText, normalisePos, showsCite, stepBeat,
   type Beat, type CaptionPart, type Chapter,
 } from './chapterModel';
 
@@ -74,6 +74,72 @@ describe('buildChapters', () => {
   });
 });
 
+describe('interior captions cite the layer names', () => {
+  it('cites a layer that has a composition source, and the core name shares its quote mark', () => {
+    const details = realDetails('earth');
+    const layers = details.interior!.layers;
+    const first = layers[0]!;
+    const interior = chapter(chaptersOf('earth'), 'interior');
+    const name = interior.beats[0]!.caption.find((p) => p.kind === 'value' && p.text === first.name);
+    expect(name).toBeDefined();
+    const core = layers[layers.length - 1]!;
+    expect(core.composition).toBeTruthy();
+    const coreCaption = interior.beats[1]!.caption;
+    expect(coreCaption[0]).toEqual({ kind: 'value', text: core.name, sourceId: core.composition!.sourceId });
+    expect(coreCaption.map((_, i) => showsCite(coreCaption, i))).toEqual([false, false, true]);
+  });
+  it('cites by composition first, then state, then bound; a fixture layer gets its composition source', () => {
+    const base = realDetails('earth');
+    const layer = { ...base.interior!.layers[0]!, composition: { text: 'Rock.', sourceId: 'fixture-src' } };
+    const details = { ...base, interior: { ...base.interior!, layers: [layer, ...base.interior!.layers.slice(1)] } } as BodyDetails;
+    const chapters = buildChapters(catalog, catalog.bodyById.get('earth')!, details);
+    const cap = chapter(chapters, 'interior').beats[0]!.caption;
+    expect(cap).toContainEqual({ kind: 'value', text: layer.name, sourceId: 'fixture-src' });
+  });
+  it('drops a beat whose caption has no cited part', () => {
+    const base = realDetails('earth');
+    const bare = { ...base, discovery: undefined, landmarks: [], interior: undefined, missions: [], magnetosphere: { kind: 'unknown' }, fields: {} } as unknown as BodyDetails;
+    const chapters = buildChapters(catalog, catalog.bodyById.get('earth')!, bare);
+    for (const c of chapters) for (const b of c.beats) expect(b.caption.some((p) => p.kind !== 'text')).toBe(true);
+  });
+});
+
+describe('Earth Fields caption', () => {
+  it('names the dipole pole rather than a tilt', () => {
+    const fields = chapter(chaptersOf('earth'), 'fields');
+    const text = captionText(fields.beats[0]!.caption);
+    expect(text).toContain('Dipole pole: ');
+    expect(text).not.toContain('Tilt: Dipole pole');
+    expect(text).not.toMatch(/Dipole pole Dipole/);
+  });
+});
+
+describe('Surface landmark quotes', () => {
+  it('Venus does not play the same quote twice in a row', () => {
+    const surface = chapter(chaptersOf('venus'), 'surface');
+    const quotes = surface.beats.map((b) => b.caption.find((p) => p.kind === 'quote')!.text);
+    expect(new Set(quotes).size).toBe(quotes.length);
+    expect(surface.beats.length).toBeLessThanOrEqual(3);
+  });
+  it('skips a repeated quote and takes the next landmark, at most three beats', () => {
+    const base = realDetails('mars');
+    const l = base.landmarks[0]!;
+    const mk = (id: string, text: string) => ({ ...l, id, name: id, quote: { ...l.quote, text } });
+    const details = { ...base, landmarks: [mk('a', 'Same.'), mk('b', 'Same.'), mk('c', 'Other.'), mk('d', 'Third.'), mk('e', 'Fourth.')] } as BodyDetails;
+    const surface = chapter(buildChapters(catalog, catalog.bodyById.get('mars')!, details), 'surface');
+    expect(surface.beats.map((b) => b.id)).toEqual(['surface-a', 'surface-c', 'surface-d']);
+  });
+});
+
+describe('Missions caption', () => {
+  it('shows "sample return" with a space', () => {
+    const missions = chapter(chaptersOf('moon'), 'missions');
+    const all = missions.beats.map((b) => captionText(b.caption)).join(' | ');
+    expect(all).not.toContain('sample-return');
+    expect(missionTypeText('sample-return')).toBe('sample return');
+  });
+});
+
 describe('keyMissions', () => {
   const m = (name: string, type: Mission['type'], launchDate: string): Mission => ({ id: name.toLowerCase(), name, agency: 'A', type, launchDate, arrivalDate: null, endDate: null, outcome: 'success', sourceId: 's' });
   it('picks the first, an orbiter-or-lander, and the latest', () => {
@@ -98,6 +164,7 @@ describe('the caption rule over every committed details file', () => {
         expect(c.beats.length).toBeGreaterThan(0);
         for (const b of c.beats) {
           expect(b.caption.length, `${id}/${b.id} empty`).toBeGreaterThan(0);
+          expect(b.caption.some((p) => p.kind !== 'text'), `${id}/${b.id} has no cited part`).toBe(true);
           for (const p of b.caption) {
             if (p.kind === 'text') expect(p.text, `${id}/${b.id}`).not.toMatch(/\d/);
             else expect(numbers.has(p.sourceId), `${id}/${b.id} source ${p.sourceId}`).toBe(true);

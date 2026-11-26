@@ -65,12 +65,19 @@ const overviewBeats = (body: Body, details: BodyDetails, parent: Body | undefine
   return beats;
 };
 
-const surfaceBeats = (details: BodyDetails): Beat[] =>
-  details.landmarks.slice(0, CHAPTERS.maxLandmarks).map((l) => ({
-    id: `surface-${l.id}`,
-    scene: scene({ featureId: l.id }),
-    caption: [text(`${l.name}. `), quote(tidyQuote(l.quote.text), l.quote.sourceId)],
-  }));
+/** At most three landmarks; one whose quote was already used is skipped, and the next one is taken. */
+const surfaceBeats = (details: BodyDetails): Beat[] => {
+  const used = new Set<string>();
+  const beats: Beat[] = [];
+  for (const l of details.landmarks) {
+    if (beats.length >= CHAPTERS.maxLandmarks) break;
+    const q = tidyQuote(l.quote.text);
+    if (used.has(q)) continue;
+    used.add(q);
+    beats.push({ id: `surface-${l.id}`, scene: scene({ featureId: l.id }), caption: [text(`${l.name}. `), quote(q, l.quote.sourceId)] });
+  }
+  return beats;
+};
 
 const interiorBeats = (details: BodyDetails): Beat[] => {
   const layers = details.interior?.layers ?? [];
@@ -80,20 +87,26 @@ const interiorBeats = (details: BodyDetails): Beat[] => {
   const outsideIn: CaptionPart[] = [text('From the outside in: ')];
   labels.forEach((label, i) => {
     if (i > 0) outsideIn.push(text('; '));
-    outsideIn.push(text(label.name));
+    const src = layers[i]!.composition?.sourceId ?? label.stateSourceId ?? label.boundSourceId;
+    outsideIn.push(src ? value(label.name, src) : text(label.name));
     if (label.bound && label.boundSourceId) outsideIn.push(text(', '), value(label.bound, label.boundSourceId));
   });
   outsideIn.push(text('.'));
   const core = layers[last]!;
   const coreLabel = labels[last]!;
   let coreCaption: CaptionPart[] = [];
-  if (core.composition) coreCaption = [text(`${core.name}. `), quote(core.composition.text, core.composition.sourceId)];
-  else if (coreLabel.bound && coreLabel.boundSourceId) coreCaption = [text(`${core.name}, `), value(coreLabel.bound, coreLabel.boundSourceId)];
+  if (core.composition) coreCaption = [value(core.name, core.composition.sourceId), text('. '), quote(core.composition.text, core.composition.sourceId)];
+  else if (coreLabel.bound && coreLabel.boundSourceId) {
+    const coreSrc = coreLabel.stateSourceId ?? coreLabel.boundSourceId;
+    coreCaption = [value(core.name, coreSrc), text(', '), value(coreLabel.bound, coreLabel.boundSourceId)];
+  }
   return [
     { id: 'interior-layers', scene: scene({ view: 'exploded' }), caption: outsideIn },
     { id: 'interior-core', scene: scene({ view: 'section', layerId: core.id }), caption: coreCaption },
   ];
 };
+
+const DIPOLE_POLE = 'Dipole pole ';
 
 const fieldsBeats = (details: BodyDetails): Beat[] => {
   let field: CaptionPart[] = [];
@@ -102,7 +115,11 @@ const fieldsBeats = (details: BodyDetails): Beat[] => {
     const rows = fieldsRows(details);
     let picked = rows.filter((r) => (r.label === 'Tilt' || r.label === 'Magnetopause') && r.sourceId);
     if (picked.length === 0) picked = rows.filter((r) => r.label === 'Dipole strength' && r.sourceId);
-    field = picked.flatMap((r, i) => [...(i > 0 ? [text(' · ')] : []), text(`${r.label}: `), value(r.value, r.sourceId!)]);
+    field = picked.flatMap((r, i) => {
+      // "Tilt: Dipole pole 80.65° N ..." reads as an 80.65° tilt, so the caption names the pole instead.
+      const pole = r.label === 'Tilt' && r.value.startsWith(DIPOLE_POLE) ? r.value.slice(DIPOLE_POLE.length) : null;
+      return [...(i > 0 ? [text(' · ')] : []), text(`${pole === null ? r.label : 'Dipole pole'}: `), value(pole ?? r.value, r.sourceId!)];
+    });
   } else {
     const lead = fieldsSentences(details).lead;
     if (lead) field = mag.kind === 'none' ? [value(lead.text, lead.sourceId)] : [quote(lead.text, lead.sourceId)];
@@ -129,14 +146,17 @@ export function keyMissions(missions: readonly Mission[]): Mission[] {
   return picked.slice(0, CHAPTERS.maxMissions).sort((a, b) => sorted.indexOf(a) - sorted.indexOf(b));
 }
 
+/** The mission type as shown: the data's hyphen becomes a space ("sample-return" reads "sample return"). */
+export const missionTypeText = (type: Mission['type']): string => type.replace(/-/g, ' ');
+
 const missionBeats = (details: BodyDetails): Beat[] =>
   keyMissions(details.missions).map((m) => ({
     id: `missions-${m.id}`,
     scene: scene({ missionsOpen: true, missionId: m.id }),
-    caption: [value(m.name, m.sourceId), text(` · ${m.agency} · ${m.type} · launched `), value(m.launchDate, m.sourceId)],
+    caption: [value(m.name, m.sourceId), text(` · ${m.agency} · ${missionTypeText(m.type)} · launched `), value(m.launchDate, m.sourceId)],
   }));
 
-/** The chapters of one body, built only from its cited details. A beat with no caption is dropped, and a chapter with no beats. */
+/** The chapters of one body, built only from its cited details. A beat with no cited part is dropped, and a chapter with no beats. */
 export function buildChapters(catalog: Catalog, body: Body, details: BodyDetails): Chapter[] {
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
   const raw: Record<ChapterId, Beat[]> = {
@@ -146,7 +166,7 @@ export function buildChapters(catalog: Catalog, body: Body, details: BodyDetails
     fields: fieldsBeats(details),
     missions: missionBeats(details),
   };
-  return CHAPTER_IDS.map((id) => ({ id, title: CHAPTER_TITLES[id], beats: raw[id].filter((b) => b.caption.length > 0) })).filter((c) => c.beats.length > 0);
+  return CHAPTER_IDS.map((id) => ({ id, title: CHAPTER_TITLES[id], beats: raw[id].filter((b) => b.caption.some((p) => p.kind !== 'text')) })).filter((c) => c.beats.length > 0);
 }
 
 /** The caption as one string, with quotes in curly marks. */
