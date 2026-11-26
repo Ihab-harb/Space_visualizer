@@ -6,10 +6,11 @@ import { DEG } from '../core/math/angles';
 import { useFrameState } from '../scene/FrameStateContext';
 import type { FrameState } from '../scene/frameState';
 import { writeMatrix4 } from '../scene/threeMath';
+import { chapterPlayingFor } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, approachInset, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
@@ -246,6 +247,8 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         const step = advanceTurn(r.explore.turn, now, hasInput, prefersReducedMotion());
         r.explore.turn = step.turn;
         if (step.view) r.orbit.setView(step.view);
+        const drift = chapterDriftRad(delta, { playing: chapterPlayingFor(id), turning: r.explore.turn !== null || r.transition !== null, input: hasInput, reducedMotion: prefersReducedMotion() });
+        if (drift !== 0) r.orbit.setView({ azimuthRad: r.orbit.getState().azimuthRad + drift });
         const st = r.orbit.getState();
         // The scene's view (it lags the store's while one view closes before the next opens).
         const shown = frame.explore?.bodyId === id ? frame.explore : null;
