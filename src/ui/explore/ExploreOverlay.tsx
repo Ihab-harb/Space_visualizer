@@ -459,8 +459,9 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
         )}
         <div className="explore-bottom">
           {!barHidden && <ChapterBar catalog={catalog} body={body} details={details} unavailable={status === 'missing' || status === 'error'} player={player} />}
-          {details && narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
-          {details && narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
+          {/* Phones: while playing only the bar shows; the list buttons come back on a pause. */}
+          {details && narrow && !playing && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
+          {details && narrow && !playing && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
           {details && !playing && (
             <div className="explore-bottom__row">
               <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />

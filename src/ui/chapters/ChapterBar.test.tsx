@@ -107,6 +107,60 @@ describe('ChapterBar', () => {
     expect(document.activeElement).toBe(document.getElementById(id));
   });
 
+  it('publishes the space it takes from the bottom, again when the stack under it changes (the bar moves, same size)', () => {
+    const observed: Array<{ el: Element; cb: () => void }> = [];
+    const original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(private cb: () => void) {}
+      observe(el: Element) { observed.push({ el, cb: this.cb }); }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      let top = 500;
+      const proto = HTMLElement.prototype.getBoundingClientRect;
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('chapter-bar') ? ({ top } as DOMRect) : proto.call(this);
+      });
+      render(<ChapterBar catalog={catalog} body={mars} details={details} unavailable={false} player={playerAt({ chapterId: 'overview', beatIndex: 0 })} />, { container: host });
+      const height = () => document.documentElement.style.getPropertyValue('--chapter-bar-height');
+      expect(height()).toBe(`${window.innerHeight - 500}px`);
+      // The strip under the bar goes (chapters play): the bottom stack shrinks and the bar moves down without changing size.
+      expect(observed.map((o) => o.el)).toContain(host);
+      top = 560;
+      act(() => observed.find((o) => o.el === host)!.cb());
+      expect(height()).toBe(`${window.innerHeight - 560}px`);
+      // A window resize moves it too.
+      top = 600;
+      act(() => void window.dispatchEvent(new Event('resize')));
+      expect(height()).toBe(`${window.innerHeight - 600}px`);
+    } finally {
+      globalThis.ResizeObserver = original;
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('the progress line keeps its own time across a pause and a resume (no jump when the elapsed time is updated)', () => {
+    const pos = { chapterId: 'overview', beatIndex: 0 } as const;
+    const { rerender } = renderBar(playerAt(pos, { playing: true, elapsedS: 0 }));
+    const line = () => document.querySelector<HTMLElement>('.chapter-bar__progress')!;
+    expect(line().style.animationDelay).toBe('0s');
+    expect(line().style.animationPlayState).toBe('running');
+    rerender(<ChapterBar catalog={catalog} body={mars} details={details} unavailable={false} player={playerAt(pos, { playing: false, elapsedS: 0 })} />);
+    expect(line().style.animationPlayState).toBe('paused');
+    // On resume the player reports the 3 s already played; the paused animation already holds them.
+    rerender(<ChapterBar catalog={catalog} body={mars} details={details} unavailable={false} player={playerAt(pos, { playing: true, elapsedS: 3 })} />);
+    expect(line().style.animationDelay).toBe('0s');
+    expect(line().style.animationPlayState).toBe('running');
+  });
+
+  it('a progress line shown mid-beat (the bar back after a card closed) starts from the time already played', () => {
+    renderBar(playerAt({ chapterId: 'overview', beatIndex: 0 }, { playing: false, elapsedS: 2.5 }));
+    expect(document.querySelector<HTMLElement>('.chapter-bar__progress')!.style.animationDelay).toBe('-2.5s');
+  });
+
   it('on a phone, the chapter list becomes "n / total · title"', () => {
     window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: true, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
     renderBar(playerAt({ chapterId: 'interior', beatIndex: 0 }));

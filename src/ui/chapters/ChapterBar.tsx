@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
@@ -17,6 +17,16 @@ export const CHAPTER_SOURCE = 'chapter-source-';
 const NO_NUMBERS: ReadonlyMap<string, number> = new Map();
 
 /**
+ * The beat's progress line. Its start offset is read once, when it is shown: after that the paused or running CSS animation
+ * keeps its own time, so a resume (when the player reports the time already played) does not move it on a second time.
+ */
+function Progress({ durationS, elapsedS, playing }: { durationS: number; elapsedS: number; playing: boolean }) {
+  const [startS] = useState(elapsedS);
+  const style: CSSProperties = { animationDuration: `${durationS}s`, animationDelay: `-${startS}s`, animationPlayState: playing ? 'running' : 'paused' };
+  return <span className="chapter-bar__progress" aria-hidden="true" style={style} />;
+}
+
+/**
  * The chapter bar (spec §5, §6). Idle: one "Play chapters" button. In a session: the caption, the controls, the chapter list
  * (a count on phones), a progress hairline for the current beat and the sources of the caption.
  */
@@ -26,7 +36,8 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
   const ref = useRef<HTMLElement>(null);
   const { active, chapters, pos, beat, playing, finished } = player;
 
-  // Publish the bar's height (and the space under it) so the missions panel can sit above it.
+  // Publish the bar's height (and the space under it) so the missions panel can sit above it. The bar also moves without
+  // changing size when the stack under it changes (the strip goes while playing), so its parent and the window are watched too.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -35,8 +46,11 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
     publish();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
     observer?.observe(el);
+    if (el.parentElement) observer?.observe(el.parentElement);
+    window.addEventListener('resize', publish);
     return () => {
       observer?.disconnect();
+      window.removeEventListener('resize', publish);
       root.removeProperty('--chapter-bar-height');
     };
   }, [active]);
@@ -80,11 +94,6 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
   const current = chapters.findIndex((c) => c.id === pos?.chapterId);
   const sourceIds = beat ? [...new Set(beat.caption.flatMap((p) => (p.kind === 'text' ? [] : [p.sourceId])))] : [];
   const playLabel = finished ? 'Replay' : playing ? 'Pause' : 'Play';
-  const progress: CSSProperties = {
-    animationDuration: `${player.durationS}s`,
-    animationDelay: `-${player.elapsedS}s`,
-    animationPlayState: playing ? 'running' : 'paused',
-  };
 
   return (
     <section ref={ref} className="chapter-bar glass" aria-label="Chapters" data-chapter-control data-explore-reserved="chapters">
@@ -92,7 +101,7 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
         <p className="chapter-bar__caption" aria-live="polite">
           {ready ? <Caption parts={beat.caption} numbers={numbers} /> : 'Loading chapters…'}
         </p>
-        {ready && !finished && <span key={beatSeq} className="chapter-bar__progress" aria-hidden="true" style={progress} />}
+        {ready && !finished && <Progress key={beatSeq} durationS={player.durationS} elapsedS={player.elapsedS} playing={playing} />}
         <div className="chapter-bar__controls">
           <button type="button" className="chapter-bar__step" disabled={!prev} onClick={() => prev && store.goTo(prev)}>
             Previous beat

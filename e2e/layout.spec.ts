@@ -348,6 +348,39 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+/**
+ * Chapters on a phone (M2b.5 spec §6): the bar, idle, paused and playing, keeps clear of the Explore title and the section
+ * switch; while playing it is the only thing at the bottom; the page does not scroll.
+ */
+test('the chapter bar on a phone keeps clear of the title and the section switch', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto('/?jd=2461317.5&target=mars&pause=1&quality=low&chapter=interior');
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.waitForFunction(() => {
+    const e = window.__svExplore?.();
+    return !!e && e.bodyId === 'mars' && e.view === 'exploded' && e.progress >= 1 && e.focus >= 1;
+  }, null, { timeout: 30_000 });
+  const bar = page.getByRole('region', { name: 'Chapters', exact: true });
+  const check = async (state: string) => {
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const b = await box(bar);
+    expect(b.y + b.height, `${state}: bar inside the screen`).toBeLessThanOrEqual(844 + 0.5);
+    for (const sel of ['.explore-title', '.explore-switch']) expect(intersects(b, await box(page.locator(sel))), `${state}: the bar overlaps ${sel}`).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  };
+  await expect(bar.locator('.chapter-bar__play')).toHaveText('Play', { timeout: 30_000 });
+  await check('paused');
+  await page.keyboard.press('c');
+  await expect(bar.locator('.chapter-bar__play')).toHaveText('Pause');
+  await check('playing');
+  // While playing, only the bar shows at the bottom: no strip, no list button, no card.
+  await expect(page.locator('.explore-strip, .explore-layers, .explore-features, .explore-card')).toHaveCount(0);
+  await bar.getByRole('button', { name: 'Close chapters' }).click();
+  await expect(bar.getByRole('button', { name: 'Play chapters' })).toBeVisible();
+  await check('idle');
+  await page.close();
+});
+
 test('three tabs would fit on a phone', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto('/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1');

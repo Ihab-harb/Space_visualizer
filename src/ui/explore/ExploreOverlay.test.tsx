@@ -644,6 +644,26 @@ describe('ExploreOverlay', () => {
       expect(screen.queryByRole('region', { name: 'Chapters' })).toBeNull();
     });
 
+    it('phone: while playing only the bar shows at the bottom (no feature or layer list button); a pause brings them back', () => {
+      setWidth(true);
+      explore('mars');
+      const { unmount } = render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('button', { name: /^All features/ })).toBeInTheDocument();
+      act(() => useChapterStore.getState().start('mars', 'overview'));
+      expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^All features/ })).toBeNull();
+      act(() => useChapterStore.getState().pause());
+      expect(screen.getByRole('button', { name: /^All features/ })).toBeInTheDocument();
+      unmount();
+      act(() => useChapterStore.getState().stop());
+      act(() => useExploreStore.getState().leave());
+      explore('earth', 'interior');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('button', { name: /^Layers/ })).toBeInTheDocument();
+      act(() => useChapterStore.getState().start('earth', 'interior'));
+      expect(screen.queryByRole('button', { name: /^Layers/ })).toBeNull();
+    });
+
     it('opening the missions panel closes the chart', async () => {
       explore('mars');
       render(<ExploreOverlay catalog={catalog} />);

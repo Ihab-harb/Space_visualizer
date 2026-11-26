@@ -234,6 +234,71 @@ for (const view of FIELDS_VIEWS) {
 }
 
 /**
+ * Chapter golden views (M2b.5 spec §6 and §9): the chapter bar while playing, its caption over the scene. The link opens
+ * Explore paused on the chapter's first beat; once the scene has settled, C plays it (the cards and the strip go, the bar
+ * reads Pause) and the screenshot is taken before the beat's timer (6 s or more) moves on, which is checked after. Reduced
+ * motion makes the entry a cut and stops the drift, so every run draws the same frame.
+ */
+const CHAPTER_VIEWS = [
+  { name: '10-earth-chapter-overview', body: 'earth', chapter: 'overview', view: 'whole', caption: 'Earth circles the Sun' },
+  { name: '10b-mars-chapter-interior', body: 'mars', chapter: 'interior', view: 'exploded', caption: 'From the outside in' },
+  { name: '10c-venus-chapter-missions', body: 'venus', chapter: 'missions', view: 'whole', caption: 'Mariner 2', missions: true },
+  { name: '10d-phone-mars-chapter-surface', body: 'mars', chapter: 'surface', view: 'whole', caption: 'Valles Marineris', phone: true },
+] as const;
+
+for (const view of CHAPTER_VIEWS) {
+  test(`golden ${view.name}`, async ({ browser }) => {
+    const phone = 'phone' in view && view.phone;
+    const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) errors.push(msg.text().slice(0, 500));
+    });
+    await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&chapter=${view.chapter}&quality=high&fx=1`);
+    await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForFunction(
+      ({ body, v }) => {
+        const e = window.__svExplore?.();
+        return !!e && e.bodyId === body && e.view === v && (v === 'whole' || e.progress >= 1) && e.focus >= 1;
+      },
+      { body: view.body, v: view.view },
+      { timeout: 60_000 },
+    );
+    const bar = page.getByRole('region', { name: 'Chapters', exact: true });
+    const caption = bar.locator('.chapter-bar__caption');
+    const play = bar.locator('.chapter-bar__play');
+    // Paused, a phone shows the beat's card in place of the bar (spec §6); a wide screen shows the bar.
+    if (phone && view.chapter === 'surface') await expect(page.locator('.explore-card')).toBeVisible({ timeout: 30_000 });
+    else await expect(play).toHaveText('Play', { timeout: 30_000 });
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 30_000 });
+    await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
+    // A full-page screenshot takes longer than a beat on SwiftShader, so the beat's timer is held: from here on, any new timer
+    // of 4 s or more never fires (the page is closed after the screenshot). Every other timer runs as usual.
+    await page.evaluate(() => {
+      const real = window.setTimeout.bind(window);
+      window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => ((ms ?? 0) >= 4000 ? 0 : real(fn, ms, ...args))) as typeof window.setTimeout;
+    });
+    // Play: the scene stays as it is (the same beat is applied again), the cards and the strip go.
+    await page.keyboard.press('c');
+    await expect(play).toHaveText('Pause');
+    await expect(caption).toContainText(view.caption);
+    if ('missions' in view) await expect(page.getByRole('dialog', { name: 'Missions' }).locator('[aria-current="true"]')).toContainText(view.caption);
+    await expect(page.locator('.explore-card')).toHaveCount(0);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 10_000 });
+    const before = await caption.textContent();
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    // Still the same beat, still playing: the screenshot shows the beat named above.
+    expect(await caption.textContent()).toBe(before);
+    await expect(play).toHaveText('Pause');
+    await page.close();
+    expect(errors).toEqual([]);
+  });
+}
+
+/**
  * Guard against a silent atmosphere failure (NaN/Inf or a grey veil over the night side).
  * Viewport 1280x720, Earth disc centred near (638, 360) with radius about 140 px; azSun=90 puts the day half on the
  * left. Patches are 16x16 px at the disc's vertical centre, about 40% of the radius either side of the centre,
