@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { holdLongTimers } from './holdTimers';
 
 /**
  * The chapters end to end (M2b.5 spec §5–§9): open by link, play, step, pause on a drag, pause on Esc, start from the bottom
@@ -79,10 +80,7 @@ test('chapter=interior opens Mars paused on Interior, with its cited caption', a
   // C plays; Next beat goes to the core in Half-section. Under load (several workers on SwiftShader) the checks below can take
   // longer than a beat (6 s), so the beat timer is held here: from now on a new timer of 4 s or more never fires. The
   // auto-advance has its own test below.
-  await page.evaluate(() => {
-    const real = window.setTimeout.bind(window);
-    window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => ((ms ?? 0) >= 4000 ? 0 : real(fn, ms, ...args))) as typeof window.setTimeout;
-  });
+  await holdLongTimers(page);
   await page.keyboard.press('c');
   await expect(playButton(page)).toHaveText('Pause');
   await bar(page).getByRole('button', { name: 'Next beat' }).click();

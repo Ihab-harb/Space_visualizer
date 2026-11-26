@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
+import { holdLongTimers } from './holdTimers';
 
 /** Golden views (spec §7). Screenshots go to test-results/golden/ for review against the look checklist. */
 const VIEWS = [
@@ -276,10 +277,7 @@ for (const view of CHAPTER_VIEWS) {
     await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
     // A full-page screenshot takes longer than a beat on SwiftShader, so the beat's timer is held: from here on, any new timer
     // of 4 s or more never fires (the page is closed after the screenshot). Every other timer runs as usual.
-    await page.evaluate(() => {
-      const real = window.setTimeout.bind(window);
-      window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => ((ms ?? 0) >= 4000 ? 0 : real(fn, ms, ...args))) as typeof window.setTimeout;
-    });
+    await holdLongTimers(page);
     // Play: the scene stays as it is (the same beat is applied again), the cards and the strip go.
     await page.keyboard.press('c');
     await expect(play).toHaveText('Pause');
