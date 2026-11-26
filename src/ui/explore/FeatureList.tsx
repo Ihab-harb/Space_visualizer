@@ -4,7 +4,7 @@ import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
 import { useExploreStore } from '../../state/exploreStore';
 import { formatKm } from '../format';
-import { useNarrowViewport } from './ExploreOverlay';
+import { useNarrowViewport } from './narrowViewport';
 import { featureEntries, searchFeatures } from './featureModel';
 
 /** Ten or fewer entries need no search box. */

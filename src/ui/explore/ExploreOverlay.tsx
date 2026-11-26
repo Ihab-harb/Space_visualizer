@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type CSSProperties } from 'react';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
@@ -24,21 +24,8 @@ import { AURORA_LABEL, FIELD_LINES_LABEL, hasAurora, hasDipole } from './fieldsM
 import { FeatureList } from './FeatureList';
 import { isUnknownFeature } from './featureModel';
 import { COLOURS_NOTE_ID, LayerCard } from './LayerCard';
+import { useNarrowViewport } from './narrowViewport';
 import { SourcesList, sourceTitle } from './SourcesList';
-
-/** Phone width (spec §3.3): floating labels become numbered dots with a tap-to-open list. */
-export const NARROW_QUERY = '(max-width: 720px)';
-
-function subscribeNarrow(onChange: () => void): () => void {
-  const mq = typeof window !== 'undefined' ? window.matchMedia?.(NARROW_QUERY) : undefined;
-  mq?.addEventListener?.('change', onChange);
-  return () => mq?.removeEventListener?.('change', onChange);
-}
-const isNarrow = () => (typeof window !== 'undefined' && window.matchMedia?.(NARROW_QUERY).matches) === true;
-
-export function useNarrowViewport(): boolean {
-  return useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
-}
 
 type Choice<T extends string> = { value: T; name: string; key?: string; keys?: string[] };
 

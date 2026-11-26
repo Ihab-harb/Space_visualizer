@@ -6,7 +6,7 @@ import { useChapterStore } from '../../state/chapterStore';
 import { citationModel } from '../citations';
 import { CiteTargetContext, type CiteTarget } from '../explore/CompositionChart';
 import { SourcesList, sourceTitle } from '../explore/SourcesList';
-import { useNarrowViewport } from '../explore/ExploreOverlay';
+import { useNarrowViewport } from '../explore/narrowViewport';
 import { Caption } from './Caption';
 import { stepBeat } from './chapterModel';
 import type { ChapterPlayer } from './useChapterPlayer';
