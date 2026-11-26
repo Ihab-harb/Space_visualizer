@@ -247,6 +247,17 @@ describe('Explore keys', () => {
     expect(useExploreStore.getState().active).toBe(false);
   });
 
+  it('Esc closes the missions panel before the chart', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().toggleChart(true);
+    useExploreStore.getState().showMissions(true, 'apollo-11');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, missionsOpen: false, highlightedMissionId: null, chartOpen: true });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false });
+  });
+
   it('Esc on Fields closes the field card first, then leaves Explore', () => {
     renderHook(() => useHotkeys());
     useExploreStore.getState().enter('earth');

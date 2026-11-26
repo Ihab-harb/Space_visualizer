@@ -543,4 +543,43 @@ describe('ExploreOverlay', () => {
       expect(screen.queryByRole('list', { name: 'Layers' })).toBeNull();
     });
   });
+
+  describe('the Missions button and panel', () => {
+    it('is absent when the body has no missions, and present for Mars', () => {
+      useDetailsStore.setState({ entries: { mars: { status: 'ready', details: { ...realDetails('mars'), missions: [] } } } });
+      useSelectionStore.setState({ selectedId: 'mars' });
+      act(() => useExploreStore.getState().enter('mars'));
+      const { unmount } = render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.queryByRole('button', { name: 'Missions' })).toBeNull();
+      unmount();
+      act(() => useExploreStore.getState().leave());
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('button', { name: 'Missions' })).toHaveAttribute('aria-haspopup', 'dialog');
+    });
+
+    it('opens the panel with focus on close, and Esc (closing) returns focus to the button', async () => {
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      const button = screen.getByRole('button', { name: 'Missions' });
+      expect(screen.queryByRole('dialog', { name: 'Missions' })).toBeNull();
+      await userEvent.click(button);
+      const panel = screen.getByRole('dialog', { name: 'Missions' });
+      expect(within(panel).getAllByRole('listitem').length).toBeGreaterThan(10);
+      expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Close missions' }));
+      act(() => useExploreStore.getState().showMissions(false));
+      expect(screen.queryByRole('dialog', { name: 'Missions' })).toBeNull();
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('a panel opened from elsewhere does not take focus', () => {
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      const before = document.activeElement;
+      act(() => useExploreStore.getState().showMissions(true, 'viking-1'));
+      const panel = screen.getByRole('dialog', { name: 'Missions' });
+      expect(document.activeElement).toBe(before);
+      expect(panel.querySelector('[aria-current="true"]')).toHaveAttribute('data-mission', 'viking-1');
+    });
+  });
 });

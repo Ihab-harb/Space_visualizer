@@ -14,6 +14,7 @@ import { CompositionChart, Cite, CiteTargetContext, type CiteTarget } from './Co
 import { compositionModel, compositionPreview } from './compositionModel';
 import { FeatureCard } from './FeatureCard';
 import { FieldsCard } from './FieldsCard';
+import { MissionTimeline } from './MissionTimeline';
 import { AURORA_LABEL, FIELD_LINES_LABEL, hasAurora, hasDipole } from './fieldsModel';
 import { FeatureList } from './FeatureList';
 import { isUnknownFeature } from './featureModel';
@@ -243,6 +244,11 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const [focusNote, setFocusNote] = useState(false);
   const [chartSourceId, setChartSourceId] = useState<string | null>(null);
   const toggleChart = useExploreStore((s) => s.toggleChart);
+  const missionsOpen = useExploreStore((s) => s.missionsOpen);
+  const showMissions = useExploreStore((s) => s.showMissions);
+  const openMissions = useRef<HTMLButtonElement>(null);
+  // Focus moves into the panel only when the Missions button opened it; a panel opened from elsewhere leaves focus alone.
+  const [missionsByButton, setMissionsByButton] = useState(false);
   // Explore's [n] links: a tooltip naming the source, and a target on screen (the chart panel's Sources list, opened if needed).
   const citeTarget = useMemo<CiteTarget>(
     () => ({
@@ -301,6 +307,15 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
     }
     wasOpen.current = chartOpen;
   }, [chartOpen]);
+  // After the missions panel closes, focus returns to its button (when the button opened it).
+  const missionsWasOpen = useRef(missionsOpen);
+  useEffect(() => {
+    if (missionsWasOpen.current && !missionsOpen) {
+      if (missionsByButton) openMissions.current?.focus();
+      setMissionsByButton(false);
+    }
+    missionsWasOpen.current = missionsOpen;
+  }, [missionsOpen, missionsByButton]);
   useEffect(() => {
     if (!focusNote) return;
     document.getElementById(COLOURS_NOTE_ID)?.focus();
@@ -416,9 +431,27 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
           <div className="explore-bottom">
             {narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
             {narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
-            <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />
+            <div className="explore-bottom__row">
+              <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />
+              {details.missions.length > 0 && (
+                <button
+                  ref={openMissions}
+                  type="button"
+                  className="explore-missions__open glass"
+                  aria-haspopup="dialog"
+                  data-explore-reserved="missions-button"
+                  onClick={() => {
+                    setMissionsByButton(true);
+                    showMissions(true);
+                  }}
+                >
+                  Missions
+                </button>
+              )}
+            </div>
           </div>
         )}
+        {details && missionsOpen && details.missions.length > 0 && <MissionTimeline catalog={catalog} body={body} details={details} autoFocus={missionsByButton} onClose={() => showMissions(false)} />}
         {details && chartOpen && <ChartPanel catalog={catalog} body={body} details={details} focusSourceId={chartSourceId} />}
       </div>
     </CiteTargetContext.Provider>

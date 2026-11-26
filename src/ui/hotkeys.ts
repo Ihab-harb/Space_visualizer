@@ -69,7 +69,8 @@ export function useHotkeys(): void {
       else if (action === 'exploreBack') {
         // Esc steps back one thing at a time: the chart, the layer card, the feature card, the feature list, the field card, then Explore itself.
         const ex = useExploreStore.getState();
-        if (ex.chartOpen) ex.toggleChart(false);
+        if (ex.missionsOpen) ex.showMissions(false);
+        else if (ex.chartOpen) ex.toggleChart(false);
         else if (ex.selectedLayerId !== null) ex.selectLayer(null);
         else if (ex.selectedFeatureId !== null) ex.selectFeature(null);
         else if (ex.featureListOpen) ex.toggleFeatureList(false);
