@@ -34,7 +34,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
 - [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
 - [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
-- [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26 (close M2b.4, M2b.5 chapters, M2 hardening, M2c, M3 design)
+- [[2026-11-27-next-ten-steps|Program: the next ten steps]] — in progress from 2026-11-27 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
+- [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
 
@@ -113,6 +114,7 @@ Chat history with Claude Code and Codex. Each session records requests, decision
 - [[2026-11-15-session-m2b4-pins|2026-11-15: M2b.4 design talk and the M2b.4a feature pins build]]
 - [[2026-11-19-session-m2b4b-fields|2026-11-19 to 2026-11-20: M2b.4b fields and aurora]]
 - [[2026-11-26-session-roadmap|2026-11-26: progress check and the next five steps]]
+- [[2026-11-27-session-ten-steps|2026-11-27: the ten-step program]]
 - [[2026-11-26-session-m2b5-chapters|2026-11-26 to 2026-11-27: M2b.5 chapters and the mission timeline]]
 - [[2026-10-16-session-cloud-plan|2026-10-16: cloud sessions plan]]
 - [[2026-10-29-session-vault-check|2026-10-29: vault check]]

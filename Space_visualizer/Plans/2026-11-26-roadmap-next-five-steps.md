@@ -1,7 +1,7 @@
 ---
 title: Roadmap — the next five steps (from 2026-11-26)
 date: 2026-11-26
-status: proposed; for the user to approve or reorder
+status: Step 2 done (M2b.5); Steps 3 to 5 replaced by [[2026-11-27-next-ten-steps]] on 2026-11-27; Step 1 waits for the user
 tags: [plan, roadmap]
 ---
 
