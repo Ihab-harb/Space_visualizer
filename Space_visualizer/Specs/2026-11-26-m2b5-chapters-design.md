@@ -113,4 +113,9 @@ Time jumps; per-body hand-written stories; sound; chapters for bodies without a 
 - **§5, on a phone the FeatureList and LayerList buttons are hidden while playing.** Only the bar shows; they come back on a pause.
 - **§7, the layout module is `src/ui/explore/timelineLayout.ts`** (Ruling 3), not `missionTimeline.ts`, because Windows resolved `./MissionTimeline` to the `.ts` file.
 - **§5, a missing or failed details file ends the session quietly** (Ruling 2). The idle Play button is then disabled.
+- **§4, `keyMissions` takes the first mission, then the next mission of a staying type after it.** When the first mission already stayed (Earth: Sputnik 1), the second pick is the next one (Explorer 1). Kept.
+- **§5, on a wide screen the "All features" list button stays while playing.** Only the phone hides it. Kept.
+- **§4, the interior layer names are cited parts** (final review I2). Each name is cited by the layer's composition source, else its state source, else its bound's source; a layer with no source keeps a text name. A beat whose caption has no cited part is dropped.
+- **§4, a repeated landmark quote is skipped** (final review M2). The Surface chapter takes the next landmark instead, still at most three beats.
+- **§4, the Earth Fields caption names the dipole pole** (final review M1): "Dipole pole: 80.65° N, 72.68° W", not "Tilt: ...". The Missions caption and the panel tag show "sample return" (M3).
 - **§6, the progress line does not jump on a pause.** It reads its start offset once and the CSS animation keeps its own time (Task 8).
