@@ -86,7 +86,7 @@ Cloud sessions take well-defined jobs off the user's plate while the user and a 
 In short: a cloud session starts from GitHub, not this PC, so push first. It has no GPU, no `pipeline/raw/` cache and no local Claude memory; this vault is its memory. Inline execution with one final review is cheaper there than subagent-driven execution.
 
 ## 6. Current state
-- **Latest:** [[2026-11-26-session-roadmap]] records a progress check and the roadmap [[2026-11-26-roadmap-next-five-steps]]. Before it, [[2026-11-19-session-m2b4b-fields]] records the M2b.4b build, its review and its fixes, and [[2026-11-15-session-m2b4-pins]] records M2b.4a.
+- **Latest:** [[2026-11-26-session-m2b5-chapters]] records the M2b.5 build (chapters and the mission timeline). Before it, [[2026-11-26-session-roadmap]] records a progress check and the roadmap [[2026-11-26-roadmap-next-five-steps]], and before that [[2026-11-19-session-m2b4b-fields]] records the M2b.4b build, its review and its fixes, and [[2026-11-15-session-m2b4-pins]] records M2b.4a.
 - Other recent session notes: [[2026-10-29-session-m2b2-moon]], [[2026-10-16-session-cloud-plan]], [[2026-10-29-session-vault-check]].
 - **Cloud sessions:** guide [[Cloud sessions]], jobs [[2026-10-16-cloud-task-queue]], setup [[2026-10-16-cloud-sessions-setup]]: shelved (2026-11-15: the user no longer uses Claude cloud sessions for this project).
 - **Cloud setup (2026-10-30):** the cloud notes, root `CLAUDE.md`, `.claude/settings.json` and `scripts/cloud-session-start.sh` are committed on branch `cloud-setup` (stacked on `m2b2-moon`) and open as PR #7. Setup Task 1 (GitHub App and cloud environment) and Task 4 (CI) are still to do. History: [[2026-10-29-session-vault-check]].
@@ -121,5 +121,10 @@ In short: a cloud session starts from GitHub, not this PC, so push first. It has
 - **As of 2026-11-26:**
   - **Roadmap:** [[2026-11-26-roadmap-next-five-steps]] (proposed; for the user to approve). The steps: 1, close M2b.4 (push `m2b4b-fields`, PR #10 stacked on #9, merge both); 2, M2b.5 chapters and the mission timeline; 3, M2 hardening (performance and the carry-over); 4, M2c Exhibit mode; 5, the M3 design. Session: [[2026-11-26-session-roadmap]].
   - **M2b.5 spec and plan written** (the user: "prepare an implementation plan", "use your judgement"): spec [[2026-11-26-m2b5-chapters-design]] (calls in §11), plan [[2026-11-26-m2b5-chapters]] (nine tasks; branch `m2b5-chapters` from `m2b4b-fields`). Chapters are built from the cited details, so M2b.5 is one section, not two. No code yet.
-  - **Next:** the user reviews the spec and plan and picks the execution method. Step 1 (push `m2b4b-fields`, PR #10) can go first.
+  - **Next:** the user reviews the spec and plan and picks the execution method. Step 1 (push `m2b4b-fields`, PR #10) can go first. **(The user chose to start; see below.)**
+- **As of 2026-11-27:**
+  - **M2b.5 is implemented** (the user: "start the implementation"), subagent-driven: all nine tasks of [[2026-11-26-m2b5-chapters]] are done on `m2b5-chapters` (from `m2b4b-fields`); spec [[2026-11-26-m2b5-chapters-design]] ("Amended while building" in §12). Explore has self-playing **Chapters** (key **C**, a Chapters button in the bottom bar, `chapter=` links): up to five chapters per body, one cited caption a beat, a slow camera drift, and a **Missions** timeline panel. See [[ui]], [[state]], [[camera]].
+  - 1,507 unit tests, typecheck clean; the focused end-to-end set passed 140 of 140 (24.1 min, `--workers=3`). Four goldens in `Assets/m2b5/`.
+  - **Still to do:** the whole-branch review (opus), its fix wave and a scoped re-review. **Not pushed; no PR.** The branch waits for "push", like Step 1 (`m2b4b-fields`, PR #10).
+  - **Open for the user:** [[2026-11-26-session-m2b5-chapters]] ("Open for the user"): the spec §11 calls and §12, the four goldens, and the carry-over ("From M2b.5").
 - **Known gap:** the per-task rulings of M2a.1 and M2a.2 were not preserved, because those ledgers were deleted before rulings were copied into the vault. Their outcomes are in [[Changelog]], [[2026-10-05-m2a1-carry-over]], [[0007-tone-mapping-and-exposure]] and [[render]].

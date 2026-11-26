@@ -296,3 +296,17 @@ Minor findings from the per-task reviews, summarised from the execution ledger. 
 - **End-to-end (Task 7):** ~~the reversal fallback in `fields.spec.ts` passes when the view never closes~~ fixed in the final fix wave (it asserts the view closed); the error-listener boilerplate in `golden.spec.ts:277-281` is copied; `aurora` is always true in `golden.spec.ts:266-298` (a dead branch); `fields.spec.ts:109` `toBeFocused` couples to Task 4's focus; the interior mid-transition test in `explore.spec.ts` has the same slow-frame risk.
 - **Camera (final fix wave re-review):** leaving Fields for Surface within 0.8 s of entering lets the side-on turn finish on Surface; cancel the Fields turn when the view is no longer `'fields'`.
 - **Needs a real GPU:** the Fields view (lines, particles, shell and aurora under bloom) was checked on SwiftShader only.
+
+## From M2b.5 (Tasks 1–9, 2026-11-26 to 2026-11-27)
+
+Minor findings from the per-task reviews, summarised from the execution ledger. Plan: [[2026-11-26-m2b5-chapters]] (the rulings and the full list by task are in its Execution record). The whole-branch review is still to do; the ones tagged [final wave] are candidates for the final fix wave.
+- **Cloud shadows (M2b Earth chapters): still open.** Chapters do not need them. The item above stays as it is.
+- **Chapter model (Task 1):** text parts built from data strings rely on the data having no digits (the all-files test guards it); untested branches (dipole Fields rows, the Dipole strength fallback, the `other` quote, the innermost branches, the 3-landmark cap); a name ending in "." would render ". ."; one `beatDurationS` assertion restates the formula.
+- **Store (Task 2):** `start` and `open` outside Explore leave a session with Explore off; `goTo` and `finish` have no `bodyId` guard; no test of the "Explore on another body" branch, nor that `enter` resets the missions state.
+- **Timeline (Task 3):** the `endDate` clamps are untested; the axis is `aria-hidden`; a test closes the panel through the store, not the key.
+- **Player (Task 4):** the chapters list is captured when the timer is armed; missing tests (resume re-applies the scene, replay after finish, an unknown chapter appearing late, a user action in the lead window, StrictMode); the interrupt test uses a plain `Event`.
+- **Bar (Task 5):** the `ChapterBar` and `ExploreOverlay` import cycle (move `useNarrowViewport` and `NARROW_QUERY` to their own module) [final wave]; a test uses a class selector and another lacks a positive assertion [final wave]; a redundant `!playing` in `cardShown`.
+- **Keys (Task 6):** untested: Esc while playing with the missions panel open, C during a Tour, a typing target; Ctrl, Meta and Alt chords pause; `hotkeys.test.ts` import order (and it is still Windows-1252).
+- **Camera (Task 7):** a NaN `deltaS` would give a NaN drift; no integration test of the wiring. The framing does not leave room for the chapter bar: it covers the lower body at 1280x720, and a pin dot sits under the glass on golden 10 (a camera inset, later).
+- **End-to-end (Task 8):** the held-timer patch is copied in two specs and holds every app timer of 4 s or more [final wave: one shared helper]; the Earth Fields caption reads "Tilt: Dipole pole 80.65° N, 72.68° W" because it reuses the card row [final wave]; a `waitForTimeout(300)` in the Esc loop; the drag uses fixed canvas fractions.
+- **Needs a real GPU:** the chapter look (bar over bright Venus, caption type) was checked on SwiftShader only.

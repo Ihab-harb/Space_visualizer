@@ -107,4 +107,10 @@ Time jumps; per-body hand-written stories; sound; chapters for bodies without a 
 9. **The bar's Sources list** is separate from the chart's, so a caption citation always has a target.
 
 ## 12. Amended while building
-(empty)
+- **§4, the `none` Fields lead is a cited value, not a quote** (Ruling 1). "No global magnetic field" is our wording, so it is a `value` part with its source; only an `other` note, which is page text, stays a quote.
+- **§7, the chart and the missions panel are exclusive** (Ruling 4). Opening one closes the other, because they overlap at the bottom of the screen.
+- **§6, on a phone an open chart also hides the bar.** The spec named the card and the missions panel; the chart sits in the same place.
+- **§5, on a phone the FeatureList and LayerList buttons are hidden while playing.** Only the bar shows; they come back on a pause.
+- **§7, the layout module is `src/ui/explore/timelineLayout.ts`** (Ruling 3), not `missionTimeline.ts`, because Windows resolved `./MissionTimeline` to the `.ts` file.
+- **§5, a missing or failed details file ends the session quietly** (Ruling 2). The idle Play button is then disabled.
+- **§6, the progress line does not jump on a pause.** It reads its start offset once and the CSS animation keeps its own time (Task 8).

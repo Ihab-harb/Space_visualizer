@@ -6,7 +6,7 @@ tags: [session, roadmap]
 
 # Progress check and the next five steps
 
-Back to [[Home]] · Roadmap: [[2026-11-26-roadmap-next-five-steps]] · Before: [[2026-11-19-session-m2b4b-fields]]
+Back to [[Home]] · Roadmap: [[2026-11-26-roadmap-next-five-steps]] · Before: [[2026-11-19-session-m2b4b-fields]] · Next: [[2026-11-26-session-m2b5-chapters]]
 
 ## Request
 The user asked: "check our current progress in the project and create the plan for the next 5 steps". No code was written.
@@ -35,7 +35,7 @@ The user then said: "what i mean with writing the plan is to prepare an implemen
 1. Approve or reorder the five steps. Should Step 3 (hardening) come before M2c, as recommended?
 2. Say "push" to start Step 1.
 3. Is there a machine with a discrete GPU for the Step 3 measurements?
-4. Read the M2b.5 spec (§11 calls) and plan, and choose subagent-driven or native execution.
+4. Read the M2b.5 spec (§11 calls) and plan, and choose subagent-driven or native execution. **Done:** the user chose to start ("start the implementation"), executed subagent-driven. See [[2026-11-26-session-m2b5-chapters]].
 
 ## State at the end
 - Branch `m2b4b-fields`. This session's vault edits are not committed.
