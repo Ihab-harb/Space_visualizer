@@ -5,6 +5,7 @@ import type { BodyDetails } from '../../core/details/schema';
 import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../citations';
 import { Cite, CiteTargetContext, type CiteTarget } from './CompositionChart';
+import { missionTypeText } from '../chapters/chapterModel';
 import { missionTimeline } from './timelineLayout';
 import { SourcesList, sourceTitle } from './SourcesList';
 
@@ -33,6 +34,12 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
     }),
     [catalog],
   );
+  const rows = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!highlighted) return;
+    const row = Array.from(rows.current?.querySelectorAll<HTMLElement>('li[data-mission]') ?? []).find((el) => el.dataset.mission === highlighted);
+    row?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [highlighted]);
   useEffect(() => {
     if (autoFocus) close.current?.focus();
   }, [autoFocus]);
@@ -62,13 +69,13 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
                   <span key={t.year} className="explore-missions__line" style={{ left: pct(t.at) } as CSSProperties} />
                 ))}
               </div>
-              <ol className="explore-missions__rows" aria-label="Missions">
+              <ol ref={rows} className="explore-missions__rows" aria-label="Missions">
                 {layout.rows.map(({ mission, start, arrival, end, open }) => (
                   <li key={mission.id} data-mission={mission.id} className="explore-missions__row" aria-current={highlighted === mission.id ? 'true' : undefined}>
                     <div className="explore-missions__line1">
                       <strong>{mission.name}</strong>
                       <span className="explore-missions__agency">{mission.agency}</span>
-                      <span className="tag">{mission.type}</span>
+                      <span className="tag">{missionTypeText(mission.type)}</span>
                       <span className={`tag tag--${mission.outcome}`}>{mission.outcome}</span>
                     </div>
                     <div className="explore-missions__line2 num">

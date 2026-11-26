@@ -116,6 +116,7 @@ describe('BottomBar chapters button', () => {
     expect(button).not.toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('title', "Play the selected body's chapters (key C)");
     expect(button).toHaveAttribute('data-chapter-control');
+    expect(button).toHaveAttribute('aria-keyshortcuts', 'C');
     await userEvent.click(button);
     expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'earth' });
     expect(useChapterStore.getState()).toMatchObject({ bodyId: 'earth', playing: true });

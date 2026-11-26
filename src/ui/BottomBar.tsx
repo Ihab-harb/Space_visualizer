@@ -113,6 +113,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         type="button"
         className="tour-button"
         data-chapter-control
+        aria-keyshortcuts="C"
         aria-disabled={selectedId ? undefined : 'true'}
         title={selectedId ? "Play the selected body's chapters (key C)" : 'Select a body to play its chapters'}
         onClick={() => {

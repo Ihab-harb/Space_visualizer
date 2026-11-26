@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useExploreStore } from '../../state/exploreStore';
@@ -35,6 +35,12 @@ describe('MissionTimeline', () => {
     expect(within(panel).getByRole('list', { name: 'Sources' })).toBeInTheDocument();
   });
 
+  it('shows a type with a hyphen as words', () => {
+    const { panel, details } = show('moon');
+    const sample = details.missions.find((m) => m.type === 'sample-return')!;
+    expect(within(panel.querySelector(`li[data-mission="${sample.id}"]`)!).getByText('sample return')).toBeInTheDocument();
+  });
+
   it('shows the decade years on the axis', () => {
     const { panel } = show('venus');
     for (const y of ['1960', '1980', '2000', '2020']) expect(within(panel).getAllByText(y).length).toBeGreaterThan(0);
@@ -46,6 +52,33 @@ describe('MissionTimeline', () => {
     const current = panel.querySelectorAll('[aria-current="true"]');
     expect(current).toHaveLength(1);
     expect(current[0]).toHaveAttribute('data-mission', 'magellan');
+  });
+
+  describe('scrolling the highlighted row into view', () => {
+    const original = Element.prototype.scrollIntoView;
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+    });
+    it('scrolls the highlighted row, and again when the highlight changes', () => {
+      const calls: Array<{ id: string | undefined; opts: unknown }> = [];
+      Element.prototype.scrollIntoView = function (this: HTMLElement, opts?: boolean | ScrollIntoViewOptions) {
+        calls.push({ id: this.dataset.mission, opts });
+      };
+      useExploreStore.setState({ highlightedMissionId: 'mariner-2' });
+      show('venus');
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.id).toBe('mariner-2');
+      expect(calls[0]!.opts).toMatchObject({ block: 'nearest' });
+      act(() => useExploreStore.setState({ highlightedMissionId: 'magellan' }));
+      expect(calls).toHaveLength(2);
+      expect(calls[1]!.id).toBe('magellan');
+    });
+    it('does not scroll when nothing is highlighted', () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      show('venus');
+      expect(scroll).not.toHaveBeenCalled();
+    });
   });
 
   it('does not take focus without autoFocus', () => {
