@@ -3,6 +3,8 @@ import { TIERS, type Tier } from '../core/catalog/schema';
 import { parseDateInput } from '../core/time/format';
 import { utcToTdb } from '../core/time/timescales';
 import { parseQualityMode, type QualityMode } from '../render/quality';
+import { CHAPTER_IDS, type ChapterId } from '../ui/chapters/chapterModel';
+import { useChapterStore } from './chapterStore';
 import { useExploreStore, type ExploreView } from './exploreStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
@@ -25,6 +27,7 @@ export interface UrlOverrides {
   explore?: boolean;
   exploreView?: ExploreView;
   featureId?: string;
+  chapterId?: ChapterId;
 }
 
 export function parseUrlOverrides(search: string): UrlOverrides {
@@ -69,6 +72,8 @@ export function parseUrlOverrides(search: string): UrlOverrides {
   else if (view === 'exploded' || view === 'section' || view === 'fields') o.exploreView = view;
   const feature = p.get('feature');
   if (feature && /^[a-z0-9-]+$/.test(feature)) o.featureId = feature;
+  const chapter = p.get('chapter');
+  if (chapter && (CHAPTER_IDS as readonly string[]).includes(chapter)) o.chapterId = chapter as ChapterId;
   return o;
 }
 
@@ -90,11 +95,14 @@ export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
       ...(o.azFromSunDeg !== undefined ? { azFromSunDeg: o.azFromSunDeg } : {}),
       ...(o.elDeg !== undefined ? { elDeg: o.elDeg } : {}),
     });
-    if (o.explore) {
+    // A chapter link implies explore=1 and wins over view.
+    if (o.explore || o.chapterId) {
       const explore = useExploreStore.getState();
       explore.enter(o.target);
-      if (o.exploreView) explore.setView(o.exploreView);
+      if (o.exploreView && !o.chapterId) explore.setView(o.exploreView);
       if (o.featureId) explore.selectFeature(o.featureId);
+      // The chapter store ends a session unless Explore is already on this body, so open it last.
+      if (o.chapterId) useChapterStore.getState().open(o.target, o.chapterId);
     }
   }
 }

@@ -2,6 +2,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { useChapterStore } from '../state/chapterStore';
+import { useExploreStore } from '../state/exploreStore';
+import { useSelectionStore } from '../state/selectionStore';
 import { createCatalog } from '../core/catalog/catalog';
 import { calendarToJd } from '../core/time/julian';
 import { utcToTdb } from '../core/time/timescales';
@@ -86,5 +89,36 @@ describe('BottomBar', () => {
     useSkyStore.setState({ ref: { tiers: { '2k': 'x' }, sourceId: 'nasa-svs-deep-star-maps' }, status: 'ready' });
     render(<BottomBar catalog={catalog} />);
     expect(screen.getByText(/Sky:/)).toBeInTheDocument();
+  });
+});
+
+describe('BottomBar chapters button', () => {
+  beforeEach(() => {
+    useExploreStore.getState().leave();
+    useChapterStore.getState().stop();
+  });
+
+  it('is aria-disabled with no selection and a click does nothing', async () => {
+    useSelectionStore.setState({ selectedId: null });
+    render(<BottomBar catalog={catalog} />);
+    const button = screen.getByRole('button', { name: 'Chapters' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('title', 'Select a body to play its chapters');
+    await userEvent.click(button);
+    expect(useExploreStore.getState().active).toBe(false);
+    expect(useChapterStore.getState().bodyId).toBeNull();
+  });
+
+  it('with a selection, a click starts Explore on it and plays', async () => {
+    useSelectionStore.setState({ selectedId: 'earth' });
+    render(<BottomBar catalog={catalog} />);
+    const button = screen.getByRole('button', { name: 'Chapters' });
+    expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('title', "Play the selected body's chapters (key C)");
+    expect(button).toHaveAttribute('data-chapter-control');
+    await userEvent.click(button);
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'earth' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'earth', playing: true });
+    useExploreStore.getState().leave();
   });
 });
