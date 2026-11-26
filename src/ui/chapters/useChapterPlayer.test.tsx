@@ -67,6 +67,17 @@ describe('useChapterPlayer', () => {
     expect(pos()).not.toEqual(first);
   });
 
+  it('play after a pause applies the beat scene again', () => {
+    renderHook(() => useChapterPlayer('mars', mars));
+    act(() => chap.getState().start('mars', 'interior'));
+    expect(useExploreStore.getState().view).toBe('exploded');
+    act(() => chap.getState().pause());
+    act(() => useExploreStore.getState().setView('fields'));
+    expect(useExploreStore.getState().view).toBe('fields');
+    act(() => chap.getState().play());
+    expect(useExploreStore.getState().view).toBe('exploded');
+  });
+
   it('finishes after the last beat and stays on it', () => {
     renderHook(() => useChapterPlayer('mars', mars));
     const last = mars[mars.length - 1]!;

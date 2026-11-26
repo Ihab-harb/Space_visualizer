@@ -595,6 +595,8 @@ describe('ExploreOverlay', () => {
       expect(screen.getByRole('region', { name: 'Magnetic field' })).toBeInTheDocument();
       expect(screen.getByRole('region', { name: 'Composition' })).toBeInTheDocument();
       act(() => useChapterStore.getState().start('earth', 'fields'));
+      expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
       expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
       expect(screen.queryByRole('region', { name: 'Composition' })).toBeNull();
       expect(document.querySelector('.explore-missions__open')).toBeNull();
