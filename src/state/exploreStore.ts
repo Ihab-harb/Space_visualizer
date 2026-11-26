@@ -28,6 +28,10 @@ interface ExploreState {
   fieldsCardOpen: boolean;
   /** On a phone, the share of the screen height the Fields card's bottom sheet covers (0 when it is not shown). */
   insetBottom: number;
+  /** The Missions panel is open (a list of the body's missions). */
+  missionsOpen: boolean;
+  /** The mission the panel marks, set by a Missions beat. */
+  highlightedMissionId: string | null;
   saved: { playing: boolean; rateIndex: number } | null;
   enter(bodyId: string): void;
   leave(): void;
@@ -40,9 +44,10 @@ interface ExploreState {
   toggleFeatureList(open?: boolean): void;
   closeFieldsCard(): void;
   setInsetBottom(frac: number): void;
+  showMissions(open: boolean, missionId?: string | null): void;
 }
 
-const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0 };
+const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0, missionsOpen: false, highlightedMissionId: null as string | null };
 
 export const useExploreStore = create<ExploreState>()((set, get) => ({
   ...IDLE,
@@ -88,6 +93,7 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
     const insetBottom = Number.isFinite(frac) ? Math.min(0.8, Math.max(0, frac)) : 0;
     if (insetBottom !== get().insetBottom) set({ insetBottom });
   },
+  showMissions: (open, missionId = null) => set({ missionsOpen: open, highlightedMissionId: open ? missionId : null }),
   toggleFeatureList: (open) =>
     set((s) => {
       const featureListOpen = open ?? !s.featureListOpen;
