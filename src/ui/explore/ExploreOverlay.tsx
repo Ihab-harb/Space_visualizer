@@ -7,6 +7,11 @@ import { readyDetails, useBodyDetails, useDetailsStore } from '../../state/detai
 import { tabOf, useExploreStore, type ExploreTab } from '../../state/exploreStore';
 import { useRadarShown } from '../../state/viewStore';
 import { FEATURE_LIGHT_LABEL, useFeatureLightStore } from '../../state/featureLightStore';
+import { useChapterStore } from '../../state/chapterStore';
+import { ChapterBar } from '../chapters/ChapterBar';
+import { buildChapters } from '../chapters/chapterModel';
+import { useChapterInterrupt } from '../chapters/useChapterInterrupt';
+import { useChapterPlayer } from '../chapters/useChapterPlayer';
 import { citationModel } from '../citations';
 import { radarShown } from '../imagery';
 import { interiorNotes, layerLabelText } from '../interiorText';
@@ -96,6 +101,7 @@ function InteriorSwitch() {
 /** Bottom strip: the top two gases (or the cited note, or "No atmosphere") and the button that opens the full chart. */
 function CompositionStrip({ catalog, body, details, openRef }: { catalog: Catalog; body: Body; details: BodyDetails; openRef: React.RefObject<HTMLButtonElement | null> }) {
   const toggleChart = useExploreStore((s) => s.toggleChart);
+  const showMissions = useExploreStore((s) => s.showMissions);
   const model = useMemo(() => compositionModel(body, details), [body, details]);
   const { numbers } = citationModel(catalog, body, details);
   const { parts } = compositionPreview(model, details, body);
@@ -126,7 +132,16 @@ function CompositionStrip({ catalog, body, details, openRef }: { catalog: Catalo
         })}
       </span>
       {model && (
-        <button ref={openRef} type="button" className="explore-strip__open" aria-haspopup="dialog" onClick={() => toggleChart(true)}>
+        <button
+          ref={openRef}
+          type="button"
+          className="explore-strip__open"
+          aria-haspopup="dialog"
+          onClick={() => {
+            showMissions(false);
+            toggleChart(true);
+          }}
+        >
           {more > 0 && <span className="explore-strip__more">+{more} more · </span>}
           Open full chart ›
         </button>
@@ -246,6 +261,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const toggleChart = useExploreStore((s) => s.toggleChart);
   const missionsOpen = useExploreStore((s) => s.missionsOpen);
   const showMissions = useExploreStore((s) => s.showMissions);
+  const playing = useChapterStore((s) => s.bodyId === body.id && s.playing);
   const openMissions = useRef<HTMLButtonElement>(null);
   // Focus moves into the panel only when the Missions button opened it; a panel opened from elsewhere leaves focus alone.
   const [missionsByButton, setMissionsByButton] = useState(false);
@@ -256,12 +272,17 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
       title: (id) => sourceTitle(catalog, id),
       follow: (id) => {
         setChartSourceId(id);
+        showMissions(false);
         if (!useExploreStore.getState().chartOpen) toggleChart(true);
         else document.getElementById(`${CHART_SOURCE}${id}`)?.focus();
       },
     }),
-    [catalog, toggleChart],
+    [catalog, toggleChart, showMissions],
   );
+  // Chapters: null while the details load, [] when there are none to read, otherwise built from the cited details.
+  const chapters = useMemo(() => (entry?.status === 'missing' || entry?.status === 'error' ? [] : details ? buildChapters(catalog, body, details) : null), [entry?.status, catalog, body, details]);
+  const player = useChapterPlayer(body.id, chapters);
+  useChapterInterrupt();
   const retry = useDetailsStore((s) => s.retry);
   const drawn = useMemo(() => drawnForDetails(body, details), [body, details]);
   const layers = details?.interior?.layers ?? [];
@@ -283,6 +304,15 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   // Fields notes: the drawn lines and the aurora are illustrative, so each is labelled while it shows.
   const linesTag = onFields && !!details && hasDipole(details);
   const auroraTag = onFields && !!details && hasAurora(details);
+
+  // Phones: the bar, the cards and the panels all want the bottom. While playing only the bar shows; while paused, an open
+  // card, list or panel (a bottom sheet) hides the bar.
+  const cardShown =
+    !playing &&
+    !!details &&
+    ((onSurface && !!selectedFeatureId && !(narrow && featureListOpen)) || (onFields && fieldsCardOpen) || !!selectedLayerId || (narrow && onSurface && featureListOpen));
+  const missionsShown = !!details && missionsOpen && details.missions.length > 0 && !(narrow && playing);
+  const barHidden = narrow && !playing && (cardShown || missionsShown || chartOpen);
 
   // On entry, focus moves into the overlay: the checked view.
   useEffect(() => {
@@ -420,17 +450,18 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
           )}
           {details && onSurface && !narrow && <FeatureList catalog={catalog} body={body} details={details} />}
         </div>
-        {details && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
+        {details && !playing && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
           <FeatureCard catalog={catalog} body={body} details={details} featureId={selectedFeatureId} onClose={() => selectFeature(null)} />
         )}
-        {details && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} narrow={narrow} onClose={closeFieldsCard} />}
-        {details && selectedLayerId && (
+        {details && !playing && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} narrow={narrow} onClose={closeFieldsCard} />}
+        {details && !playing && selectedLayerId && (
           <LayerCard catalog={catalog} body={body} details={details} layerId={selectedLayerId} drawn={drawn} onClose={() => selectLayer(null)} />
         )}
-        {details && (
-          <div className="explore-bottom">
-            {narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
-            {narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
+        <div className="explore-bottom">
+          {!barHidden && <ChapterBar catalog={catalog} body={body} details={details} unavailable={status === 'missing' || status === 'error'} player={player} />}
+          {details && narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
+          {details && narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
+          {details && !playing && (
             <div className="explore-bottom__row">
               <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />
               {details.missions.length > 0 && (
@@ -442,6 +473,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
                   data-explore-reserved="missions-button"
                   onClick={() => {
                     setMissionsByButton(true);
+                    toggleChart(false);
                     showMissions(true);
                   }}
                 >
@@ -449,9 +481,9 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
                 </button>
               )}
             </div>
-          </div>
-        )}
-        {details && missionsOpen && details.missions.length > 0 && <MissionTimeline catalog={catalog} body={body} details={details} autoFocus={missionsByButton} onClose={() => showMissions(false)} />}
+          )}
+        </div>
+        {missionsShown && details && <MissionTimeline catalog={catalog} body={body} details={details} autoFocus={missionsByButton} onClose={() => showMissions(false)} />}
         {details && chartOpen && <ChartPanel catalog={catalog} body={body} details={details} focusSourceId={chartSourceId} />}
       </div>
     </CiteTargetContext.Provider>

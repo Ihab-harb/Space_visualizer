@@ -474,3 +474,59 @@
   .explore-missions__open { margin-left: 12px; }
   .explore-missions { left: 0; right: 0; bottom: 0; width: auto; max-height: 78dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; transform: none; animation: panel-in var(--dur) var(--ease); }
 }
+
+/* The chapter bar: a calm glass panel first in the bottom stack; the caption in the display face of the title, a hairline for the beat. */
+.chapter-bar {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: min(920px, 100%);
+  padding: 18px 22px 12px;
+  overflow: hidden;
+}
+.chapter-bar--idle { width: auto; padding: 4px; border-radius: 999px; }
+.chapter-bar__caption {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 650;
+  line-height: 1.3;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+.chapter-bar__caption .num { color: var(--body-accent, var(--text)); }
+.chapter-bar__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--body-accent, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: chapter-progress 8s linear both;
+}
+@keyframes chapter-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.chapter-bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.chapter-bar__controls button,
+.chapter-bar--idle button { padding: 6px 14px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
+.chapter-bar__controls button:disabled { opacity: 0.4; }
+.chapter-bar button[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.chapter-bar__play { color: var(--accent); }
+.chapter-bar__chapters { display: flex; flex-wrap: wrap; flex: 1; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.chapter-bar__chapters button { border: 0; background: none; color: var(--text-muted); }
+.chapter-bar__chapters button:hover { color: var(--text); }
+.chapter-bar__chapters button[aria-current='step'] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); color: #fff; }
+.chapter-bar__where { flex: 1; color: var(--text-muted); font-size: 12.5px; }
+.chapter-bar__controls .chapter-bar__close { margin-left: auto; width: 30px; height: 30px; padding: 0; font-size: 13px; }
+.chapter-bar__sources { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--hairline); list-style: none; color: var(--text-muted); font-size: 11.5px; }
+.chapter-bar__sources a { color: var(--accent); }
+.chapter-bar__sources li:focus { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* The missions panel sits above the bar on wide screens. */
+.explore-overlay:not(.is-narrow) .explore-missions { bottom: calc(var(--chapter-bar-height, calc(var(--gutter) - 8px)) + 8px); }
+@media (prefers-reduced-motion: reduce) { .chapter-bar__progress { animation-duration: 0.001s !important; } }
+@media (max-width: 720px) {
+  .chapter-bar { width: 100%; padding: 14px 14px 10px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .chapter-bar--idle { width: auto; margin-left: 12px; padding: 4px; border-radius: 999px; }
+  .chapter-bar__caption { font-size: 17px; }
+  .chapter-bar__sources { max-height: 4.5em; overflow: auto; }
+}

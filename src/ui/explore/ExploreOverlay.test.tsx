@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useChapterStore } from '../../state/chapterStore';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useSelectionStore } from '../../state/selectionStore';
@@ -550,7 +551,7 @@ describe('ExploreOverlay', () => {
       useSelectionStore.setState({ selectedId: 'mars' });
       act(() => useExploreStore.getState().enter('mars'));
       const { unmount } = render(<ExploreOverlay catalog={catalog} />);
-      expect(screen.queryByRole('button', { name: 'Missions' })).toBeNull();
+      expect(document.querySelector('.explore-missions__open')).toBeNull();
       unmount();
       act(() => useExploreStore.getState().leave());
       explore('mars');
@@ -580,6 +581,85 @@ describe('ExploreOverlay', () => {
       const panel = screen.getByRole('dialog', { name: 'Missions' });
       expect(document.activeElement).toBe(before);
       expect(panel.querySelector('[aria-current="true"]')).toHaveAttribute('data-mission', 'viking-1');
+    });
+  });
+
+  describe('the chapter bar', () => {
+    beforeEach(() => act(() => useChapterStore.getState().stop()));
+    afterEach(() => act(() => useChapterStore.getState().stop()));
+
+    it('shows the idle Play chapters button, and hides the strip and cards while playing', () => {
+      explore('earth', 'fields');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('button', { name: 'Play chapters' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Magnetic field' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Composition' })).toBeInTheDocument();
+      act(() => useChapterStore.getState().start('earth', 'fields'));
+      expect(screen.queryByRole('region', { name: 'Magnetic field' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Composition' })).toBeNull();
+      expect(document.querySelector('.explore-missions__open')).toBeNull();
+      act(() => useChapterStore.getState().pause());
+      expect(screen.getByRole('region', { name: 'Magnetic field' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Composition' })).toBeInTheDocument();
+    });
+
+    it('is disabled when the body has no details file', () => {
+      useDetailsStore.setState({ entries: { earth: { status: 'missing' } } });
+      useSelectionStore.setState({ selectedId: 'earth' });
+      act(() => useExploreStore.getState().enter('earth'));
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('button', { name: 'Play chapters' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('shows Loading chapters… while the details load, with no cards', () => {
+      useDetailsStore.setState({ entries: { earth: { status: 'loading' } } });
+      useSelectionStore.setState({ selectedId: 'earth' });
+      act(() => useExploreStore.getState().enter('earth'));
+      render(<ExploreOverlay catalog={catalog} />);
+      act(() => useChapterStore.getState().start('earth'));
+      expect(screen.getByText('Loading chapters…')).toBeInTheDocument();
+    });
+
+    it('phone: a paused card hides the bar and closing the card brings it back', async () => {
+      setWidth(true);
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+      act(() => useExploreStore.getState().selectFeature('hellas-planitia'));
+      expect(screen.queryByRole('region', { name: 'Chapters' })).toBeNull();
+      act(() => useExploreStore.getState().selectFeature(null));
+      expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+    });
+
+    it('phone: playing on a Missions beat shows the bar and not the panel; paused shows the panel and not the bar', () => {
+      setWidth(true);
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      act(() => useChapterStore.getState().start('mars', 'missions'));
+      expect(useExploreStore.getState().missionsOpen).toBe(true);
+      expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: 'Missions' })).toBeNull();
+      act(() => useChapterStore.getState().pause());
+      expect(screen.getByRole('dialog', { name: 'Missions' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Chapters' })).toBeNull();
+    });
+
+    it('opening the missions panel closes the chart', async () => {
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      act(() => useExploreStore.getState().toggleChart(true));
+      await userEvent.click(document.querySelector('.explore-missions__open')!);
+      expect(useExploreStore.getState().chartOpen).toBe(false);
+      expect(useExploreStore.getState().missionsOpen).toBe(true);
+    });
+
+    it('opening the chart closes the missions panel', async () => {
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      act(() => useExploreStore.getState().showMissions(true));
+      await userEvent.click(screen.getByRole('button', { name: /Open full chart/ }));
+      expect(useExploreStore.getState().chartOpen).toBe(true);
+      expect(useExploreStore.getState().missionsOpen).toBe(false);
     });
   });
 });
