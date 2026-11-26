@@ -1,7 +1,7 @@
 ---
 title: M2b.4b Magnetic fields and aurora — Implementation Plan
 date: 2026-11-19
-status: all eight tasks built and review-clean (2026-11-20); the whole-branch review is still to do
+status: complete (2026-11-20); eight tasks, the whole-branch review, its fix wave and the scoped re-review are done; not pushed
 milestone: M2b.4b
 tags: [plan, m2b, explore, fields]
 ---

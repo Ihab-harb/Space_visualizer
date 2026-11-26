@@ -19,6 +19,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-29-m2b2-moon-design|M2b.2 spec: the Moon]] — drafted for the user to review
 - [[2026-10-30-m2b3-explore-interior-design|M2b.3 spec: Explore mode, interior cutaway and composition charts]] — approved
 - [[2026-11-19-m2b4b-fields-and-aurora-design|M2b.4b spec: magnetic fields and aurora]] — written on the builder's judgement (the user: "use your own judgement and dive in"); for the user to read; "Amended while building" in §12
+- [[2026-11-26-m2b5-chapters-design|M2b.5 spec: chapters and the mission timeline]] — written on the builder's judgement (the user, 2026-11-26: "use your judgement"); for the user to read; calls in §11
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 
 ## Plans
@@ -31,7 +32,9 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-29-m2b2-moon|M2b.2 The Moon]] — complete (merged, PR #6)
 - [[2026-10-30-m2b3-explore-interior|M2b.3 Explore mode, interior cutaway and composition charts]] — complete (merged, PR #8)
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
-- [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — all eight tasks built and review-clean on `m2b4b-fields` (2026-11-20); whole-branch review to do; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
+- [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
+- [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — plan written 2026-11-26 (nine tasks); for the user to review; not started
+- [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26 (close M2b.4, M2b.5 chapters, M2 hardening, M2c, M3 design)
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
 
@@ -108,5 +111,6 @@ Chat history with Claude Code and Codex. Each session records requests, decision
 - [[2026-10-30-session-m2b3-explore|2026-10-30 to 2026-11-06: M2b.3 Explore mode]]
 - [[2026-11-15-session-m2b4-pins|2026-11-15: M2b.4 design talk and the M2b.4a feature pins build]]
 - [[2026-11-19-session-m2b4b-fields|2026-11-19 to 2026-11-20: M2b.4b fields and aurora]]
+- [[2026-11-26-session-roadmap|2026-11-26: progress check and the next five steps]]
 - [[2026-10-16-session-cloud-plan|2026-10-16: cloud sessions plan]]
 - [[2026-10-29-session-vault-check|2026-10-29: vault check]]
