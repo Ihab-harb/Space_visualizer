@@ -12,6 +12,7 @@ import { useExploreSession, useExploreStore } from '../../state/exploreStore';
 import { useFrameState } from '../FrameStateContext';
 import { cutAmounts, drawnExtent, exploreHalfHeight, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
 import { CLOSED, easeInOut, stepTransition, type TransitionState } from './exploreTransition';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 
 /** After CameraSystem (-1), so the camera's capture is current; before BodyMesh (-0.5) and the body uniforms (-0.4). */
 export const EXPLORE_PRIORITY = -0.9;
@@ -45,7 +46,6 @@ export function drawnForDetails(body: Body, details: BodyDetails | null): DrawnL
   return drawn;
 }
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
  * Drives Explore in the scene each frame: steps the transition, freezes the explored body's orientation, captures the

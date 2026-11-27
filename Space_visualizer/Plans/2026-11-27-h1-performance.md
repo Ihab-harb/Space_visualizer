@@ -370,3 +370,17 @@ Longest frame in the T4 window, ms (timer on / timer off):
 | chapters | 133 / 3500 | 17 / 17 |
 
 Every frame over 250 ms, in either window and either mode, added 0 programs and 0 textures. With the timer on, the only one is Explore Fields at High in the first 6 s (317 ms). With the timer off the long frames are at High (and one at Medium in Fields' first 6 s, 383 ms); they are the Task 2 backlog. Programs and textures are added only on frames 0 and 5 of a view (first frame up to 20 programs and 30 textures, 0.5 to 0.8 s of CPU), before the window. Result: T4 is met on the shipped path; the timer-off case at High moves to H2 (spec §12). No code changed.
+
+### Task 6
+Small per-frame costs: one cached reduced-motion query (`src/state/reducedMotion.ts`, flips on the media query's `change` event; the five local copies are gone), `orbitPolylineInto` for the orbit lines, one reused occluder array in `useSunFx`, an allocation-free DoF focus point and `ensureCocPatched` (the shader patch is checked until it settles, then never again), a reused `Float64Array` for Auto's median. Tidied: the `WeakSet` in `sunFx.ts` sits above `skipWhenInvisible`; two stale comments (streak kernel at Medium, `activePasses` and `dof`). Command: `npm run perf -- -g "frame time earth|frame time overview"` (1.5 min), Intel UHD, not SwiftShader. CPU time per frame (`cost.cpu`), median / p95, ms:
+
+| View | Before | After |
+|---|---|---|
+| earth, High | 1.3 / 2.4 | 1.2 / 2.1 |
+| earth, Medium | 0.9 / 1.4 | 0.9 / 1.3 |
+| earth, Low | 1.0 / 1.6 | 1.0 / 1.5 |
+| overview, High | 1.4 / 2.5 | 1.3 / 2.2 |
+| overview, Medium | 1.2 / 1.9 | 1.1 / 1.8 |
+| overview, Low | 0.9 / 1.7 | 1.1 / 1.7 |
+
+The CPU median does not rise (Low overview reads 0.2 ms higher, within run noise). GPU medians are unchanged. `npm test`: 1555 passed; `npm run typecheck`: clean. `AppChrome.test.tsx` resets the cache each time it changes the mocked setting.

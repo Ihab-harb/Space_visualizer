@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial } from 'three';
 import type { Body, PlanetApproxOrbit } from '../core/catalog/schema';
-import { orbitPolylineKm } from '../core/ephemeris/conic';
+import { orbitPolylineInto } from '../core/ephemeris/conic';
 import { solveKeplerElliptic } from '../core/ephemeris/kepler';
 import { elementsAt, selectTable } from '../core/ephemeris/planetApprox';
 import { useFrameState } from './FrameStateContext';
@@ -27,13 +27,7 @@ export function OrbitLine({ body }: { body: Body & { orbit: PlanetApproxOrbit } 
     if (!line.visible) return;
     const { table } = selectTable(body.orbit.tables, frame.jdTdb);
     const el = elementsAt(table, frame.jdTdb);
-    const points = orbitPolylineKm(el, solveKeplerElliptic(el.meanAnomalyRad, el.e), SEGMENTS);
-    const c = frame.cameraPositionKm;
-    points.forEach((p, i) => {
-      positions[i * 3] = p[0] - c[0];
-      positions[i * 3 + 1] = p[1] - c[1];
-      positions[i * 3 + 2] = p[2] - c[2];
-    });
+    orbitPolylineInto(el, solveKeplerElliptic(el.meanAnomalyRad, el.e), SEGMENTS, positions, frame.cameraPositionKm);
     line.geometry.attributes.position!.needsUpdate = true;
   });
 

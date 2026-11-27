@@ -73,7 +73,7 @@ export type PassId = 'bloom' | 'rays' | 'flare' | 'streaks' | 'dof' | 'exposure'
 
 /**
  * Post-processing passes the composer mounts, in render order (plan Global Constraints). Effects off keeps bloom and a
- * neutral tone map. Depth of field is mounted whenever the level has detail effects, selected body or not: without a
+ * neutral tone map. Depth of field is mounted whenever the level has detail effects and the preset's `dof` is on, selected body or not: without a
  * selection EffectsStack makes it neutral (blend opacity 0), so selecting never rebuilds the composer (ruling I6).
  */
 export function activePasses(level: QualityLevel, effects: boolean): PassId[] {

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
 import { useExploreSession, useExploreStore } from '../state/exploreStore';
+import { resetReducedMotionForTests } from '../state/reducedMotion';
 import { useSelectionStore } from '../state/selectionStore';
 import { makeCatalogFiles } from '../test/fixtures';
 import { AppChrome, CHROME_FADE_MS } from './AppChrome';
@@ -21,6 +22,7 @@ function setReducedMotion(reduce: boolean) {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })) as unknown as typeof window.matchMedia;
+  resetReducedMotionForTests();
 }
 
 describe('AppChrome', () => {

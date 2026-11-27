@@ -5,6 +5,7 @@ import { BottomBar } from './BottomBar';
 import { ControlPanel } from './ControlPanel';
 import { FactsDrawer } from './FactsDrawer';
 import { Header } from './Header';
+import { prefersReducedMotion } from '../state/reducedMotion';
 
 /** Where focus goes when the normal view returns: the Explore button, else the first control that takes focus. */
 function restoreFocus(): void {
@@ -24,7 +25,6 @@ function restoreFocus(): void {
 /** How long the interface takes to fade out on entering Explore and back in after it (matches the CSS animation). */
 export const CHROME_FADE_MS = 200;
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 type Phase = 'shown' | 'leaving' | 'gone' | 'entering';
 

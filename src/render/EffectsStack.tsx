@@ -6,11 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
 import type { BloomEffect, DepthOfFieldEffect, EffectComposer as EffectComposerImpl, GodRaysEffect } from 'postprocessing';
 import { Color, Mesh, MeshBasicMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 import type { Body } from '../core/catalog/schema';
-import { add, scale, sub } from '../core/math/vec3';
 import { useFrameState } from '../scene/FrameStateContext';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
-import { DOF_BOKEH, dofSettings, focusPoint, patchCocForLogDepth } from './dof';
+import { DOF_BOKEH, dofSettings, ensureCocPatched } from './dof';
 import { AnamorphicStreakEffect } from './effects/AnamorphicStreakEffect';
 import { ExposureEffect } from './effects/ExposureEffect';
 import { patchLensFlareEarlyOut } from './effects/lensFlarePatch';
@@ -24,8 +23,9 @@ export const FILMIC_TONE_MAPPING = ToneMappingMode.AGX;
 // Look constants tuned in M2a.2 Task 9 (illustrative; Decision 0007 records start and final values).
 /**
  * Anamorphic streaks. threshold and maxExcess are HDR units before exposure and tone mapping; the threshold sits above the
- * Earth limb so only the Sun streaks. Gap-free taps every 2 px (bilinear pairs) reach reachPx: 30 taps a side at High,
- * 18 at Medium (61 and 37 fetches per pixel, one row, so cache-friendly; Low has no streaks).
+ * Earth limb so only the Sun streaks. Gap-free taps every 2 px (bilinear pairs) reach reachPx: 30 taps a side at High
+ * (61 fetches per pixel, one row, so cache-friendly). Medium and Low have no streaks; the light kernel (18 taps a side) is
+ * kept for a preset that turns streaks on at the light detail level.
  */
 export const STREAKS = {
   threshold: 3,
@@ -39,8 +39,6 @@ export const GOD_RAYS = { weight: 0.3, exposure: 0.35 } as const;
 export const BLOOM_INTENSITY = { effects: 1.1, plain: 0.6 } as const;
 /** Bloom is scaled by this while the Sun is explored, so its zones read (spec §6; illustrative). */
 export const SUN_EXPLORE_BLOOM = 0.35;
-
-const cocStatus = new WeakMap<object, string>();
 
 export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   const frame = useFrameState();
@@ -112,8 +110,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     const effect = dof.current;
     const detail = preset.detailFx;
     if (!effect || detail === 'off') return;
-    const mat = effect.cocMaterial;
-    if (cocStatus.get(mat) !== 'failed') cocStatus.set(mat, patchCocForLogDepth(mat));
+    ensureCocPatched(effect.cocMaterial);
     const pos = id ? frame.bodyPositionsKm.get(id) : undefined;
     const r = id ? frame.bodyRenderRadiusKm.get(id) : undefined;
     // No focus: the pass stays mounted (no composer rebuild on select or deselect) but passes its input through exactly.
@@ -121,11 +118,29 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     effect.blendMode.opacity.value = pos && r ? 1 : 0;
     if (!pos || !r) return;
     const ex = frame.explore?.bodyId === id ? frame.explore : null;
-    const rel = sub(pos, frame.cameraPositionKm);
-    const p = ex ? add(rel, scale(ex.upWorld, ex.shiftRadii * r)) : focusPoint(rel, r);
-    dofTarget.set(p[0], p[1], p[2]);
+    const cam = frame.cameraPositionKm;
+    let x = pos[0] - cam[0];
+    let y = pos[1] - cam[1];
+    let z = pos[2] - cam[2];
+    if (ex) {
+      // Explore focuses the body's centre, lifted along the view's up by the section shift.
+      const lift = ex.shiftRadii * r;
+      x += ex.upWorld[0] * lift;
+      y += ex.upWorld[1] * lift;
+      z += ex.upWorld[2] * lift;
+    } else {
+      // The near surface along the line of sight (as focusPoint), without allocating.
+      const d = Math.hypot(x, y, z);
+      if (d > r) {
+        const k = (d - r) / d;
+        x *= k;
+        y *= k;
+        z *= k;
+      }
+    }
+    dofTarget.set(x, y, z);
     effect.target = dofTarget;
-    const s = dofSettings(Math.hypot(p[0], p[1], p[2]), detail, r);
+    const s = dofSettings(Math.hypot(x, y, z), detail, r);
     effect.cocMaterial.focusRange = s.focusRange;
     effect.bokehScale = s.bokehScale;
   });

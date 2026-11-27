@@ -20,10 +20,25 @@ export const AUTO_QUALITY = {
   longWithinWindowMs: 1000,
 } as const;
 
+/** Sorted in place, so one scratch array serves every call; it grows to the largest window seen. */
+let scratch = new Float64Array(256);
+
+function ensureScratch(count: number): Float64Array {
+  if (scratch.length < count) scratch = new Float64Array(Math.max(count, scratch.length * 2));
+  return scratch;
+}
+
+/** The median of the first `count` scratch values (sorts them in place; typed-array sort is numeric). */
+function medianOfScratch(count: number): number {
+  const s = scratch.subarray(0, count).sort();
+  const mid = count >> 1;
+  return count % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+}
+
 export function median(values: readonly number[]): number {
-  const s = [...values].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+  const s = ensureScratch(values.length);
+  for (let i = 0; i < values.length; i++) s[i] = values[i]!;
+  return medianOfScratch(values.length);
 }
 
 export type AutoQuality = ReturnType<typeof createAutoQuality>;
@@ -101,7 +116,9 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
       if (nowMs - lastChangeAt < config.cooldownMs) return null;
       const covered = window.length > 1 ? nowMs - window[0]!.t : 0;
       if (covered < config.windowMs * 0.9) return null;
-      const m = median(window.map((s) => s.ms));
+      const s = ensureScratch(window.length);
+      for (let i = 0; i < window.length; i++) s[i] = window[i]!.ms;
+      const m = medianOfScratch(window.length);
       if (m > config.downAboveMs) return change(stepDown(level), nowMs);
       if (m < config.upBelowMs) {
         fastSince ??= nowMs;

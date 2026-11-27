@@ -26,9 +26,9 @@ import { lookRotation } from './rig';
 import { interpolatePose, TRANSITION_SECONDS } from './transition';
 import { buildTour, litAzimuth, stopPose, TOUR, tourPhase, type TourStop } from './tour';
 import type { CameraPose, ControllerContext } from './types';
+import { prefersReducedMotion } from '../state/reducedMotion';
 
 const INITIAL_DISTANCE_KM = 2.2e9; // ~14.7 AU: the inner system and Jupiter comfortably in view
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 function makeContext(frame: FrameState, catalog: Catalog): ControllerContext {
   return {
