@@ -252,20 +252,28 @@ describe('Auto quality reads the GPU time (H1 Task 7)', () => {
     }
     expect(c.level).toBe('medium');
   });
-  it('a null GPU time behaves as today', () => {
-    const traces: Array<[string, number, number]> = [
-      ['high', 25, 8000],
-      ['low', 8, 13400],
-      ['medium', 15, 30000],
-    ];
-    for (const [start, ms, dur] of traces) {
-      const a = createAutoQuality(start as 'high');
-      const b = createAutoQuality(start as 'high');
-      expect(run(a, ms, 0, dur, null)).toEqual(run(b, ms, 0, dur));
-    }
-    const c = createAutoQuality('high');
-    expect(run(c, 25, 0, 3100, null).changes).toEqual(['medium']);
-    const d = createAutoQuality('low');
-    expect(run(d, 8, 0, 13400, null).changes).toEqual(['medium']);
+  // Fixed expectations, worked out by hand from the thresholds (down above 20 ms, up below 12 ms held 10 s, 3 s warm-up,
+  // 5 s cooldown), with no GPU time passed: Auto without a timer must behave as it always did.
+  it('without a GPU time: 25 ms frames at High step down at 3025 ms, then again after the 5 s cooldown', () => {
+    // The first sample is at 25 ms, so the warm-up ends at 3025; the cooldown ends at 8025.
+    expect(simulate(createAutoQuality('high'), () => 25, 20000)).toEqual([
+      { to: 'medium', t: 3025 },
+      { to: 'low', t: 8025 },
+    ]);
+  });
+  it('without a GPU time: 8 ms frames at Low step up at 13008 ms, then at 28008 ms', () => {
+    // Warm-up ends at 3008, the 10 s hold at 13008. The cooldown ends at 18008, where the hold starts again: 28008.
+    expect(simulate(createAutoQuality('low'), () => 8, 40000)).toEqual([
+      { to: 'medium', t: 13008 },
+      { to: 'high', t: 28008 },
+    ]);
+  });
+  it('without a GPU time: a step up that cannot hold is reversed after the cooldown and never tried again', () => {
+    // Medium 8 ms frames: up at 13008. High 25 ms frames: the cooldown ends at 18008, the window is full, so down.
+    const changes = simulate(createAutoQuality('medium'), (level) => (level === 'high' ? 25 : 8), 120000);
+    expect(changes).toEqual([
+      { to: 'high', t: 13008 },
+      { to: 'medium', t: 18008 },
+    ]);
   });
 });

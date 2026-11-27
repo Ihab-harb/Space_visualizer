@@ -393,7 +393,7 @@ Measure: `npm run perf -- -g "Auto settles"` (3.1 min), Intel UHD. First run wit
 | View | Final | Path |
 |---|---|---|
 | earth | medium | h to m at 1.5 s |
-| overview | low | h to m to l (Sun in frame, T3) |
+| overview | low | h to m to l (T1 missed: Sun in frame, see spec section 12) |
 | sun | low | h to m to l (T3 expected to miss) |
 | explore-surface | medium | h to m |
 | explore-exploded | medium | h to m |
@@ -401,7 +401,9 @@ Measure: `npm run perf -- -g "Auto settles"` (3.1 min), Intel UHD. First run wit
 | explore-fields | high | h to m, then m to h at about 15 s (see below) |
 | chapters | medium | h to m |
 
-7 of 8 pass. `explore-fields` fails the check "Auto reversed direction within the window": its Medium GPU median is 10.5 ms (under 12), so Auto steps up to High after the 10 s hold. A 45 s scratch run (removed again) showed High cannot hold there: Auto backs off to Medium within 5 s and never tries High again. That reversal is the designed back-off; the check in `e2e-perf/perf.spec.ts` (and its 20 s window) does not allow it. T1: met in earth, the three Explore views, and chapters; Fields settles at Medium after one High try. `overview` ends at Low because the Sun is in frame (T3 territory, Medium GPU about 34 ms).
+7 of 8 pass. `explore-fields` fails the check "Auto reversed direction within the window": its Medium GPU median is 10.5 ms (under 12), so Auto steps up to High after the 10 s hold. A 45 s scratch run (removed again) showed High cannot hold there: Auto backs off to Medium within 5 s and never tries High again. That reversal is the designed back-off; the check in `e2e-perf/perf.spec.ts` (and its 20 s window) does not allow it. T1: met in earth, the three Explore views, and chapters; Fields settles at Medium after one High try. T1 missed in `overview` (Sun in frame); see spec section 12. Medium GPU there is about 34 ms.
 
 
-Task 7 follow-up (controller Rulings 3 and 4): `analyseAutoLevels` gains `probes` (an up step followed directly by a down step back to the level before it; not a reversal). The Auto test samples for 45 s and asserts `reversed` false, `probes` at most 1 and settled. `npm run perf -- -g "Auto settles"` (6.5 min): 8 passed. Final level, probes: earth medium 0; overview low 1 (Low to Medium probe at about 20 s); sun low 1; explore-surface medium 0; explore-exploded medium 0; explore-section medium 0; explore-fields medium 1 (High try at about 16 s, back off by 21 s); chapters medium 0. Spec section 12 notes the amended T1.
+Task 7 follow-up (controller Rulings 3 and 4): `analyseAutoLevels` gains `probes` (an up step followed directly by a down step back to the level before it; not a reversal). The Auto test samples for 45 s and asserts `reversed` false, `probes` at most 1 and settled. `npm run perf -- -g "Auto settles"` (6.5 min): 8 passed. Final level, probes: earth medium 0; overview low 1 (Low to Medium probe at about 20 s; T1 missed, Sun in frame, see spec section 12); sun low 1; explore-surface medium 0; explore-exploded medium 0; explore-section medium 0; explore-fields medium 1 (High try at about 16 s, back off by 21 s); chapters medium 0. Spec section 12 notes the amended T1.
+
+Task 7 fix round 1: the Auto perf test now asserts T1 (final medium or high) for every view except sun and overview, whose final level is recorded only. In the full run chapters ended at Low once (a drop at about 33 s into the 45 s trace) and at Medium in the rerun alone and in the earlier run; the cause is not yet known (the chapter tour keeps playing during the longer trace).
