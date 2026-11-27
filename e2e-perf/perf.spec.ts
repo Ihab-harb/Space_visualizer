@@ -130,14 +130,15 @@ for (const view of PERF_VIEWS) {
       await page.keyboard.press('c');
     }
     const levels: string[] = [];
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 90; i++) {
       levels.push((await page.locator('.scene').getAttribute('data-quality')) ?? '?');
       await page.waitForTimeout(500);
     }
     const analysis = analyseAutoLevels(levels);
     autos[view.id] = { levels, ...analysis };
-    console.log(`perf auto ${view.id}: final ${analysis.final}; ${levels.map((l) => l[0]).join('')}`);
+    console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
     expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
+    expect(analysis.probes, 'Auto probed more than once').toBeLessThanOrEqual(1);
     expect(analysis.settled, 'Auto level still changing in the last 5 s').toBe(true);
   });
 }
