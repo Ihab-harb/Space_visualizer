@@ -41,6 +41,34 @@ export function median(values: readonly number[]): number {
   return medianOfScratch(values.length);
 }
 
+/** A transition counts as moving while its progress changed within this long. */
+export const TRANSITION_MOVING_MS = 500;
+/** A continuous run of transition frames is trusted for this long at most (a close then an open takes about 2.4 s). */
+export const TRANSITION_MAX_MS = 4000;
+
+/**
+ * Whether the current frame belongs to a moving Explore transition (so Auto ignores it). `eligible` is false when no view
+ * is open; progress at 1 is settled. A progress that stopped changing (details never ready, so it stays at 0) is not a
+ * transition, and a run is capped at TRANSITION_MAX_MS, after which frames count again until the run ends.
+ */
+export function createTransitionGate() {
+  let lastProgress = Number.NaN;
+  let lastChangeAt = Number.NEGATIVE_INFINITY;
+  let runStart: number | null = null;
+  return (eligible: boolean, progress: number, nowMs: number): boolean => {
+    if (progress !== lastProgress) {
+      lastProgress = progress;
+      lastChangeAt = nowMs;
+    }
+    if (!eligible || progress >= 1 || nowMs - lastChangeAt > TRANSITION_MOVING_MS) {
+      runStart = null;
+      return false;
+    }
+    runStart ??= nowMs;
+    return nowMs - runStart <= TRANSITION_MAX_MS;
+  };
+}
+
 export type AutoQuality = ReturnType<typeof createAutoQuality>;
 
 interface Sample {

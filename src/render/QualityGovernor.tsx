@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
 import { frameCostLog } from './frameCost';
-import { createAutoQuality, resyncAuto, type AutoQuality } from './autoQuality';
+import { createAutoQuality, createTransitionGate, resyncAuto, type AutoQuality } from './autoQuality';
 
 /**
  * In Auto mode, adjusts the level from measured frame times. The pixel ratio itself is applied by the Canvas dpr prop
@@ -15,6 +15,7 @@ export function QualityGovernor() {
   const gl = useThree((s) => s.gl);
   /** Created lazily; every entry into Auto starts a fresh controller (warm-up, back-off) from the store's reset level. */
   const controller = useRef<AutoQuality | null>(null);
+  const transitionGate = useRef(createTransitionGate());
 
   useEffect(() => {
     if (mode === 'auto') controller.current = createAutoQuality(useRenderStore.getState().level);
@@ -40,12 +41,13 @@ export function QualityGovernor() {
     const store = useRenderStore.getState();
     if (store.mode !== 'auto') return;
     controller.current ??= createAutoQuality(store.level);
-    // An Explore view is opening, closing or loading (the store's progress is below 1): those frames are not evidence.
+    // An Explore view is opening or closing (its progress is moving and below 1, for 4 s at most): not evidence.
     const ex = useExploreStore.getState();
-    const transitioning = ex.active && ex.view !== 'whole' && ex.progress < 1;
+    const now = performance.now();
+    const transitioning = transitionGate.current(ex.active && ex.view !== 'whole', ex.progress, now);
     const next = controller.current.sample(
       delta * 1000,
-      performance.now(),
+      now,
       document.visibilityState === 'visible',
       frameCostLog.latestGpuMs(),
       transitioning,

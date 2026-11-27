@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAutoQuality, median, resyncAuto } from './autoQuality';
+import { createAutoQuality, createTransitionGate, median, resyncAuto } from './autoQuality';
 
 /** Feed a constant frame time from t0 for durationMs; return the levels it changed to. */
 function run(
@@ -317,5 +317,39 @@ describe('Auto skips frames during Explore transitions (H1 Task 7, Ruling 6)', (
       if (next) changes.push(next);
     }
     expect(changes).toEqual(['low']);
+  });
+});
+
+describe('transition gate (moving transitions, at most 4 s)', () => {
+  it('is true while progress rises from 0 to 1 over 2 s, false at 1', () => {
+    const gate = createTransitionGate();
+    for (let t = 0; t < 2000; t += 16) expect(gate(true, t / 2000 * 0.999, t)).toBe(true);
+    expect(gate(true, 1, 2000)).toBe(false);
+  });
+  it('is false after 500 ms of a progress stuck at 0', () => {
+    const gate = createTransitionGate();
+    expect(gate(true, 0, 0)).toBe(true);
+    expect(gate(true, 0, 400)).toBe(true);
+    for (let t = 520; t <= 10000; t += 16) expect(gate(true, 0, t)).toBe(false);
+  });
+  it('is true for 4 s of a slowly rising progress, then false', () => {
+    const gate = createTransitionGate();
+    for (let t = 0; t <= 4000; t += 16) expect(gate(true, t / 6000, t)).toBe(true);
+    for (let t = 4016; t <= 6000; t += 16) expect(gate(true, t / 6000, t)).toBe(false);
+  });
+  it('is false when no view is open', () => {
+    expect(createTransitionGate()(false, 0.5, 0)).toBe(false);
+  });
+  it('lets Auto step down through a stuck progress (30 ms frames for 10 s)', () => {
+    const gate = createTransitionGate();
+    const c = createAutoQuality('high');
+    let t = 0;
+    const changes: string[] = [];
+    while (t < 10000) {
+      t += 30;
+      const next = c.sample(30, t, true, null, gate(true, 0, t));
+      if (next) changes.push(next);
+    }
+    expect(changes[0]).toBe('medium');
   });
 });
