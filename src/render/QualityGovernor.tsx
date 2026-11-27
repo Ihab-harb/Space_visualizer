@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { useRenderStore } from '../state/renderStore';
+import { frameCostLog } from './frameCost';
 import { createAutoQuality, resyncAuto, type AutoQuality } from './autoQuality';
 
 /**
@@ -38,7 +39,12 @@ export function QualityGovernor() {
     const store = useRenderStore.getState();
     if (store.mode !== 'auto') return;
     controller.current ??= createAutoQuality(store.level);
-    const next = controller.current.sample(delta * 1000, performance.now(), document.visibilityState === 'visible');
+    const next = controller.current.sample(
+      delta * 1000,
+      performance.now(),
+      document.visibilityState === 'visible',
+      frameCostLog.latestGpuMs(),
+    );
     if (next) store.setLevel(next);
   });
   return null;

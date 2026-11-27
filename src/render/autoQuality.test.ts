@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { createAutoQuality, median, resyncAuto } from './autoQuality';
 
 /** Feed a constant frame time from t0 for durationMs; return the levels it changed to. */
-function run(ctrl: ReturnType<typeof createAutoQuality>, frameMs: number, t0: number, durationMs: number): { changes: string[]; end: number } {
+function run(
+  ctrl: ReturnType<typeof createAutoQuality>,
+  frameMs: number,
+  t0: number,
+  durationMs: number,
+  gpuMs: number | null = null,
+): { changes: string[]; end: number } {
   const changes: string[] = [];
   let t = t0;
   while (t < t0 + durationMs) {
     t += frameMs;
-    const next = ctrl.sample(frameMs, t);
+    const next = ctrl.sample(frameMs, t, true, gpuMs);
     if (next) changes.push(next);
   }
   return { changes, end: t };
@@ -25,7 +31,7 @@ describe('Auto quality (spec §5)', () => {
     const c = createAutoQuality('high');
     expect(run(c, 40, 0, 2900).changes).toEqual([]);
   });
-  it('steps down once the 2 s median exceeds 18 ms, then waits out the cooldown', () => {
+  it('steps down once the 2 s median exceeds 20 ms, then waits out the cooldown', () => {
     const c = createAutoQuality('high');
     const a = run(c, 25, 0, 5200); // first decision at ~3.0 s (warm-up over, window full)
     expect(a.changes).toEqual(['medium']);
@@ -128,7 +134,7 @@ describe('Auto quality: sustained long frames (C1)', () => {
 });
 
 describe('Auto quality: back-off and gaps (I2)', () => {
-  it('settles after at most one up/down when the next level up is over 18 ms', () => {
+  it('settles after at most one up/down when the next level up is over 20 ms', () => {
     const c = createAutoQuality('medium');
     // 120 Hz display: Medium at 8.3 ms, High at 25 ms.
     const changes = simulate(c, (level) => (level === 'high' ? 25 : 8.3), 120000);
@@ -212,5 +218,54 @@ describe('Auto start-up hitches (M2a.2 residual)', () => {
   it('drops on two consecutive long frames totalling more than a second', () => {
     const c = createAutoQuality('high');
     expect(feed(c, [[16.7, 330], [600, 2]])).toEqual(['low']);
+  });
+});
+
+describe('Auto quality reads the GPU time (H1 Task 7)', () => {
+  it('steps down on GPU time when frames are vsync-capped', () => {
+    const c = createAutoQuality('high');
+    const a = run(c, 16.7, 0, 3100, 40);
+    expect(a.changes).toEqual(['medium']);
+    const b = run(c, 16.7, a.end, 5200, 40);
+    expect(b.changes).toEqual(['low']);
+  });
+  it('steps up on GPU headroom at 60 Hz', () => {
+    const c = createAutoQuality('medium');
+    expect(run(c, 16.7, 0, 3000 + 12000, 8).changes).toEqual(['high']);
+  });
+  it('backs off a GPU step-up that does not hold', () => {
+    const c = createAutoQuality('medium');
+    const a = run(c, 16.7, 0, 3000 + 12000, 8);
+    expect(a.changes).toEqual(['high']);
+    const b = run(c, 16.7, a.end, 7000, 30);
+    expect(b.changes).toEqual(['medium']);
+    expect(run(c, 16.7, b.end, 20000, 8).changes).toEqual([]);
+    expect(c.level).toBe('medium');
+  });
+  it('does not step down on the 60 Hz frame jitter measured at Medium in Earth (frames alternate about 15 and 19.5 ms, GPU 14 ms)', () => {
+    const c = createAutoQuality('medium');
+    let t = 0;
+    for (let i = 0; i < 1500; i++) {
+      const ms = i % 2 ? 15 : 19.5;
+      t += ms;
+      expect(c.sample(ms, t, true, 14)).toBeNull();
+    }
+    expect(c.level).toBe('medium');
+  });
+  it('a null GPU time behaves as today', () => {
+    const traces: Array<[string, number, number]> = [
+      ['high', 25, 8000],
+      ['low', 8, 13400],
+      ['medium', 15, 30000],
+    ];
+    for (const [start, ms, dur] of traces) {
+      const a = createAutoQuality(start as 'high');
+      const b = createAutoQuality(start as 'high');
+      expect(run(a, ms, 0, dur, null)).toEqual(run(b, ms, 0, dur));
+    }
+    const c = createAutoQuality('high');
+    expect(run(c, 25, 0, 3100, null).changes).toEqual(['medium']);
+    const d = createAutoQuality('low');
+    expect(run(d, 8, 0, 13400, null).changes).toEqual(['medium']);
   });
 });

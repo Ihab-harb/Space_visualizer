@@ -384,3 +384,22 @@ Small per-frame costs: one cached reduced-motion query (`src/state/reducedMotion
 | overview, Low | 0.9 / 1.7 | 1.1 / 1.7 |
 
 The CPU median does not rise (Low overview reads 0.2 ms higher, within run noise). GPU medians are unchanged. `npm test`: 1555 passed; `npm run typecheck`: clean. `AppChrome.test.tsx` resets the cache each time it changes the mocked setting.
+
+### Task 7
+`sample(frameMs, nowMs, visible, gpuMs)`: each window sample keeps `cost = max(frameMs, gpuMs)` and `headroom = gpuMs ?? frameMs`; step-down reads the `cost` median, step-up the `headroom` median; the long-frame rule reads `frameMs` only. `QualityGovernor` passes `frameCostLog.latestGpuMs()`. No extra outlier filter in Auto: the log already returns null for a GPU time more than 30 frames old and drops values over 10 000 ms or below 0. The Task 6 scratch array is kept (both medians use it in turn). Tests: 4 new (GPU step-down, GPU step-up, back-off, null GPU same as today) plus one jitter test; `npm test`: 1560 passed; `npm run typecheck`: clean.
+
+Measure: `npm run perf -- -g "Auto settles"` (3.1 min), Intel UHD. First run with the thresholds unchanged (down above 18 ms): `earth` ended at Low. The frame deltas alternate 15 and 20 ms at Medium (GPU 14 ms), so the median was 18.0 to 18.2 ms. Threshold moved to 20 ms (spec §12). Levels per view after that (first letter per 0.5 s sample, 20 s):
+
+| View | Final | Path |
+|---|---|---|
+| earth | medium | h to m at 1.5 s |
+| overview | low | h to m to l (Sun in frame, T3) |
+| sun | low | h to m to l (T3 expected to miss) |
+| explore-surface | medium | h to m |
+| explore-exploded | medium | h to m |
+| explore-section | medium | h to m |
+| explore-fields | high | h to m, then m to h at about 15 s (see below) |
+| chapters | medium | h to m |
+
+7 of 8 pass. `explore-fields` fails the check "Auto reversed direction within the window": its Medium GPU median is 10.5 ms (under 12), so Auto steps up to High after the 10 s hold. A 45 s scratch run (removed again) showed High cannot hold there: Auto backs off to Medium within 5 s and never tries High again. That reversal is the designed back-off; the check in `e2e-perf/perf.spec.ts` (and its 20 s window) does not allow it. T1: met in earth, the three Explore views, and chapters; Fields settles at Medium after one High try. `overview` ends at Low because the Sun is in frame (T3 territory, Medium GPU about 34 ms).
+

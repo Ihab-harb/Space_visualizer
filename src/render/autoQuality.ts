@@ -4,7 +4,7 @@ import { LEVELS_LOW_TO_HIGH, stepDown, stepUp, type QualityLevel } from './quali
 export const AUTO_QUALITY = {
   warmupMs: 3000,
   windowMs: 2000,
-  downAboveMs: 18,
+  downAboveMs: 20,
   upBelowMs: 12,
   upHoldMs: 10000,
   cooldownMs: 5000,
@@ -45,7 +45,10 @@ export type AutoQuality = ReturnType<typeof createAutoQuality>;
 
 interface Sample {
   t: number;
-  ms: number;
+  /** What a step-down judges: the slower of the CPU frame and the GPU time. */
+  cost: number;
+  /** What a step-up judges: the GPU time when known (it hides behind vsync), else the frame. */
+  headroom: number;
 }
 
 export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALITY = AUTO_QUALITY) {
@@ -85,8 +88,9 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
     get level() {
       return level;
     },
-    /** One frame. visible is false while the page is hidden; such frames never count. Returns the new level on a change. */
-    sample(frameMs: number, nowMs: number, visible = true): QualityLevel | null {
+    /** One frame. visible is false while the page is hidden; such frames never count. gpuMs is the newest GPU time (null when
+     * there is no timer or it is stale; the probe has already dropped bogus values). Returns the new level on a change. */
+    sample(frameMs: number, nowMs: number, visible = true, gpuMs: number | null = null): QualityLevel | null {
       if (startedAt === null) startedAt = nowMs;
       if (!(frameMs > 0)) return null;
       if (!visible || frameMs > config.windowMs) {
@@ -110,17 +114,17 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
       }
       longRun = 0;
       longRunMs = 0;
-      window.push({ t: nowMs, ms: frameMs });
+      window.push({ t: nowMs, cost: gpuMs === null ? frameMs : Math.max(frameMs, gpuMs), headroom: gpuMs ?? frameMs });
       while (window.length > 0 && window[0]!.t < nowMs - config.windowMs) window.shift();
       if (nowMs - startedAt < config.warmupMs) return null;
       if (nowMs - lastChangeAt < config.cooldownMs) return null;
       const covered = window.length > 1 ? nowMs - window[0]!.t : 0;
       if (covered < config.windowMs * 0.9) return null;
       const s = ensureScratch(window.length);
-      for (let i = 0; i < window.length; i++) s[i] = window[i]!.ms;
-      const m = medianOfScratch(window.length);
-      if (m > config.downAboveMs) return change(stepDown(level), nowMs);
-      if (m < config.upBelowMs) {
+      for (let i = 0; i < window.length; i++) s[i] = window[i]!.cost;
+      if (medianOfScratch(window.length) > config.downAboveMs) return change(stepDown(level), nowMs);
+      for (let i = 0; i < window.length; i++) s[i] = window[i]!.headroom;
+      if (medianOfScratch(window.length) < config.upBelowMs) {
         fastSince ??= nowMs;
         const up = stepUp(level);
         if (!blocked.has(up) && nowMs - fastSince >= config.upHoldMs) return change(up, nowMs);
