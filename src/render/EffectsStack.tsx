@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { Bloom, ChromaticAberration, DepthOfField, EffectComposer, EffectGroup, GodRays, LensFlareEffect, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { EffectPass } from 'postprocessing';
-import { useEffect, useMemo, useRef, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
 import type { BloomEffect, DepthOfFieldEffect, EffectComposer as EffectComposerImpl, GodRaysEffect } from 'postprocessing';
 import { Color, Mesh, MeshBasicMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 import type { Body } from '../core/catalog/schema';
@@ -13,9 +13,10 @@ import { useSelectionStore } from '../state/selectionStore';
 import { DOF_BOKEH, dofSettings, focusPoint, patchCocForLogDepth } from './dof';
 import { AnamorphicStreakEffect } from './effects/AnamorphicStreakEffect';
 import { ExposureEffect } from './effects/ExposureEffect';
+import { patchLensFlareEarlyOut } from './effects/lensFlarePatch';
 import { composerGroups } from './passSegments';
 import { activePasses, PRESETS, type PassId } from './quality';
-import { sunExploreWeight, useSunFx } from './sunFx';
+import { skipWhenInvisible, sunExploreWeight, useSunFx } from './sunFx';
 
 /** Filmic operator, chosen over ACES on the golden views (Decision 0007). */
 export const FILMIC_TONE_MAPPING = ToneMappingMode.AGX;
@@ -61,28 +62,36 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     },
     [proxy],
   );
-  const flare = useMemo(
-    () =>
-      new LensFlareEffect({
-        glareSize: FLARE.glareSize,
-        flareSize: 0.004,
-        flareSpeed: 0.004,
-        flareShape: 0.1,
-        animated: false,
-        starPoints: 6,
-        haloScale: 0.5,
-        secondaryGhosts: true,
-        aditionalStreaks: false,
-        ghostScale: 0.1,
-        starBurst: false,
-        colorGain: new Color(...FLARE.colorGain),
-        opacity: 1, // library semantics: 1 hides the flare; useSunFx drives it from the Sun's weight
-      }),
-    [],
-  );
+  const flare = useMemo(() => {
+    const effect = new LensFlareEffect({
+      glareSize: FLARE.glareSize,
+      flareSize: 0.004,
+      flareSpeed: 0.004,
+      flareShape: 0.1,
+      animated: false,
+      starPoints: 6,
+      haloScale: 0.5,
+      secondaryGhosts: true,
+      aditionalStreaks: false,
+      ghostScale: 0.1,
+      starBurst: false,
+      colorGain: new Color(...FLARE.colorGain),
+      opacity: 1, // library semantics: 1 hides the flare; useSunFx drives it from the Sun's weight
+    });
+    // Return the input at once while the flare is hidden (opacity 1); setFragmentShader is protected in the typings only.
+    patchLensFlareEarlyOut(effect as unknown as Parameters<typeof patchLensFlareEarlyOut>[0]);
+    return effect;
+  }, []);
   useEffect(() => () => flare.dispose(), [flare]);
   const godRays = useRef<GodRaysEffect | null>(null);
+  const setGodRays = useCallback((effect: GodRaysEffect | null) => {
+    godRays.current = effect;
+    if (effect) skipWhenInvisible(effect as unknown as Parameters<typeof skipWhenInvisible>[0]);
+  }, []);
   useSunFx({ sun, bodies, proxy, flare, godRays });
+  useFrame(() => {
+    flare.secondaryGhosts = preset.flareGhosts;
+  });
 
   const streaks = useMemo(
     () => new AnamorphicStreakEffect({ threshold: STREAKS.threshold, maxExcess: STREAKS.maxExcess, ...(preset.detailFx === 'full' ? STREAKS.full : STREAKS.light) }),
@@ -147,7 +156,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       case 'bloom':
         return <Bloom key="bloom" ref={bloom} mipmapBlur levels={preset.bloomLevels} luminanceThreshold={1} intensity={effects ? BLOOM_INTENSITY.effects : BLOOM_INTENSITY.plain} />;
       case 'rays':
-        return <GodRays key="rays" ref={godRays} sun={proxy} samples={preset.detailFx === 'full' ? 60 : 40} density={0.96} decay={0.93} weight={GOD_RAYS.weight} exposure={GOD_RAYS.exposure} clampMax={1} blur />;
+        return <GodRays key="rays" ref={setGodRays} sun={proxy} samples={preset.detailFx === 'full' ? 60 : 40} density={0.96} decay={0.93} weight={GOD_RAYS.weight} exposure={GOD_RAYS.exposure} clampMax={1} blur />;
       case 'flare':
         return <primitive key="flare" object={flare} />;
       case 'streaks':

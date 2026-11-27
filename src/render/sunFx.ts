@@ -95,3 +95,18 @@ export function useSunFx(opts: {
     if (godRays.current) godRays.current.blendMode.opacity.value = godRayOpacity(visible, inFront, angularRadius) * keep;
   }, SUN_FX_PRIORITY);
 }
+const wrapped = new WeakSet<object>();
+
+/**
+ * Wraps `effect.update` so it returns at once while the effect's blend opacity is 0. The god rays render a light scene and blur
+ * it in `update`; at opacity 0 the pass shows nothing, so that work is wasted. Safe to call again on the same effect.
+ */
+export function skipWhenInvisible(effect: { update: (...a: never[]) => void; blendMode: { opacity: { value: number } } }): void {
+  if (wrapped.has(effect)) return;
+  wrapped.add(effect);
+  const original = effect.update.bind(effect) as (...a: unknown[]) => void;
+  effect.update = ((...args: unknown[]) => {
+    if (effect.blendMode.opacity.value === 0) return;
+    original(...args);
+  }) as (...a: never[]) => void;
+}

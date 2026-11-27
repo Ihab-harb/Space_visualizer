@@ -319,3 +319,25 @@ Frame-time median / GPU median (frame query), ms, in the Explore views and chapt
 
 Answer to spec 3.2: the 16.7 ms Explore frame times are not real; with no GPU work waiting on the page the CPU runs ahead of the GPU, so rAF ticks at vsync while a backlog builds and then shows as one frame of 1 to 6 s (A/B at Medium, 30 s window: Explore Surface timer off 381 frames, median 16.7 ms, 6 frames over 250 ms, longest 4.2 s; timer on 348 frames, median 83.3 ms, none over 250 ms; Explore Exploded off 510 frames, 6 over 250 ms, longest 6.2 s; on 338 frames, none), so the GPU time is the true frame time, about 85 to 98 ms.
 Fix round 1: the timer's reads were made safe (availability, then the disjoint flag, skipped when nothing is pending); a GPU time above 10,000 ms is dropped; `latestGpuMs` is null when the newest GPU time is over 30 frames behind. `npm run perf -- -g "effect breakdown"`: 2 passed (6.0 min); every effect name in `CONFIGS` exists at High and Medium, and the medians match Task 1.
+
+### Task 3
+The lens flare returns its input at once while hidden (`lensFlarePatch.ts`, keyed on the `opacity` uniform only; the blend function is unchanged), and the god rays skip `update` while their blend opacity is 0 (`skipWhenInvisible` in `sunFx.ts`). `npm run perf -- -g "gpu per pass"`: 16 passed in 4.4 min. Renderer: ANGLE (Intel UHD Graphics, 0x0000A78B), Direct3D 11. "Before" is Task 2's table (nothing else changed). Copy of `perf.json`: `.superpowers/sdd/2026-11-27-h1-performance/perf-task3-perpass.json`.
+
+Rays + flare pass, median ms, before / after (frame sum after):
+
+| View, preset | Before | After | Frame sum after |
+|---|---|---|---|
+| earth, High | 31.3 | 8.7 | 63.7 |
+| earth, Medium | 30.8 | 8.2 | 58.6 |
+| overview, High | 31.7 | 32.5 | 84.0 |
+| overview, Medium | 31.1 | 32.0 | 79.7 |
+| sun, High | 31.6 | 32.6 | 88.1 |
+| sun, Medium | 31.1 | 32.0 | 82.1 |
+| explore-exploded, High | 31.2 | 5.6 | 71.9 |
+| explore-exploded, Medium | 30.7 | 5.7 | 60.6 |
+
+The pass falls by about 23 ms (earth) and 25 ms (explore-exploded). It does not fall in `overview`: the perf view has the Sun in frame, so the flare and rays are visible there (the brief expected a fall; the view is not a hidden-Sun view). `sun` is unchanged within 1 ms, as expected. About 5.6 to 8.7 ms of the pass remains with the Sun hidden (the pass's own copy and blend).
+
+Step 6 applied (`sun` at Medium is 82.1 ms, over the 30 ms of T3): `flareGhosts` (High true, Medium false, Low false) sets the flare's `secondaryGhosts` uniform each frame. `npm run perf -- -g "gpu per pass at medium in (sun|overview)"`: sun Medium rays + flare 32.0 to 29.8 ms (total 80.1); overview Medium 32.0 to 29.8 (total 77.6). The ghosts cost only about 2 ms, so T3 is not met by this task; the rest of the cost sits in the flare's glare terms and the rays' blur. Carried to the later tasks.
+
+Guards: `npx playwright test e2e/golden.spec.ts -g "golden 3|6d-solar|god rays"`: 6 passed (2.5 min). Night-patch mean 76.23 (limit 77.5). The five Sun goldens against a run of the same views without the change: largest difference 3 of 255 on a channel (grain noise), no visible difference. `npm test`: 1544 passed; `npm run typecheck`: clean.

@@ -7,6 +7,11 @@ describe('quality presets (spec §5)', () => {
     expect(PRESETS.medium).toMatchObject({ maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true });
     expect(PRESETS.low).toMatchObject({ maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false });
   });
+  it('keeps the flare ghost chain at High only', () => {
+    expect(PRESETS.high.flareGhosts).toBe(true);
+    expect(PRESETS.medium.flareGhosts).toBe(false);
+    expect(PRESETS.low.flareGhosts).toBe(false);
+  });
   it('never renders above the device pixel ratio', () => {
     expect(pixelRatioFor('high', 3)).toBe(2);
     expect(pixelRatioFor('high', 1)).toBe(1);
