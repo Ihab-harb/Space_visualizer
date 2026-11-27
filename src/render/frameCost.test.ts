@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFrameCostLog, type FrameCost } from './frameCost';
+import { createFrameCostLog, MAX_GPU_MS, STALE_GPU_FRAMES, type FrameCost } from './frameCost';
 
 const cost = (over: Partial<FrameCost> = {}): FrameCost => ({ gpuMs: null, cpuMs: 5, programsAdded: 0, texturesAdded: 0, ...over });
 
@@ -63,5 +63,30 @@ describe('createFrameCostLog', () => {
     log.clear();
     expect(log.summary().perPassMs).toEqual({});
     expect(log.summary().cpu.frames).toBe(0);
+  });
+
+  it('returns no latest GPU time once the timer has stalled', () => {
+    const log = createFrameCostLog();
+    log.push(0, cost());
+    log.setGpu(0, 12);
+    for (let f = 1; f <= STALE_GPU_FRAMES; f++) log.push(f, cost());
+    expect(log.latestGpuMs()).toBe(12);
+    log.push(STALE_GPU_FRAMES + 1, cost());
+    expect(log.latestGpuMs()).toBeNull();
+  });
+
+  it('ignores a bogus GPU time', () => {
+    const log = createFrameCostLog();
+    log.push(0, cost());
+    log.push(1, cost());
+    log.setGpu(0, MAX_GPU_MS + 1);
+    log.setGpu(1, 8);
+    log.addPass('0:RenderPass', 960_768);
+    const s = log.summary();
+    expect(s.gpu?.frames).toBe(1);
+    expect(s.gpu?.maxMs).toBe(8);
+    expect(s.perPassMs).toEqual({});
+    expect(s.longFrames).toEqual([]);
+    expect(log.latestGpuMs()).toBe(8);
   });
 });

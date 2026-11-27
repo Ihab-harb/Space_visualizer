@@ -68,18 +68,28 @@ export function createGpuTimer(gl: WebGL2RenderingContext, poolSize = 16): GpuTi
       frame++;
     },
     collect() {
-      if (gl.getParameter(ext.GPU_DISJOINT_EXT)) {
-        for (const p of pending) free.push(p.query);
-        pending = [];
-        return [];
-      }
+      // Nothing pending: nothing to read, and no reason to touch the disjoint flag.
+      if (pending.length === 0) return [];
       const out: GpuSample[] = [];
       const waiting: Pending[] = [];
+      let disjointChecked = false;
       for (const p of pending) {
-        if (gl.getQueryParameter(p.query, gl.QUERY_RESULT_AVAILABLE)) {
-          out.push({ label: p.label, frame: p.frame, ms: (gl.getQueryParameter(p.query, gl.QUERY_RESULT) as number) / 1e6 });
-          free.push(p.query);
-        } else waiting.push(p);
+        if (!gl.getQueryParameter(p.query, gl.QUERY_RESULT_AVAILABLE)) {
+          waiting.push(p);
+          continue;
+        }
+        // The extension's pattern: availability first, then the disjoint flag, then the result. The flag is read once per
+        // call, after the first finished query (reading it clears it, and it covers every query finished before it).
+        if (!disjointChecked) {
+          disjointChecked = true;
+          if (gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+            for (const q of pending) free.push(q.query);
+            pending = [];
+            return [];
+          }
+        }
+        out.push({ label: p.label, frame: p.frame, ms: (gl.getQueryParameter(p.query, gl.QUERY_RESULT) as number) / 1e6 });
+        free.push(p.query);
       }
       pending = waiting;
       return out;

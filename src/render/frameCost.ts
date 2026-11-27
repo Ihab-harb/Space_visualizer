@@ -25,12 +25,16 @@ export interface FrameCostLog {
   /** Adds one per-pass sample. */
   addPass(label: string, ms: number): void;
   summary(): FrameCostSummary;
-  /** The GPU time of the newest frame that has one (Auto reads it). */
+  /** The GPU time of the newest frame that has one (Auto reads it); null when none, or when it is stale. */
   latestGpuMs(): number | null;
   clear(): void;
 }
 
 const LONG_MS = 250;
+/** A GPU time above this is a timer glitch, not a frame: it never reaches the log. */
+export const MAX_GPU_MS = 10_000;
+/** `latestGpuMs` is null when the newest GPU time is this many frames behind the newest frame (the timer stalled). */
+export const STALE_GPU_FRAMES = 30;
 const PASS_SAMPLES = 2000;
 
 export function createFrameCostLog(capacity = 300): FrameCostLog {
@@ -44,10 +48,12 @@ export function createFrameCostLog(capacity = 300): FrameCostLog {
       if (entries.length > capacity) entries.shift();
     },
     setGpu(frame, ms) {
+      if (!(ms >= 0 && ms <= MAX_GPU_MS)) return;
       const e = entries.find((x) => x.frame === frame);
       if (e) e.cost.gpuMs = ms;
     },
     addPass(label, ms) {
+      if (!(ms >= 0 && ms <= MAX_GPU_MS)) return;
       const list = passes.get(label) ?? [];
       list.push(ms);
       if (list.length > PASS_SAMPLES) list.shift();
@@ -74,9 +80,11 @@ export function createFrameCostLog(capacity = 300): FrameCostLog {
       };
     },
     latestGpuMs() {
+      const newest = entries[entries.length - 1]?.frame ?? 0;
       for (let i = entries.length - 1; i >= 0; i--) {
         const g = entries[i]!.cost.gpuMs;
-        if (g !== null) return g;
+        if (g === null) continue;
+        return newest - entries[i]!.frame > STALE_GPU_FRAMES ? null : g;
       }
       return null;
     },

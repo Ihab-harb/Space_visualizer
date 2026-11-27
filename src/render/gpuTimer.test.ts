@@ -10,7 +10,7 @@ const QUERY_RESULT_AVAILABLE = 0x8867;
 function fakeGl(opts: { extension?: boolean } = {}) {
   const ready = new Map<object, number>();
   const live = new Set<object>();
-  const state = { disjoint: false, open: null as object | null };
+  const state = { disjoint: false, open: null as object | null, disjointOnAvailable: false, disjointReads: 0 };
   const gl = {
     QUERY_RESULT,
     QUERY_RESULT_AVAILABLE,
@@ -27,8 +27,17 @@ function fakeGl(opts: { extension?: boolean } = {}) {
     endQuery: () => {
       state.open = null;
     },
-    getQueryParameter: (q: object, p: number) => (p === QUERY_RESULT_AVAILABLE ? ready.has(q) : ready.get(q)),
-    getParameter: (p: number) => (p === GPU_DISJOINT_EXT ? state.disjoint : null),
+    getQueryParameter: (q: object, p: number) => {
+      if (p !== QUERY_RESULT_AVAILABLE) return ready.get(q);
+      const isReady = ready.has(q);
+      if (isReady && state.disjointOnAvailable) state.disjoint = true;
+      return isReady;
+    },
+    getParameter: (p: number) => {
+      if (p !== GPU_DISJOINT_EXT) return null;
+      state.disjointReads++;
+      return state.disjoint;
+    },
     deleteQuery: (q: object) => {
       live.delete(q);
     },
@@ -88,6 +97,31 @@ describe('createGpuTimer', () => {
     t.end();
     f.finishAll(2e6);
     expect(t.collect().map((s) => s.ms)).toEqual([2]);
+  });
+
+  it('drops a result when the disjoint flag turns true between availability and the read', () => {
+    const f = fakeGl();
+    const t = createGpuTimer(f.gl, 2)!;
+    for (let i = 0; i < 2; i++) {
+      t.begin('x');
+      t.end();
+    }
+    f.finishAll(1e6);
+    f.state.disjointOnAvailable = true;
+    expect(t.collect()).toEqual([]);
+    f.state.disjointOnAvailable = false;
+    f.state.disjoint = false;
+    expect(t.begin('x')).toBe(true); // the pool is whole again
+  });
+
+  it('does not read the disjoint flag while nothing is pending or nothing is ready', () => {
+    const f = fakeGl();
+    const t = createGpuTimer(f.gl)!;
+    t.collect();
+    t.begin('x');
+    t.end();
+    t.collect();
+    expect(f.state.disjointReads).toBe(0);
   });
 
   it('frees every query on dispose', () => {
