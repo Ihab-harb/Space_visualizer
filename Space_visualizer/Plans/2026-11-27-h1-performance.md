@@ -355,3 +355,18 @@ MSAA, resolution scales, `dof` and `streaks` are preset values (`quality.ts`, `p
 | Step 7: no DoF, no streaks (kept) | 16.7 / 33.3 / 13.9 | 33.4 / 50.0 / 33.9 | 16.7 / 16.8 / 15.0 |
 
 T2: met in `earth`; in `explore-exploded` the GPU median is 15.0 ms (limit 14), the render pass alone 8.2 ms. Spec §12 has the per-pass table. `overview` has the Sun in frame (T3 territory, rays + flare 25.9 ms). Guards: `npx playwright test e2e/quality.spec.ts --workers=3`: 14 passed (includes the new Medium test: multisampling 0, flare ghosts off); `npx playwright test e2e/golden.spec.ts -g "atmosphere|golden 1-|golden 0-mars|golden 2-saturn|golden 4-overview"`: 5 passed; atmosphere guard max=255 night=17.9 day=91.5 stars=145 sharpness ratio 0.852. High's code path is unchanged (same values).
+
+### Task 5
+Step 1 only; Steps 2 to 6 are skipped (the controller's ruling: no long frame adds programs or textures). A scratch perf spec (removed again) opened each Explore view and chapters at High and Medium, twice (GPU timer on, and forced off by making `getExtension('EXT_disjoint_timer_query_webgl2')` return null), and recorded `requestAnimationFrame` deltas with the programs and textures added per frame for the first 6 s and the T4 window (6 s to 12 s). 20 runs passed in 5.6 min. Renderer: ANGLE (Intel UHD Graphics), Direct3D 11. Raw data: `.superpowers/sdd/2026-11-27-h1-performance/perf-task5-before.json`.
+
+Longest frame in the T4 window, ms (timer on / timer off):
+
+| View | High | Medium |
+|---|---|---|
+| explore-surface | 117 / 2683 | 17 / 17 |
+| explore-exploded | 150 / 4333 | 17 / 17 |
+| explore-section | 133 / 3533 | 17 / 17 |
+| explore-fields | 133 / 3933 | 17 / 17 |
+| chapters | 133 / 3500 | 17 / 17 |
+
+Every frame over 250 ms, in either window and either mode, added 0 programs and 0 textures. With the timer on, the only one is Explore Fields at High in the first 6 s (317 ms). With the timer off the long frames are at High (and one at Medium in Fields' first 6 s, 383 ms); they are the Task 2 backlog. Programs and textures are added only on frames 0 and 5 of a view (first frame up to 20 programs and 30 textures, 0.5 to 0.8 s of CPU), before the window. Result: T4 is met on the shipped path; the timer-off case at High moves to H2 (spec §12). No code changed.
