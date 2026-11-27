@@ -136,7 +136,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 ## Execution record
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
-| 1 | `h1-performance` | — | — | next |
+| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | spec and plan written |
 | 2 | `h2-carry-over` | — | — | not started |
 | 3 | `m2c1-stylized-data` | — | — | not started |
 | 4 | `m2c2-exhibit-style` | — | — | not started |

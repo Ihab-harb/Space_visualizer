@@ -1,0 +1,268 @@
+---
+title: H1 Performance — Implementation Plan
+date: 2026-11-27
+status: written (spec and plan); not started
+milestone: H1 (program Step 1)
+tags: [plan, hardening, performance, render]
+---
+
+# H1 Performance Implementation Plan
+
+Back to [[Home]] · Spec: [[2026-11-27-h1-performance-design]] · Program: [[2026-11-27-next-ten-steps]] (Step 1) · Follows [[2026-11-26-m2b5-chapters]] · Architecture: [[render]] · Handbook: [[Rules]], [[Methodology]]
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Auto quality settles at Medium on the dev machine's integrated GPU in the normal views, Explore and chapters, with High's look unchanged and Explore's multi-second freezes gone.
+
+**Architecture:** First the measuring: `npm run perf` covers every view with the full frame spread, and a frame-cost probe (`src/render/gpuTimer.ts`, `src/render/frameCost.ts`, `src/render/FrameCostProbe.tsx`) gives GPU time per frame and per pass. Then the fixes the measurements name: the lens flare returns early when hidden; MSAA, resolution scales and Medium's detail effects become preset values in `PRESETS`; Explore's materials are compiled ahead when it opens; small per-frame costs go. Last, Auto reads the GPU time, so it sees Explore's real cost and can step up on a 60 Hz display.
+
+**Tech Stack:** the existing stack (TypeScript strict, React 19, React Three Fiber, three 0.186, postprocessing 6.39.5, `@react-three/postprocessing` 3.1.3, Zustand, Vitest with globals off, Playwright; the perf config `playwright.perf.config.ts` on the real GPU). No new dependencies.
+
+**Spec:** `Space_visualizer/Specs/2026-11-27-h1-performance-design.md`. Executors read both. The baseline numbers are in spec §3 and §4; the targets T1 to T6 in spec §6.
+
+**Branch:** `h1-performance`, created in place from `m2b5-chapters` (program Ruling P4). Not pushed; no PR (program Ruling P3).
+
+## Global Constraints
+- Every rule in [[Rules]] holds. **No value shown in the app changes.** No new data, sources or dependencies.
+- **High's look does not change.** Every change that reaches High is exact (the same pixels) or is caught by a guard in `e2e/golden.spec.ts` (spec §8). Look changes are allowed at Medium and Low only.
+- **Every change is measured before and after** with `npm run perf` on the dev machine (real GPU), in the views it affects, and the numbers go in this plan's Execution record. The probe's numbers to quote: frame-time median and p95, GPU time median, per-pass GPU medians when the change is in a pass.
+- Targets (spec §6): T1 Auto settles at `medium` (or `high`) in `earth`, `overview`, `explore-surface`, `explore-exploded`, `explore-section`, `explore-fields`, `chapters`. T2 Medium, Sun off screen: frame median 16.7 ms, p95 at most 33.4 ms, GPU median at most 14 ms. T3 Medium in `sun`: GPU median at most 30 ms, frame median at most 33.4 ms. T4 no frame over 250 ms in a 6 s window starting 6 s after an Explore view or chapters opened. T5 High and Low no slower (GPU within 1 ms). T6 goldens guards pass.
+- Perf view ids and URLs (all with `jd=2461317.5&pause=1&fx=1`): `earth` `target=earth&dist=36000&azSun=90&el=12`; `overview` (no target); `sun` `target=sun&dist=4500000&az=0&el=8`; `explore-surface` `target=earth&explore=1&view=surface`; `explore-exploded` `…&view=exploded`; `explore-section` `…&view=section`; `explore-fields` `…&view=fields`; `chapters` `target=earth&chapter=overview`, then key C.
+- Dev-only hooks (`window.__sv*`) are installed under `import.meta.env.DEV` and typed in `src/types/sv-debug.d.ts`. The GPU timer itself runs in every build (Auto needs it; spec §7.5).
+- `npm run perf` and `npm run textures*` run on this machine only. Never two Playwright runs at once (the perf run included). Never stop processes by name.
+- Windows: `npm test` and `npm run typecheck` from PowerShell. Every commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Stage files by name.
+- The vault is updated in the same piece of work as the code. Plain, short sentences.
+
+## Review Focus
+1. **A browser without `EXT_disjoint_timer_query_webgl2`, or a disjoint event** (the GPU was reset or the clock jumped). Expected: the probe reports `source: 'cpu'`, drops every result of a disjoint frame, and Auto behaves exactly as today. Pinned in Task 2 (fake context: no extension gives `null`; `GPU_DISJOINT_EXT` true drops the batch) and Task 7 (`sample(…, gpuMs = null)` matches every existing trace).
+2. **The Sun comes into view while the flare is gated** (a camera turn, a Tour flight, leaving Explore). Expected: the flare shows on the same frame its opacity drops below 1, with no shader recompile and no hitch. Pinned in Task 3 (the patch keys on the `opacity` uniform only; the blend function is unchanged after the patch; the golden guard "god rays do not cross the planet hiding part of the Sun" passes).
+3. **The level changes at run time** (key Q, Auto stepping, `?quality=`) with the new per-preset multisampling and resolution scales. Expected: the composer and the effects are rebuilt with the new values, nothing leaks, and the pass list still matches `data-fx`. Pinned in Task 4 (`e2e/quality.spec.ts`: "toggling quality and effects repeatedly does not leak GPU resources", "the composer assembles exactly the passes data-fx reports (Low)", and a new Medium assembly test).
+4. **Leaving Explore, or choosing another body, while the compile-ahead is still running.** Expected: no error, no object left visible, and nothing is compiled for a disposed material. Pinned in Task 5 (`warmUpObject`: visibility restored before the promise settles; a rejected `compileAsync` is caught; a disposed flag stops the texture uploads).
+5. **The user changes the reduced-motion setting while the app runs.** Expected: the camera, the Fields shimmer, the transitions and the feature spot follow it on the next frame. Pinned in Task 6 (the cached helper flips on the `change` event).
+
+---
+
+## File Structure
+| File | Responsibility |
+|---|---|
+| `src/render/frameStats.ts` (new) | `frameStats`: median, mean, p95, max, frames over 50 and 250 ms |
+| `src/render/analyseAutoLevels.ts` | Adds the final level |
+| `e2e-perf/perfViews.ts` (new), `e2e-perf/perf.spec.ts` | The views, the frame spread, Auto per view, the effect breakdown, the GPU read-out |
+| `src/render/gpuTimer.ts` (new) | A pool of timer queries over a WebGL2 context; results by label and frame; disjoint handling |
+| `src/render/frameCost.ts` (new) | A ring buffer of per-frame costs and its summary; the latest GPU time for Auto |
+| `src/render/FrameCostProbe.tsx` (new), `src/scene/SceneRoot.tsx`, `src/types/sv-debug.d.ts` | Times each frame (and each pass in dev); installs `window.__svFrameCost` |
+| `src/render/effects/lensFlarePatch.ts` (new), `src/render/EffectsStack.tsx`, `src/render/sunFx.ts` | The flare's early return; god rays skip when invisible |
+| `src/render/quality.ts`, `src/render/EffectsStack.tsx`, `e2e/quality.spec.ts` | MSAA, resolution scales and Medium's detail effects as preset values |
+| `src/render/warmUp.ts` (new), `src/scene/interior/InteriorModel.tsx`, `src/scene/fields/FieldsModel.tsx` | Compile and upload Explore's materials ahead |
+| `src/state/reducedMotion.ts` (new) and its five callers; `src/core/ephemeris/conic.ts`, `src/scene/OrbitLine.tsx`, `src/render/sunFx.ts`, `src/render/dof.ts`, `src/render/autoQuality.ts` | Small per-frame costs |
+| `src/render/autoQuality.ts`, `src/render/QualityGovernor.tsx` | Auto reads the GPU time |
+| `e2e-perf/look.spec.ts` (new) | Real-GPU screenshots of the four SwiftShader-only views |
+| `docs/SETUP.md`, `README.md` (if needed), vault notes | The perf probe, the presets, history |
+
+---
+
+### Task 1: The perf probe covers every view
+
+**Files:**
+- Create: `src/render/frameStats.ts`, `src/render/frameStats.test.ts`, `e2e-perf/perfViews.ts`
+- Modify: `e2e-perf/perf.spec.ts`, `src/render/analyseAutoLevels.ts`, `src/render/analyseAutoLevels.test.ts`
+
+**Interfaces:**
+- Consumes: `analyseAutoLevels` (`src/render/analyseAutoLevels.ts`); `window.__svComposer` (dev).
+- Produces:
+  - `interface FrameStats { frames: number; medianMs: number; meanMs: number; p95Ms: number; maxMs: number; over50: number; over250: number }`.
+  - `frameStats(times: readonly number[]): FrameStats`. The median is the element at `n >> 1` of the sorted list and p95 the element at `floor(n * 0.95)` (as the probe does today). An empty list gives `frames: 0` and every other field 0.
+  - `AutoAnalysis` gains `final: string` (the last sampled level, `''` for none).
+  - `e2e-perf/perfViews.ts`: `type PerfViewId = 'earth' | 'overview' | 'sun' | 'explore-surface' | 'explore-exploded' | 'explore-section' | 'explore-fields' | 'chapters'`; `PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }>` with the URLs in Global Constraints (`play` true for `chapters` only); `openView(page, view, quality, settleMs = 6000): Promise<void>` (goto, wait for `.scene[data-textures-ready="true"]`, press `c` after 1.5 s when `play`, then wait `settleMs`); `recordFrameTimes(page, ms): Promise<number[]>` (raw `requestAnimationFrame` deltas); `removeEffects(page, names: string[], opts: { msaa0?: boolean; allPassesOff?: boolean }): Promise<void>` (the run-time removal of spec §4.1: stub `update`, blend function 9 = SKIP, through `__svComposer`).
+  - `perf.json` gains: `views: Record<PerfViewId, Record<'high' | 'medium' | 'low', FrameStats>>`, `auto: Record<PerfViewId, AutoAnalysis & { levels: string[] }>`, `breakdown: Record<'high' | 'medium', Record<string, FrameStats>>`. `software`, `hitch` and the GPU name stay.
+  - Test titles: `frame time <id> at <quality>`, `Auto settles in <id>`, `effect breakdown at <quality>` (the twelve configurations of spec §4.1, Earth view), and the existing `select and deselect hitch`.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `frameStats.test.ts`: `frameStats([16.7, 16.7, 16.7, 16.7, 100])` gives `{ frames: 5, medianMs: 16.7, maxMs: 100, over50: 1, over250: 0 }` and `meanMs` 33.36 (within 1e-9). `frameStats([])` gives `frames: 0, medianMs: 0`. Twenty values 1..20 give `p95Ms` 20 and `medianMs` 11.
+  - `analyseAutoLevels.test.ts`: `analyseAutoLevels(['high', 'medium', 'medium']).final` is `'medium'`; `analyseAutoLevels([]).final` is `''`.
+- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/frameStats.test.ts src/render/analyseAutoLevels.test.ts` → FAIL (module not found; `final` undefined).
+- [ ] **Step 3: Implement** `frameStats`, `final`, `perfViews.ts`, and the new tests in `perf.spec.ts`. Each view and preset is its own test. Auto per view samples `data-quality` every 500 ms for 20 s, as today, and asserts `reversed` false and `settled` true (it does not assert the final level; that is T1, read from the JSON).
+- [ ] **Step 4: Run the unit tests to see them pass.** Same command → PASS. Then `npm run typecheck` → clean.
+- [ ] **Step 5: Measure the baseline.** `npm run perf` (PowerShell; about 15 minutes) → every test passes; the renderer is the Intel UHD, not SwiftShader. Copy `test-results/perf/perf.json` to the ledger directory. Record the views table, the Auto line per view and the breakdown in the Execution record. They should match spec §3.2 and §4.1 within one vsync step; if not, say which and why (for example, machine load).
+- [ ] **Step 6: Update `docs/SETUP.md` §5** ("Quality, effects and the performance probe"): the views, `-g` to pick one, the JSON fields.
+- [ ] **Step 7: Commit** `test(perf): measure every view, Auto per view and the effect breakdown`.
+
+### Task 2: The frame-cost probe
+
+**Files:**
+- Create: `src/render/gpuTimer.ts`, `src/render/gpuTimer.test.ts`, `src/render/frameCost.ts`, `src/render/frameCost.test.ts`, `src/render/FrameCostProbe.tsx`
+- Modify: `src/scene/SceneRoot.tsx`, `src/types/sv-debug.d.ts`, `e2e-perf/perf.spec.ts`, `e2e-perf/perfViews.ts`
+
+**Interfaces:**
+- Consumes: `frameStats`, `FrameStats` (Task 1); `window.__svComposer`'s passes (dev).
+- Produces:
+  - `gpuTimer.ts`: `interface GpuTimer { begin(label: string): boolean; end(): void; nextFrame(): void; collect(): GpuSample[]; dispose(): void }`, `interface GpuSample { label: string; frame: number; ms: number }`, `createGpuTimer(gl: WebGL2RenderingContext, poolSize = 16): GpuTimer | null`. It returns null without `EXT_disjoint_timer_query_webgl2`. `begin` returns false (and times nothing) while a query is open or the pool is empty. `collect` returns the results that are ready, oldest first, and frees their queries. If `GPU_DISJOINT_EXT` reads true, it drops every pending result and returns `[]`.
+  - `frameCost.ts`: `interface FrameCost { gpuMs: number | null; cpuMs: number; programsAdded: number; texturesAdded: number }`; `createFrameCostLog(capacity = 300)` with `push(frame: number, cost: FrameCost): void`, `setGpu(frame: number, ms: number): void` (results arrive a few frames late), `summary(): FrameCostSummary`, `clear(): void`; `interface FrameCostSummary { source: 'gpu-timer' | 'cpu'; gpu: FrameStats | null; cpu: FrameStats; perPassMs: Record<string, number>; longFrames: Array<{ frame: number; cpuMs: number; gpuMs: number | null; programsAdded: number; texturesAdded: number }> }` (a long frame: CPU time over 250 ms or GPU time over 250 ms). `latestGpuMs(): number | null`: the newest frame GPU time, for Auto (Task 7).
+  - `<FrameCostProbe />` inside the Canvas (in `SceneRoot`, after `QualityGovernor`). A `useFrame` at priority -3 starts the CPU clock and begins the `frame` query; a `useFrame` at priority 2 (after the composer's 1) ends it, reads `gl.info.programs.length` and `gl.info.memory.textures` for the deltas, and pushes the frame. Dev only: `window.__svFrameCost(opts?: { perPass?: boolean; reset?: boolean }): FrameCostSummary`. With `perPass`, it wraps each composer pass's `render` with its own query (label `<index>:<pass name>[<effect names>]`, as in spec §3.2) and skips the `frame` query, because queries cannot nest; the frame's GPU time is then the sum of its passes.
+  - `perf.json` view entries gain `cost: FrameCostSummary` (read after the frame-time window with `__svFrameCost()`), and a `gpu per pass at <quality> in <id>` test writes `perPass: Record<PerfViewId, Record<quality, Record<string, number>>>`.
+
+- [ ] **Step 1: Write the failing tests** (a fake WebGL2 context: `getExtension`, `createQuery`, `beginQuery`, `endQuery`, `getQueryParameter`, `getParameter`, `deleteQuery`, with results set by the test).
+  - `createGpuTimer` with no extension returns null.
+  - `begin('frame')`, `end()`, `nextFrame()`, then the fake marks the result ready at 12.5e6 ns: `collect()` gives `[{ label: 'frame', frame: 0, ms: 12.5 }]`, and a second `collect()` gives `[]`.
+  - A second `begin` while one is open returns false. With `poolSize` 2 and two unread queries, `begin` returns false.
+  - With `GPU_DISJOINT_EXT` true, `collect()` gives `[]` and frees every query (the pool is full again).
+  - `frameCost.test.ts`: three frames pushed with `gpuMs: null`, then `setGpu(1, 40)`: `summary().gpu.medianMs` is 40 and `source` is `'gpu-timer'`. With no GPU time at all, `source` is `'cpu'` and `gpu` is null. A frame with `cpuMs` 300 and `programsAdded` 2 is in `longFrames`. `latestGpuMs()` is the newest set GPU time. The ring keeps the last `capacity` frames.
+- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/gpuTimer.test.ts src/render/frameCost.test.ts` → FAIL (module not found).
+- [ ] **Step 3: Implement** the timer, the log, the probe and its mount, the debug typing, and the perf read-out.
+- [ ] **Step 4: Run them to see them pass.** Same command → PASS. Then `npm test` and `npm run typecheck` → clean.
+- [ ] **Step 5: Measure.** `npm run perf -- -g "gpu per pass|frame time"` → passes. Record the per-pass table for `earth`, `overview`, `sun` and `explore-exploded` at High and Medium (it should match spec §3.2 within 2 ms a pass), and the CPU time per frame. Record, for each Explore view, the frame-time median next to the GPU time: this answers why the frame times read 16.7 ms there (spec §3.2). Write the answer in one sentence in the Execution record.
+- [ ] **Step 6: Commit** `feat(render): a frame-cost probe with GPU timer queries`.
+
+### Task 3: The Sun effects skip hidden work
+
+**Files:**
+- Create: `src/render/effects/lensFlarePatch.ts`, `src/render/effects/lensFlarePatch.test.ts`
+- Modify: `src/render/EffectsStack.tsx`, `src/render/sunFx.ts`, `src/render/sunFx.test.ts`, `src/render/quality.ts` and `quality.test.ts` (Step 6 only)
+
+**Interfaces:**
+- Consumes: the flare built in `EffectsStack.tsx` (`new LensFlareEffect({...})`); `useSunFx` (it sets the flare's `opacity` uniform and the rays' blend opacity).
+- Produces:
+  - `FLARE_EARLY_OUT = 'if (opacity >= 0.999) { outputColor = inputColor; return; }'`.
+  - `patchLensFlareEarlyOut(effect: { getFragmentShader(): string | null; setFragmentShader(shader: string): void }): 'patched' | 'already' | 'failed'` (postprocessing's `Effect` accessors; `setFragmentShader` is protected in the typings, so the call site casts). It inserts `FLARE_EARLY_OUT` as the first statement of `mainImage(vec4 inputColor, vec2 uv, out vec4 outputColor)`. It returns `'already'` if the line is there, and on a shader it does not recognise it logs one `console.error` and leaves the shader as it was (`'failed'`). It is called once, right after the flare is made, before the effect joins a pass. It changes no uniform and no blend function.
+  - `skipWhenInvisible(effect: { update: (...a: never[]) => void; blendMode: { opacity: { value: number } } }): void`: wraps `update` so it returns at once while `blendMode.opacity.value` is 0. Applied to the `GodRaysEffect` when its ref is set.
+  - (Step 6, only if needed) `QualityPreset.flareGhosts: boolean` (high true, medium false, low false), applied each frame to the flare's `secondaryGhosts` uniform.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `lensFlarePatch.test.ts`: on a real `new LensFlareEffect({...})` (the same options as `EffectsStack`), `patchLensFlareEarlyOut` gives `'patched'`, the shader contains `FLARE_EARLY_OUT` exactly once, right after the `mainImage(` line's opening brace, and the rest of the shader is unchanged (remove the line and compare with the original). A second call gives `'already'`. A shader with no `mainImage` gives `'failed'`, one `console.error`, and the shader is unchanged. `effect.blendMode.blendFunction` is the same before and after.
+  - `sunFx.test.ts`: `skipWhenInvisible` on a fake effect: at opacity 0, calling `update` does not call the original; at 0.2 it does, with the same arguments.
+- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/effects/lensFlarePatch.test.ts src/render/sunFx.test.ts` → FAIL.
+- [ ] **Step 3: Measure before.** `npm run perf -- -g "gpu per pass"` for `earth`, `overview`, `sun`, `explore-exploded` at High and Medium. Record the "rays + flare" pass and the total. (Task 2's numbers can serve if nothing changed since.)
+- [ ] **Step 4: Implement** the patch, the call in `EffectsStack.tsx`, and `skipWhenInvisible` on the god rays. Run the tests → PASS. `npm run typecheck` → clean.
+- [ ] **Step 5: Measure after.** Same perf command. Expected: the "rays + flare" pass falls by most of its 31 ms in `earth`, `overview` and `explore-exploded`, and is unchanged (within 1 ms) in `sun`. Record both.
+- [ ] **Step 6: Only if `sun` at Medium is over 30 ms GPU (T3) after Step 5:** add `flareGhosts` (test in `quality.test.ts` "match the spec table": `PRESETS.medium.flareGhosts` false, `PRESETS.high.flareGhosts` true), set the uniform from the preset in `EffectsStack.tsx`, and measure `sun` at Medium again. Otherwise skip this step and say so in the Execution record.
+- [ ] **Step 7: The guards.** `npx playwright test e2e/golden.spec.ts -g "golden 3|6d-solar|god rays"` → passes (the night-patch mean stays under 77.5; record it). Look at `test-results/golden/3-sun.png`, `3b-sun-behind-earth.png`, `3c-sun-far.png`, `3d-sun-partial.png` and `6d-solar-eclipse-2024.png` against their copies in `Assets/`: no visible difference.
+- [ ] **Step 8: Commit** `perf(render): the lens flare and god rays skip work while hidden`.
+
+### Task 4: MSAA, resolution scales and Medium's detail effects as preset values
+
+**Files:**
+- Modify: `src/render/quality.ts`, `src/render/quality.test.ts`, `src/render/EffectsStack.tsx`, `e2e/quality.spec.ts`
+
+**Interfaces:**
+- Consumes: `PRESETS`, `activePasses` (`src/render/quality.ts`); the `EffectComposer`, `GodRays` and `DepthOfField` elements in `EffectsStack.tsx`.
+- Produces:
+  - `QualityPreset` gains `multisampling: 0 | 2 | 4`, `raysResolutionScale: number`, `dofResolutionScale: number`, `dof: boolean`, `streaks: boolean`.
+  - Start values: high `{ multisampling: 4, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true }`; medium `{ multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true }`; low `{ multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false }`. Steps 5 to 7 may change Medium's values, in that order, as measured.
+  - `activePasses` adds `'streaks'` only when `detail && p.streaks` and `'dof'` only when `detail && p.dof`.
+  - `EffectsStack.tsx`: `multisampling={preset.multisampling}`, `<GodRays resolutionScale={preset.raysResolutionScale} …>`, `<DepthOfField resolutionScale={preset.dofResolutionScale} …>`.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `quality.test.ts` "match the spec table": the start values above for all three presets. `activePasses('medium', true)` still equals `['bloom', 'rays', 'flare', 'streaks', 'dof', 'exposure', 'tonemap', 'chromatic', 'vignette', 'grain']`. A new case: with a preset copy where `dof` is false, `activePasses` leaves out `'dof'` only (test through a small exported `passesFor(preset: QualityPreset, effects: boolean): PassId[]` that `activePasses` calls).
+  - `e2e/quality.spec.ts`: a new test "Medium assembles exactly the passes data-fx reports": `?quality=medium&target=earth`, then `window.__svPasses()` flattened equals the `data-fx` list, and `window.__svComposer().multisampling` is `PRESETS.medium.multisampling`.
+- [ ] **Step 2: Run the unit tests to see them fail.** `npx vitest run src/render/quality.test.ts` → FAIL.
+- [ ] **Step 3: Measure before.** `npm run perf -- -g "medium|gpu per pass at medium"` in `earth`, `overview` and `explore-exploded`. Record frame median, p95, GPU median.
+- [ ] **Step 4: Implement** the fields, `passesFor`, and the props. Run the unit tests → PASS. `npm run typecheck` → clean. Measure again (same command) and record. Then try Medium at `multisampling: 2` once and record it; keep 2 only if it meets T2, else keep 0.
+- [ ] **Step 5: If T2 is still missed:** Medium `dofResolutionScale: 0.25`. Update the test value, measure, record.
+- [ ] **Step 6: If T2 is still missed:** Medium `dof: false`. Update the test values (`activePasses('medium', true)` without `'dof'`), measure, record, and add a line to spec §12 ("§7.3: Medium has no depth of field").
+- [ ] **Step 7: If T2 is still missed:** Medium `streaks: false`, the same way. If T2 is missed after this, stop and write spec §12 with the per-pass table (spec §6, last paragraph).
+- [ ] **Step 8: The guards.** `npx playwright test e2e/quality.spec.ts` → all pass (including the leak test and the new Medium test). `npx playwright test e2e/golden.spec.ts -g "atmosphere|golden 1-|golden 0-mars|golden 2-saturn|golden 4-overview"` → passes (the atmosphere guard's numbers recorded); look at the images against `Assets/`: High unchanged.
+- [ ] **Step 9: Commit** `perf(render): MSAA and detail effects per preset; Medium gets lighter`.
+
+### Task 5: Explore compiles its materials ahead
+
+**Files:**
+- Create: `src/render/warmUp.ts`, `src/render/warmUp.test.ts`
+- Modify: `src/scene/interior/InteriorModel.tsx`, `src/scene/fields/FieldsModel.tsx`
+
+**Interfaces:**
+- Consumes: `__svFrameCost` long frames (Task 2); three's `WebGLRenderer.compileAsync(scene, camera, targetScene)` and `initTexture(texture)`.
+- Produces:
+  - `warmUpObject(renderer: Pick<WebGLRenderer, 'compileAsync' | 'initTexture'>, object: Object3D, camera: Camera, scene: Scene, isDisposed: () => boolean = () => false): Promise<void>`. It makes `object` and every descendant visible, calls `renderer.compileAsync(object, camera, scene)` (the call collects the programs at once), and restores every `visible` flag before it awaits. It then uploads each texture found on the materials (`map`, and every `uniforms[*].value` that is a `Texture`) with `initTexture`, unless `isDisposed()` is true. A rejected `compileAsync` is caught and logged once with `console.warn`; the promise always resolves.
+  - `InteriorModel` and `FieldsModel` call it once per mount for their root group, from a `useEffect`, with `isDisposed` set by the effect's cleanup.
+
+- [ ] **Step 1: Confirm the cause.** `npm run perf -- -g "frame time explore|frame time chapters"` with `cost` in the JSON. For each long frame, record `programsAdded` and `texturesAdded`. If no long frame adds programs or textures, write spec §12 with the numbers, skip Steps 2 to 6, and move T4 to H2 in the program plan's Step 2 outline.
+- [ ] **Step 2: Write the failing tests** (a fake renderer and a small three group with two meshes, one hidden, one with a `ShaderMaterial` holding a `Texture` uniform).
+  - During the `compileAsync` call both meshes are visible (the fake records it); right after `warmUpObject` returns its promise (before awaiting) the hidden mesh is hidden again.
+  - After the promise, `initTexture` was called once for the uniform texture.
+  - With `isDisposed` returning true, `initTexture` is never called.
+  - A `compileAsync` that rejects: the promise resolves, and `console.warn` was called once.
+- [ ] **Step 3: Run them to see them fail.** `npx vitest run src/render/warmUp.test.ts` → FAIL.
+- [ ] **Step 4: Implement** `warmUpObject` and the two calls. Run the tests → PASS. `npm test` and `npm run typecheck` → clean.
+- [ ] **Step 5: Measure after.** The same perf command as Step 1. Expected: T4 (no frame over 250 ms in any Explore view or chapters, at High and Medium). Record the longest frame per view before and after.
+- [ ] **Step 6: The guards.** `npx playwright test e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts --workers=3` → all pass. Record the count and time.
+- [ ] **Step 7: Commit** `perf(explore): compile and upload Explore's materials when it opens`.
+
+### Task 6: Small per-frame costs
+
+**Files:**
+- Create: `src/state/reducedMotion.ts`, `src/state/reducedMotion.test.ts`
+- Modify: `src/camera/CameraSystem.tsx`, `src/scene/fields/FieldsModel.tsx`, `src/scene/interior/useExploreTransition.ts`, `src/scene/materials/useBodyUniforms.ts`, `src/ui/AppChrome.tsx`; `src/core/ephemeris/conic.ts` and its test; `src/scene/OrbitLine.tsx`; `src/render/sunFx.ts`; `src/render/dof.ts`, `src/render/dof.test.ts`, `src/render/EffectsStack.tsx`; `src/render/autoQuality.ts`, `src/render/autoQuality.test.ts`
+
+**Interfaces:**
+- Consumes: the CPU time per frame from `__svFrameCost` (Task 2).
+- Produces:
+  - `prefersReducedMotion(): boolean`: one `matchMedia('(prefers-reduced-motion: reduce)')` per page, cached, updated by its `change` event; false when `window` or `matchMedia` is missing. `resetReducedMotionForTests(): void`. The five local `prefersReducedMotion` helpers are removed and import this one.
+  - `orbitPolylineInto(el: ConicElements, startE: number, segments: number, out: Float64Array, offset: Vec3): void` in `conic.ts`: writes the `segments + 1` points minus `offset` into `out` (x, y, z per point) with no per-point arrays. `OrbitLine` uses it with the camera position as `offset`.
+  - `useSunFx` reuses one occluder array and its entries across frames.
+  - `ensureCocPatched(mat: CocMaterialLike, patch = patchCocForLogDepth): 'pending' | 'patched' | 'failed'` in `dof.ts`, with its own `WeakMap`; it calls `patch` only while the status is `'pending'` or unset. `EffectsStack.tsx` calls it in place of its own `cocStatus` map.
+  - `autoQuality.ts`: the median window keeps a reusable `Float64Array` scratch; `median` stays exported with the same results.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `reducedMotion.test.ts`: with a fake `matchMedia` (counts calls, keeps the listener), 100 calls to `prefersReducedMotion()` call `matchMedia` once. It reads false, then after the fake fires `change` with `matches: true`, it reads true. With no `matchMedia`, it reads false.
+  - `conic.test.ts`: for the elements `el` the file already uses, `orbitPolylineInto(el, 0.5, 360, out, [1, 2, 3])` equals `orbitPolylineKm(el, 0.5, 360)` minus `[1, 2, 3]` at every point within 1e-6 km.
+  - `dof.test.ts`: `ensureCocPatched` with a `vi.fn` patch returning `'patched'`: called once over three calls. Returning `'pending'` twice, then `'patched'`: called three times over five calls.
+  - `autoQuality.test.ts`: the existing `median` tests still pass ("handles odd and even counts"); no new behaviour.
+- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/state/reducedMotion.test.ts src/core/ephemeris/conic.test.ts src/render/dof.test.ts` → FAIL.
+- [ ] **Step 3: Measure before.** `npm run perf -- -g "frame time earth|frame time overview"`; record `cost.cpu.medianMs` and p95.
+- [ ] **Step 4: Implement** each item. Run the tests → PASS. `npm test` and `npm run typecheck` → clean.
+- [ ] **Step 5: Measure after.** Same command. Expected: the CPU median does not rise. Record both.
+- [ ] **Step 6: Commit** `perf: cache the reduced-motion query and drop per-frame allocations`.
+
+### Task 7: Auto reads the GPU time
+
+**Files:**
+- Modify: `src/render/autoQuality.ts`, `src/render/autoQuality.test.ts`, `src/render/QualityGovernor.tsx`
+
+**Interfaces:**
+- Consumes: `latestGpuMs()` (Task 2).
+- Produces:
+  - `sample(frameMs: number, nowMs: number, visible = true, gpuMs: number | null = null): QualityLevel | null`. Each window sample keeps `cost = gpuMs === null ? frameMs : Math.max(frameMs, gpuMs)` and `headroom = gpuMs ?? frameMs`. Step-down: median `cost` over `downAboveMs`. Step-up: median `headroom` under `upBelowMs`, held `upHoldMs`. The long-frame rule reads `frameMs` only, as today. The thresholds are unchanged unless Step 4 finds a reason (then spec §12).
+  - `QualityGovernor` passes `latestGpuMs()` as the fourth argument.
+
+- [ ] **Step 1: Write the failing tests** (in `autoQuality.test.ts`, in the style of the existing traces).
+  - "steps down on GPU time when frames are vsync-capped": frames of 16.7 ms with `gpuMs` 40 → `medium` after the 3 s warm-up and the 2 s window, then `low` after the 5 s cooldown.
+  - "steps up on GPU headroom at 60 Hz": from `medium`, frames of 16.7 ms with `gpuMs` 8 for 12 s after the warm-up → `high`.
+  - "backs off a GPU step-up that does not hold": after that step-up, `gpuMs` 30 → `medium` within 7 s, and `high` is not tried again in 20 s more of `gpuMs` 8.
+  - "a null GPU time behaves as today": every existing trace, rerun through a helper that passes `null`, gives the same levels at the same times.
+- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/autoQuality.test.ts` → FAIL.
+- [ ] **Step 3: Implement** the two medians and the governor's argument. Run the tests → PASS. `npm test`, `npm run typecheck` → clean.
+- [ ] **Step 4: Measure.** `npm run perf -- -g "Auto settles"` → all pass. Record the levels per view. Expected: T1 (every view ends at `medium` or `high`; `sun` may end at `low`, recorded under T3). Check the thresholds against the new numbers and write one line on them in the Execution record.
+- [ ] **Step 5: Commit** `feat(render): Auto reads the GPU time, so it sees Explore and can step up`.
+
+### Task 8: The real-GPU look, the goldens and the final measurement
+
+**Files:**
+- Create: `e2e-perf/look.spec.ts`
+- Assets: `Space_visualizer/Assets/h1/`
+
+**Interfaces:**
+- Consumes: everything above; the golden URLs and waits in `e2e/golden.spec.ts` (`__svExplore` progress and focus at 1, reduced motion, `quality=high&fx=1`).
+- Produces: `look.spec.ts` (run with the perf config, so on the real GPU) writes `test-results/h1-look/<name>.png` for `earth-section` (`target=earth&explore=1&view=section`), `jupiter-section`, `mars-surface` (`target=mars&explore=1`, `jd=2461317.9`), `earth-fields`, `jupiter-fields` and `venus-chapter-missions` (`target=venus&chapter=missions`), at 1600x900, `jd=2461317.5&pause=1&quality=high&fx=1`, each after Explore has settled.
+
+- [ ] **Step 1: Write and run** `look.spec.ts`: `npx playwright test -c playwright.perf.config.ts e2e-perf/look.spec.ts` → six images, the renderer not SwiftShader.
+- [ ] **Step 2: Look** at each image against the visual bar (the interior colour push and its bounded negative, pins and names over the full stack, Fields lines, particles, shell and aurora under bloom, the chapter bar over bright Venus). Fix a render bug here; write a look choice into the carry-over. Copy the images to `Assets/h1/`.
+- [ ] **Step 3: The goldens.** `npx playwright test e2e/golden.spec.ts` → all pass. Look at every image against its copy in `Assets/`; record any visible difference and its cause (spec §8).
+- [ ] **Step 4: The focused set, in one run.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts --workers=3` → all pass. Record the count and time.
+- [ ] **Step 5: The final measurement.** `npm run perf` (all of it) → passes. Record the final views table, the GPU per-pass table, Auto per view, and T1 to T6 each marked met or not met with its number.
+- [ ] **Step 6: Commit** `test(perf): real-GPU look at four views; final numbers`.
+
+### Task 9: Docs and the vault
+
+**Files:**
+- Modify: `docs/SETUP.md` (if Task 1 left anything), `README.md` only if a control or URL parameter changed (none expected)
+- Vault: `Architecture/render.md` (the quality table with the new preset rows; Performance with the new numbers and per-pass table; the frame-cost probe; Auto's GPU reading; the flare early return), [[Changelog]], [[Home]] (spec, plan, `Assets/h1/`, session), [[Start here]] §5 (the GPU line: the new Auto result) and §6, [[Code quality and requirements]] (the performance row and the "Next" line), [[2026-10-05-m2a1-carry-over]] (close: "Performance on integrated GPUs" and "Auto quality" rAF headroom in "From M2a.2"; per-frame allocations and the CoC patch compare in "Tests and cleanup"; `matchMedia` per frame in "From M2b.3" and "From M2b.4b"; the four "Needs a real GPU" items in "From M2b.3", "From M2b.4a", "From M2b.4b" and "From M2b.5"; add "From H1" with this step's deferred minors), [[2026-11-27-next-ten-steps]] (Execution record row 1 and the per-step log in [[2026-11-27-session-ten-steps]]), and a new session note `Sessions/2026-11-27-session-h1-performance.md`
+
+- [ ] **Step 1: Write the notes** in plain, short sentences: what was measured, what changed, the numbers before and after, and which targets were met.
+- [ ] **Step 2: Check the vault links.** Every `[[...]]` added resolves to a note (grep each name in `Space_visualizer/`).
+- [ ] **Step 3: Final checks.** `npm test`, `npm run typecheck` → clean. Record the totals.
+- [ ] **Step 4: Commit** `docs(vault): H1 performance`.
+
+---
+
+## Execution record
+(Empty until the step starts. Rulings, measurements per task, deferred minors, the final review and the results go here.)
