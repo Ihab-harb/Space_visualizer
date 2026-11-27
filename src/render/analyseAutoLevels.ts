@@ -6,6 +6,8 @@ export interface AutoAnalysis {
   reversed: boolean;
   /** The level did not change over the last `settleSamples` samples. */
   settled: boolean;
+  /** The last sampled level, or '' for none. */
+  final: string;
 }
 
 /** Analyses sampled `data-quality` values from an Auto run (used by the perf probe). */
@@ -22,5 +24,5 @@ export function analyseAutoLevels(levels: readonly string[], settleSamples = 10)
   }
   const tail = levels.slice(-settleSamples);
   const settled = tail.length >= settleSamples && tail.every((l) => l === tail[0]);
-  return { changes, reversed, settled };
+  return { changes, reversed, settled, final: levels[levels.length - 1] ?? '' };
 }

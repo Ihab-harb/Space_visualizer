@@ -265,4 +265,26 @@ Back to [[Home]] · Spec: [[2026-11-27-h1-performance-design]] · Program: [[202
 ---
 
 ## Execution record
-(Empty until the step starts. Rulings, measurements per task, deferred minors, the final review and the results go here.)
+### Task 1
+The probe now covers eight views (`e2e-perf/perfViews.ts`), Auto per view and the twelve-configuration effect breakdown. `npm run perf`: 35 tests passed in 19.0 min. Renderer: ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11), not software. Copy of `perf.json`: `.superpowers/sdd/2026-11-27-h1-performance/perf.json`.
+
+Frame time, median / p95 in ms (6 s window, 6 s after open); `*` means a frame over 250 ms in the window:
+
+| View | High | Medium | Low |
+|---|---|---|---|
+| earth | 100.0 / 100.1 | 83.4 / 100.1 | 16.7 / 16.7 |
+| overview | 99.9 / 100.1 | 83.4 / 100.0 | 16.7 / 16.7 |
+| sun | 100.0 / 100.1 | 83.4 / 100.1 | 16.7 / 16.7 |
+| explore-surface | 16.7 / 16.7 * | 16.7 / 16.8 * | 16.7 / 16.7 |
+| explore-exploded | 16.7 / 16.8 * | 16.7 / 16.7 * | 16.7 / 16.7 |
+| explore-section | 16.7 / 16.7 * | 16.7 / 16.8 * | 16.7 / 16.7 |
+| explore-fields | 16.7 / 16.8 * | 16.7 / 16.7 * | 16.7 / 16.7 |
+| chapters | 16.7 / 16.8 * | 16.7 / 16.7 * | 16.7 / 16.7 |
+
+Longest frames in the Explore and chapters windows: 3.9 to 6.3 s (one or two frames over 250 ms in each).
+
+Auto (final level; 0 to 2 changes): earth, overview and sun settle at Low (h to m at about 1.5 to 2 s, m to l at about 5 s). All five Explore views and chapters stay at High with no change. So T1 is not met in any view yet.
+
+Effect breakdown, Earth view, median ms (High / Medium): all 100.0 / 99.9; no MSAA 66.7 / 66.6; no flare 66.7 / 66.7; no rays 100.0 / 83.4; no rays and flare 66.7 / 66.6; no DOF 83.3 / 83.3; no streaks 83.3 / 83.3; no bloom 83.4 / 83.3; no rays, flare, DOF, MSAA 33.3 / 16.7; scene only 16.7 / 16.7; scene only, no MSAA 16.7 / 16.7; fx=0 33.3 / 16.7.
+
+Against spec 3.2 and 4.1: every cell is within one vsync step (16.7 ms) of the spec. Select/deselect hitch median after: 116.6 ms (before 100.1) at High, as expected at a 100 ms frame.
