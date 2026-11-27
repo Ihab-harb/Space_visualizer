@@ -67,23 +67,31 @@ export async function removeEffects(
   names: string[],
   opts: { msaa0?: boolean; allPassesOff?: boolean },
 ): Promise<void> {
-  await page.evaluate(
+  const found = await page.evaluate(
     ({ names, opts }) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const composer = (window as unknown as { __svComposer: () => any }).__svComposer();
       if (opts.msaa0) composer.multisampling = 0;
+      const matched = new Set<string>();
+      let effectPasses = 0;
       for (const pass of composer.passes) {
         if (!pass.effects) continue;
+        effectPasses++;
         if (opts.allPassesOff) pass.enabled = false;
         for (const e of pass.effects) {
           if (names.includes(e.name)) {
             e.update = () => undefined;
             e.blendMode.blendFunction = 9;
+            matched.add(e.name as string);
           }
         }
       }
+      return { matched: [...matched], effectPasses };
     },
     { names, opts },
   );
+  const missing = names.filter((n) => !found.matched.includes(n));
+  if (missing.length > 0) throw new Error(`removeEffects: no effect named ${missing.join(', ')} in the composer`);
+  if (opts.allPassesOff && found.effectPasses === 0) throw new Error('removeEffects: allPassesOff found no pass with effects');
   await page.waitForTimeout(2500);
 }

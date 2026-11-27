@@ -288,3 +288,33 @@ Auto (final level; 0 to 2 changes): earth, overview and sun settle at Low (h to 
 Effect breakdown, Earth view, median ms (High / Medium): all 100.0 / 99.9; no MSAA 66.7 / 66.6; no flare 66.7 / 66.7; no rays 100.0 / 83.4; no rays and flare 66.7 / 66.6; no DOF 83.3 / 83.3; no streaks 83.3 / 83.3; no bloom 83.4 / 83.3; no rays, flare, DOF, MSAA 33.3 / 16.7; scene only 16.7 / 16.7; scene only, no MSAA 16.7 / 16.7; fx=0 33.3 / 16.7.
 
 Against spec 3.2 and 4.1: every cell is within one vsync step (16.7 ms) of the spec. Select/deselect hitch median after: 116.6 ms (before 100.1) at High, as expected at a 100 ms frame.
+
+### Task 2
+The frame-cost probe (`src/render/gpuTimer.ts`, `frameCost.ts`, `FrameCostProbe.tsx`) runs in every build. `window.__svFrameCost()` and per-pass timing are dev only. `npm run perf -- -g "gpu per pass|frame time"`: 40 passed in 10.1 min; the per-pass tests were then rerun alone after a fix (pool of 64 queries), 16 passed in 4.4 min. Renderer: ANGLE (Intel UHD Graphics, 0x0000A78B), Direct3D 11, not software. Copies of `perf.json`: `.superpowers/sdd/2026-11-27-h1-performance/perf-task2-frames.json` and `perf-task2-perpass.json`.
+
+GPU time per pass, median ms (Scene, Bloom, Rays + flare, Streaks, Depth of field + exposure + tone map, Display, Copy). Each is within 2 ms of spec 3.2.
+
+| View, preset | Scene | Bloom | Rays + flare | Streaks | DOF etc. | Display | Copy | Frame total |
+|---|---|---|---|---|---|---|---|---|
+| earth, High | 10.5 | 7.0 | 31.3 | 13.7 | 17.2 | 5.8 | 0.8 | 86.6 |
+| earth, Medium | 9.2 | 7.0 | 30.8 | 10.5 | 16.9 | 5.8 | 0.8 | 81.2 |
+| overview, High | 7.0 | 7.0 | 31.7 | 13.7 | 17.3 | 5.8 | 0.8 | 83.5 |
+| overview, Medium | 6.7 | 7.0 | 31.1 | 10.5 | 16.9 | 5.8 | 0.8 | 79.0 |
+| sun, High | 10.9 | 7.0 | 31.6 | 13.6 | 17.2 | 5.8 | 0.8 | 87.1 |
+| sun, Medium | 9.3 | 7.0 | 31.1 | 10.5 | 16.9 | 5.7 | 0.8 | 81.4 |
+| explore-exploded, High | 21.5 | 7.0 | 31.2 | 13.6 | 17.1 | 5.8 | 0.8 | 97.4 |
+| explore-exploded, Medium | 14.1 | 7.0 | 30.7 | 10.5 | 16.9 | 5.7 | 0.8 | 86.0 |
+
+CPU time per frame (median, first useFrame to the end of the composer's render): 0.9 to 1.6 ms in every view and preset. The frame is GPU bound.
+
+Frame-time median / GPU median (frame query), ms, in the Explore views and chapters:
+
+| View | High | Medium |
+|---|---|---|
+| explore-surface | 100.0 / 91.1 | 83.3 / 84.1 |
+| explore-exploded | 100.0 / 98.7 | 83.4 / 88.0 |
+| explore-section | 83.4 / 89.1 | 83.3 / 83.9 |
+| explore-fields | 83.4 / 87.6 | 83.3 / 82.8 |
+| chapters | 99.9 / 91.7 | 83.3 / 84.5 |
+
+Answer to spec 3.2: in this run the Explore frame times read 83 to 100 ms, equal to the GPU time, so the 16.7 ms medians of Task 1 did not repeat with the probe running; the likely cause is not known (to be re-checked in Task 5), and the frames over 250 ms in those views come with 6 to 10 textures added and, at High, up to 27 to 36 programs added in the first one.

@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
+import type { FrameCostSummary } from '../src/render/frameCost';
 import { frameStats, type FrameStats } from '../src/render/frameStats';
 import { openView, PERF_VIEWS, recordFrameTimes, removeEffects } from './perfViews';
 
@@ -22,10 +23,12 @@ async function gpuName(page: Page): Promise<string> {
 }
 
 const QUALITIES = ['high', 'medium', 'low'] as const;
-const views: Record<string, Record<string, FrameStats>> = {};
+const views: Record<string, Record<string, FrameStats & { cost?: FrameCostSummary }>> = {};
+const perPass: Record<string, Record<string, Record<string, number>>> = {};
 const autos: Record<string, unknown> = {};
 const breakdown: Record<string, Record<string, FrameStats>> = {};
 results.views = views;
+results.perPass = perPass;
 results.auto = autos;
 results.breakdown = breakdown;
 
@@ -37,9 +40,28 @@ for (const view of PERF_VIEWS) {
       requireRealGpu(gpu);
       results.gpu = gpu;
       const stats = frameStats(await recordFrameTimes(page, 6000));
-      (views[view.id] ??= {})[q] = stats;
+      const cost = await page.evaluate(() => window.__svFrameCost?.());
+      (views[view.id] ??= {})[q] = { ...stats, cost };
       console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
+      console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
       test.info().annotations.push({ type: 'gpu', description: gpu });
+    });
+  }
+}
+
+/** GPU time per composer pass (spec 3.2): each pass wrapped in its own timer query for 8 s, at High and Medium. */
+for (const view of PERF_VIEWS) {
+  for (const q of ['high', 'medium'] as const) {
+    test(`gpu per pass at ${q} in ${view.id}`, async ({ page }) => {
+      await openView(page, view, q);
+      requireRealGpu(await gpuName(page));
+      await page.evaluate(() => window.__svFrameCost?.({ perPass: true, reset: true }));
+      await page.waitForTimeout(8000);
+      const cost = await page.evaluate(() => window.__svFrameCost?.({ perPass: false }));
+      expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
+      expect(cost!.source, 'the browser has no GPU timer').toBe('gpu-timer');
+      ((perPass[view.id] ??= {})[q] = cost!.perPassMs);
+      console.log(`perf gpu per pass ${view.id} ${q}: total ${cost!.gpu?.medianMs}; ${JSON.stringify(cost!.perPassMs)}`);
     });
   }
 }

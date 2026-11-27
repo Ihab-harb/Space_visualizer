@@ -1,0 +1,96 @@
+export interface GpuSample {
+  label: string;
+  /** The frame counter when the query was begun (see `nextFrame`). */
+  frame: number;
+  ms: number;
+}
+
+export interface GpuTimer {
+  /** Starts timing `label`. False (and nothing timed) while a query is open or every pooled query is unread. */
+  begin(label: string): boolean;
+  end(): void;
+  /** Call once per frame, after that frame's queries have ended. */
+  nextFrame(): void;
+  /** The finished results, oldest first; their queries go back to the pool. A disjoint event drops them all. */
+  collect(): GpuSample[];
+  dispose(): void;
+}
+
+interface Pending {
+  query: WebGLQuery;
+  label: string;
+  frame: number;
+}
+
+/**
+ * GPU time per label from `EXT_disjoint_timer_query_webgl2`, or null where the browser does not offer it.
+ * Queries cannot nest, so only one is open at a time. Results arrive a few frames after the work.
+ */
+export function createGpuTimer(gl: WebGL2RenderingContext, poolSize = 16): GpuTimer | null {
+  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as {
+    TIME_ELAPSED_EXT: number;
+    GPU_DISJOINT_EXT: number;
+  } | null;
+  if (!ext) return null;
+
+  const free: WebGLQuery[] = [];
+  let created = 0;
+  let open: Pending | null = null;
+  let pending: Pending[] = [];
+  let frame = 0;
+
+  const take = (): WebGLQuery | null => {
+    const reused = free.pop();
+    if (reused) return reused;
+    if (created >= poolSize) return null;
+    const q = gl.createQuery();
+    if (!q) return null;
+    created++;
+    return q;
+  };
+
+  return {
+    begin(label) {
+      if (open) return false;
+      const query = take();
+      if (!query) return false;
+      gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
+      open = { query, label, frame };
+      return true;
+    },
+    end() {
+      if (!open) return;
+      gl.endQuery(ext.TIME_ELAPSED_EXT);
+      pending.push(open);
+      open = null;
+    },
+    nextFrame() {
+      frame++;
+    },
+    collect() {
+      if (gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+        for (const p of pending) free.push(p.query);
+        pending = [];
+        return [];
+      }
+      const out: GpuSample[] = [];
+      const waiting: Pending[] = [];
+      for (const p of pending) {
+        if (gl.getQueryParameter(p.query, gl.QUERY_RESULT_AVAILABLE)) {
+          out.push({ label: p.label, frame: p.frame, ms: (gl.getQueryParameter(p.query, gl.QUERY_RESULT) as number) / 1e6 });
+          free.push(p.query);
+        } else waiting.push(p);
+      }
+      pending = waiting;
+      return out;
+    },
+    dispose() {
+      if (open) gl.endQuery(ext.TIME_ELAPSED_EXT);
+      for (const p of [...pending, ...(open ? [open] : [])]) gl.deleteQuery(p.query);
+      for (const q of free) gl.deleteQuery(q);
+      pending = [];
+      open = null;
+      free.length = 0;
+    },
+  };
+}
