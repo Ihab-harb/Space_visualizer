@@ -89,7 +89,7 @@ test('Medium assembles exactly the passes data-fx reports', async ({ page }) => 
     return { multisampling: composer.multisampling, ghosts: flare?.secondaryGhosts };
   });
   expect(state.multisampling).toBe(PRESETS.medium.multisampling);
-  expect(state.ghosts, 'the flare ghost chain is off at Medium').toBe(false);
+  expect(state.ghosts, 'the flare ghost chain follows the Medium preset').toBe(PRESETS.medium.flareGhosts);
 });
 
 test('chromatic aberration runs in a later pass than tone mapping (High)', async ({ page }) => {

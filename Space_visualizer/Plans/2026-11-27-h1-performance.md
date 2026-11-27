@@ -411,3 +411,52 @@ Task 7 fix round 1: the Auto perf test now asserts T1 (final medium or high) for
 Task 7 fix round 2 (Ruling 6): Auto skips frames while an Explore view transition runs. sample takes a fifth argument 	ransitioning (a separate parameter, not folded into isible, because the long-frame rule must still read those frames and a hidden frame resets its run). QualityGovernor sets it from the Explore store: active, view not whole, progress below 1 (no new store field). Such frames enter neither median and restart the step-up hold. Chapters Auto trace: 3 of 3 passes in a row (final medium, 0 probes); full -g "Auto settles": 8 passed (earth, explore-surface, -exploded, -section, chapters medium; overview and sun low; explore-fields once stayed High for the whole 45 s with 0 probes, twice alone it ended Medium with one probe).
 
 Task 7 fix round 3: the transition skip is bounded. createTransitionGate (in utoQuality.ts) marks a frame as transitioning only while the Explore progress is below 1 and changed within the last 500 ms, and for 4 s of a continuous run at most; a progress stuck at 0 (details never ready) no longer switches Auto off. Full -g "Auto settles": 8 passed; explore-fields alone twice: final medium, 1 probe each.
+
+### Task 8
+**Look (Steps 1–2).** `e2e-perf/look.spec.ts` (perf config, reduced motion, `quality=high&fx=1`, 1600x900) shoots six views after Explore has settled. `npx playwright test -c playwright.perf.config.ts e2e-perf/look.spec.ts`: 6 passed (30.6 s). Renderer: ANGLE (Intel UHD Graphics 0x0000A78B, Direct3D 11), not SwiftShader. Copies: `Assets/h1/`. Each image matches its SwiftShader golden in colour and layout. Earth's interior is not clipped (inner core mean 229/227/224, max 245; outer core 210/129/35, the same as golden `7b` within 2 levels). Pins and names, Fields lines, particles, the aurora and the chapter bar read clearly. No render bug. Four look notes went to [[2026-10-05-m2a1-carry-over]] ("From H1"). The images from the final perf run match these copies (max 3 of 255).
+
+**Goldens (Step 3).** `npx playwright test e2e/golden.spec.ts --workers=3`: 42 passed (17.1 min). Guards: atmosphere night 17.9, day 91.5, stars 145, sharpness ratio 0.852; god-ray night patch 76.22 (limit 77.5). Against `Assets/`: the four `10*` chapter goldens (the newest copies, M2b.5) match within 3 of 255. In the older copies the only differences are interface changes from later milestones (the Tour and Chapters buttons, the Fields tab, Play chapters, Missions, longer fact text) and later scene additions (the Moon and its orbit line, M2b.2; the feature light on `8b`, M2b.4a). No scene pixel changed in this step. Orbit lines (Task 6): the six views with orbit lines (`0-mars`, `1-earth-terminator`, `2-saturn-rings`, `3c-sun-far`, `3d-sun-partial`, `4-overview`) were shot again with the pre-Task-6 `OrbitLine.tsx`. Against the current images: max 3 of 255 (grain), mean under 0.02.
+
+**Focused set (Step 4).** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts --workers=3`: 141 passed, 1 failed (19.9 min). The failure: `fields.spec.ts` "a leave while Fields opens returns the camera, rotation and interface exactly as before" (`reversed=false closed after 108 ms`). Alone it passed 4 of 4 (`--repeat-each=4`, 1.0 min). No H1 task touched the transition step or its frame delta. A likely cause: under load, the first Fields frame compiles its programs, and the next frame's delta includes that stall from before the Esc was sent. After the Ruling 1 change, `e2e/quality.spec.ts`: 14 passed (2.0 min).
+
+**Final measurement (Step 5).** First full `npm run perf`: 56 passed, 1 failed (21.7 min). "effect breakdown at medium" asked to remove `DepthOfFieldEffect`, which Medium no longer builds (Task 4). Fixed: a config that removes only effects the preset does not build is skipped and logged. The Medium breakdown alone: 1 passed (2.8 min). The Ruling 1 re-check (below) set Medium's `flareGhosts` back to true. Final full `npm run perf`: **57 passed (23.0 min)**, Intel UHD, not software. Copy: `.superpowers/sdd/2026-11-27-h1-performance/perf-task8-final.json` (and `.log`).
+
+Frame median / p95 / GPU median, ms (6 s window, 6 s after open; no frame over 250 ms in any cell):
+
+| View | High | Medium | Low |
+|---|---|---|---|
+| earth | 66.7 / 83.4 / 66.8 | 16.7 / 33.3 / 14.0 | 16.7 / 16.8 / 8.2 |
+| overview | 100.0 / 100.1 / 86.9 | 33.4 / 50.1 / 36.1 | 16.7 / 16.8 / 7.8 |
+| sun | 100.0 / 100.1 / 90.8 | 49.9 / 50.1 / 38.0 | 16.7 / 16.7 / 8.6 |
+| explore-surface | 66.7 / 83.4 / 65.0 | 16.7 / 16.8 / 12.8 | 16.7 / 16.7 / 9.7 |
+| explore-exploded | 66.7 / 133.3 / 72.3 | 16.7 / 16.7 / 14.9 | 16.7 / 16.8 / 10.6 |
+| explore-section | 66.6 / 116.6 / 62.6 | 16.7 / 16.7 / 13.3 | 16.7 / 16.7 / 10.4 |
+| explore-fields | 66.6 / 116.7 / 61.4 | 16.7 / 16.8 / 10.6 | 16.7 / 16.7 / 9.1 |
+| chapters | 66.7 / 116.7 / 65.4 | 16.7 / 16.7 / 12.9 | 16.7 / 16.7 / 9.2 |
+
+GPU per pass, median ms. High: Scene, Bloom, Rays + flare, Streaks, DoF + exposure + tone map, Display, Copy. Medium: Scene, Bloom, Rays + flare + exposure + tone map, Display, Copy.
+
+| View | High | Medium |
+|---|---|---|
+| earth | 10.5, 7.0, 8.7, 13.7, 17.1, 5.8, 0.8 | 4.3, 2.5, 4.2, 1.1, 0.6 |
+| overview | 7.0, 6.9, 32.5, 13.6, 17.0, 5.7, 0.8 | 2.8, 2.5, 28.1, 1.2, 0.6 |
+| sun | 10.9, 6.9, 32.6, 13.5, 17.1, 5.7, 0.8 | 4.7, 2.5, 28.1, 1.2, 0.6 |
+| explore-surface | 14.1, 7.0, 5.7, 13.6, 17.1, 5.7, 0.8 | 6.0, 2.5, 1.4, 1.2, 0.7 |
+| explore-exploded | 21.7, 6.9, 5.6, 13.7, 17.0, 5.7, 0.8 | 8.2, 2.6, 1.5, 1.1, 0.6 |
+| explore-section | 12.0, 7.0, 5.6, 13.6, 17.0, 5.7, 0.8 | 6.6, 2.5, 1.4, 1.2, 0.7 |
+| explore-fields | 10.4, 7.0, 5.6, 13.7, 17.0, 5.7, 0.8 | 3.9, 2.5, 1.4, 1.1, 0.6 |
+| chapters | 14.6, 7.0, 5.5, 13.7, 17.2, 5.7, 0.8 | 6.3, 2.5, 1.5, 1.2, 0.7 |
+
+Auto (45 s; final level, probes; never reversed, settled in the last 5 s): earth medium 0; overview low 1; sun low 1; explore-surface medium 0; explore-exploded medium 0; explore-section medium 0; explore-fields medium 1 (High try at about 16 s, back by 21 s); chapters medium 0. The Auto test now logs what Auto reads at the end of each trace (`__svFrameCost` gains `latestGpuMs`, dev only). The 45 s High run in `explore-fields` did not come back in either full run: both ended at Medium after one probe, reading `gpu-timer`, GPU median 10.5 ms, `latestGpuMs` 10.5 ms, Explore progress 1.
+
+Effect breakdown, Earth view, frame median ms. High: all 66.7, no MSAA 33.4, any one other effect removed 66.6 to 66.7, no rays, flare, DoF and MSAA 16.7, scene only 16.7, fx=0 16.7. Medium: 16.7 in every config (no DoF and no streaks skipped: not built). Select/deselect hitch at High: 100.0 ms after, 83.4 ms before.
+
+Ruling 1 re-check, `sun` at Medium, `npm run perf -- -g "(frame time sun at medium)|(gpu per pass at medium in sun)" --repeat-each=2`: GPU median 35.9 and 35.8 ms with the ghosts off, 38.1 and 38.4 ms with them on; the rays + flare pass 25.9 against 28.1 ms. T3 is missed by about 6 ms without the ghosts, far more than the 2 ms they cost, so Medium is back to `flareGhosts: true` (`quality.ts`, `quality.test.ts`, `e2e/quality.spec.ts`; spec §12). The cost: the `sun` frame median at Medium goes from 33.4 ms (first full run, ghosts off) to 49.9 ms. `overview` at Medium stays at 33.4 ms (GPU 36.1). A T5 outlier in the first full run (`explore-fields` at Low, GPU 10.3 ms against 8.7 in Task 2) read 9.0 and 8.7 ms in two reruns and 9.1 ms in the final run: noise.
+
+Targets (spec §6), final numbers:
+- **T1 not met in `overview`** (Low after one probe; the Sun is in frame, Ruling 5, H2). Met in earth, explore-surface, explore-exploded, explore-section and chapters (Medium, no probe) and explore-fields (Medium after one probe, Ruling 4). `sun` ends at Low (recorded, T3).
+- **T2 not met in `explore-exploded`:** GPU median 14.9 ms (limit 14); the scene pass alone is 8.2 ms. Met in earth (16.7 / 33.3 / 14.0, at the limit), explore-surface (12.8), explore-section (13.3), explore-fields (10.6) and chapters (12.9). Frame median 16.7 and p95 at most 33.3 ms in all six.
+- **T3 not met:** `sun` at Medium, GPU median 38.0 ms (limit 30) and frame median 49.9 ms (limit 33.4). With the ghosts off: 35.9 ms and 33.4 ms. Moved to H2.
+- **T4 met** (GPU timer on, the shipped path): no frame over 250 ms in any window, at any preset. Longest frame in the Explore and chapters windows: 150.1 ms at High, 16.8 ms at Medium. The timer-off case at High is with H2 (spec §12).
+- **T5 met:** High GPU median is lower in six views (earth 90.0 to 66.8; the Explore views and chapters about 26 ms lower) and within 1 ms in overview (86.1 to 86.9) and sun (90.1 to 90.8). Low is within 1 ms everywhere (largest rise: explore-section 9.9 to 10.4). "Before" is Task 2's `perf-task2-frames.json`.
+- **T6 met:** every guard passes at its threshold, and every golden matches its copy in `Assets/` by eye, apart from the interface and scene changes of earlier milestones listed above.

@@ -15,7 +15,7 @@ export interface QualityPreset {
   /** Depth of field, grain, chromatic aberration and streaks. */
   detailFx: 'full' | 'light' | 'off';
   sunRays: boolean;
-  /** The lens flare's secondary ghost chain (a per-pixel loop in the library shader; off at Medium and Low). */
+  /** The lens flare's secondary ghost chain (a per-pixel loop in the library shader; off at Low, about 2 ms at Medium). */
   flareGhosts: boolean;
   /** Explore Fields: magnetic longitudes each shell is drawn at, and particles per track (0: none). */
   fieldLongitudes: number;
@@ -35,7 +35,7 @@ export interface QualityPreset {
 /** Spec §5 quality table. */
 export const PRESETS: Record<QualityLevel, QualityPreset> = {
   high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 3, multisampling: 4, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true },
-  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, flareGhosts: false, fieldLongitudes: 8, fieldParticles: 2, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
+  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 2, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
   low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, flareGhosts: false, fieldLongitudes: 4, fieldParticles: 0, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
 };
 

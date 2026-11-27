@@ -311,3 +311,12 @@ Minor findings from the per-task reviews, summarised from the execution ledger. 
 - **End-to-end (Task 8):** ~~the held-timer patch is copied in two specs~~ fixed (`e2e/holdTimers.ts`); ~~the Earth Fields caption reads "Tilt: Dipole pole ..."~~ fixed (M1); a `waitForTimeout(300)` in the Esc loop; the drag uses fixed canvas fractions.
 - **Final review, open:** M5 (focus is lost when the bar or a card unmounts under it), M6 (Tab and Shift+Tab pause the chapters; consider exempting Tab inside `[data-chapter-control]`), M9 (under reduced motion the progress line jumps to full), M11 (overview captions end with a trailing space).
 - **Needs a real GPU:** the chapter look (bar over bright Venus, caption type) was checked on SwiftShader only.
+
+## From H1 (2026-11-27)
+
+Plan: [[2026-11-27-h1-performance]]. Task 9 adds the deferred minors from the per-task reviews here.
+- **The real-GPU look (Task 8): look choices, not bugs.** The six views shot on the Intel UHD at High (`Assets/h1/`) match the SwiftShader goldens in colour and layout; no render bug was found.
+  - Jupiter Half-section: the envelope and the metallic hydrogen are both deep blue; only the thin ring line tells them apart. Two clearly different tones would read better.
+  - Depth ruler (Earth and Jupiter): the "0 km" label sits on the ruler's top tick, so the tick reads like a line through the text.
+  - Earth Fields: at this framing the aurora is a thin red and green line at each pole, and the particles (frozen under reduced motion) are faint dots. The field lines read well under bloom.
+  - Venus Missions beat: the missions panel covers Venus at 1600x900, so the chapter bar sits over the dark lower limb, not over bright Venus. The bar and caption read clearly. A beat with Venus in full view is needed to check the bar over bright Venus.

@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { frameCostLog, type FrameCostSummary } from './frameCost';
+import { frameCostLog } from './frameCost';
 import { createGpuTimer, type GpuTimer } from './gpuTimer';
 
 interface ComposerPass {
@@ -39,7 +39,7 @@ export function FrameCostProbe() {
     if (import.meta.env.DEV) {
       window.__svFrameCost = (opts) => {
         if (opts?.perPass !== undefined) perPass.current = opts.perPass;
-        const summary: FrameCostSummary = frameCostLog.summary();
+        const summary = { ...frameCostLog.summary(), latestGpuMs: frameCostLog.latestGpuMs() };
         if (opts?.reset) frameCostLog.clear();
         return summary;
       };

@@ -135,8 +135,15 @@ for (const view of PERF_VIEWS) {
       await page.waitForTimeout(500);
     }
     const analysis = analyseAutoLevels(levels);
-    autos[view.id] = { levels, ...analysis };
+    // What Auto was reading at the end of the trace (Task 8: explore-fields once stayed High for 45 s with no probe).
+    const reading = await page.evaluate(() => {
+      const c = window.__svFrameCost?.();
+      const e = window.__svExplore?.();
+      return { source: c?.source, gpuMedianMs: c?.gpu?.medianMs ?? null, latestGpuMs: c?.latestGpuMs ?? null, explore: e ? { view: e.view, progress: e.progress, focus: e.focus } : null };
+    });
+    autos[view.id] = { levels, ...analysis, reading };
     console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
+    console.log(`perf auto reading ${view.id}: ${JSON.stringify(reading)}`);
     expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
     // T1: medium or high everywhere except the two views with the Sun in frame, whose final level is only recorded.
     if (view.id !== 'sun' && view.id !== 'overview') {
@@ -170,7 +177,16 @@ for (const q of ['high', 'medium'] as const) {
     for (const [label, names, opts] of CONFIGS) {
       await openView(page, earth, q);
       if (label === 'all') requireRealGpu(await gpuName(page));
-      await removeEffects(page, names, opts);
+      // Medium builds no depth of field and no streaks (H1 Task 4): a config that removes only those is the same as 'all'
+      // there and is skipped; one that also removes other effects removes the ones the preset builds.
+      const built = new Set((await page.evaluate(() => window.__svPasses?.() ?? [])).flat());
+      expect(built.size, 'window.__svPasses needs a dev build').toBeGreaterThan(0);
+      const present = names.filter((n) => built.has(n));
+      if (names.length > 0 && present.length === 0) {
+        console.log(`perf breakdown ${q} ${label}: skipped, ${names.join(', ')} not built at ${q}`);
+        continue;
+      }
+      await removeEffects(page, present, opts);
       out[label] = frameStats(await recordFrameTimes(page, 5000));
       console.log(`perf breakdown ${q} ${label}: ${JSON.stringify(out[label])}`);
     }
