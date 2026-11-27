@@ -156,13 +156,13 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       case 'bloom':
         return <Bloom key="bloom" ref={bloom} mipmapBlur levels={preset.bloomLevels} luminanceThreshold={1} intensity={effects ? BLOOM_INTENSITY.effects : BLOOM_INTENSITY.plain} />;
       case 'rays':
-        return <GodRays key="rays" ref={setGodRays} sun={proxy} samples={preset.detailFx === 'full' ? 60 : 40} density={0.96} decay={0.93} weight={GOD_RAYS.weight} exposure={GOD_RAYS.exposure} clampMax={1} blur />;
+        return <GodRays key="rays" ref={setGodRays} resolutionScale={preset.raysResolutionScale} sun={proxy} samples={preset.detailFx === 'full' ? 60 : 40} density={0.96} decay={0.93} weight={GOD_RAYS.weight} exposure={GOD_RAYS.exposure} clampMax={1} blur />;
       case 'flare':
         return <primitive key="flare" object={flare} />;
       case 'streaks':
         return <primitive key="streaks" object={streaks} />;
       case 'dof':
-        return <DepthOfField key="dof" ref={dof} bokehScale={preset.detailFx === 'full' ? DOF_BOKEH.full : DOF_BOKEH.light} />;
+        return <DepthOfField key="dof" ref={dof} resolutionScale={preset.dofResolutionScale} bokehScale={preset.detailFx === 'full' ? DOF_BOKEH.full : DOF_BOKEH.light} />;
       case 'exposure':
         return <primitive key="exposure" object={exposure} />;
       case 'tonemap':
@@ -182,5 +182,5 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   // clears that depth (WebGLBackground clears whenever renderer.autoClear is true) before the proxy is drawn, and bodies never
   // mask the rays. R3F restores gl.autoClear after composer.render, and the RenderPass clears itself. The proxy sits at 1.02 R
   // (sunFx.PROXY_RADIUS_FACTOR) so the kept depth of the Sun's own mesh does not hide it. See Decision 0007.
-  return <EffectComposer key={passes.join(',')} ref={composerRef} autoClear={false} multisampling={level === 'low' ? 0 : 4}>{children}</EffectComposer>;
+  return <EffectComposer key={passes.join(',')} ref={composerRef} autoClear={false} multisampling={preset.multisampling}>{children}</EffectComposer>;
 }

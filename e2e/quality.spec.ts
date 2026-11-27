@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PRESETS } from '../src/render/quality';
 
 let pageErrors: string[] = [];
 let shaderErrors: string[] = [];
@@ -74,6 +75,21 @@ test('the composer assembles exactly the passes data-fx reports (Low)', async ({
   expect(names.join(',')).toBe(fx);
   expect(fx).toBe('bloom,exposure,tonemap,vignette');
   expect(passes, 'Low has no chromatic aberration, so vignette merges into the HDR pass').toHaveLength(1);
+});
+
+test('Medium assembles exactly the passes data-fx reports', async ({ page }) => {
+  await page.goto('/?pause=1&quality=medium&fx=1&target=earth');
+  const passes = await composerPasses(page);
+  const names = passes.flat().map((n) => FX_NAME[n] ?? n);
+  const fx = await page.locator('.scene').getAttribute('data-fx');
+  expect(names.join(',')).toBe(fx);
+  const state = await page.evaluate(async () => {
+    const composer = window.__svComposer!() as unknown as { multisampling: number; passes: Array<{ effects?: Array<{ name: string; secondaryGhosts?: boolean }> }> };
+    const flare = composer.passes.flatMap((p) => p.effects ?? []).find((e) => e.name === 'LensFlareEffect');
+    return { multisampling: composer.multisampling, ghosts: flare?.secondaryGhosts };
+  });
+  expect(state.multisampling).toBe(PRESETS.medium.multisampling);
+  expect(state.ghosts, 'the flare ghost chain is off at Medium').toBe(false);
 });
 
 test('chromatic aberration runs in a later pass than tone mapping (High)', async ({ page }) => {

@@ -341,3 +341,17 @@ The pass falls by about 23 ms (earth) and 25 ms (explore-exploded). It does not 
 Step 6 applied (`sun` at Medium is 82.1 ms, over the 30 ms of T3): `flareGhosts` (High true, Medium false, Low false) sets the flare's `secondaryGhosts` uniform each frame. `npm run perf -- -g "gpu per pass at medium in (sun|overview)"`: sun Medium rays + flare 32.0 to 29.8 ms (total 80.1); overview Medium 32.0 to 29.8 (total 77.6). The ghosts cost only about 2 ms, so T3 is not met by this task; the rest of the cost sits in the flare's glare terms and the rays' blur. Carried to the later tasks.
 
 Guards: `npx playwright test e2e/golden.spec.ts -g "golden 3|6d-solar|god rays"`: 6 passed (2.5 min). Night-patch mean 76.23 (limit 77.5). The five Sun goldens against a run of the same views without the change: largest difference 3 of 255 on a channel (grain noise), no visible difference. `npm test`: 1544 passed; `npm run typecheck`: clean.
+
+### Task 4
+MSAA, resolution scales, `dof` and `streaks` are preset values (`quality.ts`, `passesFor`; `EffectsStack.tsx` reads them). Command for every run: `npm run perf -- -g "medium"` (before and after the start values, 7.1 min) and the narrowed `npm run perf -- -g "(frame time (earth|overview|explore-exploded) at medium)|(gpu per pass at medium in (earth|overview|explore-exploded))"` (1.5 min), Intel UHD, not SwiftShader. Frame median / p95 / GPU median, ms:
+
+| Step | earth | overview | explore-exploded |
+|---|---|---|---|
+| Before (MSAA 4) | 66.7 / 83.3 / 61.5 | 83.3 / 100.0 / 80.3 | 66.6 / 100.1 / 61.4 |
+| Step 4: MSAA 0 | 33.3 / 50.0 / 31.4 | 50.0 / 66.8 / 51.5 | 33.3 / 50.0 / 31.4 |
+| Step 4: MSAA 2 (not kept) | 66.6 / 66.8 / 55.3 | 83.3 / 83.4 / 74.8 | 50.0 / 99.9 / 55.2 |
+| Step 5: DoF scale 0.25 (not kept) | 33.4 / 50.0 / 33.3 | 50.1 / 66.7 / 53.4 | 33.3 / 50.1 / 33.4 |
+| Step 6: no DoF | 16.7 / 33.4 / 18.7 | 49.9 / 50.1 / 38.7 | 16.7 / 33.4 / 18.9 |
+| Step 7: no DoF, no streaks (kept) | 16.7 / 33.3 / 13.9 | 33.4 / 50.0 / 33.9 | 16.7 / 16.8 / 15.0 |
+
+T2: met in `earth`; in `explore-exploded` the GPU median is 15.0 ms (limit 14), the render pass alone 8.2 ms. Spec §12 has the per-pass table. `overview` has the Sun in frame (T3 territory, rays + flare 25.9 ms). Guards: `npx playwright test e2e/quality.spec.ts --workers=3`: 14 passed (includes the new Medium test: multisampling 0, flare ghosts off); `npx playwright test e2e/golden.spec.ts -g "atmosphere|golden 1-|golden 0-mars|golden 2-saturn|golden 4-overview"`: 5 passed; atmosphere guard max=255 night=17.9 day=91.5 stars=145 sharpness ratio 0.852. High's code path is unchanged (same values).

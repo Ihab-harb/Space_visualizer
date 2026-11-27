@@ -231,3 +231,12 @@ A discrete-GPU run; cheaper base shaders; the glass and labels; a new preset; We
 9. **The GPU timer runs in every build** for Auto; the read-out hook and per-pass timing are dev-only.
 
 ## 12. Amended while building
+
+- **§7.3: Medium has no depth of field and no streaks.** Measured on the dev GPU (Intel UHD), Sun off screen, GPU median in `earth`: 61.5 ms before Task 4, 31.4 with no MSAA at Medium, 33.3 with the depth of field at scale 0.25 (no gain, so it was not kept), 18.7 with no depth of field, 13.9 with no streaks either. MSAA at 2 samples was as slow as 4 (55.3 ms), so Medium keeps 0. Medium's pass list is now `bloom, rays, flare, exposure, tonemap, chromatic, vignette, grain`. The M2 spec §5 table in [[render]] still lists a lighter depth of field and streaks at Medium; it needs the same change.
+- **§6 T2 is met in `earth` and missed by 1 ms in `explore-exploded`.** Frame median 16.7 ms and p95 at most 33.4 ms hold in both views. The GPU median is 13.9 ms in `earth` and 15.0 ms in `explore-exploded`. The rest of that frame is the scene itself (the render pass is 8.2 ms there), not an effect. Per-pass GPU medians at Medium after Task 4 (ms): 
+
+| View | Render | Bloom | Rays + flare + exposure + tone map | Chromatic + vignette + grain | Copy | Total |
+|---|---|---|---|---|---|---|
+| earth | 4.4 | 2.5 | 4.2 | 1.1 | 0.6 | 13.9 |
+| explore-exploded | 8.2 | 2.5 | 1.5 | 1.1 | 0.6 | 15.0 |
+| overview (Sun in frame) | 2.8 | 2.5 | 25.9 | 1.2 | 0.6 | 33.9 |
