@@ -89,8 +89,10 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
       return level;
     },
     /** One frame. visible is false while the page is hidden; such frames never count. gpuMs is the newest GPU time (null when
-     * there is no timer or it is stale; the probe has already dropped bogus values). Returns the new level on a change. */
-    sample(frameMs: number, nowMs: number, visible = true, gpuMs: number | null = null): QualityLevel | null {
+     * there is no timer or it is stale; the probe has already dropped bogus values). transitioning is true while an Explore view
+     * transition runs: such normal frames go into neither median and restart the step-up hold, like hidden frames; the
+     * long-frame rule still reads them. Returns the new level on a change. */
+    sample(frameMs: number, nowMs: number, visible = true, gpuMs: number | null = null, transitioning = false): QualityLevel | null {
       if (startedAt === null) startedAt = nowMs;
       if (!(frameMs > 0)) return null;
       if (!visible || frameMs > config.windowMs) {
@@ -114,6 +116,10 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
       }
       longRun = 0;
       longRunMs = 0;
+      if (transitioning) {
+        fastSince = null;
+        return null;
+      }
       window.push({ t: nowMs, cost: gpuMs === null ? frameMs : Math.max(frameMs, gpuMs), headroom: gpuMs ?? frameMs });
       while (window.length > 0 && window[0]!.t < nowMs - config.windowMs) window.shift();
       if (nowMs - startedAt < config.warmupMs) return null;

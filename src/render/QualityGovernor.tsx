@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
+import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
 import { frameCostLog } from './frameCost';
 import { createAutoQuality, resyncAuto, type AutoQuality } from './autoQuality';
@@ -39,11 +40,15 @@ export function QualityGovernor() {
     const store = useRenderStore.getState();
     if (store.mode !== 'auto') return;
     controller.current ??= createAutoQuality(store.level);
+    // An Explore view is opening, closing or loading (the store's progress is below 1): those frames are not evidence.
+    const ex = useExploreStore.getState();
+    const transitioning = ex.active && ex.view !== 'whole' && ex.progress < 1;
     const next = controller.current.sample(
       delta * 1000,
       performance.now(),
       document.visibilityState === 'visible',
       frameCostLog.latestGpuMs(),
+      transitioning,
     );
     if (next) store.setLevel(next);
   });

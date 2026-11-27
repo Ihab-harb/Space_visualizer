@@ -277,3 +277,45 @@ describe('Auto quality reads the GPU time (H1 Task 7)', () => {
     ]);
   });
 });
+
+describe('Auto skips frames during Explore transitions (H1 Task 7, Ruling 6)', () => {
+  /** 14 ms frames for 20 s with a 1 s burst of 30 ms frames from 8 s, the burst marked transitioning. */
+  function markedBurstTrace(): string[] {
+    const c = createAutoQuality('medium');
+    const changes: string[] = [];
+    let t = 0;
+    while (t < 20000) {
+      const burst = t >= 8000 && t < 9000;
+      const ms = burst ? 30 : 14;
+      t += ms;
+      const next = c.sample(ms, t, true, null, burst);
+      if (next) changes.push(next);
+    }
+    return changes;
+  }
+  it('does not step down when every 25 ms sample is marked transitioning', () => {
+    const c = createAutoQuality('high');
+    let t = 0;
+    for (let i = 0; i < 800; i++) {
+      t += 25;
+      expect(c.sample(25, t, true, null, true)).toBeNull();
+    }
+    expect(c.level).toBe('high');
+  });
+  it('stays at Medium through a marked 1 s burst of 30 ms frames', () => {
+    expect(markedBurstTrace()).toEqual([]);
+  });
+  it('steps down for the same burst when it is not marked (the burst fills the 2 s median)', () => {
+    // A 1 s burst alone is half the window: use a burst long enough to fill the median.
+    const c = createAutoQuality('medium');
+    let t = 0;
+    const changes: string[] = [];
+    while (t < 20000) {
+      const ms = t >= 8000 && t < 11000 ? 30 : 14;
+      t += ms;
+      const next = c.sample(ms, t, true, null, false);
+      if (next) changes.push(next);
+    }
+    expect(changes).toEqual(['low']);
+  });
+});
