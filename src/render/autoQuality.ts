@@ -4,6 +4,7 @@ import { LEVELS_LOW_TO_HIGH, stepDown, stepUp, type QualityLevel } from './quali
 export const AUTO_QUALITY = {
   warmupMs: 3000,
   windowMs: 2000,
+  /** Spec §12: a 60 Hz display's frame deltas jitter around 16.7 ms, so 20 ms leaves margin without waiting for a real stall. */
   downAboveMs: 20,
   upBelowMs: 12,
   upHoldMs: 10000,
@@ -90,7 +91,7 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
   let longRunMs = 0;
   /** The last step up, so a quick reversal can block that level (back-off, ruling I2). */
   let lastUp: { to: QualityLevel; at: number } | null = null;
-  /** Levels a step-up may no longer reach for this controller's life (Auto entry creates a new controller). */
+  /** Levels a step-up may no longer reach until `reset` (a new scene) or a new controller (Auto entry). */
   const blocked = new Set<QualityLevel>();
 
   const rank = (l: QualityLevel) => LEVELS_LOW_TO_HIGH.indexOf(l);
@@ -115,6 +116,18 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
   return {
     get level() {
       return level;
+    },
+    /** A new scene (another target body, Explore entered or left): what was learned about one view does not hold for the
+     * next. Clears the blocked levels and the step-up memory, and starts the warm-up and the windows again. The level stays. */
+    reset() {
+      blocked.clear();
+      lastUp = null;
+      startedAt = null;
+      lastChangeAt = Number.NEGATIVE_INFINITY;
+      fastSince = null;
+      window = [];
+      longRun = 0;
+      longRunMs = 0;
     },
     /** One frame. visible is false while the page is hidden; such frames never count. gpuMs is the newest GPU time (null when
      * there is no timer or it is stale; the probe has already dropped bogus values). transitioning is true while an Explore view

@@ -279,13 +279,14 @@ describe('Auto quality reads the GPU time (H1 Task 7)', () => {
 });
 
 describe('Auto skips frames during Explore transitions (H1 Task 7, Ruling 6)', () => {
-  /** 14 ms frames for 20 s with a 1 s burst of 30 ms frames from 8 s, the burst marked transitioning. */
+  /** 14 ms frames for 20 s with a 3 s burst of 30 ms frames from 8 s, the burst marked transitioning. The same burst
+   * unmarked steps down (next test), so this one fails without the marking. */
   function markedBurstTrace(): string[] {
     const c = createAutoQuality('medium');
     const changes: string[] = [];
     let t = 0;
     while (t < 20000) {
-      const burst = t >= 8000 && t < 9000;
+      const burst = t >= 8000 && t < 11000;
       const ms = burst ? 30 : 14;
       t += ms;
       const next = c.sample(ms, t, true, null, burst);
@@ -302,7 +303,7 @@ describe('Auto skips frames during Explore transitions (H1 Task 7, Ruling 6)', (
     }
     expect(c.level).toBe('high');
   });
-  it('stays at Medium through a marked 1 s burst of 30 ms frames', () => {
+  it('stays at Medium through a marked 3 s burst of 30 ms frames', () => {
     expect(markedBurstTrace()).toEqual([]);
   });
   it('steps down for the same burst when it is not marked (the burst fills the 2 s median)', () => {
@@ -351,5 +352,42 @@ describe('transition gate (moving transitions, at most 4 s)', () => {
       if (next) changes.push(next);
     }
     expect(changes[0]).toBe('medium');
+  });
+});
+
+describe('Auto reset on a new scene (final-review I1)', () => {
+  /** A controller that stepped up to High and fell back, so High is blocked. */
+  function blockedHigh() {
+    const c = createAutoQuality('medium');
+    let t = 0;
+    let slowFrom = Number.POSITIVE_INFINITY;
+    while (t < 40000) {
+      const ms = c.level === 'high' && t >= slowFrom ? 25 : 8.3;
+      t += ms;
+      if (c.sample(ms, t) === 'high') slowFrom = t;
+    }
+    expect(c.level).toBe('medium');
+    return { c, t };
+  }
+  it('tries a blocked level again after reset', () => {
+    const { c, t } = blockedHigh();
+    expect(run(c, 8.3, t, 30000).changes).toEqual([]); // blocked: it never goes up again
+    c.reset();
+    expect(run(c, 8.3, t + 30000, 30000).changes).toEqual(['high']);
+  });
+  it('restarts the warm-up: no change in the first 3 s after reset', () => {
+    const c = createAutoQuality('high');
+    const a = run(c, 8, 0, 5000);
+    c.reset();
+    expect(run(c, 30, a.end, 2900).changes).toEqual([]);
+  });
+});
+
+describe('Auto boundary: downAboveMs (final-review item 11)', () => {
+  it('does not step down on a steady 19 ms trace', () => {
+    expect(run(createAutoQuality('high'), 19, 0, 30000).changes).toEqual([]);
+  });
+  it('steps down on a steady 21 ms trace', () => {
+    expect(run(createAutoQuality('high'), 21, 0, 30000).changes[0]).toBe('medium');
   });
 });

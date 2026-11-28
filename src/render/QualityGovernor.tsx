@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { useExploreStore } from '../state/exploreStore';
+import { useSelectionStore } from '../state/selectionStore';
 import { useRenderStore } from '../state/renderStore';
 import { frameCostLog } from './frameCost';
 import { createAutoQuality, createTransitionGate, resyncAuto, type AutoQuality } from './autoQuality';
@@ -26,6 +27,21 @@ export function QualityGovernor() {
   }, [mode, level]);
 
   useEffect(() => {
+    // A new scene (another target body, Explore entered or left): Auto forgets the blocked levels and warms up again.
+    const reset = () => controller.current?.reset();
+    const unsubSelection = useSelectionStore.subscribe((s, prev) => {
+      if (s.selectedId !== prev.selectedId) reset();
+    });
+    const unsubExplore = useExploreStore.subscribe((s, prev) => {
+      if (s.active !== prev.active) reset();
+    });
+    return () => {
+      unsubSelection();
+      unsubExplore();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!import.meta.env.DEV) return;
     window.__svRenderInfo = () => ({
       textures: gl.info.memory.textures,
@@ -41,7 +57,7 @@ export function QualityGovernor() {
     const store = useRenderStore.getState();
     if (store.mode !== 'auto') return;
     controller.current ??= createAutoQuality(store.level);
-    // An Explore view is opening or closing (its progress is moving and below 1, for 4 s at most): not evidence.
+    // A transition into Exploded, Section or Fields is moving (its progress changed within 500 ms and is below 1, for 4 s at most): not evidence.
     const ex = useExploreStore.getState();
     const now = performance.now();
     const transitioning = transitionGate.current(ex.active && ex.view !== 'whole', ex.progress, now);
