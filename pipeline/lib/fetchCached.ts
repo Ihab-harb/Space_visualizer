@@ -27,13 +27,19 @@ export const FETCH_TIMEOUT_MS = 120_000;
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; solar-system-visualizer-data-pipeline)';
 
+/** A cached copy may be used only when it was fetched from the URL now asked for. */
+export function cacheMatches(meta: { url?: string }, url: string): boolean {
+  return meta.url === url;
+}
+
 export async function fetchCached(url: string, cacheName: string, options: FetchOptions): Promise<FetchedText> {
   const file = path.join(options.rawDir, cacheName);
   const metaFile = `${file}.meta.json`;
 
   const readCache = async (): Promise<FetchedText | null> => {
     if (!existsSync(file) || !existsSync(metaFile)) return null;
-    const meta = JSON.parse(await readFile(metaFile, 'utf8')) as { retrievedAt: string };
+    const meta = JSON.parse(await readFile(metaFile, 'utf8')) as { url?: string; retrievedAt: string };
+    if (!cacheMatches(meta, url)) throw new Error(`Cached copy of ${url} at ${file} was fetched from ${meta.url}; fetch it again online`);
     return { text: await readFile(file, 'utf8'), retrievedAt: meta.retrievedAt, fromCache: true };
   };
 

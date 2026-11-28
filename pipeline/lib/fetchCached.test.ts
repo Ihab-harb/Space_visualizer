@@ -1,8 +1,8 @@
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchCached } from './fetchCached';
+import { cacheMatches, fetchCached } from './fetchCached';
 
 const okFetch = (text: string) => (async () => new Response(text, { status: 200 })) as unknown as typeof fetch;
 const failFetch = (async () => {
@@ -59,5 +59,35 @@ describe('fetchCached', () => {
 
   it('offline mode reads only the cache', async () => {
     await expect(fetchCached('https://example.org/d', 'd.html', { offline: true, rawDir: await tempDir() })).rejects.toThrow(/Offline mode/);
+  });
+
+  describe('cache URL check', () => {
+    const seed = async () => {
+      const rawDir = await tempDir();
+      await writeFile(path.join(rawDir, 'x.html'), 'cached', 'utf8');
+      await writeFile(path.join(rawDir, 'x.html.meta.json'), JSON.stringify({ url: 'https://a.example/x', retrievedAt: '2026-10-04' }), 'utf8');
+      return rawDir;
+    };
+    const mismatch = /a\.example\/y.*a\.example\/x/;
+
+    it('cacheMatches is true only for the same url', () => {
+      expect(cacheMatches({ url: 'u' }, 'u')).toBe(true);
+      expect(cacheMatches({ url: 'v' }, 'u')).toBe(false);
+      expect(cacheMatches({}, 'u')).toBe(false);
+    });
+
+    it('offline rejects a cache fetched from another url', async () => {
+      await expect(fetchCached('https://a.example/y', 'x.html', { offline: true, rawDir: await seed() })).rejects.toThrow(mismatch);
+    });
+
+    it('does not fall back to a cache from another url after a failed fetch', async () => {
+      await expect(fetchCached('https://a.example/y', 'x.html', { offline: false, rawDir: await seed(), fetchImpl: failFetch })).rejects.toThrow(mismatch);
+    });
+
+    it('still uses a cache from the same url, offline and as a fallback', async () => {
+      const rawDir = await seed();
+      expect((await fetchCached('https://a.example/x', 'x.html', { offline: true, rawDir })).text).toBe('cached');
+      expect((await fetchCached('https://a.example/x', 'x.html', { offline: false, rawDir, fetchImpl: failFetch, log: vi.fn() })).text).toBe('cached');
+    });
   });
 });

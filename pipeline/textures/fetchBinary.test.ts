@@ -122,4 +122,51 @@ describe('fetchBinaryCached', () => {
     // Should throw "not cached" error because meta is corrupt
     await expect(fetchBinaryCached('https://example.org/h.bin', 'h.bin', { offline: true, rawDir })).rejects.toThrow(/Offline mode: no complete cached copy/);
   });
+
+  describe('hardening', () => {
+    const seed = async (url: string) => {
+      const rawDir = await tempDir();
+      await writeFile(path.join(rawDir, 'm.bin'), bytes(10));
+      await writeFile(path.join(rawDir, 'm.bin.meta.json'), JSON.stringify({ url, retrievedAt: '2026-10-04', bytes: 10 }));
+      return rawDir;
+    };
+
+    it('offline rejects a cache fetched from another url', async () => {
+      const rawDir = await seed('https://example.org/old.bin');
+      await expect(fetchBinaryCached('https://example.org/new.bin', 'm.bin', { offline: true, rawDir })).rejects.toThrow(/new\.bin.*old\.bin/);
+    });
+
+    it('online, a cache from another url is fetched again once', async () => {
+      const rawDir = await seed('https://example.org/old.bin');
+      const fetchFn = okFetch(bytes(20));
+      const result = await fetchBinaryCached('https://example.org/new.bin', 'm.bin', { offline: false, rawDir, fetchImpl: fetchFn, now });
+      expect(result).toMatchObject({ fromCache: false, bytes: 20 });
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('writes a cache name inside a sub-directory', async () => {
+      const rawDir = await tempDir();
+      const result = await fetchBinaryCached('https://example.org/s.bin', 'sub/dir/x.bin', { offline: false, rawDir, fetchImpl: okFetch(bytes(8)), now });
+      expect(existsSync(path.join(rawDir, 'sub', 'dir', 'x.bin'))).toBe(true);
+      expect(result.bytes).toBe(8);
+    });
+
+    it('skips the Content-Length check when the body is content-encoded', async () => {
+      const rawDir = await tempDir();
+      const fetchFn = (async () =>
+        new Response(bytes(20) as BodyInit, { status: 200, headers: { 'content-encoding': 'gzip', 'content-length': '10' } })) as unknown as typeof fetch;
+      const result = await fetchBinaryCached('https://example.org/z.bin', 'z.bin', { offline: false, rawDir, fetchImpl: fetchFn, now });
+      expect(result.bytes).toBe(20);
+    });
+
+    it('cancels the body of a failed response', async () => {
+      const cancel = vi.fn();
+      const stream = new ReadableStream<Uint8Array>({ cancel });
+      const fetchFn = (async () => new Response(stream, { status: 404 })) as unknown as typeof fetch;
+      await expect(fetchBinaryCached('https://example.org/n.bin', 'n.bin', { offline: false, rawDir: await tempDir(), fetchImpl: fetchFn })).rejects.toThrow(
+        /HTTP 404 for https:\/\/example\.org\/n\.bin/,
+      );
+      expect(cancel).toHaveBeenCalledTimes(1);
+    });
+  });
 });

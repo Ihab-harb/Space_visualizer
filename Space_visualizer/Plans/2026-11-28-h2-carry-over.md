@@ -366,3 +366,6 @@ A read-only check (`.superpowers/sdd/check-h2.md`) found one Blocking item, ten 
 - **Minor, fixed:** the blend and fragment assertion (Review Focus 2), four Explore views, the 1,250 boundary, the Uranus values from the fixture (58.6, 53.6, 0.352), the 9.96 min and 47.96 h roundings, the Auto constants, the grey formula and crop, the Medium scale asserted in Step 4, the `calibrateMask` wording, row 301 recorded in Task 12, row 90 first in the M3 list, row 204 says phones, and the line numbers of rows 212, 280 and 283. None is left.
 
 ## Execution record
+
+### Task 1
+The fetch layer. `npm run data:offline` wrote 10 bodies, 222 sources and 10 details files with no cache rejected by the URL check (no stale cache). Only the `generatedAt` stamp changed in 11 `public/data` files; those were restored with `git checkout`, so `git status --short public/data` is empty.
