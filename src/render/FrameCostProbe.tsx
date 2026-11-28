@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { frameCostLog } from './frameCost';
-import { createGpuTimer, type GpuTimer } from './gpuTimer';
+import { manageGpuTimer, type GpuTimer } from './gpuTimer';
 
 interface ComposerPass {
   name: string;
@@ -34,8 +34,21 @@ export function FrameCostProbe() {
   const passSums = useRef(new Map<number, number>());
 
   useEffect(() => {
-    const t = createGpuTimer(gl.getContext() as WebGL2RenderingContext, 64);
-    timer.current = t;
+    const resetCounters = () => {
+      frame.current = 0;
+      framesQueried.current.clear();
+      passSums.current.clear();
+    };
+    // Dispose on context loss, make again on restore (the queries die with the context).
+    const managed = manageGpuTimer(gl.domElement, gl.getContext() as WebGL2RenderingContext, 64, () => {
+      resetCounters();
+      timer.current = managed.current;
+    });
+    timer.current = managed.current;
+    const onLost = () => {
+      timer.current = null;
+    };
+    gl.domElement.addEventListener('webglcontextlost', onLost);
     if (import.meta.env.DEV) {
       window.__svFrameCost = (opts) => {
         if (opts?.perPass !== undefined) perPass.current = opts.perPass;
@@ -45,7 +58,8 @@ export function FrameCostProbe() {
       };
     }
     return () => {
-      t?.dispose();
+      gl.domElement.removeEventListener('webglcontextlost', onLost);
+      managed.dispose();
       timer.current = null;
       if (import.meta.env.DEV) delete window.__svFrameCost;
     };
@@ -57,6 +71,9 @@ export function FrameCostProbe() {
     programs.current = gl.info.programs?.length ?? 0;
     textures.current = gl.info.memory.textures;
     if (!t) return;
+    // A query still open here belongs to a frame that threw before its end: close it and drop its result.
+    t.abandon();
+    framesQueried.current.clear();
     for (const s of t.collect()) {
       if (s.label === 'frame') frameCostLog.setGpu(s.frame, s.ms);
       else {
@@ -78,9 +95,11 @@ export function FrameCostProbe() {
         const original = pass.render;
         const label = passLabel(pass, i);
         pass.render = function (this: unknown, ...args: unknown[]) {
-          const timed = perPass.current && t.begin(label);
+          // Read the timer now, not at wrap time: a context restore replaces it.
+          const live = timer.current;
+          const timed = perPass.current && live !== null && live.begin(label);
           original.apply(this, args);
-          if (timed) t.end();
+          if (timed) live!.end();
         };
       });
     } else if (t.begin('frame')) framesQueried.current.add(frame.current);

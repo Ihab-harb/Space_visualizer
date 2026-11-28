@@ -9,6 +9,8 @@ export interface GpuTimer {
   /** Starts timing `label`. False (and nothing timed) while a query is open or every pooled query is unread. */
   begin(label: string): boolean;
   end(): void;
+  /** Ends a query still open and drops its result (a frame that threw before its end). Safe when none is open. */
+  abandon(): void;
   /** Call once per frame, after that frame's queries have ended. */
   nextFrame(): void;
   /** The finished results, oldest first; their queries go back to the pool. A disjoint event drops them all. */
@@ -64,6 +66,12 @@ export function createGpuTimer(gl: WebGL2RenderingContext, poolSize = 16): GpuTi
       pending.push(open);
       open = null;
     },
+    abandon() {
+      if (!open) return;
+      gl.endQuery(ext.TIME_ELAPSED_EXT);
+      free.push(open.query);
+      open = null;
+    },
     nextFrame() {
       frame++;
     },
@@ -101,6 +109,36 @@ export function createGpuTimer(gl: WebGL2RenderingContext, poolSize = 16): GpuTi
       pending = [];
       open = null;
       free.length = 0;
+    },
+  };
+}
+
+/**
+ * A timer that survives a WebGL context loss. R3F keeps the same `gl` across a restore, so the timer's queries die with the
+ * context and must be made again: dispose on `webglcontextlost`, create on `webglcontextrestored` (then `onRestore`, so the
+ * caller can reset its frame counters).
+ */
+export function manageGpuTimer(canvas: EventTarget, gl: WebGL2RenderingContext, poolSize: number, onRestore: () => void) {
+  let timer = createGpuTimer(gl, poolSize);
+  const lost = () => {
+    timer?.dispose();
+    timer = null;
+  };
+  const restored = () => {
+    timer?.dispose();
+    timer = createGpuTimer(gl, poolSize);
+    onRestore();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
+  canvas.addEventListener('webglcontextrestored', restored);
+  return {
+    get current(): GpuTimer | null {
+      return timer;
+    },
+    dispose() {
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
+      lost();
     },
   };
 }

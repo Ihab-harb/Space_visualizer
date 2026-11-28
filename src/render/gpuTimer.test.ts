@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGpuTimer } from './gpuTimer';
+import { createGpuTimer, manageGpuTimer } from './gpuTimer';
 
 const TIME_ELAPSED_EXT = 0x88bf;
 const GPU_DISJOINT_EXT = 0x8fbb;
@@ -131,5 +131,42 @@ describe('createGpuTimer', () => {
     t.end();
     t.dispose();
     expect(f.live.size).toBe(0);
+  });
+
+  it('abandons an open query: it is ended, its result is dropped and the pool is whole', () => {
+    const f = fakeGl();
+    const t = createGpuTimer(f.gl, 1)!;
+    expect(t.begin('frame')).toBe(true);
+    t.abandon();
+    expect(f.state.open).toBeNull();
+    t.abandon(); // safe when none is open
+    f.finishAll(5e6);
+    expect(t.collect()).toEqual([]);
+    expect(t.begin('frame')).toBe(true); // the one pooled query is back
+  });
+});
+
+describe('manageGpuTimer', () => {
+  it('disposes the timer on context loss and makes a whole one on restore', () => {
+    const f = fakeGl();
+    const canvas = new EventTarget();
+    let resets = 0;
+    const m = manageGpuTimer(canvas, f.gl, 2, () => resets++);
+    const first = m.current!;
+    first.begin('frame');
+    first.end();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(m.current).toBeNull();
+    expect(f.live.size).toBe(0);
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(resets).toBe(1);
+    const second = m.current!;
+    expect(second).not.toBe(first);
+    expect(second.begin('a')).toBe(true);
+    second.end();
+    expect(second.begin('b')).toBe(true); // pool of two is whole
+    m.dispose();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(m.current).toBeNull();
   });
 });
