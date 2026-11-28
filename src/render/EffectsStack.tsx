@@ -88,6 +88,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   }, []);
   useSunFx({ sun, bodies, proxy, flare, godRays });
   useFrame(() => {
+    // No effect at any level today (see PresetValues.flareGhosts); kept so H2 item 6 can switch the ghosts off at Medium.
     flare.secondaryGhosts = preset.flareGhosts;
   });
 

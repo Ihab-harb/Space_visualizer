@@ -15,7 +15,10 @@ export interface QualityPreset {
   /** Depth of field, grain, chromatic aberration and streaks. */
   detailFx: 'full' | 'light' | 'off';
   sunRays: boolean;
-  /** The lens flare's secondary ghost chain (a per-pixel loop in the library shader; off at Low, about 2 ms at Medium). */
+  /**
+   * The lens flare's secondary ghost chain. Today it changes nothing: Medium's true is the library default and Low mounts
+   * no flare. Kept for H2 item 6 (the Sun-in-view cost at Medium), which may turn the ghosts off there.
+   */
   flareGhosts: boolean;
   /** Explore Fields: magnetic longitudes each shell is drawn at, and particles per track (0: none). */
   fieldLongitudes: number;
