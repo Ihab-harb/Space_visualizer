@@ -83,13 +83,10 @@ test('Medium assembles exactly the passes data-fx reports', async ({ page }) => 
   const names = passes.flat().map((n) => FX_NAME[n] ?? n);
   const fx = await page.locator('.scene').getAttribute('data-fx');
   expect(names.join(',')).toBe(fx);
-  const state = await page.evaluate(async () => {
-    const composer = window.__svComposer!() as unknown as { multisampling: number; passes: Array<{ effects?: Array<{ name: string; secondaryGhosts?: boolean }> }> };
-    const flare = composer.passes.flatMap((p) => p.effects ?? []).find((e) => e.name === 'LensFlareEffect');
-    return { multisampling: composer.multisampling, ghosts: flare?.secondaryGhosts };
-  });
-  expect(state.multisampling).toBe(PRESETS.medium.multisampling);
-  expect(state.ghosts, 'the flare ghost chain follows the Medium preset').toBe(PRESETS.medium.flareGhosts);
+  // No ghost-chain assertion: flareGhosts equals the constructor default at every level that mounts the flare, so a check
+  // here would pass without the feature (final-review M4).
+  const multisampling = await page.evaluate(() => (window.__svComposer!() as unknown as { multisampling: number }).multisampling);
+  expect(multisampling).toBe(PRESETS.medium.multisampling);
 });
 
 test('chromatic aberration runs in a later pass than tone mapping (High)', async ({ page }) => {

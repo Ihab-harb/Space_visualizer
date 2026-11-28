@@ -41,6 +41,12 @@ for (const view of PERF_VIEWS) {
       results.gpu = gpu;
       const stats = frameStats(await recordFrameTimes(page, 6000));
       const cost = await page.evaluate(() => window.__svFrameCost?.());
+      expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
+      expect(cost!.source, 'the real GPU must report through the GPU timer').toBe('gpu-timer');
+      // T4: no frame over 250 ms in the 6 s window (Explore views and chapters, at the two presets Auto settles on).
+      if ((view.id.startsWith('explore') || view.id === 'chapters') && q !== 'low') {
+        expect(stats.over250, `T4: ${stats.over250} frames over 250 ms in ${view.id} at ${q}`).toBe(0);
+      }
       (views[view.id] ??= {})[q] = { ...stats, cost };
       console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
       console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
@@ -119,6 +125,21 @@ test('select and deselect hitch', async ({ page }) => {
     medianBeforeMs: med(all.map((r) => r.beforeMs)),
   };
   console.log(`perf hitch: ${JSON.stringify(results.hitch)}`);
+});
+
+/** Auto must not stay blocked after the overview probe: a new target is a new scene (final-review I1). */
+test('Auto recovers after the overview', async ({ page }) => {
+  test.setTimeout(180_000);
+  const overview = PERF_VIEWS.find((v) => v.id === 'overview')!;
+  await page.goto(`${overview.url}&quality=auto`);
+  await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
+  const level = async () => (await page.locator('.scene').getAttribute('data-quality')) ?? '?';
+  // Wait until Auto has settled at Low (the Sun in frame at Medium costs too much on this machine, item 6 of H2).
+  await expect.poll(level, { timeout: 90_000, intervals: [1000] }).toBe('low');
+  await page.waitForTimeout(8000);
+  expect(await level(), 'Auto left Low before the new scene').toBe('low');
+  await page.locator('.body-label[data-label-id="earth"]').click(); // selects Earth, no reload
+  await expect.poll(level, { timeout: 30_000, intervals: [500] }).toMatch(/^(medium|high)$/);
 });
 
 for (const view of PERF_VIEWS) {
