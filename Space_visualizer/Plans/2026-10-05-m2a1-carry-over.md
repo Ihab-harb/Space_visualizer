@@ -321,6 +321,8 @@ Plan: [[2026-11-27-h1-performance]] (Execution record: rulings and the deferred 
   - Earth Fields: at this framing the aurora is a thin red and green line at each pole, and the particles (frozen under reduced motion) are faint dots. The field lines read well under bloom.
   - Venus Missions beat: the missions panel covers Venus at 1600x900, so the chapter bar sits over the dark lower limb, not over bright Venus. The bar and caption read clearly. A beat with Venus in full view is needed to check the bar over bright Venus.
 
+- **Final fix wave re-review (minors):** a probe that fails right after a reset is not recorded as reversed (one extra probe cycle); no test of a restore after dispose.
+
 ### Moved to H2
 Both are in the program plan [[2026-11-27-next-ten-steps]], Step 2, items 5 and 6.
 - **The timer-off backlog at High** (item 5). Without `EXT_disjoint_timer_query_webgl2`, the CPU runs ahead of the GPU at High, and Explore shows 1.7 to 4.3 s frames in the T4 window. Cap the frames in flight and check T4 with the timer forced off. The cause is "consistent with" the data, not established; H2 confirms it with a fence or `gl.finish` test.

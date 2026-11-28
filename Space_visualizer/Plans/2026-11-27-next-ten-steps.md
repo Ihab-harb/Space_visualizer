@@ -76,6 +76,8 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 4. The camera framing that leaves room for the chapter bar (M2b.5 carry-over).
 5. From H1 Task 5: when the GPU timer is missing (no `EXT_disjoint_timer_query_webgl2`), the CPU runs ahead of the GPU at High and the backlog shows as 1.7 to 4.3 s frames in Explore (the cause is consistent with this, not yet proven; confirm it with a fence or `gl.finish` test first). Cap the frames in flight in that case (for example a `gl.fenceSync` wait), and check T4 with the timer forced off.
 6. From H1 Task 7: with the Sun in frame (the `overview` and `sun` perf views), Medium still costs about 36 to 38 ms GPU, mostly the god rays and the flare, so Auto settles at Low there. Make the visible-Sun effects cheaper at Medium (for example fewer ray samples or a smaller flare buffer), measured with `npm run perf`.
+7. From the H1 final review: measure the frame GPU time over the composer only (or define T2 on the pass sum) and reset the probe log before each perf window, which may explain the 0.9 ms T2 miss in Explore Exploded; decide on the Medium flare ghosts with item 6; a preallocated ring buffer for the frame-cost log; make the quality leak loop visit Medium with effects on.
+8. From H1: the e2e test "a leave while Fields opens returns the camera, rotation and interface exactly as before" (`e2e/fields.spec.ts:175`) failed twice under load (3 workers) and passed alone each time. Find the cause (a stall from the first Fields frame landing in the next frame's delta is suspected) and fix the test or the code.
 **Done when:** every item has a label; every "fix now" item is fixed or re-labelled with a reason; the focused end-to-end set passes in one run.
 
 ### Step 3: M2c.1 Stylized meshes and palettes (pipeline)
@@ -138,8 +140,8 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 ## Execution record
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
-| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | implemented (9 tasks); whole-branch review to do |
-| 2 | `h2-carry-over` | — | — | not started |
+| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); not pushed |
+| 2 | `h2-carry-over` | — | — | next |
 | 3 | `m2c1-stylized-data` | — | — | not started |
 | 4 | `m2c2-exhibit-style` | — | — | not started |
 | 5 | `m2c3-exhibit-staging` | — | — | not started |

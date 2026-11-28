@@ -36,7 +36,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
 - [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
 - [[2026-11-27-next-ten-steps|Program: the next ten steps]] — in progress from 2026-11-27 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
-- [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 implemented; the whole-branch review is still to do; not pushed. See [[2026-11-27-session-h1-performance]].
+- [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; not pushed. See [[2026-11-27-session-h1-performance]].
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved

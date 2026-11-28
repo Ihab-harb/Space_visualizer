@@ -1,7 +1,7 @@
 ---
 title: H1 Performance — Implementation Plan
 date: 2026-11-27
-status: implemented (9 tasks); the whole-branch review is still to do; not pushed
+status: complete; whole-branch review, fix wave and scoped re-review done; not pushed
 milestone: H1 (program Step 1)
 tags: [plan, hardening, performance, render]
 ---
@@ -470,6 +470,8 @@ Made on the user's behalf while building; copied from the ledger.
 4. **Ruling 4:** T1 allows the one designed probe: a single up-then-down step (the existing "try once, never again" back-off) that ends at the lower level and does not repeat. The Auto perf test samples 45 s, and `analyseAutoLevels` reports the probe as its own field (`probes: number`, an up step followed by a down step to the level before) instead of a reversal; the test asserts `reversed` false (reversals other than probes), `probes` at most 1, and settled in the last 5 s. Spec §12 records the T1 amendment — the user-visible effect is one brief High try in Fields after ~15 s, which the back-off rule was built to allow — cost if wrong: the test hides a real oscillation; the "at most 1 probe" assert and "never again" unit test still guard that.
 5. **Ruling 5:** `overview` is a T1 miss, recorded plainly in spec §12 (the Sun is in that view's frame), asserted out of the T1 check together with `sun`, and the Sun-in-view cost at Medium moves to H2 (program plan Step 2 item 6, added by the controller) — spec §6 says a T1 miss after Tasks 3–4 is recorded with its numbers — cost if wrong: one view runs at Low until H2.
 6. **Ruling 6:** Auto does not count samples taken while an Explore view transition is running (the Exploded lift, the section cut, the Fields entry, a chapter beat's view change), the same way it skips frames while the tab is hidden: they are pushed to neither median, and the step-up hold does not advance. QualityGovernor reads the transition state from the existing Explore state (the implementer finds the flag; no new store unless none exists). Transitions are short and scripted, and dropping a level for one is the flicker the user sees — cost if wrong: a scene that is slow only during its transitions never steps down; the long-frame rule (frameMs only) still catches real freezes.
+7. **Ruling 7:** the final fix wave is I1, I2, M1 (progress written exactly 1/0), M3 (open query recovery), M4 (ghosts comment, non-trivial assert), M5, M6, M7 (docs), M8 (perf asserts T4 and source), M9, and the 19/21 ms boundary tests — the reviewer's recommendation plus the cheap test hardening — cost if wrong: a slightly larger fix diff.
+8. **Ruling 8:** carried to H2 (program plan Step 2 item 7): M2 (the frame query covers more than the composer, and the T2 GPU median includes the page load; measure over the composer only, or define T2 on the pass sum, and reset the log before each window), M10 (Medium ghosts against 30 fps in the Sun view, with item 6), M11 (a preallocated ring buffer for the probe), and the leak loop visiting Medium with effects on. Every other minor the review marked "carry over" stays in the carry-over note — they are measurement refinements and polish — cost if wrong: the T2 miss stays unexplained until H2.
 
 ### Deferred minors
 Per task, from the reviews; open items are also in [[2026-10-05-m2a1-carry-over]] ("From H1").
@@ -500,3 +502,13 @@ The whole-branch review asked for eleven fixes. All are done.
 - **M8:** perf `frame time` tests assert `cost.source === 'gpu-timer'` and `over250 === 0` for the Explore and chapters views at High and Medium. New test `Auto recovers after the overview`.
 - **M9 and boundaries:** the marked burst is 3 s; 19 ms does not step down, 21 ms does.
 - **Results:** `npm test` 1582 passed; typecheck clean. `npm run perf`: 57 passed, 1 failed (the new recovery test clicked a hidden label; fixed to click in the page, then passed alone in 31 s, so Auto reached Medium after Earth was selected). T1 per view: earth, explore-surface, explore-exploded, explore-section, explore-fields and chapters end at Medium; overview and sun end at Low. Playwright `quality`, `explore`, `fields`, `chapters` (3 workers): 38 passed, 1 failed (`fields` leave-while-opens); the failed test passed on rerun alone.
+
+### Final review
+
+Opus reviewed the whole branch (312ea3c..HEAD). Verdict: with fixes. No Critical issues, two Important.
+- **I1:** Auto blocked a level for the whole session (overview then Earth stayed at Low until reload). Fixed in the wave above.
+- **I2:** a context loss turned the GPU timer off for good. Fixed in the wave above.
+- **Fixed in the fix wave:** M1, M3, M4, M5, M6, M7, M8, M9 and the 19 and 21 ms boundary tests (nine smaller items). Ruling 7 lists them.
+- **Carried to H2:** items 7 and 8 of the program plan's Step 2 [[2026-11-27-next-ten-steps]]. Item 7 holds M2, M10, M11 and the leak loop (Ruling 8). Item 8 is the Fields leave test (`fields.spec.ts:175`), which failed twice in H1 under 3 workers and passed alone.
+- **Scoped re-review:** all eleven fixes addressed, no new Critical or Important issue. Two minors went to [[2026-10-05-m2a1-carry-over]] ("From H1"): a probe that fails right after a reset is not recorded as reversed (one extra probe cycle), and there is no test of a restore after dispose.
+- **Final state:** `npm test` 1,582 passed, typecheck clean. `npm run perf` 57 passed. Quality, explore, fields and chapters e2e: 38 of 39. Not pushed.
