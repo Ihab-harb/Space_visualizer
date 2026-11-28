@@ -30,6 +30,17 @@ describe('exploreStore', () => {
     expect(useTimeStore.getState().playing).toBe(false);
   });
 
+  it('showMissions sets the panel and highlight; closing and leave clear them', () => {
+    useExploreStore.getState().enter('mars');
+    useExploreStore.getState().showMissions(true, 'mariner-4');
+    expect(useExploreStore.getState()).toMatchObject({ missionsOpen: true, highlightedMissionId: 'mariner-4' });
+    useExploreStore.getState().showMissions(false);
+    expect(useExploreStore.getState()).toMatchObject({ missionsOpen: false, highlightedMissionId: null });
+    useExploreStore.getState().showMissions(true, 'mariner-4');
+    useExploreStore.getState().leave();
+    expect(useExploreStore.getState()).toMatchObject({ missionsOpen: false, highlightedMissionId: null });
+  });
+
   it('enter stops an active tour', () => {
     useTourStore.getState().start();
     useExploreStore.getState().enter('earth');

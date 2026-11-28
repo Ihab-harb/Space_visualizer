@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, approachInset, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -326,5 +326,23 @@ describe('approachInset', () => {
     expect(v).toBeCloseTo(0.5, 3);
     expect(approachInset(0, 0.5, 1 / 60, true)).toBe(0.5);
     expect(approachInset(0.2, 0.5, Number.NaN, false)).toBe(0.2);
+  });
+});
+
+describe('chapterDriftRad', () => {
+  const on = { playing: true, turning: false, input: false, reducedMotion: false };
+  it('is 1.5 degrees a second while a chapter plays', () => {
+    expect(CHAPTER_DRIFT_RAD_PER_S).toBeCloseTo((1.5 * Math.PI) / 180, 12);
+    expect(chapterDriftRad(0.016, on)).toBeCloseTo((1.5 * Math.PI) / 180 * 0.016, 12);
+  });
+  it('is 0 when paused, turning, on input or under reduced motion', () => {
+    expect(chapterDriftRad(0.016, { ...on, playing: false })).toBe(0);
+    expect(chapterDriftRad(0.016, { ...on, turning: true })).toBe(0);
+    expect(chapterDriftRad(0.016, { ...on, input: true })).toBe(0);
+    expect(chapterDriftRad(0.016, { ...on, reducedMotion: true })).toBe(0);
+  });
+  it('clamps the delta to 0.1 s and floors it at 0', () => {
+    expect(chapterDriftRad(2, on)).toBeCloseTo(CHAPTER_DRIFT_RAD_PER_S * 0.1, 12);
+    expect(chapterDriftRad(-1, on)).toBe(0);
   });
 });

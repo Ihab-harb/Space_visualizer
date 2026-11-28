@@ -226,3 +226,12 @@ export function advanceTurn(turn: FeatureTurn | null, nowSeconds: number, hasInp
   if (t >= 1) return { turn: null, view: turnStep(turn.from, turn.to, 1) };
   return { turn, view: turnStep(turn.from, turn.to, t) };
 }
+
+/** How fast the view drifts round the body while a chapter plays: 1.5 degrees a second. */
+export const CHAPTER_DRIFT_RAD_PER_S = 1.5 * DEG;
+
+/** The azimuth to add this frame. None unless a chapter plays with no turn, no input and no reduced motion. */
+export function chapterDriftRad(deltaS: number, o: { playing: boolean; turning: boolean; input: boolean; reducedMotion: boolean }): number {
+  if (!o.playing || o.turning || o.input || o.reducedMotion) return 0;
+  return CHAPTER_DRIFT_RAD_PER_S * Math.min(Math.max(deltaS, 0), 0.1);
+}

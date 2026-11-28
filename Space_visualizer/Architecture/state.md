@@ -41,3 +41,12 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 3 and 6).
 - **Esc order (`hotkeys.ts`):** on Fields, the card, then leave Explore.
 - **Keys:** **4** opens Fields (`exploreView4`), in Explore only.
 - **URL:** `view=fields` (with `explore=1` and a valid target). The app has no URL writer, so it is parsed only.
+
+## Chapters (M2b.5)
+Built in [[2026-11-26-m2b5-chapters]] (Tasks 2 and 6).
+- **`chapterStore`:** `bodyId`, `pos` (`{chapterId, beatIndex}`), `playing`, `finished`, `applySeq` and `beatSeq`. Actions: `start` (plays from Overview or a given chapter), `open` (paused on a chapter's first beat), `play`, `pause`, `toggle`, `goTo`, `finish`, `stop`. `applySeq` is bumped when a beat must be applied again (start, play, goTo); `beatSeq` when the position jumped, so the player plans the timer again. `play()` after `finished` restarts from Overview.
+- **Ending a session:** a subscription calls `stop()` when Explore ends or moves to another body.
+- **Helpers:** `chapterPlayingFor(bodyId)` (read with `getState`, for the camera) and `startChapters(bodyId)` (enters Explore on the body, then starts).
+- **`exploreStore`:** adds `missionsOpen`, `highlightedMissionId` and `showMissions(open, id?)`. `enter` resets them. Opening the missions panel closes the chart, and the other way round.
+- **Keys (`hotkeys.ts`):** **C** is the `chapters` action. While playing, any other key (not a bare modifier, and not while typing) pauses; Esc only pauses. Space and Enter on a `[data-chapter-control]` are left to the control's own click. When not playing, Esc in Explore closes the missions panel, the chart, the layer card, the feature card, the feature list or the field card, then leaves.
+- **URL:** `chapter=<id>` with a valid `target` implies `explore=1` and opens Explore paused on that chapter through `chapterStore.open`, after the other Explore parameters, so the chapter wins over `view`. An unknown id is ignored.

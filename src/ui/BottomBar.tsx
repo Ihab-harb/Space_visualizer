@@ -3,6 +3,8 @@ import type { Catalog } from '../core/catalog/catalog';
 import { validityStatus } from '../core/ephemeris/state';
 import { formatUtc, parseDateInput } from '../core/time/format';
 import { tdbToUtc, utcToTdb } from '../core/time/timescales';
+import { startChapters } from '../state/chapterStore';
+import { useSelectionStore } from '../state/selectionStore';
 import { useSkyStore } from '../state/skyStore';
 import { RATE_STEPS, useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
@@ -28,6 +30,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const status = validityStatus(catalog.bodies, jdTdb);
   const tourActive = useTourStore((s) => s.active);
   const toggleTour = useTourStore((s) => s.toggle);
+  const selectedId = useSelectionStore((s) => s.selectedId);
   const skyRef = useSkyStore((s) => s.ref);
   const skySource = skyRef ? catalog.sources.get(skyRef.sourceId) : undefined;
   const { fraction, outside } = fractionForJd(jdTdb);
@@ -105,6 +108,19 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
       </form>
       <button type="button" className="tour-button" data-tour-toggle aria-pressed={tourActive} onClick={toggleTour} title="Guided tour (key T)">
         {tourActive ? 'Stop tour' : 'Tour'}
+      </button>
+      <button
+        type="button"
+        className="tour-button"
+        data-chapter-control
+        aria-keyshortcuts="C"
+        aria-disabled={selectedId ? undefined : 'true'}
+        title={selectedId ? "Play the selected body's chapters (key C)" : 'Select a body to play its chapters'}
+        onClick={() => {
+          if (selectedId) startChapters(selectedId);
+        }}
+      >
+        Chapters
       </button>
       <div className="timeline">
         <input

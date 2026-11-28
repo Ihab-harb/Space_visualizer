@@ -3,6 +3,7 @@ import { fireEvent, renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useExploreStore } from '../state/exploreStore';
+import { useChapterStore } from '../state/chapterStore';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useTourStore } from '../state/tourStore';
@@ -247,6 +248,17 @@ describe('Explore keys', () => {
     expect(useExploreStore.getState().active).toBe(false);
   });
 
+  it('Esc closes the missions panel before the chart', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().toggleChart(true);
+    useExploreStore.getState().showMissions(true, 'apollo-11');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, missionsOpen: false, highlightedMissionId: null, chartOpen: true });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false });
+  });
+
   it('Esc on Fields closes the field card first, then leaves Explore', () => {
     renderHook(() => useHotkeys());
     useExploreStore.getState().enter('earth');
@@ -314,5 +326,78 @@ describe('Explore keys with features', () => {
     expect(useExploreStore.getState().view).toBe('exploded');
     fireEvent.keyDown(window, { key: '1' });
     expect(useExploreStore.getState().view).toBe('whole');
+  });
+});
+
+describe('chapter keys', () => {
+  beforeEach(() => {
+    useExploreStore.getState().leave();
+    useChapterStore.getState().stop();
+    useViewStore.setState({ view: 'orbit' });
+    useTourStore.setState({ active: false, seq: 0 });
+    useSelectionStore.setState({ selectedId: 'mars' });
+  });
+
+  it('maps c and C to chapters, in and out of Explore', () => {
+    expect(hotkeyAction(key('c'))).toBe('chapters');
+    expect(hotkeyAction(key('C'), { active: true })).toBe('chapters');
+    expect(hotkeyAction(key('c'), { active: true })).toBe('chapters');
+  });
+
+  it('C starts the chapters on the selection, then pauses and resumes them', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'mars' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().active).toBe(true);
+    fireEvent.keyDown(window, { key: 'C' });
+    expect(useChapterStore.getState().playing).toBe(true);
+  });
+
+  it('C in Explore with no session starts one; with no selection outside Explore it does nothing', () => {
+    renderHook(() => useHotkeys());
+    useSelectionStore.setState({ selectedId: null });
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useExploreStore.getState().active).toBe(false);
+    expect(useChapterStore.getState().bodyId).toBeNull();
+    useExploreStore.getState().enter('mars');
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+  });
+
+  it('another key pauses while playing and still acts: 4 sets Fields', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().view).toBe('fields');
+  });
+
+  it('Esc only pauses while playing; a second Esc steps back', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().active).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
+  it('Shift alone and Space on a chapter control do not pause', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: 'Shift' });
+    expect(useChapterStore.getState().playing).toBe(true);
+    const button = document.createElement('button');
+    button.setAttribute('data-chapter-control', '');
+    document.body.append(button);
+    fireEvent.keyDown(button, { key: ' ' });
+    fireEvent.keyDown(button, { key: 'Enter' });
+    expect(useChapterStore.getState().playing).toBe(true);
+    fireEvent.keyDown(button, { key: 'ArrowLeft' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    button.remove();
   });
 });

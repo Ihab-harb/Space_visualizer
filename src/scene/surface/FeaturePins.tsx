@@ -6,7 +6,7 @@ import type { BodyDetails } from '../../core/details/schema';
 import { add, length, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
-import { useNarrowViewport } from '../../ui/explore/ExploreOverlay';
+import { useNarrowViewport } from '../../ui/explore/narrowViewport';
 import { labelLayout, type PlacedLabel, type Size } from '../../ui/explore/labelLayout';
 import { useFrameState } from '../FrameStateContext';
 import { reservedRects } from '../interior/InteriorLabels';

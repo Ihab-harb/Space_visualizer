@@ -8,7 +8,7 @@ import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../../ui/citations';
 import { depthRulerTicks, placeRuler, type RulerTick } from '../../ui/explore/depthRuler';
-import { useNarrowViewport } from '../../ui/explore/ExploreOverlay';
+import { useNarrowViewport } from '../../ui/explore/narrowViewport';
 import { sourceTitle } from '../../ui/explore/SourcesList';
 import { labelLayout, type LabelAnchor, type Rect, type Size } from '../../ui/explore/labelLayout';
 import { layerLabelText } from '../../ui/interiorText';

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
 import { makeCatalogFiles } from '../test/fixtures';
+import { useChapterStore } from './chapterStore';
 import { useExploreStore } from './exploreStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
@@ -95,5 +96,30 @@ describe('surface and feature parameters', () => {
     applyUrlOverrides({ target: 'jupiter', explore: true, exploreView: 'exploded', featureId: 'olympus-mons' }, catalog);
     expect(useExploreStore.getState()).toMatchObject({ active: true, view: 'whole', selectedFeatureId: 'olympus-mons' });
     useExploreStore.getState().leave();
+  });
+});
+
+describe('chapter parameter', () => {
+  it('reads chapter and ignores unknown values', () => {
+    expect(parseUrlOverrides('?target=mars&chapter=interior').chapterId).toBe('interior');
+    expect(parseUrlOverrides('?target=mars&chapter=bogus')).not.toHaveProperty('chapterId');
+  });
+  it('opens Explore paused on the chapter, and chapter wins over view', () => {
+    useExploreStore.getState().leave();
+    useChapterStore.getState().stop();
+    applyUrlOverrides(parseUrlOverrides('?target=jupiter&chapter=fields&view=section'), catalog);
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'jupiter' });
+    expect(useExploreStore.getState().view).not.toBe('section');
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'jupiter', pos: { chapterId: 'fields', beatIndex: 0 }, playing: false });
+    useExploreStore.getState().leave();
+  });
+  it('works with explore=1 too, and not without a valid target', () => {
+    useExploreStore.getState().leave();
+    applyUrlOverrides({ target: 'jupiter', explore: true, chapterId: 'surface' }, catalog);
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'jupiter', playing: false });
+    useExploreStore.getState().leave();
+    applyUrlOverrides({ target: 'nowhere', chapterId: 'surface' }, catalog);
+    expect(useExploreStore.getState().active).toBe(false);
+    expect(useChapterStore.getState().bodyId).toBeNull();
   });
 });
