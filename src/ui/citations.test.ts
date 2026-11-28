@@ -3,6 +3,7 @@ import type { Body } from '../core/catalog/schema';
 import { createCatalog } from '../core/catalog/catalog';
 import { makeCatalogFiles, makeEarth, makeMoon } from '../test/fixtures';
 import { makeJupiterDetails, makeMarsDetails } from '../test/detailsFixtures';
+import { realDetails } from '../test/realData';
 import { accuracyLines } from './accuracy';
 import { citationModel, citationOrder, detailsSourceOrder } from './citations';
 
@@ -112,5 +113,22 @@ describe('citationModel covers every accuracy source', () => {
       for (const s of used) expect(order, `${id} cites ${s}`).toContain(s);
     }
     expect(citationModel(catalog, catalog.bodyById.get('earth')!).order).toContain('naif-gm-de440');
+  });
+});
+
+describe('detailsSourceOrder with fields', () => {
+  const ids = ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun'];
+  it('appends the fields sources last, so no earlier number moves, for every body', () => {
+    for (const id of ids) {
+      const details = realDetails(id);
+      const without = detailsSourceOrder({ ...details, fields: { magnetopause: null, aurora: null, auroraLatitude: null, note: null } });
+      const order = detailsSourceOrder(details);
+      expect(order.slice(0, without.length), id).toEqual(without);
+      const f = details.fields;
+      for (const s of [f.magnetopause?.sourceId, f.aurora?.sourceId, f.auroraLatitude?.sourceId, f.note?.sourceId]) if (s) expect(order, id).toContain(s);
+    }
+  });
+  it('puts the last Earth fields source at the end', () => {
+    expect(detailsSourceOrder(realDetails('earth')).at(-1)).toBe('esa-cluster-high-latitude-auroras');
   });
 });

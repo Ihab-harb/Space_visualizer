@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "sun",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 695700,
@@ -188,6 +188,12 @@
       "text": "Typical field strengths (Gauss): Polar field 1–2 G; Sunspots 3000 G; Prominences 10–100 G; Chromospheric plages 200 G; Bright chromospheric network 25 G; Ephemeral (unipolar) active regions 20 G",
       "sourceId": "nssdca-sun-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

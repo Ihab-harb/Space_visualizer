@@ -6,10 +6,11 @@ import type { BodyDetails } from '../../core/details/schema';
 import { drawnLayers, explodeOffsets, type DrawnLayer } from '../../core/interior/geometry';
 import { apply, transpose, type Mat3 } from '../../core/math/mat3';
 import { scale, type Vec3 } from '../../core/math/vec3';
+import { fieldsFrame } from '../../camera/explore';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreSession, useExploreStore } from '../../state/exploreStore';
 import { useFrameState } from '../FrameStateContext';
-import { cutAmounts, drawnExtent, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
+import { cutAmounts, drawnExtent, exploreHalfHeight, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
 import { CLOSED, easeInOut, stepTransition, type TransitionState } from './exploreTransition';
 
 /** After CameraSystem (-1), so the camera's capture is current; before BodyMesh (-0.5) and the body uniforms (-0.4). */
@@ -123,7 +124,7 @@ export function useExploreTransition(catalog: Catalog): void {
       planeOffset: cut > 0 ? 1 - cut : 2,
       cutsInnermost: next.view === 'section',
       shiftRadii: (extent.bottom + extent.top) / 2,
-      halfHeightRadii: (extent.top - extent.bottom) / 2,
+      halfHeightRadii: exploreHalfHeight(next.view, progress, (extent.top - extent.bottom) / 2, entry?.status === 'ready' ? fieldsFrame(entry.details).frame : 1),
       selectedLayerId: ex.active && ex.bodyId === s.bodyId ? ex.selectedLayerId : null,
     };
     if (ex.active && ex.bodyId === s.bodyId && Math.abs(ex.progress - progress) > 1e-4) ex.setProgress(progress);

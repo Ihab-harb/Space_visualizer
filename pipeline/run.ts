@@ -10,6 +10,7 @@ import { DESCRIPTION_PAGES } from './sources/nasaScience';
 import { readDbf } from './lib/dbf';
 import { readZipEntry } from './lib/zip';
 import { GAZETTEER_TARGETS, gazetteerUrl } from './sources/gazetteer';
+import type { FieldsFile } from './sources/fields';
 import { hasOwnPosition, namesRecordKey, type LandmarksFile } from './sources/landmarks';
 import { namesSource, type NamesFile } from './sources/namesDatabase';
 import { PLANET_SHEET_IDS } from './sources/nssdcPlanetSheet';
@@ -61,8 +62,9 @@ try {
   const interiors = JSON.parse(await readFile('pipeline/reference/interiors.json', 'utf8')) as InteriorsFile;
   const missions = JSON.parse(await readFile('pipeline/reference/missions.json', 'utf8')) as MissionsFile;
   const landmarks = JSON.parse(await readFile('pipeline/reference/landmarks.json', 'utf8')) as LandmarksFile;
+  const fields = JSON.parse(await readFile('pipeline/reference/fields.json', 'utf8')) as FieldsFile;
   const curatedPages = new Map<string, FetchedText>();
-  for (const s of [...interiors.sources, ...missions.sources, ...landmarks.sources]) {
+  for (const s of [...interiors.sources, ...missions.sources, ...landmarks.sources, ...fields.sources]) {
     if (!curatedPages.has(s.id)) curatedPages.set(s.id, await fetchCached(quotePageUrl(s), `ref-${s.id}.html`, options));
   }
   // Earth positions: each record is read from the files its names database names (a GNIS area's staged zip, one NOAA, GEBCO or
@@ -103,7 +105,7 @@ try {
     if (rec) earthPositions.set(namesRecordKey(p), { ...rec, source: source.spec, retrievedAt });
   }
   const built = buildDetails(
-    { bodies: output.bodies.bodies, existingSourceIds: new Set(output.sources.sources.map((s) => s.id)), existingSourceUrls: new Map(output.sources.sources.map((s) => [s.url, s.id])), planetSheets, sunSheet, moonSheet, gazetteer, interiors, missions, curatedPages, landmarks, earthPositions },
+    { bodies: output.bodies.bodies, existingSourceIds: new Set(output.sources.sources.map((s) => s.id)), existingSourceUrls: new Map(output.sources.sources.map((s) => [s.url, s.id])), planetSheets, sunSheet, moonSheet, gazetteer, interiors, missions, fields, curatedPages, landmarks, earthPositions },
     generatedAt,
   );
   output.sources.sources.push(...built.sources);

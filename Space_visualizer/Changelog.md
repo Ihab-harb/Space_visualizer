@@ -195,3 +195,23 @@ Back to [[Home]]
 ## 2026-11-19 — Weak sentences and the online data build
 - Apollodorus has a better landmark sentence; five other weak sentences were checked again and kept, with reasons in [[2026-11-15-m2b4a-feature-pins]].
 - `npm run data` passes online again: Venera 7 and 13 cite the NSSDCA Venus Exploration Timeline; an empty page no longer overwrites the cache; fetches time out after two minutes.
+
+## 2026-11-19 — M2b.4b spec and plan
+- Spec [[2026-11-19-m2b4b-fields-and-aurora-design]] and plan [[2026-11-19-m2b4b-fields-and-aurora]]: a Fields tab with field lines, a magnetopause, particles and aurora. Written on the builder's judgement at the user's request; not built yet.
+- Task 1 field geometry is reviewed and fixed. Field-line feet and aurora ovals sit on flattened planets. A tilt with no stated direction draws nothing. The magnetopause tail can stop at a set length. See the plan's Execution record.
+
+## 2026-11-20 — M2b.4b Fields and aurora implemented
+- **Explore has a third tab, Fields** (key **4**, URL `view=fields`). It draws the explored planet's magnetic field: lines from the cited tilt, turning with the planet; flowing particles; a magnetopause whose nose faces the Sun at its quoted distance; aurora ovals about the magnetic poles. The shapes, particles and colours are illustrative and labelled "Field lines · illustrative shape" and "Aurora · illustrative". Low quality draws half the lines and no particles; reduced motion stops all motion. See [[scene]], [[ui]], [[state]], [[camera]].
+- **A Fields card** with every number cited: dipole strength, tilt (Earth's dipole pole), offset ("not drawn"), surface field, the magnetopause as quoted, and the aurora latitude where stated. Bodies with no global field show their cited sentence; Mars adds a sentence on its crustal magnetism.
+- **New curated data:** `pipeline/reference/fields.json`, quote-checked like the other curated files. Earth's magnetopause (6 to 10 radii) and oval latitude (65 to 70 degrees); Jupiter's magnetopause (three to seven million km, from the Voyager fact sheet); aurora sentences for Earth, Jupiter, Saturn, Uranus and Neptune. No NASA or ESA page states a magnetopause distance for Mercury, Saturn, Uranus or Neptune, so none is drawn. 222 sources. Data note [[Magnetosphere and aurora sentences (curated)]].
+- **Tilt directions:** Jupiter's tilt longitude is read west and Neptune's east, from NASA pages; Uranus's names the southern end of the axis (from the model's coefficients). Uranus and Neptune's cards say "direction as at the Voyager 2 flyby".
+- **Tests:** 1,375 unit tests in 131 files, typecheck clean; the focused end-to-end set passed 128 of 128 in one run. Four new golden views in `Assets/m2b4b/`.
+- Spec [[2026-11-19-m2b4b-fields-and-aurora-design]] ("Amended while building" in §12), plan [[2026-11-19-m2b4b-fields-and-aurora]] (rulings in its Execution record), session [[2026-11-19-session-m2b4b-fields]]. Carry-over: [[2026-10-05-m2a1-carry-over]] ("From M2b.4b").
+- **Status:** on branch `m2b4b-fields` (from `m2b4a-pins`). Not pushed; no PR is open.
+
+## 2026-11-20 — M2b.4b final review fixes
+- **Fields framing:** choosing Fields turns the view so the Sun is to the side: the magnetosphere is seen side-on, with the tail across the screen. The frame is capped at 12 radii, so Jupiter opens on its inner shells with its globe clearly visible; zooming out shows its whole field. The frame fits the screen both ways. Zooming in reaches the cloud tops and the aurora. On a phone the body sits in the free area above the card. See [[camera]].
+- **Fields card:** the Sources list now lists every source the card cites, also the aurora and note sentences; Venus, Mars, the Moon and the Sun now have a list.
+- **Small fixes:** "No field data yet" for a body with no details file; Venus's radar tag on Fields when the radar toggle is on; the quote checker no longer reads a temperature as an angle; comments and one end-to-end check tightened.
+- **Tests:** 1,405 unit tests in 131 files, typecheck clean; the focused end-to-end set: 128 of 128 passed in one run (17.6 min). The four Fields goldens re-shot in `Assets/m2b4b/`.
+- Plan [[2026-11-19-m2b4b-fields-and-aurora]] ("Final review fix wave"); spec §12. A scoped re-review is still to do.

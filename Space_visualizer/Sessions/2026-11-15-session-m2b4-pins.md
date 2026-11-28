@@ -128,3 +128,9 @@ The user: "i need you to fully document the ethodology and general structure a w
 The user: "use your own judgement to enhance the six weak sentences, fix the online data build".
 - Apollodorus got a better sentence (where it sits and its size). Elysium Planitia, Gula Mons, Sapas Mons, Mare Imbrium and Meridiani Planum were searched again and kept: no better allowed sentence exists, and the reasons are in the plan's Execution record.
 - The online data build passes again. Venera 7 and 13 now cite NSSDCA's Venus Exploration Timeline. The fetcher now ignores empty pages (they had erased two cached JPL pages) and gives up after two minutes.
+
+## Next step: M2b.4b planned (2026-11-19)
+The user: "lets create a plan for the next step", then, asked what the Fields tab should make someone understand: "use your own judgement and dive in, once the plan is complete, tell me".
+- Spec [[2026-11-19-m2b4b-fields-and-aurora-design]] (every choice marked as the builder's call) and plan [[2026-11-19-m2b4b-fields-and-aurora]] (8 tasks) written. Nothing built.
+- Main calls: a third Explore tab, Fields (key 4); a centred dipole drawn from the cited tilt; a magnetopause sized from a quoted distance, shape illustrative; aurora only where an official sentence says the planet has it; everything drawn labelled illustrative; a Fields card with every number cited.
+- Open: the user reads the spec and plan; the build starts on their word, on branch `m2b4b-fields` from `m2b4a-pins`.

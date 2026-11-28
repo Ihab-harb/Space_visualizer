@@ -1,6 +1,8 @@
 import type { Body } from '../../core/catalog/schema';
 import type { Vec3 } from '../../core/math/vec3';
 import { rayPlaneRadius } from '../../core/shadows/eclipse';
+import type { ExploreView } from '../../state/exploreStore';
+import { interiorOpen } from '../interior/exploreFrame';
 
 /** Ring radii in units of the planet's equatorial radius (the object-space unit of the body mesh). */
 export function ringRadii(body: Body): { inner: number; outer: number } | null {
@@ -26,7 +28,7 @@ export function ringFaceLighting(sunDirObj: Vec3, camDirObj: Vec3): { litFace: b
   return { litFace: sunDirObj[2] * camDirObj[2] >= 0, mu0: Math.abs(sunDirObj[2]), mu: Math.abs(camDirObj[2]) };
 }
 
-/** Rings show unless their own body is opened in Explore (progress > 0), so they never cross the cut (spec §6). */
-export function ringsVisible(bodyId: string, explore: { bodyId: string; progress: number } | null): boolean {
-  return !(explore && explore.bodyId === bodyId && explore.progress > 0);
+/** Rings show unless their own body is opened in an interior view (Fields keeps them), so they never cross the cut (spec §6). */
+export function ringsVisible(bodyId: string, explore: { bodyId: string; progress: number; view: ExploreView } | null): boolean {
+  return !(explore && explore.bodyId === bodyId && interiorOpen(explore));
 }

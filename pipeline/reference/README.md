@@ -10,6 +10,7 @@ Types and checks live in `pipeline/sources/quotedReference.ts`.
 - `missions.json` is a `MissionsFile`: `sources` plus `bodies[bodyId] = { discovery, missions }`.
 
 - `landmarks.json` is a `LandmarksFile`: `sources`, `types` and `bodies[bodyId]` (see Landmarks).
+- `fields.json` is a `FieldsFile`: `sources` plus `bodies[bodyId]` (see Fields).
 
 Each `sources` entry is `{ id, title, publisher, url, license }` (a paper adds more; see Research papers). Every `sourceId` used in the file must be registered there.
 
@@ -124,3 +125,19 @@ Mission dates follow the cited page's own convention, which is US local time on 
 
 ### A common name for a names-database landmark
 A landmark may be shown under the name its quoted page uses, when the names database writes the name another way ("Mount Fuji" against "Fujisan"). Put the common name in `"name"` and the record's own name in the position's `"recordName"`. The build fails unless `recordName` is exactly the fetched record's name and the common name is on the quoted page. The card shows both names.
+
+## Fields
+
+`fields.json` curates what the Fields view (key 4) says beyond the fact sheet: the magnetopause distance, an aurora sentence, the auroral latitude and, for Mars, a note on its crustal magnetism. Types and checks live in `pipeline/sources/fields.ts` (`verifyFields`). The general rules above apply (official hosts, exact sentences of at least 6 words). No research papers: a `kind: "paper"` source fails the check.
+
+```
+{ "sources": [ ... ],
+  "bodies": { "<bodyId>": { "magnetopause"?, "aurora"?, "auroraLatitude"?, "note"? } } }
+```
+
+- `magnetopause`: `{ sourceId, quote, from, to?, unit: "radii" | "km" }`. `from` and `to` are the numbers in the quote, in its own unit. The checks read `radii` as "N radii" or "N to M times the radius of ...", and `km` as kilometres (number words one to twenty and "million" count: "three to seven million kilometers" is 3,000,000 and 7,000,000). `to` may not be below `from`. The build stores the upper value as `noseRadii`: a radii quote as it is; a km quote divided by the field's model radius (the fact sheet's cited reference radius) when the field is a dipole, otherwise by the body's cited equatorial radius.
+- `aurora`: `{ sourceId, quote }`, a sentence that says the body has aurora.
+- `auroraLatitude`: `{ sourceId, quote, from, to? }`, in degrees, read next to "degree(s)" or "°". Only with an `aurora`. The build requires 0 < latitude <= 90.
+- `note`: `{ sourceId, quote }`, a plain sentence shown as it is.
+- An absent key means no official sentence states it; the built `fields` part is then `null`. Every body has a `fields` object in its details file, all null where nothing is known. Saturn, Uranus, Neptune and Mercury have no magnetopause sentence on an official page, so none is recorded (ruling 2026-11-19).
+- A source may reuse an id and URL already registered in `interiors.json` (the same page is listed once).

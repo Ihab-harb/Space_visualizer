@@ -1,3 +1,4 @@
+import type { ExploreView } from '../../state/exploreStore';
 import { ringsVisible } from './rings';
 
 /**
@@ -19,14 +20,14 @@ export const MAP_COVERAGE: Readonly<Record<string, readonly [number, number]>> =
 const FULL: readonly [number, number] = [0, 1];
 
 /** True while this body is open in Explore (the same test that hides its rings). */
-const openInExplore = (bodyId: string, explore: { bodyId: string; progress: number } | null) => !!explore && !ringsVisible(bodyId, explore);
+const openInExplore = (bodyId: string, explore: { bodyId: string; progress: number; view: ExploreView } | null) => !!explore && !ringsVisible(bodyId, explore);
 
 /** Whether Saturn's (a ringed giant's) black equatorial band is filled: only while its rings are hidden in Explore. */
-export function fillsMapBand(bodyId: string, hasRings: boolean, explore: { bodyId: string; progress: number } | null): boolean {
+export function fillsMapBand(bodyId: string, hasRings: boolean, explore: { bodyId: string; progress: number; view: ExploreView } | null): boolean {
   return hasRings && openInExplore(bodyId, explore);
 }
 
 /** The v range of the colour map to sample: the covered latitudes while the body is open in Explore, else the whole map. */
-export function mapCoverage(bodyId: string, explore: { bodyId: string; progress: number } | null): readonly [number, number] {
+export function mapCoverage(bodyId: string, explore: { bodyId: string; progress: number; view: ExploreView } | null): readonly [number, number] {
   return openInExplore(bodyId, explore) ? (MAP_COVERAGE[bodyId] ?? FULL) : FULL;
 }

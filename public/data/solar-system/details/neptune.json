@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "neptune",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 24622,
@@ -127,6 +127,15 @@
       "max": 0.9,
       "sourceId": "nssdca-neptune-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": {
+      "text": "For the first time, NASA’s James Webb Space Telescope has captured bright auroral activity on Neptune.",
+      "sourceId": "nasa-webb-neptune-auroras"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

@@ -4,9 +4,10 @@ import { featureId } from '../../src/core/details/featureId';
 import { checkDetails } from '../../src/core/details/checks';
 import {
   BodyDetailsSchema,
-  type BodyDetails, type Discovery, type FeatureTypeMeaning, type Landmark, type InteriorLayer, type Magnetosphere, type Mission, type SourcedRange,
+  type BodyDetails, type Discovery, type Fields, type FeatureTypeMeaning, type Landmark, type InteriorLayer, type Magnetosphere, type Mission, type SourcedRange,
 } from '../../src/core/details/schema';
 import type { FetchedText } from '../lib/fetchCached';
+import { verifyFields, type CuratedFields, type FieldsFile } from '../sources/fields';
 import { GAZETTEER_TARGETS, findFeature, gazetteerSpec, selectFeatures } from '../sources/gazetteer';
 import { hasOwnPosition, namesRecordKey, parseStatedPosition, verifyLandmarks, type CuratedLandmark, type LandmarksFile } from '../sources/landmarks';
 import { namesDatabaseLabel } from '../sources/namesDatabase';
@@ -34,6 +35,8 @@ export interface DetailsInputs {
   gazetteer: Partial<Record<keyof typeof GAZETTEER_TARGETS, { rows: Array<Record<string, string>>; retrievedAt: string }>>;
   interiors: InteriorsFile;
   missions: MissionsFile;
+  /** Curated field sentences (magnetopause, aurora, auroral latitude, Mars note). */
+  fields: FieldsFile;
   curatedPages: ReadonlyMap<string, FetchedText>;
   landmarks: LandmarksFile;
   /** Records read from a names database, by `namesRecordKey` (`gnis:23907`, `noaa-volcano:10106`): the record's names and point, and its source. */
@@ -77,6 +80,23 @@ function convertLayer(layer: CuratedLayer, radiusKm: number): InteriorLayer {
     ...rest,
     ...(layer.sizeKind === 'estimate' ? { sizeKind: 'estimate' as const } : {}),
     ...(estimate ? { estimate: true } : {}),
+  };
+}
+
+/**
+ * A body's fields from its curated sentences. The nose is the upper value in body radii: a radii quote as it is; a km quote
+ * divided by the field's model radius when the field is a dipole (the fact sheet's cited reference radius), else the body's
+ * cited equatorial radius.
+ */
+function convertFields(c: CuratedFields | undefined, magnetosphere: Magnetosphere, equatorialRadiusKm: number): Fields {
+  const m = c?.magnetopause;
+  const radiusKm = magnetosphere.kind === 'dipole' ? magnetosphere.referenceRadiusKm.value : equatorialRadiusKm;
+  const upper = m ? (m.to ?? m.from) : 0;
+  return {
+    magnetopause: m ? { from: m.from, to: m.to ?? null, unit: m.unit, noseRadii: m.unit === 'radii' ? upper : round(upper / radiusKm), sourceId: m.sourceId } : null,
+    aurora: c?.aurora ? { text: c.aurora.quote, sourceId: c.aurora.sourceId } : null,
+    auroraLatitude: c?.auroraLatitude ? { from: c.auroraLatitude.from, to: c.auroraLatitude.to ?? null, sourceId: c.auroraLatitude.sourceId } : null,
+    note: c?.note ? { text: c.note.quote, sourceId: c.note.sourceId } : null,
   };
 }
 
@@ -154,6 +174,10 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
   for (const [id, page] of inputs.curatedPages) pages.set(id, pageText(page.text));
   errors.push(...verifyInteriors(inputs.interiors, pages).map((e) => `interiors.json: ${e}`));
   errors.push(...verifyMissions(inputs.missions, pages).map((e) => `missions.json: ${e}`));
+  errors.push(...verifyFields(inputs.fields, pages).map((e) => `fields.json: ${e}`));
+  for (const id of Object.keys(inputs.fields.bodies)) {
+    if (!(DETAIL_BODY_IDS as readonly string[]).includes(id)) errors.push(`fields.json: ${id} is not a body with a details file`);
+  }
   const records = new Map([...inputs.earthPositions].map(([k, r]) => [k, {
     name: r.name, variants: r.variants, sourceUrl: r.source.url, featureClass: r.featureClass, ...(r.territory !== undefined ? { territory: r.territory } : {}),
   }]));
@@ -243,7 +267,7 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
       if (t) featureTypes[type] = { meaning: t.meaning, sourceId: t.sourceId };
     }
 
-    details.push({ schemaVersion: 1, bodyId: id, generatedAt, interior, atmosphere, magnetosphere, missions, discovery: convertDiscovery(m?.discovery ?? null), features, landmarks, featureTypes });
+    details.push({ schemaVersion: 1, bodyId: id, generatedAt, interior, atmosphere, magnetosphere, fields: convertFields(inputs.fields.bodies[id], magnetosphere, body.shape.equatorialRadiusKm), missions, discovery: convertDiscovery(m?.discovery ?? null), features, landmarks, featureTypes });
   }
 
   // A curated source for a page that is already registered (in the catalogue, or as a fact sheet above) is an alias of it:
@@ -251,7 +275,7 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
   const registeredByUrl = new Map<string, string>(inputs.existingSourceUrls ?? []);
   for (const c of candidates.values()) if (!registeredByUrl.has(c.url)) registeredByUrl.set(c.url, c.id);
   const alias = new Map<string, string>();
-  const curatedSources: CuratedSource[] = [...inputs.interiors.sources, ...inputs.missions.sources, ...inputs.landmarks.sources];
+  const curatedSources: CuratedSource[] = [...inputs.interiors.sources, ...inputs.missions.sources, ...inputs.landmarks.sources, ...inputs.fields.sources];
   for (const s of curatedSources) {
     const registered = registeredByUrl.get(s.url);
     if (registered !== undefined && registered !== s.id) { alias.set(s.id, registered); continue; }

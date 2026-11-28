@@ -1,5 +1,10 @@
+import type { BodyDetails } from '../core/details/schema';
+import { magneticAxis } from '../core/fields/dipole';
+import { drawnShells } from '../core/fields/magnetopause';
 import { DEG } from '../core/math/angles';
-import type { Vec3 } from '../core/math/vec3';
+import { dot, length, scale, sub, type Vec3 } from '../core/math/vec3';
+import type { ExploreView } from '../state/exploreStore';
+import { MIN_SURFACE_FACTOR } from './orbitController';
 import type { InputDeltas } from './types';
 import { litAzimuth } from './tour';
 
@@ -35,6 +40,96 @@ export function exploreFitScale(halfHeightRadii: number, fovRad: number, aspect:
   if (!(halfHeightRadii > 0)) return 1;
   const entry = exploreFrameRadii(fovRad, aspect);
   return Math.max(1, ((halfHeightRadii / EXPLORE_FIT_HALF_HEIGHT) * EXPLORE_CAMERA.frameRadii) / entry);
+}
+
+/** Room around the magnetosphere in the Fields framing (spec §4). */
+export const FIELDS_FRAME_MARGIN = 1.15;
+
+/**
+ * The most the Fields entry framing fits, in body radii before the margin. Earth (a 10-radii nose) fits whole; Jupiter's
+ * 98-radii nose would leave its globe a dot, so it opens on its inner shells (to L = 12) with the globe clearly visible, and
+ * the zoom-out reaches the whole magnetosphere (`fieldsMaxOrbitRadii`).
+ */
+export const FIELDS_FRAME_CAP_RADII = 12;
+
+/**
+ * What the Fields view fits (body radii, half-size): `full` is the larger of the outermost drawn field line and the
+ * magnetopause nose, with the margin; `frame` is the same capped at FIELDS_FRAME_CAP_RADII, the entry framing. Both are 1
+ * for a body with nothing drawn (no dipole, or a dipole whose axis is not drawn, as in FieldsModel).
+ */
+export function fieldsFrame(details: BodyDetails | null): { frame: number; full: number } {
+  if (!details || !magneticAxis(details.bodyId, details.magnetosphere)) return { frame: 1, full: 1 };
+  const nose = details.fields?.magnetopause?.noseRadii ?? null;
+  const shells = drawnShells(nose);
+  const extent = Math.max(shells[shells.length - 1] ?? 0, nose ?? 0);
+  return { frame: FIELDS_FRAME_MARGIN * Math.min(extent, FIELDS_FRAME_CAP_RADII), full: FIELDS_FRAME_MARGIN * extent };
+}
+
+/**
+ * How far to step the camera back on Fields (a factor on the entry distance) so a frame of `frameRadii` fits both ways: the
+ * height on a landscape screen, the width on a portrait one, and on a phone only the free area above the card's sheet
+ * (`insetFrac`, the sheet's share of the screen height). Never closer than the entry framing.
+ */
+export function fieldsFitScale(frameRadii: number, fovRad: number, aspect: number, insetFrac: number): number {
+  const inset = Number.isFinite(insetFrac) ? Math.max(0, insetFrac) : 0;
+  if (!(frameRadii > 0) || !(fovRad > 0) || !(aspect > 0) || inset >= 1) return 1;
+  // The free area's half-width and half-height, in units of tan(fov / 2) x distance: aspect and 1 - inset. The smaller binds.
+  const distance = frameRadii / (Math.tan(fovRad / 2) * Math.min(aspect, 1 - inset));
+  return Math.max(1, distance / exploreFrameRadii(fovRad, aspect));
+}
+
+/**
+ * The Fields step-back at an orbit distance (body radii): the full fit at the entry distance and beyond, falling to 1 at the
+ * orbit's 1.2-radii floor, so the zoom-in reaches near the surface (spec §4: rotation and zoom stay). Continuous; the camera
+ * distance (orbit times this) grows steadily with the orbit.
+ */
+export function fieldsZoomFit(fit: number, orbitRadii: number, entryRadii: number): number {
+  const span = entryRadii - MIN_SURFACE_FACTOR;
+  const u = span > 0 ? Math.min(1, Math.max(0, (orbitRadii - MIN_SURFACE_FACTOR) / span)) : 1;
+  return 1 + (fit - 1) * u;
+}
+
+/** The orbit's outer limit on Fields (body radii): raised where the frame is capped, so the zoom-out shows it all. */
+export function fieldsMaxOrbitRadii(f: { frame: number; full: number }): number {
+  return EXPLORE_CAMERA.maxRadii * Math.max(1, f.full / f.frame);
+}
+
+/**
+ * The Fields view's azimuth: across the Sun line, so the magnetosphere is seen side-on with the tail to one side. Of the
+ * two sides, the one nearer the current azimuth.
+ */
+export function fieldsAzimuth(bodyKm: Vec3, sunKm: Vec3, currentAzimuthRad: number): number {
+  const sunAz = Math.atan2(sunKm[1] - bodyKm[1], sunKm[0] - bodyKm[0]);
+  const gap = (a: number) => Math.abs(Math.atan2(Math.sin(a - currentAzimuthRad), Math.cos(a - currentAzimuthRad)));
+  const a = sunAz + Math.PI / 2;
+  const b = sunAz - Math.PI / 2;
+  return gap(a) <= gap(b) ? a : b;
+}
+
+/**
+ * The shift (km) for both the camera and its look-at that puts the look-at point at the middle of the free area above a
+ * bottom sheet covering `insetFrac` of the screen: toward the camera's screen-down by insetFrac * tan(fov / 2) * distance.
+ */
+export function fieldsInsetOffset(positionKm: Vec3, lookAtKm: Vec3, up: Vec3, insetFrac: number, fovRad: number): Vec3 {
+  if (!(insetFrac > 0)) return [0, 0, 0];
+  const view = sub(lookAtKm, positionKm);
+  const d = length(view);
+  if (!(d > 0)) return [0, 0, 0];
+  const fwd = scale(view, 1 / d);
+  const screenUp = sub(up, scale(fwd, dot(up, fwd)));
+  const n = length(screenUp);
+  if (!(n > 1e-9)) return [0, 0, 0];
+  return scale(screenUp, -(insetFrac * Math.tan(fovRad / 2) * d) / n);
+}
+
+/** Per second: how fast the camera follows a change in the sheet's height (about 0.4 s to settle). */
+const INSET_RATE = 8;
+
+/** One frame of the camera following the sheet's height; reduced motion cuts to it. */
+export function approachInset(current: number, target: number, dtSeconds: number, reducedMotion: boolean): number {
+  if (reducedMotion) return target;
+  if (!(dtSeconds >= 0)) return current;
+  return current + (target - current) * (1 - Math.exp(-dtSeconds * INSET_RATE));
 }
 
 /** Half the body's width the framing keeps in view, in body radii (the body plus a little room either side). */
@@ -111,11 +206,12 @@ export interface FeatureTurn {
 }
 
 /**
- * What the camera does about the feature turn this frame: 'cancel' on any tab but Surface (a turn in progress ends),
- * 'request' to start one for a selection not yet turned to, else 'keep' (an unfinished turn runs on, none is started).
+ * What the camera does about the turn this frame: 'cancel' on an interior view (a turn in progress ends), 'request' to
+ * start one for a selection not yet turned to, else 'keep' (an unfinished turn runs on, none is started). Fields keeps its
+ * own turn to the side-on view running.
  */
-export function featureTurnPlan(view: 'whole' | 'exploded' | 'section', selectedFeatureId: string | null, featureSeq: number, lastFeatureSeq: number): 'cancel' | 'request' | 'keep' {
-  if (view !== 'whole') return 'cancel';
+export function featureTurnPlan(view: ExploreView, selectedFeatureId: string | null, featureSeq: number, lastFeatureSeq: number): 'cancel' | 'request' | 'keep' {
+  if (view === 'exploded' || view === 'section') return 'cancel';
   return selectedFeatureId !== null && featureSeq !== lastFeatureSeq ? 'request' : 'keep';
 }
 

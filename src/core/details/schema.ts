@@ -153,6 +153,20 @@ export const LandmarkSchema = z.object({
 /** What a Gazetteer feature type means, with the page that says so. */
 export const FeatureTypeMeaningSchema = z.object({ meaning: z.string().min(1), sourceId: SourceId });
 
+/**
+ * What a body's field card shows beyond the fact sheet: quoted sentences and the numbers read from them. Every body has one;
+ * a part is null where no official sentence states it. `from`/`to` are in `unit` as quoted; `noseRadii` is the upper value in
+ * body radii (the distance the magnetopause is drawn at).
+ */
+export const FieldsSchema = z.object({
+  magnetopause: z.object({
+    from: z.number().positive(), to: z.number().positive().nullable(), unit: z.enum(['radii', 'km']), noseRadii: z.number().positive(), sourceId: SourceId,
+  }).nullable(),
+  aurora: Text.nullable(),
+  auroraLatitude: z.object({ from: z.number(), to: z.number().nullable(), sourceId: SourceId }).nullable(),
+  note: Text.nullable(),
+});
+
 export const BodyDetailsSchema = z.object({
   schemaVersion: z.literal(1),
   bodyId: z.string().regex(/^[a-z0-9-]+$/),
@@ -166,6 +180,7 @@ export const BodyDetailsSchema = z.object({
     .nullable(),
   atmosphere: AtmosphereSchema.nullable(),
   magnetosphere: MagnetosphereSchema,
+  fields: FieldsSchema,
   missions: z.array(MissionSchema),
   discovery: DiscoverySchema.nullable(),
   features: FeaturesSchema.nullable(),
@@ -180,6 +195,7 @@ export type InteriorLayer = z.infer<typeof InteriorLayerSchema>;
 export type Gas = z.infer<typeof MajorGasSchema> | z.infer<typeof MinorGasSchema>;
 export type NumberDensityGas = z.infer<typeof NumberDensityGasSchema>;
 export type Atmosphere = z.infer<typeof AtmosphereSchema>;
+export type Fields = z.infer<typeof FieldsSchema>;
 export type Magnetosphere = z.infer<typeof MagnetosphereSchema>;
 export type MissionType = (typeof MISSION_TYPES)[number];
 export type MissionOutcome = (typeof MISSION_OUTCOMES)[number];

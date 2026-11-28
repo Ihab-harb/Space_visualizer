@@ -75,6 +75,18 @@ export function cutAmounts(view: ExploreView, progress: number): { cut: number; 
   return { cut: 0, explode: 0 };
 }
 
+/** Whether an interior view (Exploded or Half-section) is drawn open. Surface and Fields keep the body whole. */
+export function interiorOpen(explore: Pick<ExploreFrame, 'view' | 'progress'> | null): boolean {
+  return !!explore && (explore.view === 'exploded' || explore.view === 'section') && explore.progress > 0;
+}
+
+/** Half-height the camera fits: the drawn extent, or for Fields the magnetosphere's, eased in with the progress. */
+export function exploreHalfHeight(view: ExploreView, progress: number, drawnHalf: number, fieldsHalf: number): number {
+  if (view !== 'fields') return drawnHalf;
+  const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  return 1 + (fieldsHalf - 1) * p;
+}
+
 /** Vertical extent (along up, body radii) of the Exploded model at a cut amount: lifted caps above, innermost layer below. */
 export function drawnExtent(drawn: readonly DrawnLayer[], offsets: readonly number[], cut: number): { bottom: number; top: number } {
   if (drawn.length === 0) return { bottom: -1, top: 1 };
@@ -140,9 +152,9 @@ export function rayHitShell(o: Vec3, d: Vec3, shell: { outer: number; inner: num
  * planet's disc). In Explore: only the explored body, and only while it is closed (open, its interior model does the picking).
  * Other bodies never do, so a click on a dimmed planet in the background does not select it and end Explore.
  */
-export function bodyPickable(explore: Pick<ExploreFrame, 'bodyId' | 'progress'> | null, bodyId: string, shown: boolean): boolean {
+export function bodyPickable(explore: Pick<ExploreFrame, 'bodyId' | 'progress' | 'view'> | null, bodyId: string, shown: boolean): boolean {
   if (!explore) return shown;
-  return explore.bodyId === bodyId && explore.progress <= 0 && shown;
+  return explore.bodyId === bodyId && !interiorOpen(explore) && shown;
 }
 
 /** Other bodies' brightness while Explore is in focus (spec §3.2: a material-level fade to about 25 %). */

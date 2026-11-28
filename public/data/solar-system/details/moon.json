@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "moon",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 1737.4,
@@ -191,6 +191,12 @@
       "text": "The early Moon may have developed an internal dynamo, the mechanism for generating global magnetic fields for terrestrial planets, but today, the Moon has a very weak magnetic field.",
       "sourceId": "nasa-science-moon-facts"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

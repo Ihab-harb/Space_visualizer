@@ -1,0 +1,125 @@
+{
+  "sources": [
+    {
+      "id": "nasa-science-earth-facts",
+      "title": "Facts About Earth",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/earth/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-jupiter-facts",
+      "title": "Jupiter Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-saturn-facts",
+      "title": "Saturn Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/saturn/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-uranus-facts",
+      "title": "Uranus Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/uranus/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-image-earths-magnetosphere",
+      "title": "Earth's Magnetosphere",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-article/earths-magnetosphere/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-voyager-fact-sheet",
+      "title": "Voyager Mission Fact Sheet",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-webb-neptune-auroras",
+      "title": "NASA's Webb Captures Neptune's Auroras For First Time",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "esa-cluster-high-latitude-auroras",
+      "title": "Origin of high-latitude auroras revealed",
+      "publisher": "ESA",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Cluster/Origin_of_high-latitude_auroras_revealed",
+      "license": "ESA; text quoted with attribution (ESA terms of use)"
+    },
+    {
+      "id": "esa-mars-express-crustal-fields",
+      "title": "Crustal fields on Mars",
+      "publisher": "ESA",
+      "url": "https://sci.esa.int/web/mars-express/-/58555-crustal-fields-on-mars",
+      "license": "ESA; text quoted with attribution (ESA terms of use)"
+    }
+  ],
+  "bodies": {
+    "earth": {
+      "magnetopause": {
+        "sourceId": "nasa-image-earths-magnetosphere",
+        "quote": "The solar wind compresses its sunward side to a distance of only 6 to 10 times the radius of the Earth.",
+        "from": 6,
+        "to": 10,
+        "unit": "radii"
+      },
+      "aurora": {
+        "sourceId": "nasa-science-earth-facts",
+        "quote": "These air molecules then begin to glow and cause aurorae, or the northern and southern lights."
+      },
+      "auroraLatitude": {
+        "sourceId": "esa-cluster-high-latitude-auroras",
+        "quote": "Normally, the main region for this impressive display is the ‘auroral oval’, which lies at around 65–70 degrees north or south of the equator, encircling the polar caps.",
+        "from": 65,
+        "to": 70
+      }
+    },
+    "mars": {
+      "note": {
+        "sourceId": "esa-mars-express-crustal-fields",
+        "quote": "Mars has no global magnetic field, but does have many pockets of strong magnetism locked up in its crust, as indicated in this map, based on measurements made with NASA's Mars Global Surveyor (MGS)."
+      }
+    },
+    "jupiter": {
+      "magnetopause": {
+        "sourceId": "nasa-voyager-fact-sheet",
+        "quote": "These particles and fields comprise the jovian magnetosphere, or magnetic environment, which extends three to seven million kilometers toward the Sun, and stretches in a windsock shape at least as far as Saturn's orbit -- a distance of 750 million kilometers (460 million miles).",
+        "from": 3000000,
+        "to": 7000000,
+        "unit": "km"
+      },
+      "aurora": {
+        "sourceId": "nasa-science-jupiter-facts",
+        "quote": "Jupiter's magnetic field also causes some of the solar system's most spectacular aurorae at the planet's poles."
+      }
+    },
+    "saturn": {
+      "aurora": {
+        "sourceId": "nasa-science-saturn-facts",
+        "quote": "Cassini showed that at least some of Saturn's aurorae are like Jupiter's and are largely unaffected by the solar wind."
+      }
+    },
+    "uranus": {
+      "aurora": {
+        "sourceId": "nasa-science-uranus-facts",
+        "quote": "Uranus has auroras, but they are not in line with the poles like they are on Earth, Jupiter, and Saturn."
+      }
+    },
+    "neptune": {
+      "aurora": {
+        "sourceId": "nasa-webb-neptune-auroras",
+        "quote": "For the first time, NASA’s James Webb Space Telescope has captured bright auroral activity on Neptune."
+      }
+    }
+  }
+}

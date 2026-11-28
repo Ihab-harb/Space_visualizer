@@ -1736,6 +1736,46 @@
       "url": "https://science.nasa.gov/earth/earth-observatory/fraser-island-blazes-147638/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-11-19"
+    },
+    {
+      "id": "nasa-image-earths-magnetosphere",
+      "title": "Earth's Magnetosphere",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-article/earths-magnetosphere/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-11-19"
+    },
+    {
+      "id": "nasa-voyager-fact-sheet",
+      "title": "Voyager Mission Fact Sheet",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-11-19"
+    },
+    {
+      "id": "nasa-webb-neptune-auroras",
+      "title": "NASA's Webb Captures Neptune's Auroras For First Time",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-11-19"
+    },
+    {
+      "id": "esa-cluster-high-latitude-auroras",
+      "title": "Origin of high-latitude auroras revealed",
+      "publisher": "ESA",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Cluster/Origin_of_high-latitude_auroras_revealed",
+      "license": "ESA; text quoted with attribution (ESA terms of use)",
+      "retrievedAt": "2026-11-19"
+    },
+    {
+      "id": "esa-mars-express-crustal-fields",
+      "title": "Crustal fields on Mars",
+      "publisher": "ESA",
+      "url": "https://sci.esa.int/web/mars-express/-/58555-crustal-fields-on-mars",
+      "license": "ESA; text quoted with attribution (ESA terms of use)",
+      "retrievedAt": "2026-11-19"
     }
   ]
 }

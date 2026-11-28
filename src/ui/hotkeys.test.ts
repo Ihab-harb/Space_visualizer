@@ -221,6 +221,19 @@ describe('Explore keys', () => {
     expect(useViewStore.getState().view).toBe('follow');
   });
 
+  it('4 picks Fields in Explore only', () => {
+    renderHook(() => useHotkeys());
+    expect(hotkeyAction(key('4'))).toBeNull();
+    expect(hotkeyAction(key('4'), { active: true })).toBe('exploreView4');
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useExploreStore.getState()).toMatchObject({ active: false, view: 'whole' });
+    useExploreStore.getState().enter('earth');
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useExploreStore.getState().view).toBe('fields');
+    fireEvent.keyDown(window, { key: '1' });
+    expect(useExploreStore.getState().view).toBe('whole');
+  });
+
   it('Esc steps back one thing at a time: the chart, then the layer card, then Explore', () => {
     renderHook(() => useHotkeys());
     useExploreStore.getState().enter('earth');
@@ -230,6 +243,17 @@ describe('Explore keys', () => {
     expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false, selectedLayerId: 'mantle' });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false, selectedLayerId: null });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
+  it('Esc on Fields closes the field card first, then leaves Explore', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().setView('fields');
+    expect(useExploreStore.getState().fieldsCardOpen).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, view: 'fields', fieldsCardOpen: false });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(useExploreStore.getState().active).toBe(false);
   });

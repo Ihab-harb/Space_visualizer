@@ -13,6 +13,8 @@ import { interiorNotes, layerLabelText } from '../interiorText';
 import { CompositionChart, Cite, CiteTargetContext, type CiteTarget } from './CompositionChart';
 import { compositionModel, compositionPreview } from './compositionModel';
 import { FeatureCard } from './FeatureCard';
+import { FieldsCard } from './FieldsCard';
+import { AURORA_LABEL, FIELD_LINES_LABEL, hasAurora, hasDipole } from './fieldsModel';
 import { FeatureList } from './FeatureList';
 import { isUnknownFeature } from './featureModel';
 import { COLOURS_NOTE_ID, LayerCard } from './LayerCard';
@@ -37,6 +39,7 @@ type Choice<T extends string> = { value: T; name: string; key?: string; keys?: s
 const TABS: Array<Choice<ExploreTab>> = [
   { value: 'surface', name: 'Surface', key: '1' },
   { value: 'interior', name: 'Interior', key: '2', keys: ['2', '3'] },
+  { value: 'fields', name: 'Fields', key: '4' },
 ];
 const INTERIOR_VIEWS: Array<Choice<'exploded' | 'section'>> = [
   { value: 'exploded', name: 'Exploded', key: '2' },
@@ -75,7 +78,7 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
   );
 }
 
-/** Top centre: Surface · Interior (keys 1–3 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views). */
+/** Top centre: Surface · Interior · Fields (keys 1–4 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views, 4 is Fields). */
 function SectionSwitch() {
   const view = useExploreStore((s) => s.view);
   const setTab = useExploreStore((s) => s.setTab);
@@ -232,6 +235,8 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const selectFeature = useExploreStore((s) => s.selectFeature);
   const featureListOpen = useExploreStore((s) => s.featureListOpen);
   const leave = useExploreStore((s) => s.leave);
+  const fieldsCardOpen = useExploreStore((s) => s.fieldsCardOpen);
+  const closeFieldsCard = useExploreStore((s) => s.closeFieldsCard);
   const narrow = useNarrowViewport();
   const root = useRef<HTMLDivElement>(null);
   const openChart = useRef<HTMLButtonElement>(null);
@@ -259,12 +264,19 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const status = entry?.status ?? 'loading';
   const noInterior = status === 'missing' || (!!details && !details.interior);
   const onInterior = tab === 'interior';
-  // Surface notes: Venus's radar tag, and a plain line for a body whose ready details name no features at all.
+  // Pins, the feature list and card and the feature light belong to Surface alone, not to Fields.
+  const onSurface = tab === 'surface';
+  const onFields = tab === 'fields';
+  // Venus's radar tag wherever the whole globe shows its radar imagery (Surface and Fields), and a plain line on Surface
+  // for a body whose ready details name no features at all.
   const radarTag = !onInterior && !!details && radarOn && radarShown(body, true);
   // The feature light is illustrative, so it is labelled while it lights ground.
-  const lightTag = useFeatureLightStore((s) => s.shown) && !onInterior && selectedFeatureId !== null;
-  const noFeatures = !onInterior && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
+  const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
+  const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
   const showInteriorNotes = onInterior && layers.length > 0;
+  // Fields notes: the drawn lines and the aurora are illustrative, so each is labelled while it shows.
+  const linesTag = onFields && !!details && hasDipole(details);
+  const auroraTag = onFields && !!details && hasAurora(details);
 
   // On entry, focus moves into the overlay: the checked view.
   useEffect(() => {
@@ -300,7 +312,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
       <div ref={root} className={narrow ? 'explore-overlay is-narrow' : 'explore-overlay'} style={{ ['--body-accent' as string]: body.display.color } as CSSProperties}>
         <div className="explore-top">
           <div className="explore-title" data-explore-reserved="title">
-            <p className="explore-kicker">{onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
+            <p className="explore-kicker">{tab === 'fields' ? 'Explore · Fields' : onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
             <h1 className="explore-title__name">{body.name}</h1>
           </div>
           <SectionSwitch />
@@ -333,17 +345,41 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               {noFeatures && <span className="explore-note-text">No named surface features</span>}
             </p>
           )}
-          {!onInterior && status === 'loading' && (
+          {onSurface && status === 'loading' && (
             <p className="explore-notes" role="status" data-explore-reserved="notes">
               <span className="explore-note-text">Loading surface features…</span>
             </p>
           )}
-          {!onInterior && status === 'error' && (
+          {onSurface && status === 'error' && (
             <p className="explore-notes" role="alert" data-explore-reserved="notes">
               <span className="explore-note-text">Could not load the surface features.</span>
               <button type="button" className="explore-link" onClick={() => void retry(body.id)}>
                 Retry
               </button>
+            </p>
+          )}
+          {onFields && status === 'loading' && (
+            <p className="explore-notes" role="status" data-explore-reserved="notes">
+              <span className="explore-note-text">Loading the field data…</span>
+            </p>
+          )}
+          {onFields && status === 'missing' && (
+            <p className="explore-notes" data-explore-reserved="notes">
+              <span className="explore-note-text">No field data yet</span>
+            </p>
+          )}
+          {onFields && status === 'error' && (
+            <p className="explore-notes" role="alert" data-explore-reserved="notes">
+              <span className="explore-note-text">Could not load the field data.</span>
+              <button type="button" className="explore-link" onClick={() => void retry(body.id)}>
+                Retry
+              </button>
+            </p>
+          )}
+          {(linesTag || auroraTag) && (
+            <p className="explore-notes" data-explore-reserved="notes">
+              {linesTag && <span className="tag tag--illustrative">{FIELD_LINES_LABEL}</span>}
+              {auroraTag && <span className="tag tag--illustrative">{AURORA_LABEL}</span>}
             </p>
           )}
           {showInteriorNotes && (
@@ -367,17 +403,18 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               </button>
             </p>
           )}
-          {details && !onInterior && !narrow && <FeatureList catalog={catalog} body={body} details={details} />}
+          {details && onSurface && !narrow && <FeatureList catalog={catalog} body={body} details={details} />}
         </div>
-        {details && !onInterior && selectedFeatureId && !(narrow && featureListOpen) && (
+        {details && onSurface && selectedFeatureId && !(narrow && featureListOpen) && (
           <FeatureCard catalog={catalog} body={body} details={details} featureId={selectedFeatureId} onClose={() => selectFeature(null)} />
         )}
+        {details && onFields && fieldsCardOpen && <FieldsCard catalog={catalog} body={body} details={details} narrow={narrow} onClose={closeFieldsCard} />}
         {details && selectedLayerId && (
           <LayerCard catalog={catalog} body={body} details={details} layerId={selectedLayerId} drawn={drawn} onClose={() => selectLayer(null)} />
         )}
         {details && (
           <div className="explore-bottom">
-            {narrow && !onInterior && <FeatureList catalog={catalog} body={body} details={details} />}
+            {narrow && onSurface && <FeatureList catalog={catalog} body={body} details={details} />}
             {narrow && onInterior && <LayerList body={body} details={details} drawnIds={drawn.map((d) => d.id)} />}
             <CompositionStrip catalog={catalog} body={body} details={details} openRef={openChart} />
           </div>

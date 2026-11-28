@@ -18,6 +18,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-10-m2b1-body-details-design|M2b.1 spec: body details data]] — approved
 - [[2026-10-29-m2b2-moon-design|M2b.2 spec: the Moon]] — drafted for the user to review
 - [[2026-10-30-m2b3-explore-interior-design|M2b.3 spec: Explore mode, interior cutaway and composition charts]] — approved
+- [[2026-11-19-m2b4b-fields-and-aurora-design|M2b.4b spec: magnetic fields and aurora]] — written on the builder's judgement (the user: "use your own judgement and dive in"); for the user to read; "Amended while building" in §12
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 
 ## Plans
@@ -30,6 +31,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-29-m2b2-moon|M2b.2 The Moon]] — complete (merged, PR #6)
 - [[2026-10-30-m2b3-explore-interior|M2b.3 Explore mode, interior cutaway and composition charts]] — complete (merged, PR #8)
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
+- [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — all eight tasks built and review-clean on `m2b4b-fields` (2026-11-20); whole-branch review to do; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
 
@@ -72,6 +74,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[NSSDCA Moon Fact Sheet]]
 - [[Peer-reviewed papers (interior estimates)]]
 - [[Earth names databases (GNIS, GNS)]]
+- [[Magnetosphere and aurora sentences (curated)]]
 
 ## Decisions
 - [[0002-react-three-fiber]]
@@ -93,15 +96,17 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - M2b.2 golden screenshots: `Assets/m2b2/` (six Moon views: quarter, full, Earth and Moon, the 2024 solar eclipse, the 2025 lunar eclipse, overview with the Moon hidden; `quality=high&fx=1`)
 - M2b.3 golden screenshots: `Assets/m2b3/` (eight Explore views: Earth Exploded, Earth Half-section, Jupiter Half-section, the Sun Exploded, the Moon Half-section, phone Earth Exploded, Saturn Half-section, Uranus Exploded; `quality=high&fx=1`, reduced motion; plus the three design mockups; all eight were re-shot in M2b.4a, because the Explore entry direction changed)
 - M2b.4a golden screenshots: `Assets/m2b4a/` (six Surface views: Mars, the Moon with Tycho's card, Earth with North America, Venus radar, Mars with the list open, phone Mars; `quality=high&fx=1`, reduced motion; plus the two design mockups)
+- M2b.4b golden screenshots: `Assets/m2b4b/` (four Fields views: Earth, Jupiter, Uranus, phone Earth; `jd=2461317.5`, `quality=high&fx=1`, reduced motion)
 
 ## Log
 - [[Changelog]]
 
 ## Sessions
-Chat history with Claude Code: requests, decisions and open questions, one note per session.
+Chat history with Claude Code and Codex. Each session records requests, decisions and open questions.
 - [[2026-10-04-session-m1-to-m2a3|2026-10-04 to 2026-10-16: M1 to M2b.1]]
 - [[2026-10-29-session-m2b2-moon|2026-10-29 to 2026-10-30: M2b.2 the Moon]]
 - [[2026-10-30-session-m2b3-explore|2026-10-30 to 2026-11-06: M2b.3 Explore mode]]
 - [[2026-11-15-session-m2b4-pins|2026-11-15: M2b.4 design talk and the M2b.4a feature pins build]]
+- [[2026-11-19-session-m2b4b-fields|2026-11-19 to 2026-11-20: M2b.4b fields and aurora]]
 - [[2026-10-16-session-cloud-plan|2026-10-16: cloud sessions plan]]
 - [[2026-10-29-session-vault-check|2026-10-29: vault check]]

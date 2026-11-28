@@ -16,6 +16,7 @@ import { isInflated, satelliteHidden } from './satelliteVisibility';
 import { writeMatrix4 } from './threeMath';
 import { bodyPickable } from './interior/exploreFrame';
 import { InteriorModel } from './interior/InteriorModel';
+import { FieldsModel } from './fields/FieldsModel';
 import { useInteriorSession } from './interior/useExploreTransition';
 
 const noRaycast = () => undefined;
@@ -120,6 +121,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
         <BodyExtras body={body} bodies={bodies} />
       </mesh>
       {explored && <InteriorModel body={body} bodies={bodies} />}
+      {explored && <FieldsModel body={body} bodies={bodies} />}
       <BodyLabel body={body} sunId={bodies.find((b) => b.category === 'star')?.id} />
     </group>
   );

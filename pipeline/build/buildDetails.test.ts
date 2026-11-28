@@ -6,6 +6,7 @@ import type { FetchedText } from '../lib/fetchCached';
 import { PLANET_SHEET_IDS } from '../sources/nssdcPlanetSheet';
 import type { LandmarksFile } from '../sources/landmarks';
 import { namesSourceSpec } from '../sources/namesDatabase';
+import type { FieldsFile } from '../sources/fields';
 import type { InteriorsFile, MissionsFile } from '../sources/quotedReference';
 import { buildDetails, type DetailsInputs } from './buildDetails';
 
@@ -60,7 +61,7 @@ function inputs(over: Partial<DetailsInputs> = {}): DetailsInputs {
     existingSourceIds: new Set(makeCatalogFiles().sources.sources.map((s) => s.id)),
     planetSheets, sunSheet, moonSheet: fetched(readFileSync('pipeline/fixtures/moonfact.html', 'utf8')),
     gazetteer: { mars: { rows, retrievedAt: '2026-10-09' } },
-    interiors: interiors(), missions,
+    interiors: interiors(), missions, fields: { sources: [], bodies: {} },
     curatedPages: new Map([['test-page', fetched(PAGE)]]),
     landmarks: { sources: [], types: {}, bodies: {} }, earthPositions: new Map(),
     ...over,
@@ -481,6 +482,53 @@ describe('buildDetails', () => {
     it('reports a landmark quote that is not on its page', () => {
       const lm = file({ bodies: { mars: [{ name: 'Olympus Mons', sourceId: 'lm-page', quote: 'This sentence is nowhere on that page at all' }] } });
       expect(withLandmarks(lm).errors.join()).toContain('landmarks.json');
+    });
+  });
+
+  describe('fields', () => {
+    const Q_EARTH = 'The solar wind compresses its sunward side to a distance of only 6 to 10 times the radius of the Earth';
+    const Q_JUP = 'The jovian magnetosphere extends three to seven million kilometers toward the Sun and then onward';
+    const Q_MARS = 'Mars has no global magnetic field, but does have many pockets of strong magnetism in its crust';
+    const fPage = '<p>' + Q_EARTH + '. ' + Q_JUP + '. ' + Q_MARS + '.</p>';
+    const earth: Body = { ...makeEarth(), shape: { equatorialRadiusKm: 6378.1366, polarRadiusKm: 6356.7519, sourceId: 'naif-pck00011' } };
+    const fsrc = { ...src, id: 'fields-page', url: 'https://science.nasa.gov/fields-test' };
+    const fields: FieldsFile = {
+      sources: [fsrc],
+      bodies: {
+        earth: { magnetopause: { sourceId: 'fields-page', quote: Q_EARTH, from: 6, to: 10, unit: 'radii' } },
+        jupiter: { magnetopause: { sourceId: 'fields-page', quote: Q_JUP, from: 3e6, to: 7e6, unit: 'km' } },
+        mars: { note: { sourceId: 'fields-page', quote: Q_MARS } },
+      },
+    };
+    const run = (f: FieldsFile = fields) => build({ bodies: [...bodies, earth], fields: f, curatedPages: new Map([['test-page', fetched(PAGE)], ['fields-page', fetched(fPage)]]) });
+
+    it('builds Earth radii as quoted, with the upper value as the nose', () => {
+      const { details, errors } = run();
+      expect(errors).toEqual([]);
+      expect(details.find((d) => d.bodyId === 'earth')!.fields.magnetopause).toEqual({ from: 6, to: 10, unit: 'radii', noseRadii: 10, sourceId: 'fields-page' });
+    });
+    it('converts a km quote with the fact sheet model radius for a dipole', () => {
+      const j = run().details.find((d) => d.bodyId === 'jupiter')!.fields.magnetopause!;
+      expect(j).toMatchObject({ from: 3e6, to: 7e6, unit: 'km' });
+      expect(j.noseRadii).toBeCloseTo(7e6 / 71398, 4);
+    });
+    it('converts a km quote with the equatorial radius when the field is not a dipole', () => {
+      const { details } = run({ ...fields, bodies: { mars: { magnetopause: { sourceId: 'fields-page', quote: Q_JUP, from: 3e6, to: 7e6, unit: 'km' } } } });
+      expect(details.find((d) => d.bodyId === 'mars')!.fields.magnetopause!.noseRadii).toBeCloseTo(7e6 / 3396.19, 4);
+    });
+    it('gives every body a fields object, all null where nothing is curated, and the Mars note', () => {
+      const { details } = run();
+      expect(details.find((d) => d.bodyId === 'sun')!.fields).toEqual({ magnetopause: null, aurora: null, auroraLatitude: null, note: null });
+      expect(details.find((d) => d.bodyId === 'mars')!.fields.note).toEqual({ text: Q_MARS, sourceId: 'fields-page' });
+    });
+    it('reports a bad quote, naming the file, and a body that has no details', () => {
+      const bad = { ...fields, bodies: { ...fields.bodies, pluto: { note: { sourceId: 'fields-page', quote: Q_MARS } } } };
+      expect(run(bad).errors.join(' | ')).toMatch(/fields.json: pluto/);
+      const off = { ...fields, bodies: { earth: { magnetopause: { sourceId: 'fields-page', quote: Q_EARTH, from: 7, unit: 'radii' as const } } } };
+      expect(run(off).errors.join(' | ')).toMatch(/fields.json: earth magnetopause: from 7 radii not in quote/);
+    });
+    it('registers the fields source only when a details file uses it', () => {
+      expect(run().sources.map((x) => x.id)).toContain('fields-page');
     });
   });
 });

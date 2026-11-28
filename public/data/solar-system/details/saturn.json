@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "saturn",
-  "generatedAt": "2026-11-19T18:57:32.415Z",
+  "generatedAt": "2026-11-19T21:41:59.081Z",
   "interior": {
     "radiusKm": {
       "value": 58232,
@@ -153,6 +153,15 @@
       "max": 0.84,
       "sourceId": "nssdca-saturn-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": {
+      "text": "Cassini showed that at least some of Saturn's aurorae are like Jupiter's and are largely unaffected by the solar wind.",
+      "sourceId": "nasa-science-saturn-facts"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {

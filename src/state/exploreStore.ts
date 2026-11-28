@@ -3,10 +3,10 @@ import { useSelectionStore } from './selectionStore';
 import { useTimeStore } from './timeStore';
 import { useTourStore } from './tourStore';
 
-export type ExploreView = 'whole' | 'exploded' | 'section';
-/** The two tabs: Surface is the 'whole' view, Interior is Exploded or Half-section. */
-export type ExploreTab = 'surface' | 'interior';
-export const tabOf = (view: ExploreView): ExploreTab => (view === 'whole' ? 'surface' : 'interior');
+export type ExploreView = 'whole' | 'exploded' | 'section' | 'fields';
+/** The three tabs: Surface is the 'whole' view, Interior is Exploded or Half-section, Fields is the 'fields' view. */
+export type ExploreTab = 'surface' | 'interior' | 'fields';
+export const tabOf = (view: ExploreView): ExploreTab => (view === 'whole' ? 'surface' : view === 'fields' ? 'fields' : 'interior');
 
 interface ExploreState {
   active: boolean;
@@ -24,6 +24,10 @@ interface ExploreState {
   /** Bumped by every selectFeature(id !== null), also for the same id, so the camera turns to it again. */
   featureSeq: number;
   featureListOpen: boolean;
+  /** The Fields card is open by default on Fields; Esc or its close button shuts it until Fields is chosen again. */
+  fieldsCardOpen: boolean;
+  /** On a phone, the share of the screen height the Fields card's bottom sheet covers (0 when it is not shown). */
+  insetBottom: number;
   saved: { playing: boolean; rateIndex: number } | null;
   enter(bodyId: string): void;
   leave(): void;
@@ -34,9 +38,11 @@ interface ExploreState {
   setTab(tab: ExploreTab): void;
   selectFeature(id: string | null): void;
   toggleFeatureList(open?: boolean): void;
+  closeFieldsCard(): void;
+  setInsetBottom(frac: number): void;
 }
 
-const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false };
+const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0 };
 
 export const useExploreStore = create<ExploreState>()((set, get) => ({
   ...IDLE,
@@ -63,15 +69,25 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
     set((s) => ({
       view,
       sectionSeq: view === 'section' ? s.sectionSeq + 1 : s.sectionSeq,
-      // An interior view has no surface pins: it remembers itself and drops the feature and the list.
-      ...(view === 'whole' ? { selectedLayerId: null } : { lastInteriorView: view, selectedFeatureId: null, featureListOpen: false }),
+      // Neither an interior view nor Fields has surface pins: both drop the feature and the list. Only an interior view
+      // remembers itself (Fields is not an interior); Surface and Fields have no layer card.
+      ...(view === 'whole'
+        ? { selectedLayerId: null }
+        : view === 'fields'
+          ? { selectedLayerId: null, selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true }
+          : { lastInteriorView: view, selectedFeatureId: null, featureListOpen: false }),
     })),
   setProgress: (progress) => set({ progress: Math.min(Math.max(progress, 0), 1) }),
   toggleChart: (open) => set((s) => ({ chartOpen: open ?? !s.chartOpen })),
   selectLayer: (selectedLayerId) => set({ selectedLayerId }),
-  setTab: (tab) => get().setView(tab === 'surface' ? 'whole' : get().lastInteriorView),
+  setTab: (tab) => get().setView(tab === 'surface' ? 'whole' : tab === 'fields' ? 'fields' : get().lastInteriorView),
   selectFeature: (id) =>
     set((s) => (id === null ? { selectedFeatureId: null } : { selectedFeatureId: id, view: 'whole' as ExploreView, selectedLayerId: null, featureSeq: s.featureSeq + 1 })),
+  closeFieldsCard: () => set({ fieldsCardOpen: false }),
+  setInsetBottom: (frac) => {
+    const insetBottom = Number.isFinite(frac) ? Math.min(0.8, Math.max(0, frac)) : 0;
+    if (insetBottom !== get().insetBottom) set({ insetBottom });
+  },
   toggleFeatureList: (open) =>
     set((s) => {
       const featureListOpen = open ?? !s.featureListOpen;

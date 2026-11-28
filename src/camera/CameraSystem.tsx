@@ -9,7 +9,7 @@ import { writeMatrix4 } from '../scene/threeMath';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
@@ -49,7 +49,12 @@ interface Rig {
   lastOverrideSeq: number;
   tour: { seq: number; startedAt: number; stops: TourStop[]; index: number; flightFrom: CameraPose | null } | null;
   /** Explore: the pose found on entry (restored on leave) and the explode axis captured then. */
-  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
+  /**
+   * Explore: the pose found on entry (restored on leave) and the explode axis captured then. `fieldsTurned` is true once
+   * this visit to Fields has started its turn to the side-on view; `inset` follows the phone sheet's height; `maxKm` is
+   * the last outer zoom limit (a lower one flies the camera in rather than jumping).
+   */
+  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; inset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
 }
 
 /**
@@ -88,7 +93,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     };
   }
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const r = rig.current!;
     const ctx = makeContext(frame, catalog);
     const override = useViewStore.getState().cameraOverride;
@@ -174,7 +179,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const azimuthRad = exploreEntryAzimuth(exploreBody, sunId, ctx.bodyPosition(exploreBody) ?? [0, 0, 0], (sunId && ctx.bodyPosition(sunId)) || [0, 0, 0], st.azimuthRad);
       r.orbit.setView({ distanceKm: ctx.bodyRadiusKm(exploreBody) * exploreFrameRadii(frame.fovRad, aspect), azimuthRad, elevationRad: st.elevationRad + EXPLORE_CAMERA.tiltRad });
       // lastFeatureSeq starts at 0: a selection always belongs to this session (enter clears it), even one made before the first frame.
-      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, saved };
+      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, inset: 0, maxKm: Infinity, saved };
       r.activeView = 'orbit';
       // A URL that opens Explore starts there; any other entry flies.
       if (!overrideNow) startTransition();
@@ -220,22 +225,55 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
             r.explore.lastFeatureSeq = exploreState.featureSeq;
           }
         }
+        // Fields: once its details are known, a body with a drawn field turns so the Sun is to the side (the magnetosphere
+        // side-on, the tail to one side). Once per visit to the tab; input cancels it, as any turn.
+        const detailsEntry = useDetailsStore.getState().entries[id];
+        const details = detailsEntry?.status === 'ready' ? detailsEntry.details : null;
+        const fields = fieldsFrame(details);
+        if (exploreState.view !== 'fields') r.explore.fieldsTurned = false;
+        else if (!r.explore.fieldsTurned && detailsEntry && detailsEntry.status !== 'loading') {
+          r.explore.fieldsTurned = true;
+          const sunId = catalog.bodies.find((b) => b.category === 'star')?.id;
+          const sunKm = sunId && sunId !== id ? ctx.bodyPosition(sunId) : undefined;
+          const bodyKm = ctx.bodyPosition(id);
+          if (fields.frame > 1 && sunKm && bodyKm) {
+            const cur = r.orbit.getState();
+            const from = { azimuthRad: cur.azimuthRad, elevationRad: cur.elevationRad };
+            r.explore.turn = { from, to: { azimuthRad: fieldsAzimuth(bodyKm, sunKm, cur.azimuthRad), elevationRad: cur.elevationRad }, startedAt: now, seq: -1 };
+          }
+        }
         const hasInput = deltas.rotateX !== 0 || deltas.rotateY !== 0 || deltas.zoom !== 0;
         const step = advanceTurn(r.explore.turn, now, hasInput, prefersReducedMotion());
         r.explore.turn = step.turn;
         if (step.view) r.orbit.setView(step.view);
         const st = r.orbit.getState();
-        r.orbit.setView({ distanceKm: Math.min(st.distanceKm, radius * EXPLORE_CAMERA.maxRadii) });
-        let pose = r.orbit.update(NO_INPUT, ctx);
-        // Look at the middle of what is drawn (the exploded caps rise above the centre), and step back while the stack is
-        // taller than the body, so the whole stack stays in frame with room for the labels.
+        // The scene's view (it lags the store's while one view closes before the next opens).
         const shown = frame.explore?.bodyId === id ? frame.explore : null;
+        const onFields = shown?.view === 'fields';
+        // The outer zoom limit; on Fields it is raised where the frame is capped, so the zoom-out shows the whole field.
+        const maxKm = radius * (onFields ? fieldsMaxOrbitRadii(fields) : EXPLORE_CAMERA.maxRadii);
+        if (maxKm < r.explore.maxKm - 1e-6 && st.distanceKm > maxKm) startTransition();
+        r.explore.maxKm = maxKm;
+        r.orbit.setView({ distanceKm: Math.min(st.distanceKm, maxKm) });
+        let pose = r.orbit.update(NO_INPUT, ctx);
+        // The phone sheet: the camera follows its height, eased in with the Fields view.
+        r.explore.inset = approachInset(r.explore.inset, exploreState.insetBottom, delta, prefersReducedMotion());
+        // Look at the middle of what is drawn (the exploded caps rise above the centre), and step back while the stack is
+        // taller than the body, so the whole stack stays in frame with room for the labels. Fields fits its frame both
+        // ways, above the phone sheet, and the step-back falls away as the user zooms in.
         if (shown) {
           const shift = scale(shown.upWorld, shown.shiftRadii * (frame.bodyRenderRadiusKm.get(id) ?? radius));
           const aspect = gl.domElement.clientWidth / Math.max(gl.domElement.clientHeight, 1);
-          const fit = exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect);
+          const inset = onFields ? r.explore.inset * shown.progress : 0;
+          const fit = onFields
+            ? fieldsZoomFit(fieldsFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset), r.orbit.getState().distanceKm / radius, exploreFrameRadii(frame.fovRad, aspect))
+            : exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect);
           const back = scale(sub(pose.positionKm, pose.lookAtKm), fit - 1);
           pose = { ...pose, positionKm: add(add(pose.positionKm, shift), back), lookAtKm: add(pose.lookAtKm, shift) };
+          if (inset > 0) {
+            const off = fieldsInsetOffset(pose.positionKm, pose.lookAtKm, pose.up, inset, frame.fovRad);
+            pose = { ...pose, positionKm: add(pose.positionKm, off), lookAtKm: add(pose.lookAtKm, off) };
+          }
         }
         frame.exploreCamera = { upWorld: r.explore.up, toCameraWorld: offsetDirection(st.azimuthRad, st.elevationRad) };
         if (r.transition) {

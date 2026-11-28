@@ -1,7 +1,8 @@
-import type { BodyDetails } from '../core/details/schema';
+import type { BodyDetails, Fields } from '../core/details/schema';
 
 const PS = 'nssdca-planetary-fact-sheet';
 const SUN = 'nssdca-sun-fact-sheet';
+const NO_FIELDS: Fields = { magnetopause: null, aurora: null, auroraLatitude: null, note: null };
 const GENERATED_AT = '2026-10-10T00:00:00.000Z';
 
 export function makeMarsDetails(): BodyDetails {
@@ -38,6 +39,7 @@ export function makeMarsDetails(): BodyDetails {
       note: null,
     },
     magnetosphere: { kind: 'none', sourceId: PS },
+    fields: NO_FIELDS,
     missions: [
       { id: 'mariner-4', name: 'Mariner 4', agency: 'NASA', type: 'flyby', launchDate: '1964-11-28', arrivalDate: '1965-07-14', endDate: '1967-12-21', outcome: 'success', sourceId: PS },
     ],
@@ -81,6 +83,7 @@ export function makeJupiterDetails(): BodyDetails {
       referenceRadiusKm: { value: 71398, sourceId: PS },
       surfaceFieldGauss: { min: 4.0, max: 13.0, sourceId: PS },
     },
+    fields: NO_FIELDS,
     missions: [
       { id: 'juno', name: 'Juno', agency: 'NASA', type: 'orbiter', launchDate: '2011-08-05', arrivalDate: '2016-07-05', endDate: null, outcome: 'ongoing', sourceId: S },
     ],
@@ -125,6 +128,7 @@ export function makeSunDetails(): BodyDetails {
       kind: 'other',
       note: { text: 'The Sun has a complex, time-varying magnetic field that reverses polarity roughly every 11 years.', sourceId: 'nasa-science-sun' },
     },
+    fields: NO_FIELDS,
     missions: [],
     discovery: null,
     features: null,

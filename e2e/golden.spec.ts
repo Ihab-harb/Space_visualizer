@@ -188,6 +188,52 @@ for (const view of SURFACE_VIEWS) {
 }
 
 /**
+ * Fields golden views (M2b.4b spec §8): the magnetosphere framed, the field card open, the illustrative labels shown. Earth
+ * (the magnetopause nose at 10 radii, green aurora), Jupiter (the widest field), Uranus (the 59 degree tilt) and a phone.
+ * Reduced motion makes the entry a cut and freezes the particles and the aurora shimmer, so every run draws the same frame.
+ */
+const FIELDS_VIEWS = [
+  { name: '9-earth-fields', body: 'earth', aurora: true, magnetopause: true },
+  { name: '9b-jupiter-fields', body: 'jupiter', aurora: true, magnetopause: true },
+  { name: '9c-uranus-fields', body: 'uranus', aurora: true, magnetopause: false },
+  { name: '9d-phone-earth-fields', body: 'earth', aurora: true, magnetopause: true, phone: true },
+] as const;
+
+for (const view of FIELDS_VIEWS) {
+  test(`golden ${view.name}`, async ({ browser }) => {
+    const phone = 'phone' in view && view.phone;
+    const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) errors.push(msg.text().slice(0, 500));
+    });
+    await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&explore=1&view=fields&quality=high&fx=1`);
+    await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForFunction(
+      (body) => {
+        const e = window.__svExplore?.();
+        return !!e && e.bodyId === body && e.view === 'fields' && e.progress >= 1 && e.focus >= 1;
+      },
+      view.body,
+      { timeout: 60_000 },
+    );
+    // The card is open and every illustrative element shown is labelled (spec §2 anti-goals).
+    const card = page.getByRole('region', { name: 'Magnetic field', exact: true });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.locator('.explore-card__rows > div', { hasText: 'Magnetopause' })).toContainText(view.magnetopause ? '[' : 'not stated');
+    await expect(page.getByText('Field lines · illustrative shape')).toBeVisible();
+    if (view.aurora) await expect(page.getByText('Aurora · illustrative')).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 30_000 });
+    await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    await page.close();
+    expect(errors).toEqual([]);
+  });
+}
+
+/**
  * Guard against a silent atmosphere failure (NaN/Inf or a grey veil over the night side).
  * Viewport 1280x720, Earth disc centred near (638, 360) with radius about 140 px; azSun=90 puts the day half on the
  * left. Patches are 16x16 px at the disc's vertical centre, about 40% of the radius either side of the centre,

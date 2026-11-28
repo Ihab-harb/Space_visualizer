@@ -6,21 +6,21 @@ generated: true
 
 # Sources register
 
-Back to [[Handbook]] · Rules: [[Rules#Sources]] · Decisions: [[Decision register#Sources]]
+Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (217 on 2026-11-19), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (222 on 2026-11-20), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
 | [[#NASA JPL and NAIF (ephemerides, constants, rotation)]] | 5 |
 | [[#NASA NSSDCA fact sheets and archive]] | 26 |
-| [[#NASA science and mission pages]] | 137 |
+| [[#NASA science and mission pages]] | 140 |
 | [[#NASA imagery (Visible Earth, Scientific Visualization Studio)]] | 10 |
 | [[#USGS Astrogeology maps]] | 5 |
 | [[#Peer-reviewed papers (decision 0009)]] | 5 |
 | [[#USGS and IAU Gazetteer of Planetary Nomenclature]] | 5 |
 | [[#Earth names databases (decision 0010)]] | 6 |
-| [[#ESA pages]] | 8 |
+| [[#ESA pages]] | 10 |
 | [[#USGS pages and publications]] | 10 |
 
 ## NASA JPL and NAIF (ephemerides, constants, rotation)
@@ -78,7 +78,7 @@ Back to [[Handbook]] · Rules: [[Rules#Sources]] · Decisions: [[Decision regist
 | `nasa-science-sun` | [The Sun - NASA Science](https://science.nasa.gov/sun/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · sun: description |
 | `nasa-science-mercury` | [Mercury - NASA Science](https://science.nasa.gov/mercury/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · mercury: description |
 | `nasa-science-venus` | [Venus - NASA Science](https://science.nasa.gov/venus/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · venus: description |
-| `nasa-science-earth` | [Earth Facts - NASA Science](https://science.nasa.gov/earth/facts/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · earth: description; details · earth: interior.layers |
+| `nasa-science-earth` | [Earth Facts - NASA Science](https://science.nasa.gov/earth/facts/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · earth: description; details · earth: interior.layers, fields.aurora |
 | `nasa-science-mars` | [Mars - NASA Science](https://science.nasa.gov/mars/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · mars: description |
 | `nasa-science-jupiter` | [Jupiter - NASA Science](https://science.nasa.gov/jupiter/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · jupiter: description |
 | `nasa-science-saturn` | [Saturn - NASA Science](https://science.nasa.gov/saturn/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | bodies.json · saturn: description |
@@ -92,9 +92,9 @@ Back to [[Handbook]] · Rules: [[Rules#Sources]] · Decisions: [[Decision regist
 | `nasa-science-moon-composition` | [Moon Composition & Structure](https://science.nasa.gov/moon/composition/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · moon: interior.layers |
 | `nasa-science-moon-facts` | [Moon Facts](https://science.nasa.gov/moon/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · moon: magnetosphere.note |
 | `nasa-science-venus-facts` | [Venus Facts](https://science.nasa.gov/venus/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · venus: interior.layers, landmarks.quote |
-| `nasa-science-jupiter-facts` | [Jupiter Facts](https://science.nasa.gov/jupiter/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · jupiter: interior.layers |
-| `nasa-science-saturn-facts` | [Saturn Facts](https://science.nasa.gov/saturn/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · saturn: interior.layers, discovery |
-| `nasa-science-uranus-facts` | [Uranus Facts](https://science.nasa.gov/uranus/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · uranus: interior.layers |
+| `nasa-science-jupiter-facts` | [Jupiter Facts](https://science.nasa.gov/jupiter/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · jupiter: interior.layers, fields.aurora |
+| `nasa-science-saturn-facts` | [Saturn Facts](https://science.nasa.gov/saturn/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · saturn: interior.layers, fields.aurora, discovery |
+| `nasa-science-uranus-facts` | [Uranus Facts](https://science.nasa.gov/uranus/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · uranus: interior.layers, fields.aurora |
 | `nasa-science-neptune-facts` | [Neptune Facts](https://science.nasa.gov/neptune/facts/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · neptune: interior.layers |
 | `nasa-spaceplace-mercury` | [All About Mercury (NASA Space Place)](https://spaceplace.nasa.gov/all-about-mercury/en/) | NASA Space Place | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · mercury: discovery |
 | `nasa-mission-bepicolombo` | [BepiColombo (NASA Science mission page)](https://science.nasa.gov/mission/bepicolombo/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · mercury: missions |
@@ -211,6 +211,9 @@ Back to [[Handbook]] · Rules: [[Rules#Sources]] · Decisions: [[Decision regist
 | `nasa-eo-flood-basalts-mars-iceland` | [Flood Basalts on Mars and Iceland (NASA Earth Observatory)](https://science.nasa.gov/earth/earth-observatory/flood-basalts-on-mars-and-iceland-92858/) | NASA Earth Observatory | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · mars: landmarks.quote |
 | `nasa-eo-south-island-alps` | [South Island Alps (NASA Earth Observatory)](https://science.nasa.gov/earth/earth-observatory/south-island-alps-148290/) | NASA Earth Observatory | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · earth: landmarks.quote |
 | `nasa-eo-fraser-island-blazes` | [Fraser Island Blazes (NASA Earth Observatory)](https://science.nasa.gov/earth/earth-observatory/fraser-island-blazes-147638/) | NASA Earth Observatory | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · earth: landmarks.quote |
+| `nasa-image-earths-magnetosphere` | [Earth's Magnetosphere](https://www.nasa.gov/image-article/earths-magnetosphere/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · earth: fields.magnetopause |
+| `nasa-voyager-fact-sheet` | [Voyager Mission Fact Sheet](https://science.nasa.gov/mission/voyager/fact-sheet/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · jupiter: fields.magnetopause |
+| `nasa-webb-neptune-auroras` | [NASA's Webb Captures Neptune's Auroras For First Time](https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · neptune: fields.aurora |
 
 ## NASA imagery (Visible Earth, Scientific Visualization Studio)
 
@@ -292,6 +295,8 @@ Back to [[Handbook]] · Rules: [[Rules#Sources]] · Decisions: [[Decision regist
 | `esa-smart1-hadley-rille` | [Hadley Rille on the Moon, seen by SMART-1](https://www.esa.int/media/hadley-rille-on-the-moon-seen-by-smart-1) | ESA | ESA; text quoted with attribution (ESA terms of use) | 2026-11-19 | details · moon: landmarks.quote |
 | `esa-cryosat-subglacial-lakes` | [85 new subglacial lakes detected below Antarctica](https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/futureeo/cryosat/85-new-subglacial-lakes-detected-below-antarctica) | ESA | ESA; text quoted with attribution (ESA terms of use) | 2026-11-19 | details · earth: landmarks.quote |
 | `esa-bepicolombo-sixth-flyby-movie` | [BepiColombo's sixth Mercury flyby: the movie](https://www.esa.int/media/bepicolombo-s-sixth-mercury-flyby-the-movie) | ESA | ESA; text quoted with attribution (ESA terms of use) | 2026-11-19 | details · mercury: landmarks.quote |
+| `esa-cluster-high-latitude-auroras` | [Origin of high-latitude auroras revealed](https://www.esa.int/Science_Exploration/Space_Science/Cluster/Origin_of_high-latitude_auroras_revealed) | ESA | ESA; text quoted with attribution (ESA terms of use) | 2026-11-19 | details · earth: fields.auroraLatitude |
+| `esa-mars-express-crustal-fields` | [Crustal fields on Mars](https://sci.esa.int/web/mars-express/-/58555-crustal-fields-on-mars) | ESA | ESA; text quoted with attribution (ESA terms of use) | 2026-11-19 | details · mars: fields.note |
 
 ## USGS pages and publications
 
@@ -316,7 +321,7 @@ Kept here so the reasons are not lost. Details are in the linked notes.
 
 | Source | Why not | Where recorded |
 |---|---|---|
-| Wikipedia, Wikidata, GeoNames.org, OpenStreetMap, Natural Earth, blogs, aggregators | Not official; the project cites only the publisher of record | [[Rules#Sources]] |
+| Wikipedia, Wikidata, GeoNames.org, OpenStreetMap, Natural Earth, blogs, aggregators | Not official; the project cites only the publisher of record | [[Rules#1. Sources]] |
 | NGA GEOnet Names Server | Could not be reached from this network (timed out for every try, 2026-11-15); its format and licence were never confirmed. Kept defined but switched off | [[0010-names-databases-for-earth-positions]] |
 | UNESCO World Heritage list | Behind a browser challenge (HTTP 403); not fetchable by the pipeline | [[Earth names databases (GNIS, GNS)]] |
 | ArcGIS Online copies of official data | A commercial platform; the agency's own service is used instead | [[Earth names databases (GNIS, GNS)]] |
@@ -326,3 +331,4 @@ Kept here so the reasons are not lost. Details are in the linked notes.
 | Dumoulin 2017, James 2013 (Venus interior papers) | Publisher pages refuse the fetcher and no open copy exists, so the quote cannot be checked | [[Peer-reviewed papers (interior estimates)]] |
 | Papers in journals outside the trusted list (MNRAS, Phil Trans, conference abstracts) | Not on the journal list in decision 0009 | [[0009-peer-reviewed-papers-for-estimates]] |
 | NASA image-centre coordinates ("Location: 3° S, 37° E") | The centre of a picture, not the place | [[0010-names-databases-for-earth-positions]] |
+| NASA technical reports and NTRS abstracts for magnetopause distances (Mercury, Saturn, Uranus, Neptune) | Research papers are not allowed for field sentences; the user kept the rule (2026-11-19) | [[Magnetosphere and aurora sentences (curated)]] |

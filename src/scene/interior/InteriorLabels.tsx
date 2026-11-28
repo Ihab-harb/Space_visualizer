@@ -105,7 +105,7 @@ export function InteriorLabelProjector({ bridge }: { bridge: LabelBridge }) {
     const R = ex ? frame.bodyRenderRadiusKm.get(ex.bodyId) : undefined;
     const pos = ex ? frame.bodyPositionsKm.get(ex.bodyId) : undefined;
     // The open chart is the focus: labels step aside until it closes.
-    if (!ex || !R || !pos || !store.active || store.chartOpen || store.bodyId !== ex.bodyId || ex.view === 'whole' || ex.progress <= FADE_FROM) {
+    if (!ex || !R || !pos || !store.active || store.chartOpen || store.bodyId !== ex.bodyId || (ex.view !== 'exploded' && ex.view !== 'section') || ex.progress <= FADE_FROM) {
       if (root.style.visibility !== 'hidden') root.style.visibility = 'hidden';
       return;
     }

@@ -60,11 +60,14 @@ describe('ring helpers', () => {
 describe('ringsVisible', () => {
   it('shows rings when nothing is explored, or another body is', () => {
     expect(ringsVisible('saturn', null)).toBe(true);
-    expect(ringsVisible('saturn', { bodyId: 'jupiter', progress: 1 })).toBe(true);
+    expect(ringsVisible('saturn', { bodyId: 'jupiter', progress: 1, view: 'exploded' })).toBe(true);
   });
   it('shows the explored body rings in Whole (progress 0) and hides them as soon as it opens', () => {
-    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 0 })).toBe(true);
-    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 0.001 })).toBe(false);
-    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 1 })).toBe(false);
+    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 0, view: 'whole' })).toBe(true);
+    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 0.001, view: 'section' })).toBe(false);
+    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 1, view: 'exploded' })).toBe(false);
+  });
+  it('keeps them on Fields, which opens like Surface', () => {
+    expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 1, view: 'fields' })).toBe(true);
   });
 });

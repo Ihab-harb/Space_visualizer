@@ -3,6 +3,15 @@ import { makeJupiterDetails, makeMarsDetails, makeSunDetails } from '../../test/
 import { BodyDetailsSchema } from './schema';
 
 describe('BodyDetailsSchema', () => {
+  it('requires fields and accepts a quoted magnetopause', () => {
+    const m = makeMarsDetails();
+    const { fields: _drop, ...noFields } = m;
+    expect(BodyDetailsSchema.safeParse(noFields).success).toBe(false);
+    const mp = { from: 6, to: 10, unit: 'radii', noseRadii: 10, sourceId: 's' };
+    expect(BodyDetailsSchema.safeParse({ ...m, fields: { ...m.fields, magnetopause: mp } }).success).toBe(true);
+    expect(BodyDetailsSchema.safeParse({ ...m, fields: { ...m.fields, magnetopause: { ...mp, unit: 'miles' } } }).success).toBe(false);
+    expect(BodyDetailsSchema.safeParse({ ...m, fields: { ...m.fields, magnetopause: { ...mp, from: 0 } } }).success).toBe(false);
+  });
   it('accepts a rocky planet, a giant and the Sun', () => {
     for (const d of [makeMarsDetails(), makeJupiterDetails(), makeSunDetails()]) expect(BodyDetailsSchema.safeParse(d).success).toBe(true);
   });

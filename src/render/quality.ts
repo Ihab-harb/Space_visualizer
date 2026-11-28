@@ -15,13 +15,16 @@ export interface QualityPreset {
   /** Depth of field, grain, chromatic aberration and streaks. */
   detailFx: 'full' | 'light' | 'off';
   sunRays: boolean;
+  /** Explore Fields: magnetic longitudes each shell is drawn at, and particles per track (0: none). */
+  fieldLongitudes: number;
+  fieldParticles: number;
 }
 
 /** Spec §5 quality table. */
 export const PRESETS: Record<QualityLevel, QualityPreset> = {
-  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true },
-  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true },
-  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false },
+  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, fieldLongitudes: 8, fieldParticles: 3 },
+  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, fieldLongitudes: 8, fieldParticles: 2 },
+  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, fieldLongitudes: 4, fieldParticles: 0 },
 };
 
 export function pixelRatioFor(level: QualityLevel, devicePixelRatio: number): number {

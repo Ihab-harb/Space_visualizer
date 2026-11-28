@@ -427,3 +427,4 @@
   .explore-features__list .explore-dot__n { display: inline-grid; grid-column: 1; grid-row: 1 / span 2; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(233, 237, 245, 0.6); border-radius: 50%; font-size: 11px; }
   .explore-chart { left: 0; right: 0; bottom: 0; width: auto; max-height: 78dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; transform: none; animation: panel-in var(--dur) var(--ease); }
 }
+.explore-card__lead { margin: 10px 0 0; font-size: 13px; line-height: 1.4; }
