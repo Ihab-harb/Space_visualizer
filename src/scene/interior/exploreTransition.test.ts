@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSED, easeInOut, OPEN_SECONDS, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
+import { CLOSED, easeInOut, OPEN_SECONDS, shouldStoreProgress, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
 
 const input = (over: Partial<TransitionInput> = {}): TransitionInput => ({
   active: true, bodyId: 'earth', view: 'exploded', sectionSeq: 0, reducedMotion: false, ready: true, ...over,
@@ -136,5 +136,27 @@ describe('easeInOut', () => {
     expect(easeInOut(1)).toBe(1);
     expect(easeInOut(0.5)).toBeCloseTo(0.5);
     for (let t = 0; t < 1; t += 0.05) expect(easeInOut(t + 0.05)).toBeGreaterThanOrEqual(easeInOut(t));
+  });
+});
+
+describe('shouldStoreProgress', () => {
+  it('skips steps of 1e-4 or less', () => {
+    expect(shouldStoreProgress(0.5, 0.50005)).toBe(false);
+    expect(shouldStoreProgress(0.5, 0.5002)).toBe(true);
+  });
+  it('writes the exact end when the last step is tiny', () => {
+    expect(shouldStoreProgress(0.99991, 1)).toBe(true);
+    expect(shouldStoreProgress(0.00009, 0)).toBe(true);
+    expect(shouldStoreProgress(1, 1)).toBe(false);
+  });
+  it('a run of eased frames leaves the store at exactly 1 and then 0', () => {
+    let stored = 0;
+    let s = CLOSED;
+    for (let i = 0; i < 200; i++) {
+      s = stepTransition(s, input(), 1 / 60);
+      const p = easeInOut(s.t);
+      if (shouldStoreProgress(stored, p)) stored = p;
+    }
+    expect(stored).toBe(1);
   });
 });

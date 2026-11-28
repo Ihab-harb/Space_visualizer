@@ -35,6 +35,16 @@ export interface TransitionInput {
 
 export const CLOSED: TransitionState = Object.freeze({ bodyId: null, view: 'whole', t: 0, focus: 0, sectionSeq: 0 }) as TransitionState;
 
+/**
+ * Whether the store's progress should be written. Small steps are skipped (the store drives few readers), but the ends are
+ * always written exactly: the ease curve flattens near 0 and 1, and a store stuck at 0.99991 would never read as settled.
+ */
+export function shouldStoreProgress(stored: number, progress: number): boolean {
+  if (progress === stored) return false;
+  if (progress === 0 || progress === 1) return true;
+  return Math.abs(stored - progress) > 1e-4;
+}
+
 export function easeInOut(t: number): number {
   const x = Math.min(1, Math.max(0, t));
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
