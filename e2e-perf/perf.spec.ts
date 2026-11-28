@@ -138,7 +138,8 @@ test('Auto recovers after the overview', async ({ page }) => {
   await expect.poll(level, { timeout: 90_000, intervals: [1000] }).toBe('low');
   await page.waitForTimeout(8000);
   expect(await level(), 'Auto left Low before the new scene').toBe('low');
-  await page.locator('.body-label[data-label-id="earth"]').click(); // selects Earth, no reload
+  // Earth's label is hidden at this distance and the canvas covers it, so click it in the page. No reload.
+  await page.locator('.body-label[data-label-id="earth"]').evaluate((el) => (el as HTMLButtonElement).click());
   await expect.poll(level, { timeout: 30_000, intervals: [500] }).toMatch(/^(medium|high)$/);
 });
 
