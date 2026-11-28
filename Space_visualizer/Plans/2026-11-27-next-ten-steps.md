@@ -141,7 +141,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
 | 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); not pushed |
-| 2 | `h2-carry-over` | — | — | next |
+| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | spec and plan written |
 | 3 | `m2c1-stylized-data` | — | — | not started |
 | 4 | `m2c2-exhibit-style` | — | — | not started |
 | 5 | `m2c3-exhibit-staging` | — | — | not started |

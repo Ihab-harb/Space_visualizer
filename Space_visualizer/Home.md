@@ -22,6 +22,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-26-m2b5-chapters-design|M2b.5 spec: chapters and the mission timeline]] — written on the builder's judgement (the user, 2026-11-26: "use your judgement"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
+- [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
 - [[2026-10-04-m1-foundation|M1 Foundation]] — complete (merged, PR #1)
@@ -37,6 +38,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
 - [[2026-11-27-next-ten-steps|Program: the next ten steps]] — in progress from 2026-11-27 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
 - [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; not pushed. See [[2026-11-27-session-h1-performance]].
+- [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — spec and plan written 2026-11-28 (ten tasks, branch `h2-carry-over`, stacked on `h1-performance`); not started
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
