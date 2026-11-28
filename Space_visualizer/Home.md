@@ -36,7 +36,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
 - [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
 - [[2026-11-27-next-ten-steps|Program: the next ten steps]] — in progress from 2026-11-27 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
-- [[2026-11-27-h1-performance|H1 Performance]] — spec and plan written 2026-11-27 (nine tasks, branch `h1-performance`); not started
+- [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 implemented; the whole-branch review is still to do; not pushed. See [[2026-11-27-session-h1-performance]].
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
@@ -103,6 +103,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - M2b.3 golden screenshots: `Assets/m2b3/` (eight Explore views: Earth Exploded, Earth Half-section, Jupiter Half-section, the Sun Exploded, the Moon Half-section, phone Earth Exploded, Saturn Half-section, Uranus Exploded; `quality=high&fx=1`, reduced motion; plus the three design mockups; all eight were re-shot in M2b.4a, because the Explore entry direction changed)
 - M2b.4a golden screenshots: `Assets/m2b4a/` (six Surface views: Mars, the Moon with Tycho's card, Earth with North America, Venus radar, Mars with the list open, phone Mars; `quality=high&fx=1`, reduced motion; plus the two design mockups)
 - M2b.4b golden screenshots: `Assets/m2b4b/` (four Fields views: Earth, Jupiter, Uranus, phone Earth; `jd=2461317.5`, `quality=high&fx=1`, reduced motion)
+- H1 real-GPU screenshots: `Assets/h1/` (six views shot on the Intel UHD at High with effects: Earth and Jupiter Half-section, Mars Surface, Earth and Jupiter Fields, the Venus chapter bar; `quality=high&fx=1`, reduced motion)
 - M2b.5 golden screenshots: `Assets/m2b5/` (four chapter views while playing: Earth Overview, Mars Interior, Venus Missions, phone Mars Surface; `quality=high&fx=1`, reduced motion). The goldens hold the beat timer (timers of 4 s or more are held), because SwiftShader screenshots take longer than a beat.
 
 ## Log
@@ -117,6 +118,7 @@ Chat history with Claude Code and Codex. Each session records requests, decision
 - [[2026-11-19-session-m2b4b-fields|2026-11-19 to 2026-11-20: M2b.4b fields and aurora]]
 - [[2026-11-26-session-roadmap|2026-11-26: progress check and the next five steps]]
 - [[2026-11-27-session-ten-steps|2026-11-27: the ten-step program]]
+- [[2026-11-27-session-h1-performance|2026-11-27 to 2026-11-28: H1 performance (Step 1)]]
 - [[2026-11-26-session-m2b5-chapters|2026-11-26 to 2026-11-27: M2b.5 chapters and the mission timeline]]
 - [[2026-10-16-session-cloud-plan|2026-10-16: cloud sessions plan]]
 - [[2026-10-29-session-vault-check|2026-10-29: vault check]]
