@@ -14,6 +14,7 @@ import { SatelliteOrbitLine } from './SatelliteOrbitLine';
 import { SkyBackground } from './sky/SkyBackground';
 import { canvasDpr } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
+import { FrameCostProbe } from '../render/FrameCostProbe';
 import { QualityGovernor } from '../render/QualityGovernor';
 import { RenderStateAttributes } from '../render/RenderStateAttributes';
 import { TextureReadiness } from './TextureReadiness';
@@ -92,6 +93,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
             <InteriorLabelProjector bridge={interiorLabels} />
             <FeaturePinProjector bridge={featurePins} />
             <QualityGovernor />
+            <FrameCostProbe />
             <BodiesInView />
             {catalog.bodies.map((body) => (
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />

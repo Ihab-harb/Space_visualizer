@@ -4,7 +4,8 @@ import { LEVELS_LOW_TO_HIGH, stepDown, stepUp, type QualityLevel } from './quali
 export const AUTO_QUALITY = {
   warmupMs: 3000,
   windowMs: 2000,
-  downAboveMs: 18,
+  /** Spec §12: a 60 Hz display's frame deltas jitter around 16.7 ms, so 20 ms leaves margin without waiting for a real stall. */
+  downAboveMs: 20,
   upBelowMs: 12,
   upHoldMs: 10000,
   cooldownMs: 5000,
@@ -20,17 +21,63 @@ export const AUTO_QUALITY = {
   longWithinWindowMs: 1000,
 } as const;
 
+/** Sorted in place, so one scratch array serves every call; it grows to the largest window seen. */
+let scratch = new Float64Array(256);
+
+function ensureScratch(count: number): Float64Array {
+  if (scratch.length < count) scratch = new Float64Array(Math.max(count, scratch.length * 2));
+  return scratch;
+}
+
+/** The median of the first `count` scratch values (sorts them in place; typed-array sort is numeric). */
+function medianOfScratch(count: number): number {
+  const s = scratch.subarray(0, count).sort();
+  const mid = count >> 1;
+  return count % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+}
+
 export function median(values: readonly number[]): number {
-  const s = [...values].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+  const s = ensureScratch(values.length);
+  for (let i = 0; i < values.length; i++) s[i] = values[i]!;
+  return medianOfScratch(values.length);
+}
+
+/** A transition counts as moving while its progress changed within this long. */
+export const TRANSITION_MOVING_MS = 500;
+/** A continuous run of transition frames is trusted for this long at most (a close then an open takes about 2.4 s). */
+export const TRANSITION_MAX_MS = 4000;
+
+/**
+ * Whether the current frame belongs to a moving Explore transition (so Auto ignores it). `eligible` is false when no view
+ * is open; progress at 1 is settled. A progress that stopped changing (details never ready, so it stays at 0) is not a
+ * transition, and a run is capped at TRANSITION_MAX_MS, after which frames count again until the run ends.
+ */
+export function createTransitionGate() {
+  let lastProgress = Number.NaN;
+  let lastChangeAt = Number.NEGATIVE_INFINITY;
+  let runStart: number | null = null;
+  return (eligible: boolean, progress: number, nowMs: number): boolean => {
+    if (progress !== lastProgress) {
+      lastProgress = progress;
+      lastChangeAt = nowMs;
+    }
+    if (!eligible || progress >= 1 || nowMs - lastChangeAt > TRANSITION_MOVING_MS) {
+      runStart = null;
+      return false;
+    }
+    runStart ??= nowMs;
+    return nowMs - runStart <= TRANSITION_MAX_MS;
+  };
 }
 
 export type AutoQuality = ReturnType<typeof createAutoQuality>;
 
 interface Sample {
   t: number;
-  ms: number;
+  /** What a step-down judges: the slower of the CPU frame and the GPU time. */
+  cost: number;
+  /** What a step-up judges: the GPU time when known (it hides behind vsync), else the frame. */
+  headroom: number;
 }
 
 export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALITY = AUTO_QUALITY) {
@@ -44,7 +91,7 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
   let longRunMs = 0;
   /** The last step up, so a quick reversal can block that level (back-off, ruling I2). */
   let lastUp: { to: QualityLevel; at: number } | null = null;
-  /** Levels a step-up may no longer reach for this controller's life (Auto entry creates a new controller). */
+  /** Levels a step-up may no longer reach until `reset` (a new scene) or a new controller (Auto entry). */
   const blocked = new Set<QualityLevel>();
 
   const rank = (l: QualityLevel) => LEVELS_LOW_TO_HIGH.indexOf(l);
@@ -70,8 +117,23 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
     get level() {
       return level;
     },
-    /** One frame. visible is false while the page is hidden; such frames never count. Returns the new level on a change. */
-    sample(frameMs: number, nowMs: number, visible = true): QualityLevel | null {
+    /** A new scene (another target body, Explore entered or left): what was learned about one view does not hold for the
+     * next. Clears the blocked levels and the step-up memory, and starts the warm-up and the windows again. The level stays. */
+    reset() {
+      blocked.clear();
+      lastUp = null;
+      startedAt = null;
+      lastChangeAt = Number.NEGATIVE_INFINITY;
+      fastSince = null;
+      window = [];
+      longRun = 0;
+      longRunMs = 0;
+    },
+    /** One frame. visible is false while the page is hidden; such frames never count. gpuMs is the newest GPU time (null when
+     * there is no timer or it is stale; the probe has already dropped bogus values). transitioning is true while an Explore view
+     * transition runs: such normal frames go into neither median and restart the step-up hold, like hidden frames; the
+     * long-frame rule still reads them. Returns the new level on a change. */
+    sample(frameMs: number, nowMs: number, visible = true, gpuMs: number | null = null, transitioning = false): QualityLevel | null {
       if (startedAt === null) startedAt = nowMs;
       if (!(frameMs > 0)) return null;
       if (!visible || frameMs > config.windowMs) {
@@ -95,15 +157,21 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
       }
       longRun = 0;
       longRunMs = 0;
-      window.push({ t: nowMs, ms: frameMs });
+      if (transitioning) {
+        fastSince = null;
+        return null;
+      }
+      window.push({ t: nowMs, cost: gpuMs === null ? frameMs : Math.max(frameMs, gpuMs), headroom: gpuMs ?? frameMs });
       while (window.length > 0 && window[0]!.t < nowMs - config.windowMs) window.shift();
       if (nowMs - startedAt < config.warmupMs) return null;
       if (nowMs - lastChangeAt < config.cooldownMs) return null;
       const covered = window.length > 1 ? nowMs - window[0]!.t : 0;
       if (covered < config.windowMs * 0.9) return null;
-      const m = median(window.map((s) => s.ms));
-      if (m > config.downAboveMs) return change(stepDown(level), nowMs);
-      if (m < config.upBelowMs) {
+      const s = ensureScratch(window.length);
+      for (let i = 0; i < window.length; i++) s[i] = window[i]!.cost;
+      if (medianOfScratch(window.length) > config.downAboveMs) return change(stepDown(level), nowMs);
+      for (let i = 0; i < window.length; i++) s[i] = window[i]!.headroom;
+      if (medianOfScratch(window.length) < config.upBelowMs) {
         fastSince ??= nowMs;
         const up = stepUp(level);
         if (!blocked.has(up) && nowMs - fastSince >= config.upHoldMs) return change(up, nowMs);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cocMagnitude, DOF_BOKEH, DOF_FOCUS_PLATEAU, DOF_RADIUS_RANGE, dofSettings, focusPoint, LOG_DEPTH_COC_FRAGMENT, patchCocForLogDepth } from './dof';
+import { type CocMaterialLike, cocMagnitude, DOF_BOKEH, ensureCocPatched, DOF_FOCUS_PLATEAU, DOF_RADIUS_RANGE, dofSettings, focusPoint, LOG_DEPTH_COC_FRAGMENT, patchCocForLogDepth } from './dof';
 
 describe('depth of field', () => {
   it('keeps the selected body sharp with a range proportional to distance and a mild bokeh', () => {
@@ -25,6 +25,28 @@ describe('depth of field', () => {
   it('focuses on the near surface, not the centre', () => {
     const p = focusPoint([0, 0, -10000], 2000);
     expect(p[2]).toBeCloseTo(-8000, 9);
+  });
+  it('checks the circle-of-confusion patch once it has settled', () => {
+    const mat = {} as CocMaterialLike;
+    const patch = vi.fn(() => 'patched' as const);
+    for (let i = 0; i < 3; i++) expect(ensureCocPatched(mat, patch)).toBe('patched');
+    expect(patch).toHaveBeenCalledTimes(1);
+  });
+  it('keeps trying while the patch is pending', () => {
+    const mat = {} as CocMaterialLike;
+    const results = ['pending', 'pending', 'patched'] as const;
+    let n = 0;
+    const patch = vi.fn(() => results[Math.min(n++, 2)]!);
+    const seen = Array.from({ length: 5 }, () => ensureCocPatched(mat, patch));
+    expect(seen).toEqual(['pending', 'pending', 'patched', 'patched', 'patched']);
+    expect(patch).toHaveBeenCalledTimes(3);
+  });
+  it('does not retry a failed patch', () => {
+    const mat = {} as CocMaterialLike;
+    const patch = vi.fn(() => 'failed' as const);
+    ensureCocPatched(mat, patch);
+    ensureCocPatched(mat, patch);
+    expect(patch).toHaveBeenCalledTimes(1);
   });
 });
 

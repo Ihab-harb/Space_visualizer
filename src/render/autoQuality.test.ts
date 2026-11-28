@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { createAutoQuality, median, resyncAuto } from './autoQuality';
+import { createAutoQuality, createTransitionGate, median, resyncAuto } from './autoQuality';
 
 /** Feed a constant frame time from t0 for durationMs; return the levels it changed to. */
-function run(ctrl: ReturnType<typeof createAutoQuality>, frameMs: number, t0: number, durationMs: number): { changes: string[]; end: number } {
+function run(
+  ctrl: ReturnType<typeof createAutoQuality>,
+  frameMs: number,
+  t0: number,
+  durationMs: number,
+  gpuMs: number | null = null,
+): { changes: string[]; end: number } {
   const changes: string[] = [];
   let t = t0;
   while (t < t0 + durationMs) {
     t += frameMs;
-    const next = ctrl.sample(frameMs, t);
+    const next = ctrl.sample(frameMs, t, true, gpuMs);
     if (next) changes.push(next);
   }
   return { changes, end: t };
@@ -25,7 +31,7 @@ describe('Auto quality (spec §5)', () => {
     const c = createAutoQuality('high');
     expect(run(c, 40, 0, 2900).changes).toEqual([]);
   });
-  it('steps down once the 2 s median exceeds 18 ms, then waits out the cooldown', () => {
+  it('steps down once the 2 s median exceeds 20 ms, then waits out the cooldown', () => {
     const c = createAutoQuality('high');
     const a = run(c, 25, 0, 5200); // first decision at ~3.0 s (warm-up over, window full)
     expect(a.changes).toEqual(['medium']);
@@ -128,7 +134,7 @@ describe('Auto quality: sustained long frames (C1)', () => {
 });
 
 describe('Auto quality: back-off and gaps (I2)', () => {
-  it('settles after at most one up/down when the next level up is over 18 ms', () => {
+  it('settles after at most one up/down when the next level up is over 20 ms', () => {
     const c = createAutoQuality('medium');
     // 120 Hz display: Medium at 8.3 ms, High at 25 ms.
     const changes = simulate(c, (level) => (level === 'high' ? 25 : 8.3), 120000);
@@ -212,5 +218,176 @@ describe('Auto start-up hitches (M2a.2 residual)', () => {
   it('drops on two consecutive long frames totalling more than a second', () => {
     const c = createAutoQuality('high');
     expect(feed(c, [[16.7, 330], [600, 2]])).toEqual(['low']);
+  });
+});
+
+describe('Auto quality reads the GPU time (H1 Task 7)', () => {
+  it('steps down on GPU time when frames are vsync-capped', () => {
+    const c = createAutoQuality('high');
+    const a = run(c, 16.7, 0, 3100, 40);
+    expect(a.changes).toEqual(['medium']);
+    const b = run(c, 16.7, a.end, 5200, 40);
+    expect(b.changes).toEqual(['low']);
+  });
+  it('steps up on GPU headroom at 60 Hz', () => {
+    const c = createAutoQuality('medium');
+    expect(run(c, 16.7, 0, 3000 + 12000, 8).changes).toEqual(['high']);
+  });
+  it('backs off a GPU step-up that does not hold', () => {
+    const c = createAutoQuality('medium');
+    const a = run(c, 16.7, 0, 3000 + 12000, 8);
+    expect(a.changes).toEqual(['high']);
+    const b = run(c, 16.7, a.end, 7000, 30);
+    expect(b.changes).toEqual(['medium']);
+    expect(run(c, 16.7, b.end, 20000, 8).changes).toEqual([]);
+    expect(c.level).toBe('medium');
+  });
+  it('does not step down on the 60 Hz frame jitter measured at Medium in Earth (frames alternate about 15 and 19.5 ms, GPU 14 ms)', () => {
+    const c = createAutoQuality('medium');
+    let t = 0;
+    for (let i = 0; i < 1500; i++) {
+      const ms = i % 2 ? 15 : 19.5;
+      t += ms;
+      expect(c.sample(ms, t, true, 14)).toBeNull();
+    }
+    expect(c.level).toBe('medium');
+  });
+  // Fixed expectations, worked out by hand from the thresholds (down above 20 ms, up below 12 ms held 10 s, 3 s warm-up,
+  // 5 s cooldown), with no GPU time passed: Auto without a timer must behave as it always did.
+  it('without a GPU time: 25 ms frames at High step down at 3025 ms, then again after the 5 s cooldown', () => {
+    // The first sample is at 25 ms, so the warm-up ends at 3025; the cooldown ends at 8025.
+    expect(simulate(createAutoQuality('high'), () => 25, 20000)).toEqual([
+      { to: 'medium', t: 3025 },
+      { to: 'low', t: 8025 },
+    ]);
+  });
+  it('without a GPU time: 8 ms frames at Low step up at 13008 ms, then at 28008 ms', () => {
+    // Warm-up ends at 3008, the 10 s hold at 13008. The cooldown ends at 18008, where the hold starts again: 28008.
+    expect(simulate(createAutoQuality('low'), () => 8, 40000)).toEqual([
+      { to: 'medium', t: 13008 },
+      { to: 'high', t: 28008 },
+    ]);
+  });
+  it('without a GPU time: a step up that cannot hold is reversed after the cooldown and never tried again', () => {
+    // Medium 8 ms frames: up at 13008. High 25 ms frames: the cooldown ends at 18008, the window is full, so down.
+    const changes = simulate(createAutoQuality('medium'), (level) => (level === 'high' ? 25 : 8), 120000);
+    expect(changes).toEqual([
+      { to: 'high', t: 13008 },
+      { to: 'medium', t: 18008 },
+    ]);
+  });
+});
+
+describe('Auto skips frames during Explore transitions (H1 Task 7, Ruling 6)', () => {
+  /** 14 ms frames for 20 s with a 3 s burst of 30 ms frames from 8 s, the burst marked transitioning. The same burst
+   * unmarked steps down (next test), so this one fails without the marking. */
+  function markedBurstTrace(): string[] {
+    const c = createAutoQuality('medium');
+    const changes: string[] = [];
+    let t = 0;
+    while (t < 20000) {
+      const burst = t >= 8000 && t < 11000;
+      const ms = burst ? 30 : 14;
+      t += ms;
+      const next = c.sample(ms, t, true, null, burst);
+      if (next) changes.push(next);
+    }
+    return changes;
+  }
+  it('does not step down when every 25 ms sample is marked transitioning', () => {
+    const c = createAutoQuality('high');
+    let t = 0;
+    for (let i = 0; i < 800; i++) {
+      t += 25;
+      expect(c.sample(25, t, true, null, true)).toBeNull();
+    }
+    expect(c.level).toBe('high');
+  });
+  it('stays at Medium through a marked 3 s burst of 30 ms frames', () => {
+    expect(markedBurstTrace()).toEqual([]);
+  });
+  it('steps down for the same burst when it is not marked (the burst fills the 2 s median)', () => {
+    // A 1 s burst alone is half the window: use a burst long enough to fill the median.
+    const c = createAutoQuality('medium');
+    let t = 0;
+    const changes: string[] = [];
+    while (t < 20000) {
+      const ms = t >= 8000 && t < 11000 ? 30 : 14;
+      t += ms;
+      const next = c.sample(ms, t, true, null, false);
+      if (next) changes.push(next);
+    }
+    expect(changes).toEqual(['low']);
+  });
+});
+
+describe('transition gate (moving transitions, at most 4 s)', () => {
+  it('is true while progress rises from 0 to 1 over 2 s, false at 1', () => {
+    const gate = createTransitionGate();
+    for (let t = 0; t < 2000; t += 16) expect(gate(true, t / 2000 * 0.999, t)).toBe(true);
+    expect(gate(true, 1, 2000)).toBe(false);
+  });
+  it('is false after 500 ms of a progress stuck at 0', () => {
+    const gate = createTransitionGate();
+    expect(gate(true, 0, 0)).toBe(true);
+    expect(gate(true, 0, 400)).toBe(true);
+    for (let t = 520; t <= 10000; t += 16) expect(gate(true, 0, t)).toBe(false);
+  });
+  it('is true for 4 s of a slowly rising progress, then false', () => {
+    const gate = createTransitionGate();
+    for (let t = 0; t <= 4000; t += 16) expect(gate(true, t / 6000, t)).toBe(true);
+    for (let t = 4016; t <= 6000; t += 16) expect(gate(true, t / 6000, t)).toBe(false);
+  });
+  it('is false when no view is open', () => {
+    expect(createTransitionGate()(false, 0.5, 0)).toBe(false);
+  });
+  it('lets Auto step down through a stuck progress (30 ms frames for 10 s)', () => {
+    const gate = createTransitionGate();
+    const c = createAutoQuality('high');
+    let t = 0;
+    const changes: string[] = [];
+    while (t < 10000) {
+      t += 30;
+      const next = c.sample(30, t, true, null, gate(true, 0, t));
+      if (next) changes.push(next);
+    }
+    expect(changes[0]).toBe('medium');
+  });
+});
+
+describe('Auto reset on a new scene (final-review I1)', () => {
+  /** A controller that stepped up to High and fell back, so High is blocked. */
+  function blockedHigh() {
+    const c = createAutoQuality('medium');
+    let t = 0;
+    let slowFrom = Number.POSITIVE_INFINITY;
+    while (t < 40000) {
+      const ms = c.level === 'high' && t >= slowFrom ? 25 : 8.3;
+      t += ms;
+      if (c.sample(ms, t) === 'high') slowFrom = t;
+    }
+    expect(c.level).toBe('medium');
+    return { c, t };
+  }
+  it('tries a blocked level again after reset', () => {
+    const { c, t } = blockedHigh();
+    expect(run(c, 8.3, t, 30000).changes).toEqual([]); // blocked: it never goes up again
+    c.reset();
+    expect(run(c, 8.3, t + 30000, 30000).changes).toEqual(['high']);
+  });
+  it('restarts the warm-up: no change in the first 3 s after reset', () => {
+    const c = createAutoQuality('high');
+    const a = run(c, 8, 0, 5000);
+    c.reset();
+    expect(run(c, 30, a.end, 2900).changes).toEqual([]);
+  });
+});
+
+describe('Auto boundary: downAboveMs (final-review item 11)', () => {
+  it('does not step down on a steady 19 ms trace', () => {
+    expect(run(createAutoQuality('high'), 19, 0, 30000).changes).toEqual([]);
+  });
+  it('steps down on a steady 21 ms trace', () => {
+    expect(run(createAutoQuality('high'), 21, 0, 30000).changes[0]).toBe('medium');
   });
 });

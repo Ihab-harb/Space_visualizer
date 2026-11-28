@@ -7,4 +7,6 @@ interface Window {
   __svRenderInfo?: () => { textures: number; geometries: number; programs: number };
   /** Dev-only: the Explore interior on show (view, progress, focus, offsets...), so tests can wait for a transition to end. */
   __svExplore?: () => { bodyId: string; view: string; progress: number; focus: number; offsets: number[]; planeOffset: number } | null;
+  /** Dev-only: the frame-cost summary (GPU, CPU, programs and textures per frame). `perPass` turns per-pass GPU timing on or off (it replaces the frame query); `reset` clears the log after reading. `latestGpuMs` is the GPU time Auto reads now. */
+  __svFrameCost?: (opts?: { perPass?: boolean; reset?: boolean }) => import('../render/frameCost').FrameCostSummary & { latestGpuMs: number | null };
 }

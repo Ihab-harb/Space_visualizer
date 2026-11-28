@@ -97,3 +97,14 @@ export function patchCocForLogDepth(material: CocMaterialLike): 'patched' | 'pen
   material.needsUpdate = true;
   return 'patched';
 }
+
+const cocStatus = new WeakMap<object, 'pending' | 'patched' | 'failed'>();
+
+/** Runs the patch for a material until it settles ('patched' or 'failed'); later calls return the settled status at once. */
+export function ensureCocPatched(mat: CocMaterialLike, patch: (m: CocMaterialLike) => 'patched' | 'pending' | 'failed' = patchCocForLogDepth): 'pending' | 'patched' | 'failed' {
+  const known = cocStatus.get(mat);
+  if (known === 'patched' || known === 'failed') return known;
+  const status = patch(mat);
+  cocStatus.set(mat, status);
+  return status;
+}

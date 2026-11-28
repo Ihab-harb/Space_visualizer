@@ -16,6 +16,7 @@ import { featureLightShown, useFeatureLightStore } from '../../state/featureLigh
 import { featureEntry } from '../../ui/explore/featureModel';
 import { NO_CLIP } from './createBodyMaterial';
 import { exploreShellUniforms } from '../interior/exploreFrame';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 
 /** The nearest `max` non-star bodies, nearest first (true radii; `atmosphere` drives the eclipse tint). */
 export function pickOccluders(bodyId: string, bodies: readonly Body[], positions: ReadonlyMap<string, Vec3>, max = 4): Array<{ id: string; posKm: Vec3; radiusKm: number; atmosphere: boolean }> {
@@ -28,7 +29,6 @@ export function pickOccluders(bodyId: string, bodies: readonly Body[], positions
     .slice(0, max);
 }
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
  * The feature the feature light should fall on: the selected feature of the explored body, on the Surface tab, once its

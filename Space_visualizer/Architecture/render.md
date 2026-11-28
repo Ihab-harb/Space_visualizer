@@ -5,7 +5,7 @@ tags: [architecture]
 
 # render (`src/render`)
 
-Back to [[Home]] · [[Overview]] · [[scene]] · Plan: [[2026-10-05-m2a2-cinematic-effects-and-quality]] · Decision: [[0007-tone-mapping-and-exposure]]
+Back to [[Home]] · [[Overview]] · [[scene]] · Plan: [[2026-10-05-m2a2-cinematic-effects-and-quality]] · Performance (H1): [[2026-11-27-h1-performance-design]], [[2026-11-27-h1-performance]] · Decision: [[0007-tone-mapping-and-exposure]]
 
 Post-processing, adaptive quality and the Sun-driven effects. Everything here changes how the scene is drawn, never the data behind it.
 
@@ -25,6 +25,11 @@ Post-processing, adaptive quality and the Sun-driven effects. Everything here ch
 | `dof.ts` | Focus distance and range for depth of field, and the log-depth patch for the circle-of-confusion shader |
 | `effects/AnamorphicStreakEffect.ts` | Horizontal HDR streaks from bright sources |
 | `effects/ExposureEffect.ts` | Scene exposure multiplier ahead of tone mapping |
+| `effects/lensFlarePatch.ts` | A checked patch of the flare shader: it returns its input at once while the flare is fully hidden |
+| `gpuTimer.ts` | A pool of `EXT_disjoint_timer_query_webgl2` queries (`createGpuTimer`); null without the extension; drops every result of a disjoint frame |
+| `frameCost.ts` | `frameCostLog`: per frame, the CPU time, the GPU time and the source (`gpu-timer` or `cpu`); `latestGpuMs()` for Auto |
+| `FrameCostProbe.tsx` | Runs the timer around the composer's render in every build; the per-pass timing and `window.__svFrameCost()` are dev only |
+| `frameStats.ts` | Median, mean, p95 and long-frame counts of a list of frame times (used by `npm run perf`) |
 
 State lives in `renderStore` (see [[state]]): `mode` (auto, high, medium, low), `level` (effective), `effects` (Camera effects on or off).
 
@@ -39,43 +44,53 @@ Spec §5 table, as implemented in `PRESETS`:
 | Texture tier (max) | 8k / 4k | 2k | 1k |
 | Atmosphere samples | 16 | 8 | 4 |
 | Bloom levels | 8 | 5 | 3 |
-| DoF / grain / chromatic aberration / streaks | on | on (lighter) | off |
+| Depth of field | on | off | off |
+| Streaks | on | off | off |
+| Grain / chromatic aberration | on | on | off |
+| Flare ghosts (the six hexagons and the ring) | on | on | off |
+| MSAA samples (composer) | 4 | 0 | 0 |
+| God-ray and depth-of-field resolution scale | 0.5 | 0.5 | 0.5 |
 | Sun rays | on | on | off |
+
+Medium no longer has depth of field or streaks, and no MSAA (H1 Task 4; the M2 spec §5 table said "on (lighter)"). Medium's pass list is `bloom, rays, flare, exposure, tonemap, chromatic, vignette, grain`. All of these are `PRESETS` values (`multisampling`, `raysResolutionScale`, `dofResolutionScale`, `dof`, `streaks`, `flareGhosts`); `passesFor(preset, effects)` builds the list from them. Measured on the Intel UHD, Sun off screen, GPU median in the Earth view: 61.5 ms with MSAA 4, 31.4 with MSAA 0, 18.7 with no depth of field, 13.9 with no streaks. MSAA 2 was as slow as 4, and a depth-of-field scale of 0.25 gained nothing, so neither was kept (spec §12).
 
 - **HD tiers** come from a build-time virtual module (`virtual:local-tiers`, `pipeline/vite/localTiers`) that lists the tier files present when the dev server or build starts. High asks for 8k but only requests tiers in that list, so a static host never produces a 404. Restart `npm run dev` after `npm run textures:hd`.
 - **Canvas dpr** is driven from the level: `canvasDpr(level, devicePixelRatio)` is passed as the numeric `dpr` prop. R3F resets its own dpr on every Canvas render, so there is a single writer.
 - **Phones** (coarse pointer and viewport narrower than 900 px) start at Low.
-- **No MSAA backbuffer.** The Canvas is created with `antialias: false`. The composer multisamples its own buffers (4 samples at High and Medium, none at Low), so a multisampled backbuffer would only cost memory and a resolve.
+- **No MSAA backbuffer.** The Canvas is created with `antialias: false`. The composer multisamples its own buffers (4 samples at High, none at Medium and Low), so a multisampled backbuffer would only cost memory and a resolve.
 
 ### Auto rules
 
-From spec §5: after a 3 s warm-up the controller measures the median frame time over a 2 s window. It steps down above 18 ms, steps up after 10 s below 12 ms, and waits 5 s after any change. Constants are in `AUTO_QUALITY`. Rulings from the M2a.2 final review:
+From spec §5: after a 3 s warm-up the controller measures the median frame time over a 2 s window. It steps down above 20 ms (18 until H1: at 60 Hz the frame deltas alternate about 15 and 20 ms, so the median read 18 ms with a 14 ms GPU time), steps up after 10 s below 12 ms, and waits 5 s after any change. Constants are in `AUTO_QUALITY`. Rulings from the M2a.2 final review:
 
 - **Long frames.** A frame over 250 ms never enters the median: one such frame is a hitch, a tab switch or a debugger pause. Long frames that persist are evidence, though. Three **consecutive** long frames, or at least two consecutive ones totalling more than 1 s, drop the level **straight to Low**. Any normal frame resets the run, so start-up hitches separated by normal frames never add up (M2a.3: before, two compile/upload hitches about 1 s apart, 880 ms and 440 ms with normal frames between them, summed inside one window and dropped Auto to Low during start-up). This rule ignores the warm-up but not the cooldown, because the rebuild after a change compiles shaders in a few long frames. A new controller also starts the long-frame cooldown at its first sample, so this rule cannot fire in the first 5 s of page start-up or after entering Auto. The median rule is unchanged: its 3 s warm-up, and a cooldown only after a real change. A frame longer than the whole window is a pause, not rendering, and never counts. Without this rule, a renderer at about 1 fps (SwiftShader, a VM, remote desktop) never filled the window and stayed at High.
 - **Hidden page.** `QualityGovernor` passes `document.visibilityState === 'visible'` with each frame. Hidden frames never count. Like any gap, they restart the 10 s "fast" hold, so a hidden tab cannot leave a stale step-up behind.
-- **Back-off.** If a step-up is reversed (stepped back down) within cooldown + window (7 s), that level is blocked for the rest of the session, until the mode changes or the page reloads. Without it, Medium at 8.3 ms and High at 25 ms on a 120 Hz display cycled every 15 s.
+- **Back-off.** If a step-up is reversed (stepped back down) within cooldown + window (7 s), that level is blocked until the mode changes, a new scene starts (another selected body, Explore entered or left) or the page reloads. Without it, Medium at 8.3 ms and High at 25 ms on a 120 Hz display cycled every 15 s.
 - **Entering Auto** resets the level to `initialLevel` (High on a desktop, Low on a phone), and the governor starts a fresh controller from it. If the level changes in Auto from anything other than the controller, the governor restarts the controller from that level (`resyncAuto`).
-- **No headroom below vsync.** Frame times come from `requestAnimationFrame` deltas, which the browser caps at the display's refresh interval (16.7 ms at 60 Hz). The "under 12 ms" step-up rule can therefore only fire on displays faster than about 83 Hz. That is why entering Auto starts high and steps down, rather than starting low. GPU timer queries (`EXT_disjoint_timer_query_webgl2`) could measure real headroom later.
-- **"Settles".** Spec §7 asks that Auto settle within 5 s. A two-step descent cannot: the warm-up (3 s) plus one cooldown (5 s) make it take at least 8 s. The perf probe therefore checks two things over a 20 s trace (`analyseAutoLevels`): the level did not change in the last 5 s, and it never reversed direction.
+- **No headroom below vsync, so Auto reads the GPU time (H1 Task 7).** Frame times come from `requestAnimationFrame` deltas, which the browser caps at the display's refresh interval (16.7 ms at 60 Hz). Auto therefore also reads the GPU time of the frame from the frame-cost probe (`frameCostLog.latestGpuMs()`, passed to `sample` as a fourth argument). Each window sample keeps `cost = max(frameMs, gpuMs)` and `headroom = gpuMs ?? frameMs`: step-down reads the median of `cost`, step-up the median of `headroom`, and the long-frame rule reads `frameMs` only. In Explore this matters: with no GPU work waiting, the CPU runs ahead and the deltas read 16.7 ms while the GPU needs 85 to 98 ms. Without the timer, or when the newest GPU time is more than 30 frames old, Auto reads the frame times only (but it still steps down above 20 ms, not the old 18 ms, and it still skips moving Explore transitions). Entering Auto still starts high and steps down.
+- **One designed probe.** A step-up that cannot hold is tried once and blocked afterwards (the back-off above). The perf test for Auto samples 45 s, allows at most one such up-then-down probe (`probes` in `analyseAutoLevels`) and no other reversal. In `explore-fields` Auto steps up to High after about 15 s, backs off within 5 s and stays at Medium. A new scene (another selected body, Explore entered or left) clears the blocks and the warm-up (`reset`).
+- **Moving Explore transitions are skipped, for at most 4 s.** `QualityGovernor` passes `transitioning` as a fifth argument to `sample` while an Explore view transition runs (the Explore store is active, its view is not `whole`, and its progress is below 1 and changed in the last 500 ms; `createTransitionGate` in `autoQuality.ts` ends a continuous run after 4 s). Such frames enter neither median and restart the step-up hold, like hidden-tab frames, because one second of 24 ms GPU time at the Surface-to-Interior change dropped chapters to Low. The long-frame rule still reads them.
+- **"Settles".** Spec §7 asks that Auto settle within 5 s. A two-step descent cannot: the warm-up (3 s) plus one cooldown (5 s) make it take at least 8 s. The perf probe therefore checks two things over a 45 s trace (`analyseAutoLevels`): the level did not change in the last 5 s, and it never reversed direction.
 
 ## Pass order and toggles
 
 Order (plan Global Constraints): bloom, god rays and lens flare, anamorphic streaks, depth of field, exposure, tone mapping, chromatic aberration, vignette, grain. `activePasses` returns the passes the composer mounts. `data-fx` is the same list, comma separated, and the assembly e2e tests check that it equals the composer's passes.
 
 - **Camera effects off** (key E, `?fx=0`): only bloom (reduced strength) and Neutral tone mapping, and the cinematic fill is off.
-- **Depth of field** is mounted whenever the level has detail effects (High and Medium) and camera effects are on, whether or not a body is selected. It needs a focus point, so without a selection its blend opacity is 0, which passes the input through exactly. (`bokehScale` 0 would not: the effect adds its far-field term unscaled.) It still costs its pass, but selecting or deselecting no longer changes the pass list, so the composer is not rebuilt. `data-fx` lists `dof` whenever the pass is mounted, active or neutral.
+- **Depth of field** is mounted whenever the preset has `dof` on (High only) and camera effects are on, whether or not a body is selected. It needs a focus point, so without a selection its blend opacity is 0, which passes the input through exactly. (`bokehScale` 0 would not: the effect adds its far-field term unscaled.) It still costs its pass, but selecting or deselecting no longer changes the pass list, so the composer is not rebuilt. `data-fx` lists `dof` whenever the pass is mounted, active or neutral.
+- **Medium** has no streaks and no DoF; it keeps bloom, rays, flare, chromatic aberration, vignette and grain.
 - **Low** has no rays, flare, streaks, DoF, chromatic aberration or grain; vignette stays.
 
 How the passes are assembled in three.js (all rulings from the M2a.2 ledger):
 
 - When chromatic aberration is present, the display effects (chromatic aberration, vignette, grain) sit in their own `EffectPass` after tone mapping: merged into the HDR pass, chromatic aberration sampled untonemapped values. Without it (Low), vignette is per-pixel and merges into the HDR pass (`composerGroups`), so Low is a single `EffectPass`.
-- `EffectPass` re-sorts merged effects by attribute, so `segmentByAttributes` turns each non-increasing run into its own `EffectGroup`. At High the result is `[bloom] [rays, flare] [streaks] [dof, exposure, tonemap] [display]`. One convolution effect per pass is a library rule.
+- `EffectPass` re-sorts merged effects by attribute, so `segmentByAttributes` turns each non-increasing run into its own `EffectGroup`. At High the result is `[bloom] [rays, flare] [streaks] [dof, exposure, tonemap] [display]`; at Medium it is `[bloom] [rays, flare, exposure, tonemap] [display]`. One convolution effect per pass is a library rule.
 - The stock circle-of-confusion shader mishandles our logarithmic depth buffer (it blurred the planet and left the sky sharp), so `patchCocForLogDepth` rewrites it.
 - The `EffectComposer` is keyed on the pass list, so it remounts whenever the list changes. This is a workaround for a stale depth-of-field frame left after the DoF pass is removed; the root cause in `@react-three/postprocessing` was not found. Since depth of field stays mounted, only quality and camera-effects changes remount the composer, not selection. A remount disposes and rebuilds every render target and program. Before this change, selecting or deselecting Earth at High cost a 367 ms frame (median of six), against 117 ms steady state (see Performance).
 - The composer runs with `autoClear={false}`, as GodRays asks (its console warning is gone). The copied depth must survive into the god-ray light pass; see God-ray proxy and [[0007-tone-mapping-and-exposure]].
 - Tone mapping is AgX (compared with ACES in [[0007-tone-mapping-and-exposure]]).
 
-Frame order (`useFrame` priority): FrameDriver -2, CameraSystem -1, BodyMesh -0.5, body uniforms -0.4, Sun effects -0.3, other components 0, and the composer renders at `renderPriority` 1.
+Frame order (`useFrame` priority): FrameCostProbe starts the frame query at -3, FrameDriver -2, CameraSystem -1, BodyMesh -0.5, body uniforms -0.4, Sun effects -0.3, other components 0 (QualityGovernor among them), and the composer renders at `renderPriority` 1; FrameCostProbe ends the query at 2.
 
 ## Scene-driven exposure
 
@@ -143,7 +158,7 @@ Auto: `high` for 1.5 s, `medium` for 4.5 s, then `low`. It took the same two med
 
 The 250 ms excess was the composer rebuild. That is over the 100 ms ruling threshold, so depth of field now stays mounted (see Pass order and toggles).
 
-Targets (spec §1): High under 16.7 ms median on a desktop GPU; Medium under 16.7 ms on a mid-range laptop. This machine has an integrated Intel UHD GPU, below both reference classes, and High and Medium miss by a wide margin. The numbers are still useful for relative cost, but they do not show whether a discrete desktop GPU meets the High target. That is unmeasured.
+These are the 2026-10-07 numbers; the H1 section below replaces them. Targets (spec §1): High under 16.7 ms median on a desktop GPU; Medium under 16.7 ms on a mid-range laptop. This machine has an integrated Intel UHD GPU, below both reference classes, and High and Medium miss by a wide margin. The numbers are still useful for relative cost, but they do not show whether a discrete desktop GPU meets the High target. That is unmeasured.
 
 ### Where the time goes at High
 
@@ -161,6 +176,35 @@ Passes were removed one at a time (a temporary local filter on `activePasses`, n
 | Only bloom and tone mapping (`fx=0`, Medium) | 33.3 ms |
 
 The most expensive pass is god rays plus lens flare (about 33 ms), then depth of field (about 17 ms). Streaks, the display pass and exposure are within the quantisation noise. Even with effects off the scene needs about 33 ms here, so the base scene (shaders, 192-segment spheres, atmosphere samples) already misses 16.7 ms on this GPU, independent of the stack. Run-to-run variation was visible (the first High run read 116.7 ms and the repeat 100.1 ms), so treat each figure as about one vsync step. No preset was changed. Candidates for a later round: a lower-resolution or lower-sample god-ray pass and a half-resolution depth of field.
+
+### H1 (2026-11-27): the frame-cost probe and the new numbers
+
+**The frame-cost probe.** `createGpuTimer` (`gpuTimer.ts`) keeps a pool of 64 `EXT_disjoint_timer_query_webgl2` queries. `FrameCostProbe` times the composer's render each frame and writes one entry to `frameCostLog` (CPU ms, GPU ms and the source). It runs in every build, because Auto reads it. Reads are safe: availability first, then the disjoint flag (a disjoint frame drops every result), nothing read when nothing is pending, a GPU time over 10,000 ms dropped, and `latestGpuMs()` null when the newest GPU time is over 30 frames behind. In a browser without the extension the source is `cpu` and Auto behaves as before. Dev only: per-pass timing and `window.__svFrameCost()`.
+
+**Auto reads the GPU time** (see Auto rules): `downAboveMs` 20, step-up on GPU headroom, one designed probe, and moving Explore transitions (progress changed in the last 500 ms) skipped for at most 4 s.
+
+**The flare early return.** The lens flare shader computed the glare and six ghosts for every pixel and then mixed them away by its opacity. `lensFlarePatch.ts` adds an early return when the `opacity` uniform is at least 0.999 (the Sun off screen, behind a body, or faded by Explore). It keys on that uniform only and changes no blend function, so nothing recompiles. When the Sun shows, the shader runs as before, and the god-ray guards in `e2e/golden.spec.ts` pass. The god rays also skip their `update` while their blend opacity is 0 (`skipWhenInvisible` in `sunFx.ts`).
+
+**The numbers, before and after** (Intel UHD, ANGLE Direct3D 11, 1600x900, `npm run perf`, GPU median in ms). "Before" is Task 2 (the sum of the per-pass medians for the first three views, the frame query for the others); "after" is the final run of Task 8.
+
+| View | High before | High after | Medium before | Medium after |
+|---|---|---|---|---|
+| earth | 90.0 | 66.8 | 81.2 | 14.0 |
+| overview (Sun in frame) | 86.1 | 86.9 | 79.0 | 36.1 |
+| sun (Sun in frame) | 90.1 | 90.8 | 81.4 | 38.0 |
+| explore-surface | 91.1 | 65.0 | 84.1 | 12.8 |
+| explore-exploded | 98.7 | 72.3 | 88.0 | 14.9 |
+| explore-section | 89.1 | 62.6 | 83.9 | 13.3 |
+| explore-fields | 87.6 | 61.4 | 82.8 | 10.6 |
+| chapters | 91.7 | 65.4 | 84.5 | 12.9 |
+
+Medium's frame median is 16.7 ms (p95 at most 33.3 ms) in six views, 33.4 ms in `overview` and 49.9 ms in `sun`. Low is within 1 ms of before everywhere (8 to 11 ms GPU). GPU per pass at Medium after H1 (ms; render, bloom, rays + flare + exposure + tone map, display, copy): earth 4.3, 2.5, 4.2, 1.1, 0.6; explore-exploded 8.2, 2.6, 1.5, 1.1, 0.6; overview 2.8, 2.5, 28.1, 1.2, 0.6. At High the rays and flare pass fell from about 31 ms to 5.6 to 8.7 ms where the Sun is off screen, and stays at about 32 ms where it shows.
+
+**Auto, 45 s** (final level): earth, explore-surface, explore-exploded, explore-section and chapters settle at Medium; explore-fields at Medium after one High probe; overview and sun at Low after one probe. Before H1 Auto settled at Low in the normal views and stayed at High in Explore, on a false 16.7 ms reading.
+
+**Freezes.** With the timer on, no frame in the 6 s window that starts 6 s after Explore or chapters opens is over 250 ms (longest 150 ms at High). The earlier frames of 1 to 6 s are consistent with a pacing backlog (the CPU ahead of the GPU with no timer to pace it), not shader compiles, so no warm-up was written. Without the timer, at High, they are still there (1.7 to 4.3 s); that case is with H2.
+
+**Targets** (spec §6; final numbers in spec §12): T4, T5 and T6 met. T1 missed in `overview` (the Sun is in frame), and `sun` ends at Low. T2 missed by 0.9 ms in `explore-exploded`. T3 missed (`sun` at Medium: 38.0 ms GPU, 49.9 ms frame). The Sun-in-view cost at Medium and the timer-off backlog are with H2.
 
 ## Explore (M2b.3)
 - **The Sun explored:** the corona fades with the Explore focus. Bloom is scaled to `SUN_EXPLORE_BLOOM` 0.35 (`EffectsStack.tsx`) and the exposure floor is `SUN_EXPLORE_EXPOSURE` 0.8 (`sunFx.ts`), so the frame-filling Sun does not grey its zones. These two apply only when the Sun itself is explored (`sunExploreWeight`).

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PRESETS } from '../src/render/quality';
 
 let pageErrors: string[] = [];
 let shaderErrors: string[] = [];
@@ -74,6 +75,18 @@ test('the composer assembles exactly the passes data-fx reports (Low)', async ({
   expect(names.join(',')).toBe(fx);
   expect(fx).toBe('bloom,exposure,tonemap,vignette');
   expect(passes, 'Low has no chromatic aberration, so vignette merges into the HDR pass').toHaveLength(1);
+});
+
+test('Medium assembles exactly the passes data-fx reports', async ({ page }) => {
+  await page.goto('/?pause=1&quality=medium&fx=1&target=earth');
+  const passes = await composerPasses(page);
+  const names = passes.flat().map((n) => FX_NAME[n] ?? n);
+  const fx = await page.locator('.scene').getAttribute('data-fx');
+  expect(names.join(',')).toBe(fx);
+  // No ghost-chain assertion: flareGhosts equals the constructor default at every level that mounts the flare, so a check
+  // here would pass without the feature (final-review M4).
+  const multisampling = await page.evaluate(() => (window.__svComposer!() as unknown as { multisampling: number }).multisampling);
+  expect(multisampling).toBe(PRESETS.medium.multisampling);
 });
 
 test('chromatic aberration runs in a later pass than tone mapping (High)', async ({ page }) => {

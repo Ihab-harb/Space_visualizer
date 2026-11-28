@@ -1,0 +1,97 @@
+import type { Page } from '@playwright/test';
+
+export type PerfViewId =
+  | 'earth'
+  | 'overview'
+  | 'sun'
+  | 'explore-surface'
+  | 'explore-exploded'
+  | 'explore-section'
+  | 'explore-fields'
+  | 'chapters';
+
+const J = 'jd=2461317.5&pause=1&fx=1';
+
+export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [
+  { id: 'earth', url: `/?${J}&target=earth&dist=36000&azSun=90&el=12`, play: false },
+  { id: 'overview', url: `/?${J}`, play: false },
+  { id: 'sun', url: `/?${J}&target=sun&dist=4500000&az=0&el=8`, play: false },
+  { id: 'explore-surface', url: `/?${J}&target=earth&explore=1&view=surface`, play: false },
+  { id: 'explore-exploded', url: `/?${J}&target=earth&explore=1&view=exploded`, play: false },
+  { id: 'explore-section', url: `/?${J}&target=earth&explore=1&view=section`, play: false },
+  { id: 'explore-fields', url: `/?${J}&target=earth&explore=1&view=fields`, play: false },
+  { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
+];
+
+/** Opens a view at a quality (`high`, `medium`, `low`, `auto`), presses C when it plays, then waits `settleMs`. */
+export async function openView(
+  page: Page,
+  view: { url: string; play: boolean },
+  quality: string,
+  settleMs = 6000,
+): Promise<void> {
+  await page.goto(`${view.url}&quality=${quality}`);
+  await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
+  if (view.play) {
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('c');
+  }
+  await page.waitForTimeout(settleMs);
+}
+
+/** Raw `requestAnimationFrame` deltas over `ms`, in ms, in time order. */
+export async function recordFrameTimes(page: Page, ms: number): Promise<number[]> {
+  return page.evaluate(async (duration) => {
+    const times: number[] = [];
+    let last = performance.now();
+    const end = last + duration;
+    await new Promise<void>((resolve) => {
+      const tick = (t: number) => {
+        times.push(t - last);
+        last = t;
+        if (t < end) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    return times;
+  }, ms);
+}
+
+/**
+ * Removes effects' cost at run time (spec 4.1): each named effect gets no `update()` and blend function 9 (SKIP),
+ * which drops it from the merged shader. Needs a dev build (`window.__svComposer`).
+ */
+export async function removeEffects(
+  page: Page,
+  names: string[],
+  opts: { msaa0?: boolean; allPassesOff?: boolean },
+): Promise<void> {
+  const found = await page.evaluate(
+    ({ names, opts }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const composer = (window as unknown as { __svComposer: () => any }).__svComposer();
+      if (opts.msaa0) composer.multisampling = 0;
+      const matched = new Set<string>();
+      let effectPasses = 0;
+      for (const pass of composer.passes) {
+        if (!pass.effects) continue;
+        effectPasses++;
+        if (opts.allPassesOff) pass.enabled = false;
+        for (const e of pass.effects) {
+          if (names.includes(e.name)) {
+            e.update = () => undefined;
+            e.blendMode.blendFunction = 9;
+            matched.add(e.name as string);
+          }
+        }
+      }
+      return { matched: [...matched], effectPasses };
+    },
+    { names, opts },
+  );
+  const missing = names.filter((n) => !found.matched.includes(n));
+  if (missing.length > 0) throw new Error(`removeEffects: no effect named ${missing.join(', ')} in the composer`);
+  if (opts.allPassesOff && found.effectPasses === 0) throw new Error('removeEffects: allPassesOff found no pass with effects');
+  await page.waitForTimeout(2500);
+}

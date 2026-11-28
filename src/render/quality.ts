@@ -15,16 +15,31 @@ export interface QualityPreset {
   /** Depth of field, grain, chromatic aberration and streaks. */
   detailFx: 'full' | 'light' | 'off';
   sunRays: boolean;
+  /**
+   * The lens flare's secondary ghost chain. Today it changes nothing: Medium's true is the library default and Low mounts
+   * no flare. Kept for H2 item 6 (the Sun-in-view cost at Medium), which may turn the ghosts off there.
+   */
+  flareGhosts: boolean;
   /** Explore Fields: magnetic longitudes each shell is drawn at, and particles per track (0: none). */
   fieldLongitudes: number;
   fieldParticles: number;
+  /** MSAA samples on the composer's input buffer. */
+  multisampling: 0 | 2 | 4;
+  /** Resolution scale of the god rays' internal render targets. */
+  raysResolutionScale: number;
+  /** Resolution scale of the depth of field's circle-of-confusion and bokeh targets. */
+  dofResolutionScale: number;
+  /** Depth of field pass (needs detailFx on). */
+  dof: boolean;
+  /** Anamorphic streaks pass (needs detailFx on). */
+  streaks: boolean;
 }
 
 /** Spec §5 quality table. */
 export const PRESETS: Record<QualityLevel, QualityPreset> = {
-  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, fieldLongitudes: 8, fieldParticles: 3 },
-  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, fieldLongitudes: 8, fieldParticles: 2 },
-  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, fieldLongitudes: 4, fieldParticles: 0 },
+  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 3, multisampling: 4, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true },
+  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 2, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
+  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, flareGhosts: false, fieldLongitudes: 4, fieldParticles: 0, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
 };
 
 export function pixelRatioFor(level: QualityLevel, devicePixelRatio: number): number {
@@ -61,17 +76,20 @@ export type PassId = 'bloom' | 'rays' | 'flare' | 'streaks' | 'dof' | 'exposure'
 
 /**
  * Post-processing passes the composer mounts, in render order (plan Global Constraints). Effects off keeps bloom and a
- * neutral tone map. Depth of field is mounted whenever the level has detail effects, selected body or not: without a
+ * neutral tone map. Depth of field is mounted whenever the level has detail effects and the preset's `dof` is on, selected body or not: without a
  * selection EffectsStack makes it neutral (blend opacity 0), so selecting never rebuilds the composer (ruling I6).
  */
 export function activePasses(level: QualityLevel, effects: boolean): PassId[] {
+  return passesFor(PRESETS[level], effects);
+}
+
+export function passesFor(p: QualityPreset, effects: boolean): PassId[] {
   if (!effects) return ['bloom', 'tonemap'];
-  const p = PRESETS[level];
   const detail = p.detailFx !== 'off';
   const out: PassId[] = ['bloom'];
   if (p.sunRays) out.push('rays', 'flare');
-  if (detail) out.push('streaks');
-  if (detail) out.push('dof');
+  if (detail && p.streaks) out.push('streaks');
+  if (detail && p.dof) out.push('dof');
   out.push('exposure', 'tonemap');
   if (detail) out.push('chromatic');
   out.push('vignette');

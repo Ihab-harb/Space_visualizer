@@ -11,7 +11,8 @@ import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreSession, useExploreStore } from '../../state/exploreStore';
 import { useFrameState } from '../FrameStateContext';
 import { cutAmounts, drawnExtent, exploreHalfHeight, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
-import { CLOSED, easeInOut, stepTransition, type TransitionState } from './exploreTransition';
+import { CLOSED, easeInOut, shouldStoreProgress, stepTransition, type TransitionState } from './exploreTransition';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 
 /** After CameraSystem (-1), so the camera's capture is current; before BodyMesh (-0.5) and the body uniforms (-0.4). */
 export const EXPLORE_PRIORITY = -0.9;
@@ -45,7 +46,6 @@ export function drawnForDetails(body: Body, details: BodyDetails | null): DrawnL
   return drawn;
 }
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
  * Drives Explore in the scene each frame: steps the transition, freezes the explored body's orientation, captures the
@@ -127,7 +127,7 @@ export function useExploreTransition(catalog: Catalog): void {
       halfHeightRadii: exploreHalfHeight(next.view, progress, (extent.top - extent.bottom) / 2, entry?.status === 'ready' ? fieldsFrame(entry.details).frame : 1),
       selectedLayerId: ex.active && ex.bodyId === s.bodyId ? ex.selectedLayerId : null,
     };
-    if (ex.active && ex.bodyId === s.bodyId && Math.abs(ex.progress - progress) > 1e-4) ex.setProgress(progress);
+    if (ex.active && ex.bodyId === s.bodyId && shouldStoreProgress(ex.progress, progress)) ex.setProgress(progress);
   }, EXPLORE_PRIORITY);
 }
 

@@ -19,11 +19,11 @@ import { buildParticleTracks, fieldShellLines, lineSegmentBuffers } from './fiel
 import { auroraBand, auroraLook } from './fieldsLook';
 import { createFieldsUniforms } from './fieldsUniforms';
 import { Magnetopause } from './Magnetopause';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 
 /** As InteriorModel: after the Explore frame (-0.6) and BodyMesh (-0.5); the parts that read the Sun direction run after. */
 const FIELDS_PRIORITY = -0.4;
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
  * The explored body's magnetic field on the Fields view (M2b.4b spec §5): field lines, particles, the magnetopause and the

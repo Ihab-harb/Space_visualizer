@@ -51,6 +51,7 @@ export function useSunFx(opts: {
   const rel = useMemo(() => new Vector3(), []);
   const view = useMemo(() => new Vector3(), []);
   const ndc = useMemo(() => new Vector3(), []);
+  const occluders = useMemo<Array<{ posKm: Vec3; radiusKm: number }>>(() => [], []);
   useFrame((state, delta) => {
     const { sun, bodies, proxy, flare, godRays } = opts;
     const sunKm = sun && frame.bodyPositionsKm.get(sun.id);
@@ -62,13 +63,23 @@ export function useSunFx(opts: {
     proxy.scale.setScalar(sunR * PROXY_RADIUS_FACTOR);
     proxy.updateMatrixWorld(true);
 
-    const occluders: Array<{ posKm: Vec3; radiusKm: number }> = [];
+    // One array and its entries live across frames; only the contents change.
+    let n = 0;
     for (const b of bodies) {
       if (b.id === sun.id) continue;
       const p = frame.bodyPositionsKm.get(b.id);
       const r = frame.bodyRenderRadiusKm.get(b.id);
-      if (p && r) occluders.push({ posKm: p, radiusKm: r });
+      if (!p || !r) continue;
+      const entry = occluders[n];
+      if (entry) {
+        entry.posKm = p;
+        entry.radiusKm = r;
+      } else {
+        occluders[n] = { posKm: p, radiusKm: r };
+      }
+      n++;
     }
+    occluders.length = n;
     const visible = sunVisibilityFromObserver(frame.cameraPositionKm, sunKm, sunR, occluders);
 
     state.camera.updateMatrixWorld();
@@ -94,4 +105,20 @@ export function useSunFx(opts: {
     res.set(state.size.width, state.size.height);
     if (godRays.current) godRays.current.blendMode.opacity.value = godRayOpacity(visible, inFront, angularRadius) * keep;
   }, SUN_FX_PRIORITY);
+}
+
+const wrapped = new WeakSet<object>();
+
+/**
+ * Wraps `effect.update` so it returns at once while the effect's blend opacity is 0. The god rays render a light scene and blur
+ * it in `update`; at opacity 0 the pass shows nothing, so that work is wasted. Safe to call again on the same effect.
+ */
+export function skipWhenInvisible(effect: { update: (...a: never[]) => void; blendMode: { opacity: { value: number } } }): void {
+  if (wrapped.has(effect)) return;
+  wrapped.add(effect);
+  const original = effect.update.bind(effect) as (...a: unknown[]) => void;
+  effect.update = ((...args: unknown[]) => {
+    if (effect.blendMode.opacity.value === 0) return;
+    original(...args);
+  }) as (...a: never[]) => void;
 }

@@ -32,7 +32,8 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.3 Explore:** Explore mode with Exploded and Half-section interior views, floating layer labels, depth ruler, composition chart. [[2026-10-30-m2b3-explore-interior-design]]
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
-- **Next:** push and PRs for M2b.4b and M2b.5 when the user asks (M2b.5, chapters and the mission timeline, is complete, see [[2026-11-26-session-m2b5-chapters]]); then M2 hardening and M2c Exhibit mode; M3–M7 per the M2 spec §3.
+- **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
+- **Next:** the ten-step program [[2026-11-27-next-ten-steps]] (Step 2, H2 carry-over, is next; H1 is complete: the whole-branch review, the fix wave and the scoped re-review are done; not pushed). Push and PRs for M2b.4b, M2b.5 and H1 when the user asks (M2b.5, chapters and the mission timeline, is complete, see [[2026-11-26-session-m2b5-chapters]]); then M2 hardening and M2c Exhibit mode; M3–M7 per the M2 spec §3.
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -77,11 +78,11 @@ What the app must do, how well, and the standards the code is held to.
 
 | Layer | Tool | What it covers | Size (2026-11-20) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,405 tests in 131 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,573 tests in 144 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
 | Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |
-| Performance | `npm run perf` (real GPU, local only) | Frame time per preset; Auto settling | Measured on the integrated GPU only |
+| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (eight views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown | Measured on the integrated GPU only; Medium about 10 to 15 ms GPU with the Sun off screen, Auto settles at Medium ([[render]]) |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
 **Practices:** test first; a failing test for every fix; fixtures from real responses; no pixel diffs; one Playwright run at a time; Vitest from PowerShell on Windows.
