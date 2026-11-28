@@ -19,7 +19,7 @@ After M2b.5 was finished, the user said: "i want you to write an implementation 
 
 ## Per-step log
 (Each step adds a line here when it finishes, with its session note if it has one.)
-- **Step 1, H1 Performance:** implemented, nine tasks on `h1-performance`; Auto settles at Medium on the dev GPU; T4 to T6 met, T1 to T3 missed in the Sun-in-view cases; the whole-branch review is still to do; not pushed. See [[2026-11-27-session-h1-performance]].
+- **Step 1, H1 Performance:** implemented, nine tasks on `h1-performance`; Auto settles at Medium on the dev GPU; T4 to T6 met; T1 missed in the overview and T3 in the Sun view (the Sun in frame), T2 missed by 1 ms in Explore Exploded; the whole-branch review is still to do; not pushed. See [[2026-11-27-session-h1-performance]].
 
 ## Open for the user
 1. Say "push" when the stack should go to GitHub: `m2b4b-fields` (PR #10), `m2b5-chapters`, then each finished step.

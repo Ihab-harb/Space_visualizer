@@ -74,6 +74,8 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 2. Quick wins already named: `hotkeys.ts` and `hotkeys.test.ts` to UTF-8; the parked Fields-turn cancel; the M2b.5 items (focus when the bar or a card unmounts on a phone, Tab inside chapter controls, a stepped progress line under reduced motion, the overview trailing space); the `aria-disabled` fix for the Exhibit button (done properly in Step 4).
 3. The rest of the "fix now" group, batched by area (pipeline, state, UI, camera), one task per area.
 4. The camera framing that leaves room for the chapter bar (M2b.5 carry-over).
+5. From H1 Task 5: when the GPU timer is missing (no `EXT_disjoint_timer_query_webgl2`), the CPU runs ahead of the GPU at High and the backlog shows as 1.4 to 4.4 s frames in Explore. Cap the frames in flight in that case (for example a `gl.fenceSync` wait), and check T4 with the timer forced off.
+6. From H1 Task 7: with the Sun in frame (the `overview` and `sun` perf views), Medium still costs about 30 to 80 ms GPU, mostly the god rays and the flare, so Auto settles at Low there. Make the visible-Sun effects cheaper at Medium (for example fewer ray samples or a smaller flare buffer), measured with `npm run perf`.
 **Done when:** every item has a label; every "fix now" item is fixed or re-labelled with a reason; the focused end-to-end set passes in one run.
 
 ### Step 3: M2c.1 Stylized meshes and palettes (pipeline)
@@ -136,7 +138,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 ## Execution record
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
-| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | spec and plan written |
+| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | implemented (9 tasks); whole-branch review to do |
 | 2 | `h2-carry-over` | — | — | not started |
 | 3 | `m2c1-stylized-data` | — | — | not started |
 | 4 | `m2c2-exhibit-style` | — | — | not started |
