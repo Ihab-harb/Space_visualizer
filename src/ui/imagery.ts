@@ -49,6 +49,7 @@ export function illustrativeNotes(body: Body, { venusRadar = false, parent }: { 
   else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
   if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
   if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');
+  if (body.render.shader === 'earth' && body.imagery?.night) notes.push('Night-light tint is illustrative.');
   if (body.render.atmosphere && body.render.atmosphere !== 'earth') notes.push('Atmosphere tint is illustrative.');
   if (receivesEarthshine(body)) notes.push(EARTHSHINE.note);
   if (parent?.render.atmosphere === 'earth') notes.push(ECLIPSE_TINT.note);

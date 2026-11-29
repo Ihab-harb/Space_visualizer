@@ -35,6 +35,46 @@ describe('detailsStore', () => {
     await useDetailsStore.getState().retry('mars', (() => ok(makeMarsDetails())) as unknown as typeof fetch);
     expect(useDetailsStore.getState().entries.mars).toMatchObject({ status: 'ready' });
   });
+  it('aborts a stalled request after 20 seconds and reports the body', async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = useDetailsStore.getState().load('mars', (_url, init) =>
+        new Promise<Response>((_, reject) => {
+          const signal = init?.signal;
+          if (!signal) throw new Error('fetch requires an abort signal');
+          signal.addEventListener('abort', () => reject(signal.reason));
+        }));
+      await vi.advanceTimersByTimeAsync(19_999);
+      expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'loading' });
+      await vi.advanceTimersByTimeAsync(1);
+      await pending;
+      expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'error', message: 'Loading details for mars timed out.' });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('names the body and distinguishes invalid JSON, network and HTTP errors', async () => {
+    const { load, retry } = useDetailsStore.getState();
+    await load('mars', async () => new Response('oops'));
+    expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'error', message: 'Details for mars are not valid JSON.' });
+    await retry('mars', async () => { throw new TypeError('Failed to fetch'); });
+    expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'error', message: 'Could not load details for mars: Failed to fetch' });
+    await retry('mars', async () => new Response('', { status: 500 }));
+    expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'error', message: 'Could not load details for mars (HTTP 500).' });
+  });
+  it('skips retries during loading and retries a missing body once', async () => {
+    const { load, retry } = useDetailsStore.getState();
+    const pending = load('mars', async () => new Response('', { status: 404 }));
+    const fetchAgain = vi.fn(() => ok(makeMarsDetails()));
+    await retry('mars', fetchAgain);
+    expect(fetchAgain).not.toHaveBeenCalled();
+    await pending;
+    expect(useDetailsStore.getState().entries.mars).toEqual({ status: 'missing' });
+    await retry('mars', fetchAgain);
+    expect(fetchAgain).toHaveBeenCalledTimes(1);
+    expect(useDetailsStore.getState().entries.mars?.status).toBe('ready');
+  });
   it('never puts one body’s late response under another body (Review Focus #3)', async () => {
     let resolveMars!: (r: Response) => void;
     const marsPending = new Promise<Response>((r) => (resolveMars = r));

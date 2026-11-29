@@ -1,13 +1,21 @@
 const QUERY = '(prefers-reduced-motion: reduce)';
 
 let cached: boolean | null = null;
+let unsubscribe: (() => void) | undefined;
 
 function read(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   const mq = window.matchMedia(QUERY);
-  mq.addEventListener?.('change', (e: { matches: boolean }) => {
+  const onChange = (e: MediaQueryListEvent) => {
     cached = e.matches;
-  });
+  };
+  if (mq.addEventListener) {
+    mq.addEventListener('change', onChange);
+    unsubscribe = () => mq.removeEventListener?.('change', onChange);
+  } else if (mq.addListener) {
+    mq.addListener(onChange);
+    unsubscribe = () => mq.removeListener?.(onChange);
+  }
   return mq.matches === true;
 }
 
@@ -17,5 +25,7 @@ export function prefersReducedMotion(): boolean {
 }
 
 export function resetReducedMotionForTests(): void {
+  unsubscribe?.();
+  unsubscribe = undefined;
   cached = null;
 }

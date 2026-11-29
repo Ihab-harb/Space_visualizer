@@ -10,10 +10,14 @@ import { ControlPanel } from './ControlPanel';
 beforeEach(() => useViewStore.setState({ view: 'orbit', coRotate: false, scaleMode: 'readable' }));
 
 describe('ControlPanel', () => {
-  it('shows Style with Exhibit disabled until M2c', () => {
+  it('keeps the unavailable Exhibit control focusable and explains its status', async () => {
     render(<ControlPanel />);
+    const exhibit = screen.getByRole('button', { name: 'Exhibit' });
+    expect(exhibit).not.toBeDisabled();
+    expect(exhibit).toHaveAttribute('aria-disabled', 'true');
+    expect(exhibit).toHaveAccessibleDescription('Exhibit mode arrives in M2c.');
+    await userEvent.click(exhibit);
     expect(screen.getByRole('button', { name: 'Realistic' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Exhibit' })).toBeDisabled();
   });
 
   it('publishes its bottom edge for the drawer', () => {

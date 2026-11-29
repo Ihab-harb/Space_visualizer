@@ -109,6 +109,11 @@ test.describe('phone 390x844 specifics', () => {
     await open(page, '/?quality=low&pause=1&target=jupiter');
     const toggle = page.locator('.header__narrative-toggle');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const target = await box(toggle);
+    expect(target.width).toBeGreaterThanOrEqual(24);
+    expect(target.height).toBeGreaterThanOrEqual(24);
+    await expect(page.locator('.bottom-bar__footer')).toHaveCSS('font-size', '12px');
+    await expect(page.locator('.sky-credit')).toHaveCSS('font-size', '12px');
     const collapsed = await box(page.locator('.header__narrative'));
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');

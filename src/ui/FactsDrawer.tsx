@@ -4,6 +4,7 @@ import { FACT_DEFS, FACT_KEYS, type FactGroup } from '../core/catalog/facts';
 import type { BodyCategory } from '../core/catalog/schema';
 import { useSelectionStore } from '../state/selectionStore';
 import { readyDetails, useBodyDetails } from '../state/detailsStore';
+import { prefersReducedMotion } from '../state/reducedMotion';
 import { useViewStore } from '../state/viewStore';
 import { useUiStore } from '../state/uiStore';
 import { accuracyLines } from './accuracy';
@@ -28,15 +29,46 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
   const focusSource = useUiStore((s) => s.focusSource);
   const clearFocusSource = useUiStore((s) => s.clearFocusSource);
   const ref = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<Element | null>(null);
+  const clearHighlight = useRef<(() => void) | null>(null);
+  const visible = open && selectedId !== null;
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (visible === wasVisible.current) return;
+    wasVisible.current = visible;
+    const active = document.activeElement;
+    if (visible) {
+      opener.current = active;
+      if (!focusSource) heading.current?.focus({ preventScroll: true });
+    } else {
+      // Opening another control can close the drawer. Keep focus there when it has already moved.
+      const needsFocus = !active || active === document.body || ref.current?.contains(active);
+      if (needsFocus && opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
+      opener.current = null;
+    }
+  }, [visible, focusSource]);
+
+  // A consumed source request clears immediately. Its highlight lasts until the timeout, close or body change.
+  useEffect(() => () => clearHighlight.current?.(), [open, selectedId]);
   useEffect(() => {
     if (!open || !focusSource) return;
     // jsdom has no CSS.escape; source ids are kebab-case so the raw id is safe there.
     const id = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(focusSource) : focusSource;
     const el = ref.current?.querySelector<HTMLElement>(`#source-${id}`);
     if (el) {
-      el.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      clearHighlight.current?.();
+      el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       el.classList.add('is-highlighted');
-      window.setTimeout(() => el.classList.remove('is-highlighted'), 1500);
+      const finish = () => {
+        el.classList.remove('is-highlighted');
+        clearHighlight.current = null;
+      };
+      const timer = window.setTimeout(finish, 1500);
+      clearHighlight.current = () => {
+        window.clearTimeout(timer);
+        finish();
+      };
     }
     clearFocusSource();
   }, [open, focusSource, clearFocusSource]);
@@ -61,7 +93,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
     <aside ref={ref} className={open ? 'glass drawer is-open' : 'glass drawer'} aria-label="Body information" aria-hidden={!open} inert={!open} role="complementary">
       <header className="info-panel__header">
         <div>
-          <h2>{body.name}</h2>
+          <h2 ref={heading} tabIndex={-1}>{body.name}</h2>
           <p className="info-panel__kind">
             {CATEGORY_LABELS[body.category]}
             {parent ? ` · orbits the ${parent.name}` : ''}

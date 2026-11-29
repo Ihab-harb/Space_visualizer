@@ -63,8 +63,9 @@ export function ControlPanel() {
           <span className="group__label">Style</span>
           <div className="segmented" role="group" aria-label="Style">
             <button type="button" aria-pressed="true" title="Official NASA/USGS/STScI imagery">Realistic</button>
-            <button type="button" disabled title="Exhibit mode arrives in M2c">Exhibit</button>
+            <button type="button" aria-disabled="true" aria-describedby="exhibit-note" title="Exhibit mode arrives in M2c">Exhibit</button>
           </div>
+          <span className="visually-hidden" id="exhibit-note">Exhibit mode arrives in M2c.</span>
         </div>
         <div className="group">
           <span className="group__label">Scale</span>

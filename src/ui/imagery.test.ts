@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Body } from '../core/catalog/schema';
 import { makeEarth, makeJupiter, makeSun } from '../test/fixtures';
+import { realCatalog } from '../test/realData';
 import { illustrativeNotes, imageryLines } from './imagery';
 
 const earth: Body = {
@@ -43,6 +44,12 @@ describe('Venus radar', () => {
 });
 
 describe('imagery lines', () => {
+  it('identifies the illustrative tint only on Earth with night imagery', () => {
+    const note = 'Night-light tint is illustrative.';
+    expect(illustrativeNotes(earth)).toContain(note);
+    expect(illustrativeNotes({ ...earth, imagery: null })).not.toContain(note);
+    expect(illustrativeNotes(realCatalog().bodyById.get('mars')!)).not.toContain(note);
+  });
   it('lists each layer with its source, in display order', () => {
     expect(imageryLines(earth)).toEqual([
       { label: 'Surface', sourceId: 'nasa-blue-marble', illustrative: false },

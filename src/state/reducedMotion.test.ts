@@ -40,6 +40,23 @@ describe('prefersReducedMotion', () => {
     expect(prefersReducedMotion()).toBe(false);
   });
 
+  it.each([true, false])('removes the registered listener on reset (legacy=%s)', (legacy) => {
+    const add = vi.fn();
+    const remove = vi.fn();
+    const query = legacy
+      ? { matches: false, addListener: add, removeListener: remove }
+      : { matches: false, addEventListener: add, removeEventListener: remove };
+    vi.stubGlobal('window', { matchMedia: () => query });
+    expect(prefersReducedMotion()).toBe(false);
+    expect(add).toHaveBeenCalledTimes(1);
+    const args = add.mock.calls[0]!;
+    args.at(-1)({ matches: true });
+    expect(prefersReducedMotion()).toBe(true);
+    resetReducedMotionForTests();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledWith(...args);
+  });
+
   it('reads false when there is no window', () => {
     vi.stubGlobal('window', undefined);
     resetReducedMotionForTests();

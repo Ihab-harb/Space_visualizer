@@ -137,7 +137,7 @@ export function Header({ catalog }: { catalog: Catalog }) {
         {expanded ? 'Show less' : 'Show more'}
       </button>
       <div className="header__actions">
-        <button type="button" onClick={toggleDrawer} title="Facts & sources (key F)">Facts &amp; sources</button>
+        <button type="button" aria-keyshortcuts="F" onClick={toggleDrawer} title="Facts & sources (key F)">Facts &amp; sources <kbd>(F)</kbd></button>
         <button type="button" aria-keyshortcuts="X" title="Open the inside of this body (key X)" onClick={() => enterExplore(body.id)}>Explore <kbd>(X)</kbd></button>
         {view === 'orbit' && <button type="button" onClick={() => requestFocus(body.id)}>Centre view</button>}
         <button type="button" aria-label="Deselect" onClick={() => select(null)}>×</button>

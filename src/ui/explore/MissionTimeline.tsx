@@ -3,6 +3,7 @@ import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
 import { useExploreStore } from '../../state/exploreStore';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 import { citationModel } from '../citations';
 import { Cite, CiteTargetContext, type CiteTarget } from './CompositionChart';
 import { missionTypeText } from '../chapters/chapterModel';
@@ -38,7 +39,7 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
   useEffect(() => {
     if (!highlighted) return;
     const row = Array.from(rows.current?.querySelectorAll<HTMLElement>('li[data-mission]') ?? []).find((el) => el.dataset.mission === highlighted);
-    row?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    row?.scrollIntoView?.({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [highlighted]);
   useEffect(() => {
     if (autoFocus) close.current?.focus();

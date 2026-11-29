@@ -4,6 +4,7 @@ import { formatIssues } from '../core/catalog/references';
 import { BodyDetailsSchema, type BodyDetails } from '../core/details/schema';
 
 export const DETAILS_DIR = 'data/solar-system/details/';
+const DETAILS_TIMEOUT_MS = 20_000;
 
 export type DetailsEntry =
   | { status: 'loading' }
@@ -20,11 +21,20 @@ interface DetailsState {
 }
 
 async function fetchDetails(bodyId: string, fetchImpl: typeof fetch): Promise<DetailsEntry> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), DETAILS_TIMEOUT_MS);
   try {
-    const res = await fetchImpl(`${import.meta.env.BASE_URL}${DETAILS_DIR}${bodyId}.json`);
+    const res = await fetchImpl(`${import.meta.env.BASE_URL}${DETAILS_DIR}${bodyId}.json`, { signal: controller.signal });
     if (res.status === 404) return { status: 'missing' };
     if (!res.ok) return { status: 'error', message: `Could not load details for ${bodyId} (HTTP ${res.status}).` };
-    const parsed = BodyDetailsSchema.safeParse(await res.json());
+    let data: unknown;
+    try {
+      data = await res.json();
+    } catch (error) {
+      if (error instanceof SyntaxError) return { status: 'error', message: `Details for ${bodyId} are not valid JSON.` };
+      throw error;
+    }
+    const parsed = BodyDetailsSchema.safeParse(data);
     if (!parsed.success) {
       return { status: 'error', message: `Invalid details for ${bodyId}:\n${formatIssues(bodyId, parsed.error).slice(0, 5).join('\n')}` };
     }
@@ -33,7 +43,11 @@ async function fetchDetails(bodyId: string, fetchImpl: typeof fetch): Promise<De
     }
     return { status: 'ready', details: parsed.data };
   } catch (error) {
-    return { status: 'error', message: error instanceof Error ? error.message : String(error) };
+    if (controller.signal.aborted) return { status: 'error', message: `Loading details for ${bodyId} timed out.` };
+    const message = error instanceof Error ? error.message : String(error);
+    return { status: 'error', message: `Could not load details for ${bodyId}: ${message}` };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

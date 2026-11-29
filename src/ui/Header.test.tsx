@@ -35,6 +35,9 @@ describe('Header', () => {
     const header = screen.getByRole('banner', { name: 'Selected body' });
     expect(within(header).getByRole('heading', { name: 'Jupiter' })).toBeInTheDocument();
     expect(within(header).getByText('From Earth')).toBeInTheDocument();
+    const facts = within(header).getByRole('button', { name: /Facts & sources/ });
+    expect(facts).toHaveAttribute('aria-keyshortcuts', 'F');
+    expect(facts).toHaveTextContent('(F)');
     expect(within(header).getAllByRole('link', { name: /Source \d+/ }).length).toBeGreaterThanOrEqual(3);
   });
   it('opens the drawer at a source when a citation is clicked', async () => {

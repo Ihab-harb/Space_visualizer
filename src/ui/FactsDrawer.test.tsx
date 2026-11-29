@@ -116,6 +116,16 @@ describe('FactsDrawer', () => {
     expect(useUiStore.getState().drawerOpen).toBe(false);
   });
 
+  it('moves focus to the heading on open and back to the opener on close', async () => {
+    useUiStore.setState({ drawerOpen: false });
+    render(<><button onClick={() => useUiStore.getState().setDrawerOpen(true)}>Facts</button><FactsDrawer catalog={catalog} /></>);
+    const opener = screen.getByRole('button', { name: 'Facts' });
+    await userEvent.click(opener);
+    expect(within(panel()).getByRole('heading', { name: 'Jupiter' })).toHaveFocus();
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Close facts' }));
+    expect(opener).toHaveFocus();
+  });
+
   it('is hidden from assistive tech while closed', () => {
     useUiStore.setState({ drawerOpen: false });
     render(<FactsDrawer catalog={catalog} />);
@@ -136,6 +146,23 @@ describe('FactsDrawer', () => {
     render(<FactsDrawer catalog={catalog} />);
     expect(scroll).toHaveBeenCalled();
     expect(useUiStore.getState().focusSource).toBeNull();
+  });
+
+  it('keeps a source highlighted after consuming the request, clearing its timer on unmount', () => {
+    vi.useFakeTimers();
+    try {
+      Element.prototype.scrollIntoView = vi.fn();
+      useDetailsStore.setState({ entries: { jupiter: { status: 'ready', details: makeJupiterDetails() } } });
+      useUiStore.setState({ drawerOpen: true, focusSource: 'nssdca-planetary-fact-sheet' });
+      const { unmount } = render(<FactsDrawer catalog={catalog} />);
+      expect(document.querySelector('#source-nssdca-planetary-fact-sheet')).toHaveClass('is-highlighted');
+      expect(within(panel()).getByRole('heading', { name: 'Jupiter' })).not.toHaveFocus();
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('appends the details sources after the existing ones and shows the sections', () => {
