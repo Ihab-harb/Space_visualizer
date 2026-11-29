@@ -355,10 +355,10 @@ export function verifyInteriors(file: InteriorsFile, pages: Map<string, string>)
       }
       for (const [label, r] of ranges) {
         const w = `${where} ${label}`;
+        if (r.min > r.max) errors.push(`${where}: ${label} min ${r.min} is over max ${r.max}`);
         const page = pageFor(pages, file.sources, r.sourceId, w, errors);
         if (page === null) continue;
         checkQuote(r.quote, page, r.sourceId, w, errors);
-        if (r.min > r.max) errors.push(`${where}: ${label} min ${r.min} is over max ${r.max}`);
         for (const key of ['min', 'max'] as const) {
           const v = r[key];
           if (v === 0) continue;

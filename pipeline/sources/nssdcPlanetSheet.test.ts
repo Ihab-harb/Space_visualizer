@@ -125,6 +125,12 @@ describe('parseMagnetosphere', () => {
     expect(parseMagnetosphere(planet('mars'), 'x')).toBeNull();
     expect(parseMagnetosphere(planet('venus'), 'x')).toBeNull();
   });
+  it.each(['5.86e1 degrees', '58..6 degrees', '58,6 degrees', '58 radians', '\n58.6 degrees'])(
+    'rejects an unreadable or incomplete tilt on its own line (%j)', (replacement) => {
+      const sheet = planet('uranus').replace('58.6 degrees', replacement);
+      expect(() => parseMagnetosphere(sheet, 'u')).toThrow(/Magnetosphere line not understood/);
+    },
+  );
   it('produces schema-valid dipoles', () => {
     for (const id of ['mercury', 'earth', 'jupiter', 'saturn', 'uranus', 'neptune']) {
       expect(MagnetosphereSchema.safeParse(parseMagnetosphere(planet(id), id)).success, id).toBe(true);

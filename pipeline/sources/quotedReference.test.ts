@@ -197,6 +197,11 @@ describe('verify messages', () => {
     const out = verifyInteriors({ sources: src, bodies: { x: { layers: [layer({ outer: { min: 100, max: 50, sourceId: 'p', quote: q } })] } } }, pages);
     expect(out.filter((e) => /min 100 is over max 50/.test(e))).toEqual(['x/l: outer min 100 is over max 50']);
   });
+  it('reports a reversed bound even when its source page is missing', () => {
+    const outer = { min: 100, max: 50, sourceId: 'p', quote: 'the layer is 50 to 100 km thick' };
+    const out = verifyInteriors({ sources: src, bodies: { x: { layers: [layer({ outer })] } } }, new Map());
+    expect(out).toContain('x/l: outer min 100 is over max 50');
+  });
   it('reports unregistered sources, missing pages, quotes off the page and bad composition', () => {
     const pages = new Map([['p', 'the inner layer radius is 10 km and more']]);
     const bad = layer({

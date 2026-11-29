@@ -216,6 +216,10 @@ async function buildRings(planet: 'saturn' | 'uranus', file: string, tmpDir: str
   };
 }
 
+export function assertTextureBudget(bytes: number): void {
+  if (bytes > BUDGET_BYTES) throw new Error(`committed textures are ${(bytes / 1048576).toFixed(1)} MB, over the 60 MB budget`);
+}
+
 export async function committedBytes(outDir: string): Promise<number> {
   let total = 0;
   const walk = async (dir: string) => {
@@ -263,7 +267,7 @@ export async function buildTextures(opts: { hd: boolean; offline: boolean; rawDi
 
     // Budget check on the new committed tiers before anything is promoted.
     const bytes = await committedBytes(tmpDir);
-    if (bytes > BUDGET_BYTES) throw new Error(`committed textures are ${(bytes / 1048576).toFixed(1)} MB, over the 60 MB budget`);
+    assertTextureBudget(bytes);
     opts.log(`committed texture size ${(bytes / 1048576).toFixed(1)} MB`);
     // Promote: copy new tiers over the old ones (local HD tiers from earlier runs are kept), then write imagery.json.
     await mkdir(opts.outDir, { recursive: true });

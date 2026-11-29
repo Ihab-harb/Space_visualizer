@@ -154,27 +154,28 @@ export function parseMagnetosphere(text: string, sourceId: string): Dipole | nul
   if (!radius) throw new Error('Magnetosphere block has no reference radius');
   // A label that is in the block but whose value does not read is an error, not a silent null.
   const optional = (label: RegExp, valueRe: RegExp): RegExpExecArray | null => {
-    const m = find(valueRe);
-    if (m) return m;
     const line = block.find((l) => label.test(l));
-    if (line !== undefined) throw new Error(`Magnetosphere line not understood: "${line}"`);
-    return null;
+    if (line === undefined) return null;
+    const m = valueRe.exec(line.replace(label, ''));
+    if (!m) throw new Error(`Magnetosphere line not understood: "${line}"`);
+    return m;
   };
-  const field = optional(/Surface\s*\(1\s*R\S*\)\s*field strength/i, /Surface\s*\(1\s*R\S*\)\s*field strength:\s*~?([\d.]+)\s*-\s*~?([\d.]+)\s*Gauss/i);
-  const pole = optional(/Geocentric Dipole/i, /Geocentric Dipole:\s*([\d.]+)\s*([NS])\s*,\s*([\d.]+)\s*([EW])/i);
+  const angle = /^:\s*(\d*\.?\d+)(?:\s+degrees)?(?:\s+\(IAU convention\))?$/i;
+  const field = optional(/^Surface\s*\(1\s*R\S*\)\s*field strength/i, /^:\s*~?(\d*\.?\d+)\s*-\s*~?(\d*\.?\d+)\s*Gauss$/i);
+  const pole = optional(/^Geocentric Dipole/i, /^:\s*(\d*\.?\d+)\s*([NS])\s*,\s*(\d*\.?\d+)\s*([EW])$/i);
   return {
     kind: 'dipole',
     strengthGaussR3: strength,
-    tiltDeg: value(optional(/Dipole tilt to rotational axis/i, /Dipole tilt to rotational axis:\s*([\d.]+)/i)),
-    tiltLongitudeDeg: value(optional(/Longitude of tilt/i, /Longitude of tilt:\s*([\d.]+)/i)),
+    tiltDeg: value(optional(/^Dipole tilt to rotational axis/i, angle)),
+    tiltLongitudeDeg: value(optional(/^Longitude of tilt/i, angle)),
     dipolePole: pole
       ? {
-          latDeg: pole[2] === 'S' ? -num(pole[1]!) : num(pole[1]!),
-          lonDegE: pole[4] === 'W' ? round(360 - num(pole[3]!)) : num(pole[3]!),
+          latDeg: pole[2]!.toUpperCase() === 'S' ? -num(pole[1]!) : num(pole[1]!),
+          lonDegE: pole[4]!.toUpperCase() === 'W' ? round(360 - num(pole[3]!)) : num(pole[3]!),
           sourceId,
         }
       : null,
-    offsetRadii: value(optional(/Dipole offset/i, /Dipole offset:\s*([\d.]+)\s*R/i)),
+    offsetRadii: value(optional(/^Dipole offset/i, /^:\s*(\d*\.?\d+)\s*R[a-z]?$/i)),
     referenceRadiusKm: { value: num(radius[1]!), sourceId },
     surfaceFieldGauss: field ? { min: num(field[1]!), max: num(field[2]!), sourceId } : null,
   };
