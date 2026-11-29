@@ -10,7 +10,7 @@ import { chapterPlayingFor } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
@@ -24,7 +24,7 @@ import { createPointerInput } from './input';
 import { createOrbitController } from './orbitController';
 import { lookRotation } from './rig';
 import { interpolatePose, TRANSITION_SECONDS } from './transition';
-import { buildTour, litAzimuth, stopPose, TOUR, tourPhase, type TourStop } from './tour';
+import { buildTour, litAzimuth, stopPose, tourDwellOffsetRad, tourExitStopIndex, tourPhase, type TourStop } from './tour';
 import type { CameraPose, ControllerContext } from './types';
 import { prefersReducedMotion } from '../state/reducedMotion';
 
@@ -48,7 +48,7 @@ interface Rig {
   lastSelectedId: string | null;
   lastCoRotate: boolean;
   lastOverrideSeq: number;
-  tour: { seq: number; startedAt: number; stops: TourStop[]; index: number; flightFrom: CameraPose | null } | null;
+  tour: { seq: number; startedAt: number; stops: TourStop[]; lastPhase: ReturnType<typeof tourPhase>; flightFrom: CameraPose | null } | null;
   /** Explore: the pose found on entry (restored on leave) and the explode axis captured then. */
   /**
    * Explore: the pose found on entry (restored on leave) and the explode axis captured then. `fieldsTurned` is true once
@@ -119,7 +119,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     const tourState = useTourStore.getState();
     if (tourState.active) {
       if (!r.tour || r.tour.seq !== tourState.seq) {
-        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(catalog.bodies), index: -1, flightFrom: r.lastPose };
+        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(catalog.bodies), lastPhase: null, flightFrom: r.lastPose };
         useViewStore.getState().setView('orbit');
         r.activeView = 'orbit';
         r.transition = null;
@@ -130,8 +130,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       if (moved || !phase) {
         useTourStore.getState().stop();
       } else {
-        if (phase.index !== r.tour.index) {
-          r.tour.index = phase.index;
+        if (phase.index !== r.tour.lastPhase?.index) {
           r.tour.flightFrom = r.lastPose;
           useSelectionStore.getState().select(r.tour.stops[phase.index]!.selectId);
         }
@@ -139,10 +138,15 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         const sunId = catalog.bodies.find((b) => b.category === 'star')?.id;
         const bodyKm = ctx.bodyPosition(stop.targetId) ?? [0, 0, 0];
         const sunKm = (sunId && ctx.bodyPosition(sunId)) || [0, 0, 0];
-        const az = (stop.targetId === sunId ? -90 * DEG : litAzimuth(bodyKm, sunKm)) + (phase.phase === 'dwell' ? phase.t * TOUR.dwellS * TOUR.orbitRadPerS : 0);
+        const reducedMotion = prefersReducedMotion();
+        const az = (stop.targetId === sunId ? -90 * DEG : litAzimuth(bodyKm, sunKm)) + tourDwellOffsetRad(phase, reducedMotion);
         const target = stopPose(stop, ctx, az);
         if (target) {
-          const pose = phase.phase === 'flight' && r.tour.flightFrom && !prefersReducedMotion() ? interpolatePose(r.tour.flightFrom, target, phase.t) : target;
+          const from = phase.phase === 'flight' && !reducedMotion ? r.tour.flightFrom : null;
+          const pose = from ? interpolatePose(from, target, phase.t) : target;
+          // A flight cut directly to its target has already reached that stop.
+          if (phase.phase === 'flight' && !from) phase.t = 1;
+          r.tour.lastPhase = phase;
           r.lastPose = pose;
           frame.cameraPositionKm = pose.positionKm;
           camera.position.set(0, 0, 0);
@@ -152,8 +156,9 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       }
     }
     if (r.tour) {
-      // Tour ended (input, completion or toggle): hand control back to Orbit around the current stop, from where we are.
-      const current = r.tour.stops[Math.max(0, r.tour.index)];
+      // Hand Orbit the nearer stop of the last rendered flight.
+      const last = r.tour.lastPhase;
+      const current = r.tour.stops[tourExitStopIndex(last?.index ?? 0, last)];
       r.orbit.enter(r.lastPose, ctx, current?.targetId);
       // The view store is left alone: a key 2 that ended the tour has already asked for Follow, and the normal path below enters it from this pose.
       r.activeView = 'orbit';
@@ -209,8 +214,8 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         r.orbit.update(deltas, ctx);
         // The turn to a selected feature (Surface tab only). Rotate or zoom input cancels it; that frame the user's input stands.
         const plan = featureTurnPlan(exploreState.view, exploreState.selectedFeatureId, exploreState.featureSeq, r.explore.lastFeatureSeq);
-        if (plan === 'cancel') r.explore.turn = null;
-        else if (plan === 'request') {
+        if (plan === 'cancel' || (r.explore.turn && !fieldsTurnKept(exploreState.view, r.explore.turn.seq))) r.explore.turn = null;
+        if (plan === 'request') {
           const { latLon, pending } = featureLatLon(id, exploreState.selectedFeatureId!);
           const orientation = frame.bodyOrientation.get(id);
           // An id the ready details do not know is dropped by the overlay; nothing is retried for it.

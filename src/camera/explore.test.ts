@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -127,6 +127,12 @@ describe('featureView and turnStep', () => {
 });
 
 describe('featureTurnPlan', () => {
+  it('cancels the Fields turn on leaving Fields and preserves a surface feature turn', () => {
+    expect(fieldsTurnKept('whole', -1)).toBe(false);
+    expect(fieldsTurnKept('exploded', -1)).toBe(false);
+    expect(fieldsTurnKept('fields', -1)).toBe(true);
+    expect(fieldsTurnKept('whole', 3)).toBe(true);
+  });
   it('requests a turn for a new selection on Surface, and keeps one already made', () => {
     expect(featureTurnPlan('whole', 'tycho', 2, 1)).toBe('request');
     expect(featureTurnPlan('whole', 'tycho', 2, 2)).toBe('keep');
@@ -344,5 +350,9 @@ describe('chapterDriftRad', () => {
   it('clamps the delta to 0.1 s and floors it at 0', () => {
     expect(chapterDriftRad(2, on)).toBeCloseTo(CHAPTER_DRIFT_RAD_PER_S * 0.1, 12);
     expect(chapterDriftRad(-1, on)).toBe(0);
+  });
+  it('does not drift on a non-finite delta', () => {
+    expect(chapterDriftRad(NaN, on)).toBe(0);
+    expect(chapterDriftRad(Infinity, on)).toBe(0);
   });
 });

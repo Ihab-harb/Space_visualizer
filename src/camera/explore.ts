@@ -215,6 +215,10 @@ export function featureTurnPlan(view: ExploreView, selectedFeatureId: string | n
   return selectedFeatureId !== null && featureSeq !== lastFeatureSeq ? 'request' : 'keep';
 }
 
+export function fieldsTurnKept(view: ExploreView, turnSeq: number): boolean {
+  return turnSeq !== -1 || view === 'fields';
+}
+
 /**
  * One frame of the turn: the next turn (null when done or cancelled) and the view to apply (null for no change).
  * Input cancels the turn and leaves the view to the user; reduced motion cuts to the target.
@@ -232,6 +236,6 @@ export const CHAPTER_DRIFT_RAD_PER_S = 1.5 * DEG;
 
 /** The azimuth to add this frame. None unless a chapter plays with no turn, no input and no reduced motion. */
 export function chapterDriftRad(deltaS: number, o: { playing: boolean; turning: boolean; input: boolean; reducedMotion: boolean }): number {
-  if (!o.playing || o.turning || o.input || o.reducedMotion) return 0;
+  if (!o.playing || o.turning || o.input || o.reducedMotion || !Number.isFinite(deltaS)) return 0;
   return CHAPTER_DRIFT_RAD_PER_S * Math.min(Math.max(deltaS, 0), 0.1);
 }
