@@ -43,8 +43,8 @@ export const useChapterStore = create<ChapterState>()((set, get) => ({
     }),
   pause: () => set({ playing: false }),
   toggle: () => (get().playing ? get().pause() : get().play()),
-  goTo: (pos) => set((s) => ({ pos, finished: false, applySeq: s.applySeq + 1, beatSeq: s.beatSeq + 1 })),
-  finish: () => set({ playing: false, finished: true }),
+  goTo: (pos) => set((s) => s.bodyId === null ? s : { pos, finished: false, applySeq: s.applySeq + 1, beatSeq: s.beatSeq + 1 }),
+  finish: () => set((s) => s.bodyId === null ? s : { playing: false, finished: true }),
   stop: () => set({ ...IDLE }),
 }));
 

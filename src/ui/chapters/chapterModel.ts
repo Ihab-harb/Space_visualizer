@@ -50,6 +50,22 @@ const text = (t: string): CaptionPart => ({ kind: 'text', text: t });
 const value = (t: string, sourceId: string): CaptionPart => ({ kind: 'value', text: t, sourceId });
 const quote = (t: string, sourceId: string): CaptionPart => ({ kind: 'quote', text: t, sourceId });
 
+/** Tidy the generated punctuation and spacing while keeping cited values and quotations intact. */
+export function closeSentence(parts: CaptionPart[]): CaptionPart[] {
+  const result = parts.map((part, i) =>
+    part.kind === 'text' && part.text === '. ' && parts[i - 1]?.text.endsWith('.') ? text(' ') : part,
+  );
+  while (result.at(-1)?.kind === 'text') {
+    const trimmed = result.at(-1)!.text.trimEnd();
+    if (trimmed) {
+      result[result.length - 1] = text(trimmed);
+      break;
+    }
+    result.pop();
+  }
+  return result;
+}
+
 const scene = (over: Partial<BeatScene> = {}): BeatScene => ({ view: 'whole', featureId: null, layerId: null, missionsOpen: false, missionId: null, ...over });
 
 const overviewBeats = (body: Body, details: BodyDetails, parent: Body | undefined): Beat[] => {
@@ -166,7 +182,12 @@ export function buildChapters(catalog: Catalog, body: Body, details: BodyDetails
     fields: fieldsBeats(details),
     missions: missionBeats(details),
   };
-  return CHAPTER_IDS.map((id) => ({ id, title: CHAPTER_TITLES[id], beats: raw[id].filter((b) => b.caption.some((p) => p.kind !== 'text')) })).filter((c) => c.beats.length > 0);
+  return CHAPTER_IDS.map((id) => ({
+    id,
+    title: CHAPTER_TITLES[id],
+    beats: raw[id].filter((beat) => beat.caption.some((part) => part.kind !== 'text'))
+      .map((beat) => ({ ...beat, caption: closeSentence(beat.caption) })),
+  })).filter((chapter) => chapter.beats.length > 0);
 }
 
 /** The caption as one string, with quotes in curly marks. */

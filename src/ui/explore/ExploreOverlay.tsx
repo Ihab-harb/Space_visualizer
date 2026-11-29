@@ -300,6 +300,9 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
     ((onSurface && !!selectedFeatureId && !(narrow && featureListOpen)) || (onFields && fieldsCardOpen) || !!selectedLayerId || (narrow && onSurface && featureListOpen));
   const missionsShown = !!details && missionsOpen && details.missions.length > 0 && !(narrow && playing);
   const barHidden = narrow && !playing && (cardShown || missionsShown || chartOpen);
+  const barWasHidden = useRef(barHidden);
+  const cardWasShown = useRef(cardShown);
+  const wasPlaying = useRef(playing);
 
   // On entry, focus moves into the overlay: the checked view.
   useEffect(() => {
@@ -308,9 +311,19 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   // When the focused control goes away (Retry once the data loads, the card closed by Esc), focus stays in the overlay.
   useEffect(() => {
     const el = document.activeElement;
-    if (el && el !== document.body) return;
-    root.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus();
-  }, [status, selectedLayerId, selectedFeatureId, featureListOpen, tab]);
+    if (!el || el === document.body) {
+      let target: HTMLElement | null | undefined;
+      if (playing && !wasPlaying.current && barWasHidden.current && !barHidden) {
+        target = root.current?.querySelector('.chapter-bar .chapter-bar__play');
+      } else if (wasPlaying.current && !playing && narrow && cardShown && !cardWasShown.current) {
+        target = root.current?.querySelector('.explore-card button[aria-label^="Close"]');
+      }
+      (target ?? root.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]'))?.focus();
+    }
+    barWasHidden.current = barHidden;
+    cardWasShown.current = cardShown;
+    wasPlaying.current = playing;
+  }, [status, selectedLayerId, selectedFeatureId, featureListOpen, tab, narrow, barHidden, cardShown, playing]);
   // A feature id the ready details do not know (a wrong id in the URL, or one from another body) is dropped; while the details load it is kept.
   useEffect(() => {
     if (isUnknownFeature(details, selectedFeatureId)) selectFeature(null);

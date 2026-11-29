@@ -39,6 +39,8 @@ describe('exploreStore', () => {
     useExploreStore.getState().showMissions(true, 'mariner-4');
     useExploreStore.getState().leave();
     expect(useExploreStore.getState()).toMatchObject({ missionsOpen: false, highlightedMissionId: null });
+    useExploreStore.getState().enter('mars');
+    expect(useExploreStore.getState()).toMatchObject({ missionsOpen: false, highlightedMissionId: null });
   });
 
   it('enter stops an active tour', () => {

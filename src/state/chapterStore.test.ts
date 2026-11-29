@@ -63,6 +63,13 @@ describe('chapterStore', () => {
     expect(useChapterStore.getState()).toMatchObject({ playing: false, bodyId: null });
   });
 
+  it('ignores a late position or finish after the session stops', () => {
+    const s = useChapterStore.getState();
+    s.goTo({ chapterId: 'fields', beatIndex: 0 });
+    s.finish();
+    expect(useChapterStore.getState()).toMatchObject({ pos: null, applySeq: s.applySeq, beatSeq: s.beatSeq, finished: false });
+  });
+
   it('chapterPlayingFor is true only for the playing body', () => {
     useChapterStore.getState().start('mars');
     expect(chapterPlayingFor('mars')).toBe(true);

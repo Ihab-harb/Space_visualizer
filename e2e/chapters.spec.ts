@@ -88,6 +88,26 @@ test('chapter=interior opens Mars paused on Interior, with its cited caption', a
   await expect(caption(page)).toContainText('Core');
 });
 
+test('reduced motion steps through the beat while Tab navigates its controls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'target=mars&pause=1&chapter=interior');
+  await expect(playButton(page)).toHaveText('Play');
+  await holdLongTimers(page);
+  await playButton(page).click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(playButton(page)).toBeFocused();
+  await expect(playButton(page)).toHaveText('Pause');
+  const progress = bar(page).locator('.chapter-bar__progress');
+  await expect(progress).toHaveCSS('animation-name', 'chapter-progress');
+  await expect(progress).toHaveCSS('animation-play-state', 'running');
+  // Chromium may omit the default "end" in computed CSS.
+  await expect(progress).toHaveCSS('animation-timing-function', /^steps\(4(?:, end)?\)$/);
+  const beatDuration = await progress.evaluate((el) => (el as HTMLElement).style.animationDuration);
+  expect(parseFloat(beatDuration)).toBeGreaterThan(1);
+  await expect(progress).toHaveCSS('animation-duration', beatDuration);
+});
+
 test('a mouse drag on the scene pauses the chapters', async ({ page }) => {
   await marsPlaying(page);
   const box = (await page.locator('canvas').boundingBox())!;

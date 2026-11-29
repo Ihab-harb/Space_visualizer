@@ -3,7 +3,7 @@ import type { BodyDetails, Mission } from '../../core/details/schema';
 import { realCatalog, realDetails } from '../../test/realData';
 import { citationModel } from '../citations';
 import {
-  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, keyMissions, missionTypeText, normalisePos, showsCite, stepBeat,
+  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, closeSentence, keyMissions, missionTypeText, normalisePos, showsCite, stepBeat,
   type Beat, type CaptionPart, type Chapter,
 } from './chapterModel';
 
@@ -153,6 +153,11 @@ describe('keyMissions', () => {
 });
 
 describe('the caption rule over every committed details file', () => {
+  it('keeps a single period at a sentence boundary and drops empty trailing text', () => {
+    const quote: CaptionPart = { kind: 'quote', text: 'x', sourceId: 's' };
+    const parts: CaptionPart[] = [{ kind: 'text', text: 'St.' }, { kind: 'text', text: '. ' }, quote, { kind: 'text', text: ' ' }];
+    expect(closeSentence(parts)).toEqual([parts[0], { kind: 'text', text: ' ' }, quote]);
+  });
   for (const id of ['earth', 'jupiter', 'mars', 'mercury', 'moon', 'neptune', 'saturn', 'sun', 'uranus', 'venus']) {
     it(`holds for ${id}`, () => {
       const body = catalog.bodyById.get(id)!;
@@ -163,6 +168,8 @@ describe('the caption rule over every committed details file', () => {
       for (const c of chapters) {
         expect(c.beats.length).toBeGreaterThan(0);
         for (const b of c.beats) {
+          expect(b.caption.at(-1)?.text).not.toMatch(/\s$/);
+          expect(captionText(b.caption)).not.toContain('. .');
           expect(b.caption.length, `${id}/${b.id} empty`).toBeGreaterThan(0);
           expect(b.caption.some((p) => p.kind !== 'text'), `${id}/${b.id} has no cited part`).toBe(true);
           for (const p of b.caption) {

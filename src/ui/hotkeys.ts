@@ -54,8 +54,8 @@ export function useHotkeys(): void {
       // Space and Enter on the Tour button activate it, and its click toggles; stopping here as well would restart the tour.
       const onTourButton = (e.key === ' ' || e.key === 'Enter') && e.target instanceof Element && e.target.closest('[data-tour-toggle]') !== null;
       if (tour.active && action !== 'tour' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onTourButton) tour.stop();
-      // Any other key pauses the chapters (C toggles them instead). Space and Enter on a chapter control are left to the control's own click.
-      const onChapterControl = (e.key === ' ' || e.key === 'Enter') && e.target instanceof Element && e.target.closest('[data-chapter-control]') !== null;
+      // Let the browser navigate and activate chapter controls during playback.
+      const onChapterControl = (e.key === ' ' || e.key === 'Enter' || e.key === 'Tab') && e.target instanceof Element && e.target.closest('[data-chapter-control]') !== null;
       if (wasPlaying && action !== 'chapters' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onChapterControl) useChapterStore.getState().pause();
       if (!action) return;
       if (action === 'orbit') useViewStore.getState().setView('orbit');

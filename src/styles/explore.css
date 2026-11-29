@@ -533,7 +533,9 @@
   bottom: calc(var(--chapter-bar-height, calc(var(--gutter) - 8px)) + 8px);
   max-height: min(72dvh, 600px, calc(100dvh - var(--chapter-bar-height, var(--gutter)) - 8px - var(--gutter) - 60px));
 }
-@media (prefers-reduced-motion: reduce) { .chapter-bar__progress { animation-duration: 0.001s !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .chapter-bar__progress { animation-timing-function: steps(4, end); }
+}
 @media (max-width: 720px) {
   .chapter-bar { width: 100%; padding: 14px 14px 10px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .chapter-bar--idle { width: auto; margin-left: 12px; padding: 4px; border-radius: 999px; }

@@ -629,8 +629,22 @@ describe('ExploreOverlay', () => {
       expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
       act(() => useExploreStore.getState().selectFeature('hellas-planitia'));
       expect(screen.queryByRole('region', { name: 'Chapters' })).toBeNull();
-      act(() => useExploreStore.getState().selectFeature(null));
+      await userEvent.click(screen.getByRole('button', { name: 'Close feature card' }));
       expect(screen.getByRole('region', { name: 'Chapters' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Surface', checked: true })).toHaveFocus();
+    });
+
+    it('moves lost focus between a feature card and chapter playback on a phone', () => {
+      setWidth(true);
+      explore('mars');
+      render(<ExploreOverlay catalog={catalog} />);
+      act(() => useChapterStore.getState().start('mars', 'surface'));
+      act(() => useExploreStore.getState().selectFeature('olympus-mons'));
+      screen.getByRole('button', { name: 'Pause' }).focus();
+      act(() => useChapterStore.getState().pause());
+      expect(screen.getByRole('button', { name: 'Close feature card' })).toHaveFocus();
+      act(() => useChapterStore.getState().play());
+      expect(screen.getByRole('button', { name: 'Pause' })).toHaveFocus();
     });
 
     it('phone: playing on a Missions beat shows the bar and not the panel; paused shows the panel and not the bar', () => {

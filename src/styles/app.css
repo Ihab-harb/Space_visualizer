@@ -385,6 +385,8 @@ button[aria-pressed='true'] {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+  *:where(:not(.chapter-bar__progress)) {
     animation: none !important;
   }
 }

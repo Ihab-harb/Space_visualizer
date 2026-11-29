@@ -15,7 +15,7 @@ const key = (k: string, extra: Partial<{ ctrlKey: boolean; metaKey: boolean; alt
   key: k, ctrlKey: false, metaKey: false, altKey: false, repeat: false, target: document.body, ...extra,
 });
 
-describe('hotkeyAction (spec ง4 keyboard)', () => {
+describe('hotkeyAction (spec ยง4 keyboard)', () => {
   it('maps the spec keys', () => {
     expect(['1', '2', 'Escape', 't', 'T', 'q', 'E', 'f'].map((k) => hotkeyAction(key(k)))).toEqual(['orbit', 'follow', 'orbit', 'tour', 'tour', 'quality', 'effects', 'drawer']);
     expect(hotkeyAction(key('x'))).toBe('explore');
@@ -373,6 +373,47 @@ describe('chapter keys', () => {
     fireEvent.keyDown(window, { key: '4' });
     expect(useChapterStore.getState().playing).toBe(false);
     expect(useExploreStore.getState().view).toBe('fields');
+  });
+
+  it('C stops a tour and starts chapters on the selected body', () => {
+    renderHook(() => useHotkeys());
+    useTourStore.getState().start();
+    fireEvent.keyDown(window, { key: 'C' });
+    expect(useTourStore.getState().active).toBe(false);
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+  });
+
+  it('typing c neither starts nor pauses chapters', () => {
+    renderHook(() => useHotkeys());
+    const input = document.createElement('input');
+    document.body.append(input);
+    try {
+      fireEvent.keyDown(input, { key: 'c' });
+      expect(useChapterStore.getState()).toMatchObject({ bodyId: null, playing: false });
+      fireEvent.keyDown(window, { key: 'c' });
+      fireEvent.keyDown(input, { key: 'c' });
+      expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+    } finally {
+      input.remove();
+    }
+  });
+
+  it.each([false, true])('Tab within the bar leaves playback running (shift=%s)', (shiftKey) => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    const section = document.createElement('section');
+    section.setAttribute('data-chapter-control', '');
+    const button = document.createElement('button');
+    section.append(button);
+    document.body.append(section);
+    try {
+      fireEvent.keyDown(button, { key: 'Tab', shiftKey });
+      expect(useChapterStore.getState().playing).toBe(true);
+      fireEvent.keyDown(document.body, { key: 'Tab', shiftKey });
+      expect(useChapterStore.getState().playing).toBe(false);
+    } finally {
+      section.remove();
+    }
   });
 
   it('Esc only pauses while playing; a second Esc steps back', () => {
