@@ -84,6 +84,15 @@ describe('buildDetails', () => {
     expect(errors).toEqual([]);
   });
 
+  it('warns and falls back to the catalogue radius when the sheet mean radius is unreadable', () => {
+    const marsSheet = fetched(planetSheets.mars.text.replace('Volumetric mean radius (km)', 'Volumetric mean radius'));
+    const logs: string[] = [];
+    const { details } = build({ planetSheets: { ...planetSheets, mars: marsSheet }, log: (m) => logs.push(m) });
+    expect(logs.filter((l) => l.includes('mean radius not parsed'))).toHaveLength(1);
+    expect(logs[0]).toMatch(/^WARN mars: mean radius not parsed from the sheet \(.+\); using the catalogue radius$/);
+    expect(details.find((d) => d.bodyId === 'mars')).toBeDefined();
+  });
+
   it('gives Jupiter a dipole field, no features and no interior', () => {
     const j = build().details.find((d) => d.bodyId === 'jupiter')!;
     expect(j.magnetosphere.kind).toBe('dipole');

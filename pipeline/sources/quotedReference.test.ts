@@ -191,6 +191,12 @@ describe('verify messages', () => {
     inner: { min: 0, max: 0, sourceId: 'p', quote: 'the inner layer radius is 10 km' },
     state: 'solid' as const, composition: null, uncertain: false, ...over,
   });
+  it('reports a range whose min is over its max', () => {
+    const pages = new Map([['p', 'the inner layer radius is 10 km and more']]);
+    const q = 'the inner layer radius is 10 km';
+    const out = verifyInteriors({ sources: src, bodies: { x: { layers: [layer({ outer: { min: 100, max: 50, sourceId: 'p', quote: q } })] } } }, pages);
+    expect(out.filter((e) => /min 100 is over max 50/.test(e))).toEqual(['x/l: outer min 100 is over max 50']);
+  });
   it('reports unregistered sources, missing pages, quotes off the page and bad composition', () => {
     const pages = new Map([['p', 'the inner layer radius is 10 km and more']]);
     const bad = layer({

@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { POSITION_HOSTS, parseStatedPosition, verifyLandmarks, type LandmarksFile } from './landmarks';
-import { OFFICIAL_HOSTS } from './quotedReference';
+import { OFFICIAL_HOSTS, pageText } from './quotedReference';
 
 describe('POSITION_HOSTS', () => {
   it('is the official hosts plus the hosts of the names databases in the registry, for positions only', () => {
     expect(POSITION_HOSTS).toEqual([...OFFICIAL_HOSTS, 'nga.mil', 'noaa.gov', 'gebco.net', 'natural-resources.canada.ca', 'linz.govt.nz', 'ga.gov.au']);
   });
 });
-import { pageText } from './quotedReference';
 
 describe('parseStatedPosition', () => {
   it('reads hemisphere letters, in decimal degrees', () => {

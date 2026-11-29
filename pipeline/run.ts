@@ -3,6 +3,7 @@ import path from 'node:path';
 import { ChebyshevFileSchema, ImageryFileSchema } from '../src/core/catalog/schema';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem } from './build/buildSolarSystem';
+import { pruneDetailsFiles } from './build/pruneDetails';
 import { validateDetails, validateOutput } from './build/validate';
 import { fetchCached, type FetchedText, type FetchOptions } from './lib/fetchCached';
 import type { HorizonsMoonCheck, HorizonsReference } from './sources/horizons';
@@ -105,7 +106,7 @@ try {
     if (rec) earthPositions.set(namesRecordKey(p), { ...rec, source: source.spec, retrievedAt });
   }
   const built = buildDetails(
-    { bodies: output.bodies.bodies, existingSourceIds: new Set(output.sources.sources.map((s) => s.id)), existingSourceUrls: new Map(output.sources.sources.map((s) => [s.url, s.id])), planetSheets, sunSheet, moonSheet, gazetteer, interiors, missions, fields, curatedPages, landmarks, earthPositions },
+    { bodies: output.bodies.bodies, existingSourceIds: new Set(output.sources.sources.map((s) => s.id)), existingSourceUrls: new Map(output.sources.sources.map((s) => [s.url, s.id])), planetSheets, sunSheet, moonSheet, gazetteer, interiors, missions, fields, curatedPages, landmarks, earthPositions, log: options.log },
     generatedAt,
   );
   output.sources.sources.push(...built.sources);
@@ -119,6 +120,7 @@ try {
   await writeJson(path.join(OUT_DIR, 'sources.json'), output.sources);
   await writeJson(path.join(OUT_DIR, 'solar-system/bodies.json'), output.bodies);
   for (const d of built.details) await writeJson(path.join(OUT_DIR, `solar-system/details/${d.bodyId}.json`), d);
+  for (const id of await pruneDetailsFiles(path.join(OUT_DIR, 'solar-system/details'), new Set(built.details.map((d) => d.bodyId)))) console.warn(`Removed stale details file ${id}.json`);
   console.log(`Wrote ${output.bodies.bodies.length} bodies and ${output.sources.sources.length} sources and ${built.details.length} details files to ${OUT_DIR}`);
 } catch (error) {
   console.error(`Data pipeline failed; public/data was NOT changed.\n${String(error)}`);

@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { assertValidImagery, COMMITTED_TIERS, LAYER_JOBS, texturePath, tiersFor, validate } from './build';
+import { assertValidImagery, committedBytes, COMMITTED_TIERS, LAYER_JOBS, texturePath, tiersFor, validate } from './build';
 import { PRODUCTS } from './manifest';
 
 describe('texture recipes', () => {
@@ -86,5 +89,18 @@ describe('Moon validations', () => {
   });
   it('rejects a DEM whose range is clamped (signed/unsigned misread)', () => {
     expect(() => validate(dem, new Float32Array(W * H).fill(20000), W, H)).toThrow(/elevation range/);
+  });
+});
+
+describe('committedBytes', () => {
+  it('adds up the sizes of the files in a folder', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'sv-bytes-'));
+    try {
+      await writeFile(path.join(dir, 'a.bin'), Buffer.alloc(3));
+      await writeFile(path.join(dir, 'b.bin'), Buffer.alloc(5));
+      expect(await committedBytes(dir)).toBe(8);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

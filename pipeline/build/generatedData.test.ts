@@ -10,6 +10,11 @@ const sources = read<{ sources: Source[] }>('sources.json').sources;
 const details = DETAIL_BODY_IDS.map((id) => read<BodyDetails>(`solar-system/details/${id}.json`));
 
 describe('generated data', () => {
+  it('has no body with the id sky', () => {
+    const { bodies } = read<{ bodies: Array<{ id: string }> }>('solar-system/bodies.json');
+    expect(bodies.some((b) => b.id === 'sky')).toBe(false);
+  });
+
   it('lists each page once in sources.json: no two sources share a URL', () => {
     const byUrl = new Map<string, string[]>();
     for (const s of sources) byUrl.set(s.url, [...(byUrl.get(s.url) ?? []), s.id]);

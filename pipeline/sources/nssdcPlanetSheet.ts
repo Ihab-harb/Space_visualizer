@@ -152,13 +152,21 @@ export function parseMagnetosphere(text: string, sourceId: string): Dipole | nul
   if (!strength) throw new Error('Magnetosphere block has no dipole field strength');
   const radius = find(/defined\s+(?:here\s+)?to\s+be\s+([\d,]+)\s*km/i);
   if (!radius) throw new Error('Magnetosphere block has no reference radius');
-  const field = find(/Surface\s*\(1\s*R\S*\)\s*field strength:\s*~?([\d.]+)\s*-\s*~?([\d.]+)\s*Gauss/i);
-  const pole = find(/Geocentric Dipole:\s*([\d.]+)\s*([NS])\s*,\s*([\d.]+)\s*([EW])/i);
+  // A label that is in the block but whose value does not read is an error, not a silent null.
+  const optional = (label: RegExp, valueRe: RegExp): RegExpExecArray | null => {
+    const m = find(valueRe);
+    if (m) return m;
+    const line = block.find((l) => label.test(l));
+    if (line !== undefined) throw new Error(`Magnetosphere line not understood: "${line}"`);
+    return null;
+  };
+  const field = optional(/Surface\s*\(1\s*R\S*\)\s*field strength/i, /Surface\s*\(1\s*R\S*\)\s*field strength:\s*~?([\d.]+)\s*-\s*~?([\d.]+)\s*Gauss/i);
+  const pole = optional(/Geocentric Dipole/i, /Geocentric Dipole:\s*([\d.]+)\s*([NS])\s*,\s*([\d.]+)\s*([EW])/i);
   return {
     kind: 'dipole',
     strengthGaussR3: strength,
-    tiltDeg: value(find(/Dipole tilt to rotational axis:\s*([\d.]+)/i)),
-    tiltLongitudeDeg: value(find(/Longitude of tilt:\s*([\d.]+)/i)),
+    tiltDeg: value(optional(/Dipole tilt to rotational axis/i, /Dipole tilt to rotational axis:\s*([\d.]+)/i)),
+    tiltLongitudeDeg: value(optional(/Longitude of tilt/i, /Longitude of tilt:\s*([\d.]+)/i)),
     dipolePole: pole
       ? {
           latDeg: pole[2] === 'S' ? -num(pole[1]!) : num(pole[1]!),
@@ -166,7 +174,7 @@ export function parseMagnetosphere(text: string, sourceId: string): Dipole | nul
           sourceId,
         }
       : null,
-    offsetRadii: value(find(/Dipole offset:\s*([\d.]+)\s*R/i)),
+    offsetRadii: value(optional(/Dipole offset/i, /Dipole offset:\s*([\d.]+)\s*R/i)),
     referenceRadiusKm: { value: num(radius[1]!), sourceId },
     surfaceFieldGauss: field ? { min: num(field[1]!), max: num(field[2]!), sourceId } : null,
   };

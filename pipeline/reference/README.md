@@ -8,7 +8,6 @@ Types and checks live in `pipeline/sources/quotedReference.ts`.
 
 - `interiors.json` is an `InteriorsFile`: `sources` plus `bodies[bodyId].layers`. A body may also carry `magneticField: { sourceId, quote, text }` (used for the Moon, whose Planetary Fact Sheet row says only "No"): a sentence from a registered page, shown in the Magnetic field section. The build checks the quote like any other; without it the field comes from the catalogue fact or the fact sheet. An empty `layers` array means no interior is shown.
 - `missions.json` is a `MissionsFile`: `sources` plus `bodies[bodyId] = { discovery, missions }`.
-
 - `landmarks.json` is a `LandmarksFile`: `sources`, `types` and `bodies[bodyId]` (see Landmarks).
 - `fields.json` is a `FieldsFile`: `sources` plus `bodies[bodyId]` (see Fields).
 
@@ -109,12 +108,12 @@ The build checks a landmark's quote like any other, and `npm run data:offline` f
 
 ## Running the check
 
-The build step that loads these files (added with the details builder) calls `verifyInteriors` and `verifyMissions` with the cached page text, so `npm run data:offline` fails on any problem. Until then, run the unit tests with `npx vitest run pipeline/sources/quotedReference.test.ts`.
+The build step that loads these files calls `verifyInteriors` and `verifyMissions` with the cached page text, so `npm run data:offline` fails on any problem. To run only the unit tests, use `npx vitest run pipeline/sources/quotedReference.test.ts`.
 
 `verifyInteriors` and `verifyMissions` return a list of problems, one string each, for example:
 
 - `mars/core outer.min: 2100 km not in quote: "..."`
-- `mars/mariner-4: arrival 1965-07-14 not in any quote`
+- `mars/mariner-4: arrival 1965-07-15 not in any quote`
 - `quote not on page of <sourceId>`, `quote too short (3 words)`, `source <sourceId> is not registered`, `source <id> is not on an official host: <host>`, `duplicate source id <id>`
 
 An empty list means every quote is on its page and every number and date is in its quote. The build fails otherwise.

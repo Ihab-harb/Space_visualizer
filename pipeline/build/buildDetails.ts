@@ -41,6 +41,8 @@ export interface DetailsInputs {
   landmarks: LandmarksFile;
   /** Records read from a names database, by `namesRecordKey` (`gnis:23907`, `noaa-volcano:10106`): the record's names and point, and its source. */
   earthPositions: ReadonlyMap<string, EarthRecord>;
+  /** Where build warnings go (the run passes its fetch log). */
+  log?: (message: string) => void;
 }
 
 /** A fetched names-database record. `territory` is where a national database's record says the place is. */
@@ -210,7 +212,7 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
     };
     const radius = isSun || isMoon
       ? catalogueRadius()
-      : (() => { try { return { value: parseMeanRadiusKm(text), sourceId: sheetSourceId }; } catch { return catalogueRadius(); } })();
+      : (() => { try { return { value: parseMeanRadiusKm(text), sourceId: sheetSourceId }; } catch (e) { inputs.log?.(`WARN ${id}: mean radius not parsed from the sheet (${e instanceof Error ? e.message : String(e)}); using the catalogue radius`); return catalogueRadius(); } })();
     const radiusKm = radius.value;
     radii.set(id, radiusKm);
     const curated = inputs.interiors.bodies[id];

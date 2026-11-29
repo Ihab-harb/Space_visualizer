@@ -114,7 +114,12 @@ describe('parseMagnetosphere', () => {
     expect(parseMagnetosphere(planet('mercury'), 'm')).toMatchObject({
       strengthGaussR3: { value: 0.002 }, offsetRadii: { value: 0.17 }, referenceRadiusKm: { value: 2440 },
     });
-    expect(parseMagnetosphere(planet('uranus'), 'u')).not.toBeNull();
+    expect(parseMagnetosphere(planet('uranus'), 'u')).toMatchObject({
+      tiltDeg: { value: 58.6 },
+      tiltLongitudeDeg: { value: 53.6 },
+      offsetRadii: { value: 0.352 },
+    });
+    expect(() => parseMagnetosphere(planet('uranus').replace('Dipole tilt to rotational axis: 58.6 degrees', 'Dipole tilt to rotational axis: about sixty degrees'), 'u')).toThrow(/Magnetosphere line not understood/);
   });
   it('returns null for Mars and Venus', () => {
     expect(parseMagnetosphere(planet('mars'), 'x')).toBeNull();
