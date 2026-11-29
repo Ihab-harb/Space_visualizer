@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: in progress (the user, 2026-11-27: "write an implementation plan for the next ten steps … start implementing each step after the other … subagent driven")
+status: paused 2026-11-29 (the user stopped implementation); Step 1 complete (PR #12); Step 2 paused after Task 2; plans ready for Steps 3 to 6; Steps 7 to 10 not planned
 tags: [plan, roadmap, program]
 ---
 
@@ -44,7 +44,7 @@ Back to [[Home]] · Replaces: [[2026-11-26-roadmap-next-five-steps]] (Steps 3 to
 | 3 | M2c.1 Stylized meshes and palettes (pipeline) | `m2c1-stylized-data` | Data | Yes (cached raw data reused) | None |
 | 4 | M2c.2 Exhibit style in the app | `m2c2-exhibit-style` | Feature | No | None |
 | 5 | M2c.3 Exhibit staging: Lab, Exploded, Studio | `m2c3-exhibit-staging` | Feature, look | No | None |
-| 6 | M3 design: spec and split (no code) | `m3-design` | Design | Yes (source checks) | None |
+| 6 | M3.0 Foundations: positions, catalogue and far-body checks | `m3-0-foundations` | Data and core | Yes (about 400 MB from Horizons, once) | The Phobos size ruling |
 | 7 | M3.1 Views and search | `m3-1-views-search` | Feature | No | None |
 | 8 | M3.2 Major moons | `m3-2-major-moons` | Data and feature | Yes | None |
 | 9 | M3.3 Dwarf planets | `m3-3-dwarf-planets` | Data and feature | Yes | None |
@@ -96,10 +96,11 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 **Tasks (outline):** an exhibit stand with dials (date, scale) as a 3D model built in code; soft studio lighting with shadow maps (local scene scale); strong depth of field; glass shells with refraction and Fresnel; three views: Lab, Exploded (reusing the M2b.3 cutaways) and Studio; chapters in Exhibit use these views; reduced-motion paths; perf check against Step 1's numbers.
 **Done when:** the three views pass the look checklist, the perf budget holds, and the M2 line in [[Code quality and requirements]] is closed.
 
-### Step 6: M3 design (spec and split, no code)
-**Goal:** the M3 spec, the split into M3.1 to M3.3, and the source notes it needs.
-**Topics:** which bodies (proposed: the Galilean moons, Titan, Enceladus, Mimas, Iapetus, Triton, Phobos, Deimos; Pluto and Charon, Ceres, Vesta, Eris, Makemake, Haumea); positions (JPL satellite mean elements or Horizons Chebyshev tables as in [[0008-moon-chebyshev-table]], each with a measured accuracy per [[0004-measured-accuracy]]); imagery (USGS and NASA maps from Galileo, Cassini, New Horizons, Dawn; honest placeholders for the rest); details (the M2b.1 schema, so moons get the drawer, Explore and chapters); the views (top-down, from-body, fly) and search.
-**Done when:** the M3 spec is written, each needed source has a vault note with its licence and URL, and decisions are written as ADRs where they choose between options.
+### Step 6: M3.0 Foundations: positions, catalogue and far-body checks
+**Goal:** the positions, the catalogue shape and the checks that the moons and dwarf planets need, before any of them is drawn. This replaces the old "M3 design" step: the design is written.
+**Spec:** [[2026-11-28-m3-moons-and-dwarf-planets-design]] (the full M3 design, split M3.0 to M3.3; calls in §17). **Plan:** [[2026-11-28-m3-0-foundations]] (ten tasks, branch `m3-0-foundations`, stacked on `m2c3-exhibit-staging`). Decision: [[0013-moon-and-dwarf-planet-positions]]. Source: [[USGS moon and dwarf planet mosaics]].
+**In short:** ellipse-segment tables for the moons (fitted precessing ellipses, measured against Horizons with a fixed target per body and a fallback ladder); Chebyshev tables for the Sun-orbiting bodies; 18 tables fetched once and committed; the data build checks; floating-origin and depth checks.
+**Done when:** the plan's ten tasks are done, the 18 tables pass their measured targets or the user has ruled on each miss, and `npm run perf` shows no loss against H1.
 
 ### Step 7: M3.1 Views and search
 **Goal:** the M3 views and search, built on today's bodies so they are ready when the moons arrive.
@@ -132,21 +133,25 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 ## Rulings for the program
 - **Ruling P1:** a program plan now, and each step's task plan when it starts — task plans name exact files and signatures, which earlier steps change — cost if wrong: the user sees only outlines for Steps 2 to 10 until each starts.
 - **Ruling P2:** specs and plans are written on the builder's judgement and execution does not wait for the user to approve them — the user asked to "start implementing each step after the other" — cost if wrong: a step built on a call the user would change; each spec lists its calls so they can be undone.
-- **Ruling P3:** no push, merge or PR in any step — CLAUDE.md says push only when asked; the user has not said "push" for `m2b4b-fields` or `m2b5-chapters` — cost if wrong: the user says "push" later and the stack goes up at once.
+- **Ruling P3:** no push, merge or PR in any step — CLAUDE.md says push only when asked; the user has not said "push" for `m2b4b-fields` or `m2b5-chapters` — cost if wrong: the user says "push" later and the stack goes up at once. *(Update 2026-11-28: the user said "push the code"; PRs #10 to #12 are open. `h2-carry-over` and later branches still wait.)*
 - **Ruling P4:** `m2b5-chapters` is kept as is (finish option 3), and Step 1 branches from it — the user's reply set new work instead of choosing an option — cost if wrong: none; the branch is untouched.
 - **Ruling P5:** each step's spec and task plan are drafted by an Opus subagent from the code, and the controller checks them against the writing-plans checklist before execution — this keeps the controller's context for coordination over ten steps — cost if wrong: a plan with a gap a self-written plan would not have; the per-task reviews catch most of them.
 - **Ruling P6:** the old roadmap's Step 1 (push `m2b4b-fields`, PR #10, merge #9 and #10) stays with the user; it is not one of the ten — it needs "push" and "merge" — cost if wrong: none.
+- **Ruling P7:** plans for Steps 2 to 6 are written ahead, at the user's request (2026-11-28: the next steps "should have a plan of implementation ready", then "draft only the 5 first not the 10") — this replaces P1 for those steps — each plan was checked by a separate checker and revised, and each has a Refresh check to run when its step starts, because earlier steps change the code — cost if wrong: a plan that has drifted; the Refresh check finds it. Steps 7 to 10 have no plan yet.
+- **Ruling P8:** implementation stopped by the user on 2026-11-29: "do not implement the plans once the plans are finished add them to the vault and update with what youve reached so far implementation wise and stop implementation" — nothing is built past H2 Task 2 — cost if wrong: none; the resume point is in the H2 plan's Execution record.
 
 ## Execution record
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
-| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); not pushed |
-| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | spec and plan written |
-| 3 | `m2c1-stylized-data` | — | — | not started |
-| 4 | `m2c2-exhibit-style` | — | — | not started |
-| 5 | `m2c3-exhibit-staging` | — | — | not started |
-| 6 | `m3-design` | — | — | not started |
-| 7 | `m3-1-views-search` | — | — | not started |
-| 8 | `m3-2-major-moons` | — | — | not started |
-| 9 | `m3-3-dwarf-planets` | — | — | not started |
-| 10 | `m4-1-small-bodies` | — | — | not started |
+| 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); pushed 2026-11-28, PR #12 (stacked on #11); not merged |
+| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | paused after Task 2 of 13 (Task 1 reviewed clean, Task 2 built and not reviewed); not pushed |
+| 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | plan ready, not started (9 tasks) |
+| 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | plan ready, not started (10 tasks) |
+| 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | plan ready, not started (10 tasks) |
+| 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | plan ready, not started (10 tasks) |
+| 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
+| 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
+| 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
+| 10 | `m4-1-small-bodies` | not written | not planned | not planned |
+
+**Pushed 2026-11-28** (the user: "push the code"): PR #10 `m2b4b-fields` into `m2b4a-pins`, PR #11 `m2b5-chapters` into `m2b4b-fields`, PR #12 `h1-performance` into `m2b5-chapters`. PR #9 (M2b.4a into `main`) is still open. Nothing is merged. `h2-carry-over` is not pushed. Session: [[2026-11-28-session-push-plans-pause]].

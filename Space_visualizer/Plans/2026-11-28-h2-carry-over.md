@@ -1,7 +1,7 @@
 ---
 title: H2 Carry-over triage and fixes — Implementation Plan
 date: 2026-11-28
-status: spec and plan written; revised after the plan check (2026-11-28); not started
+status: paused after Task 2 (the user stopped implementation 2026-11-29); not pushed
 milestone: H2 (program Step 2)
 tags: [plan, hardening, carry-over, accessibility, render]
 ---
@@ -369,3 +369,36 @@ A read-only check (`.superpowers/sdd/check-h2.md`) found one Blocking item, ten 
 
 ### Task 1
 The fetch layer. `npm run data:offline` wrote 10 bodies, 222 sources and 10 details files with no cache rejected by the URL check (no stale cache). Only the `generatedAt` stamp changed in 11 `public/data` files; those were restored with `git checkout`, so `git status --short public/data` is empty.
+
+### Pre-flight scan (from the ledger)
+| Pair / task | Shared file or interface | Found |
+|---|---|---|
+| T5/T6 | `src/camera/explore.ts`, `explore.test.ts`, `CameraSystem.tsx` | sequential; T6 adds the bar room on top of T5's fixes |
+| T3/T6 | ChapterBar / ExploreOverlay area (T3 chapters; T6 bar height in `exploreStore`) | sequential, compatible |
+| T7/T8 | `FrameCostProbe.tsx`; `perf.spec.ts` / `perfViews.ts` | T8 consumes `manageGpuTimer` and adds `timerAvailability`; compatible |
+| T8/T9/T10 | `EffectsStack.tsx` | three sequential edits (pacer, DPR and hygiene, low-res flare); compatible |
+| T9/T10 | `e2e/quality.spec.ts` | compatible |
+| T7/T11 | `src/render/autoQuality.ts` | T7 comments and measurement; T11 test hygiene; compatible |
+| T10 | consumes Task 7's Medium sun and overview readings as "before" | ordering holds (T7 before T10) |
+| T12 | verification only | consistent |
+| all tasks | checked by the plan checker and revised in 8eb363d | no open conflicts |
+
+Scan clean; no rulings needed.
+
+### Task lines (from the ledger)
+- Task 1: dispatched (base 8eb363d, Sonnet); implemented in 9534dc9 (1,595 tests); review clean. Complete (commits 8eb363d..9534dc9). All 395 `pipeline/raw` metas carry a url (checked by the reviewer).
+- Task 2: dispatched (base 9534dc9, Sonnet); implemented in 0096dfd (1,602 tests; `npm run data:offline` clean); added an optional `log` to `DetailsInputs`. **Review not dispatched.**
+- **Stopped by the user (2026-11-29):** "do not implement the plans once the plans are finished add them to the vault and update with what youve reached so far implementation wise and stop implementation". The review package (`review-9534dc9..0096dfd.diff`) was kept in the ledger directory.
+
+### Deferred minors (Task 1)
+- A url-less meta gives the message "fetched from undefined".
+- The `verifySources` `argv[1]` guard is missing.
+- A `NaN` Content-Length passes.
+- The online-mismatch test does not assert the meta rewrite.
+
+### Where the work stands
+- Spec [[2026-11-28-h2-carry-over-design]]. Plan checked and revised in commit 8eb363d. The triage: 69 fix now, 48 done, 29 to M2c, 49 to M3 and 106 dropped.
+- **Task 1, the fetch layer** (9534dc9): carry-over rows 15 to 20 and 151 are fixed. A cached file is used only when it came from the same URL.
+- **Task 2, parser and build checks** (0096dfd): unreadable dipole lines, reversed ranges and stale details files now fail loudly. `npm test` gives 1,602 passed and typecheck is clean. Built, **not reviewed**.
+- Branch `h2-carry-over` (from `h1-performance`) is local only. Not pushed.
+- **Resume point:** review Task 2 (base 9534dc9, head 0096dfd), then start Task 3. The ledger is `.superpowers/sdd/2026-11-28-h2-carry-over/progress.md` (git-ignored; not deleted).

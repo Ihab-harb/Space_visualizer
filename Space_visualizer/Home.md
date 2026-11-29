@@ -22,6 +22,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-26-m2b5-chapters-design|M2b.5 spec: chapters and the mission timeline]] — written on the builder's judgement (the user, 2026-11-26: "use your judgement"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
+- [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — written on the builder's judgement; plans ready, not started; calls in §12
+- [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — written on the builder's judgement; M3.0 plan ready, not started; calls in §17
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
@@ -34,11 +36,15 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-10-29-m2b2-moon|M2b.2 The Moon]] — complete (merged, PR #6)
 - [[2026-10-30-m2b3-explore-interior|M2b.3 Explore mode, interior cutaway and composition charts]] — complete (merged, PR #8)
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
-- [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; not pushed, no PR. See [[2026-11-19-session-m2b4b-fields]].
-- [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); not pushed, no PR. See [[2026-11-26-session-m2b5-chapters]].
-- [[2026-11-27-next-ten-steps|Program: the next ten steps]] — in progress from 2026-11-27 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
-- [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; not pushed. See [[2026-11-27-session-h1-performance]].
-- [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — spec and plan written 2026-11-28, revised after the plan check (thirteen tasks, branch `h2-carry-over`, stacked on `h1-performance`); not started
+- [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; pushed 2026-11-28 as PR #10 (into `m2b4a-pins`). See [[2026-11-19-session-m2b4b-fields]].
+- [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); pushed 2026-11-28 as PR #11 (into `m2b4b-fields`). See [[2026-11-26-session-m2b5-chapters]].
+- [[2026-11-27-next-ten-steps|Program: the next ten steps]] — paused 2026-11-29 (the user stopped implementation); H1 done, H2 paused, plans ready for Steps 3 to 6 (H1 performance, H2 carry-over, M2c.1 to M2c.3 Exhibit, M3 design, M3.1 to M3.3, M4.1)
+- [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; pushed 2026-11-28 as PR #12 (into `m2b5-chapters`). See [[2026-11-27-session-h1-performance]].
+- [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — spec and plan written 2026-11-28, revised after the plan check (thirteen tasks, branch `h2-carry-over`, stacked on `h1-performance`); paused after Task 2 (the user stopped implementation 2026-11-29); not pushed
+- [[2026-11-28-m2c1-stylized-data|M2c.1 Stylized meshes and palettes]] — plan ready, not started (nine tasks, branch `m2c1-stylized-data`)
+- [[2026-11-28-m2c2-exhibit-style|M2c.2 Exhibit style in the app]] — plan ready, not started (ten tasks, branch `m2c2-exhibit-style`)
+- [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging: Lab, Exploded, Studio]] — plan ready, not started (ten tasks, branch `m2c3-exhibit-staging`)
+- [[2026-11-28-m3-0-foundations|M3.0 Foundations: positions, catalogue and far-body checks]] — plan ready, not started (ten tasks, branch `m3-0-foundations`)
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
@@ -79,6 +85,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[NASA SVS CGI Moon Kit]]
 - [[JPL Planetary Satellite Mean Elements]]
 - [[NAIF GM DE440]]
+- [[USGS Venus Magellan Global Topography]]
+- [[USGS moon and dwarf planet mosaics]]
 - [[NSSDCA Moon Fact Sheet]]
 - [[Peer-reviewed papers (interior estimates)]]
 - [[Earth names databases (GNIS, GNS)]]
@@ -94,6 +102,9 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0008-moon-chebyshev-table]]
 - [[0009-peer-reviewed-papers-for-estimates]]
 - [[0010-names-databases-for-earth-positions]]
+- [[0011-exhibit-stylized-models]]
+- [[0012-exhibit-staging-showroom]]
+- [[0013-moon-and-dwarf-planet-positions]]
 
 ## Assets
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)
@@ -121,6 +132,7 @@ Chat history with Claude Code and Codex. Each session records requests, decision
 - [[2026-11-26-session-roadmap|2026-11-26: progress check and the next five steps]]
 - [[2026-11-27-session-ten-steps|2026-11-27: the ten-step program]]
 - [[2026-11-27-session-h1-performance|2026-11-27 to 2026-11-28: H1 performance (Step 1)]]
+- [[2026-11-28-session-push-plans-pause|2026-11-28 to 2026-11-29: the push, plans for Steps 2 to 6, and the pause]]
 - [[2026-11-26-session-m2b5-chapters|2026-11-26 to 2026-11-27: M2b.5 chapters and the mission timeline]]
 - [[2026-10-16-session-cloud-plan|2026-10-16: cloud sessions plan]]
 - [[2026-10-29-session-vault-check|2026-10-29: vault check]]
