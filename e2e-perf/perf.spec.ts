@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import type { FrameCostSummary } from '../src/render/frameCost';
 import { frameStats, type FrameStats } from '../src/render/frameStats';
-import { openView, PERF_VIEWS, recordFrameTimes, removeEffects, type PerfViewId } from './perfViews';
+import { disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, removeEffects, type PerfViewId } from './perfViews';
 
 const VIEW = PERF_VIEWS[0]!.url;
 const results: Record<string, unknown> = {};
@@ -52,6 +52,41 @@ for (const view of PERF_VIEWS) {
       console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
       console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
       test.info().annotations.push({ type: 'gpu', description: gpu });
+    });
+  }
+}
+
+const timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number }>>>> = {};
+results.timerOff = timerOff;
+for (const view of PERF_VIEWS.filter(({ id }) => id.startsWith('explore-') || id === 'chapters')) {
+  for (const quality of ['high', 'medium'] as const) {
+    test(`frame time ${view.id} at ${quality}, timer off`, async ({ page }) => {
+      await disableGpuTimer(page);
+      await openView(page, view, quality);
+      const gpu = await gpuName(page);
+      requireRealGpu(gpu);
+      results.gpu = gpu;
+      const counter = await page.evaluateHandle(() => {
+        window.__svFrameCost!({ reset: true });
+        const composer = window.__svComposer!() as { passes: { render(...args: unknown[]): void }[] };
+        const scenePass = composer.passes[0]!;
+        const original = scenePass.render;
+        const sample = { rendered: 0 };
+        scenePass.render = function (...args) {
+          sample.rendered++;
+          original.apply(this, args);
+        };
+        return sample;
+      });
+      const stats = frameStats(await recordFrameTimes(page, 6000));
+      const cost = await page.evaluate(() => window.__svFrameCost!());
+      const { rendered } = await counter.jsonValue();
+      await counter.dispose();
+      (timerOff[view.id] ??= {})[quality] = { ...stats, rendered };
+      console.log(`perf timer off ${view.id} ${quality}: ${JSON.stringify({ ...stats, rendered })}`);
+      expect(cost.source).toBe('cpu');
+      expect(rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
+      expect(stats.over250, 'S1: frames over 250 ms without the timer').toBe(0);
     });
   }
 }

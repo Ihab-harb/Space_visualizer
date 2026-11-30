@@ -23,6 +23,28 @@ export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: bool
   { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
 ];
 
+/** Run the normal renderer with the same extension support as a browser without GPU timing. */
+export async function disableGpuTimer(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const patched = new WeakSet<WebGL2RenderingContext>();
+    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+      apply(getContext, canvas, args) {
+        const context = Reflect.apply(getContext, canvas, args);
+        if (args[0] === 'webgl2' && context instanceof WebGL2RenderingContext && !patched.has(context)) {
+          patched.add(context);
+          context.getExtension = new Proxy(context.getExtension, {
+            apply(getExtension, gl, extensionArgs) {
+              if (String(extensionArgs[0]).toLowerCase() === 'ext_disjoint_timer_query_webgl2') return null;
+              return Reflect.apply(getExtension, gl, extensionArgs);
+            },
+          });
+        }
+        return context;
+      },
+    });
+  });
+}
+
 /** Opens a view at a quality (`high`, `medium`, `low`, `auto`), presses C when it plays, then waits `settleMs`. */
 export async function openView(
   page: Page,

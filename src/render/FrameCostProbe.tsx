@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { frameCostLog } from './frameCost';
 import { manageGpuTimer, type GpuTimer } from './gpuTimer';
+import { setTimerAvailability } from './timerAvailability';
 
 interface ComposerPass {
   name: string;
@@ -43,14 +44,16 @@ export function FrameCostProbe() {
       frameCostLog.clear();
     };
     // Dispose on context loss, make again on restore (the queries die with the context).
-    const managed = manageGpuTimer(gl.domElement, gl.getContext() as WebGL2RenderingContext, 64, () => {
+    const publishTimer = () => {
       resetCounters();
       timer.current = managed.current;
-    });
-    resetCounters();
-    timer.current = managed.current;
+      setTimerAvailability(timer.current ? 'present' : 'missing');
+    };
+    const managed = manageGpuTimer(gl.domElement, gl.getContext() as WebGL2RenderingContext, 64, publishTimer);
+    publishTimer();
     const onLost = () => {
       timer.current = null;
+      setTimerAvailability('unknown');
     };
     gl.domElement.addEventListener('webglcontextlost', onLost);
     if (import.meta.env.DEV) {
@@ -69,6 +72,7 @@ export function FrameCostProbe() {
       gl.domElement.removeEventListener('webglcontextlost', onLost);
       managed.dispose();
       timer.current = null;
+      setTimerAvailability('unknown');
       if (import.meta.env.DEV) delete window.__svFrameCost;
     };
   }, [gl]);

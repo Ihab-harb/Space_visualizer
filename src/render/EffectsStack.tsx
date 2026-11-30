@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, ChromaticAberration, DepthOfField, EffectComposer, EffectGroup, GodRays, LensFlareEffect, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { EffectPass } from 'postprocessing';
-import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type JSX } from 'react';
 import type { BloomEffect, DepthOfFieldEffect, EffectComposer as EffectComposerImpl, GodRaysEffect } from 'postprocessing';
 import { Color, Mesh, MeshBasicMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 import type { Body } from '../core/catalog/schema';
@@ -13,7 +13,9 @@ import { DOF_BOKEH, dofSettings, ensureCocPatched } from './dof';
 import { AnamorphicStreakEffect } from './effects/AnamorphicStreakEffect';
 import { ExposureEffect } from './effects/ExposureEffect';
 import { patchLensFlareEarlyOut } from './effects/lensFlarePatch';
+import { createFramePacer, installPacing, PACING, pacingWanted } from './framePacing';
 import { composerGroups } from './passSegments';
+import { getTimerAvailability, subscribeTimerAvailability } from './timerAvailability';
 import { activePasses, PRESETS, type PassId } from './quality';
 import { skipWhenInvisible, sunExploreWeight, useSunFx } from './sunFx';
 
@@ -153,17 +155,31 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   });
   const caOffset = useMemo(() => (preset.detailFx === 'full' ? new Vector2(0.0012, 0.0012) : new Vector2(0.0007, 0.0007)), [preset.detailFx]);
 
-  const composerRef = useRef<EffectComposerImpl>(null);
+  const gl = useThree((s) => s.gl);
+  const [composer, setComposer] = useState<EffectComposerImpl | null>(null);
+  const timerAvailability = useSyncExternalStore(subscribeTimerAvailability, getTimerAvailability);
+  useEffect(() => {
+    if (!composer || !pacingWanted(timerAvailability)) return;
+    const pacer = createFramePacer(gl.getContext() as WebGL2RenderingContext, PACING);
+    const restore = installPacing(composer, pacer, gl.domElement);
+    // Discard every fence synchronously on loss, even if React batches loss and restoration.
+    gl.domElement.addEventListener('webglcontextlost', pacer.dispose);
+    return () => {
+      gl.domElement.removeEventListener('webglcontextlost', pacer.dispose);
+      restore();
+      pacer.dispose();
+    };
+  }, [composer, gl, timerAvailability]);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     // EffectPass.effects is private in the typings only; read it for e2e assembly checks.
-    window.__svPasses = () => (composerRef.current?.passes ?? []).filter((p): p is EffectPass => p instanceof EffectPass).map((p) => (p as unknown as { effects: Array<{ name: string }> }).effects.map((e) => e.name));
-    window.__svComposer = () => composerRef.current;
+    window.__svPasses = () => (composer?.passes ?? []).filter((p): p is EffectPass => p instanceof EffectPass).map((p) => (p as unknown as { effects: Array<{ name: string }> }).effects.map((e) => e.name));
+    window.__svComposer = () => composer;
     return () => {
       delete window.__svPasses;
       delete window.__svComposer;
     };
-  }, []);
+  }, [composer]);
 
   // HDR stage ends with tone mapping. With chromatic aberration the display stage is its own EffectPass (CA samples the raw
   // input buffer for R and B, so it must not share a pass with exposure or tone mapping); without it, vignette merges in.
@@ -198,5 +214,5 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   // clears that depth (WebGLBackground clears whenever renderer.autoClear is true) before the proxy is drawn, and bodies never
   // mask the rays. R3F restores gl.autoClear after composer.render, and the RenderPass clears itself. The proxy sits at 1.02 R
   // (sunFx.PROXY_RADIUS_FACTOR) so the kept depth of the Sun's own mesh does not hide it. See Decision 0007.
-  return <EffectComposer key={passes.join(',')} ref={composerRef} autoClear={false} multisampling={preset.multisampling}>{children}</EffectComposer>;
+  return <EffectComposer key={passes.join(',')} ref={setComposer} autoClear={false} multisampling={preset.multisampling}>{children}</EffectComposer>;
 }

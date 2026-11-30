@@ -4,6 +4,7 @@ import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useRenderStore } from '../state/renderStore';
 import { frameCostLog } from './frameCost';
+import { takeAutoFrameMs } from './framePacing';
 import { createAutoQuality, createTransitionGate, resyncAuto, type AutoQuality } from './autoQuality';
 
 /**
@@ -54,17 +55,21 @@ export function QualityGovernor() {
   }, [gl]);
 
   useFrame((_, delta) => {
+    const rafMs = delta * 1000;
+    const frameMs = takeAutoFrameMs(gl.domElement, rafMs);
     const store = useRenderStore.getState();
     if (store.mode !== 'auto') return;
+    const visible = document.visibilityState === 'visible';
+    if (frameMs === null && visible) return;
     controller.current ??= createAutoQuality(store.level);
     // A transition into Exploded, Section or Fields is moving (its progress changed within 500 ms and is below 1, for 4 s at most): not evidence.
     const ex = useExploreStore.getState();
     const now = performance.now();
     const transitioning = transitionGate.current(ex.active && ex.view !== 'whole', ex.progress, now);
     const next = controller.current.sample(
-      delta * 1000,
+      frameMs ?? rafMs,
       now,
-      document.visibilityState === 'visible',
+      visible,
       frameCostLog.latestGpuMs(),
       transitioning,
     );
