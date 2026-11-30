@@ -3,6 +3,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChapterStore } from '../../state/chapterStore';
+import { useExploreStore } from '../../state/exploreStore';
 import { realCatalog, realDetails } from '../../test/realData';
 import { ChapterBar } from './ChapterBar';
 import { beatAt, buildChapters, type ChapterPos } from './chapterModel';
@@ -37,6 +38,25 @@ describe('ChapterBar', () => {
     expect(button).toHaveAttribute('title', 'Play chapters (key C)');
     await userEvent.click(button);
     expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+  });
+
+  it('reserves space for the active bar, then releases it when idle or removed', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, window.innerHeight * 0.75, 500, 100));
+    try {
+      const active = playerAt({ chapterId: 'overview', beatIndex: 0 });
+      const { rerender, unmount } = renderBar(active);
+      expect(useExploreStore.getState().chapterInsetBottom).toBe(0.25);
+      const barWith = (player: ChapterPlayer) => <ChapterBar catalog={catalog} body={mars} details={details} unavailable={false} player={player} />;
+      rerender(barWith({ ...active, active: false }));
+      expect(useExploreStore.getState().chapterInsetBottom).toBe(0);
+      rerender(barWith(active));
+      expect(useExploreStore.getState().chapterInsetBottom).toBe(0.25);
+      unmount();
+      expect(useExploreStore.getState().chapterInsetBottom).toBe(0);
+    } finally {
+      rect.mockRestore();
+    }
   });
 
   it('idle: aria-disabled and inert when the details are missing or failed', async () => {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { holdLongTimers } from './holdTimers';
 
 /**
@@ -48,6 +49,54 @@ async function settled(page: Page, bodyId: string) {
     bodyId,
     { timeout: 30_000 },
   );
+}
+
+/** The lower edge of the globe's broad lit surface. A bright star can span several rows on a phone. */
+async function litBottomRow(png: Buffer, column: number): Promise<number> {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let run = 0;
+  let bottom = -1;
+  for (let y = 0; y < info.height; y++) {
+    let lit = 0;
+    for (let x = column - 16; x <= column + 16; x++) {
+      const i = (y * info.width + x) * info.channels;
+      if (0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]! > 40) lit++;
+    }
+    run = lit >= 23 ? run + 1 : 0;
+    if (run >= 5) bottom = y;
+  }
+  return bottom;
+}
+
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  test(`Mars stays clear of the bar at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'target=mars&pause=1&chapter=surface');
+    await settled(page, 'mars');
+    await expect(page.locator('.scene')).toHaveAttribute('data-textures-ready', 'true');
+    await holdLongTimers(page);
+    await page.keyboard.press('c');
+    await expect(playButton(page)).toHaveText('Pause');
+    const top = await bar(page).evaluate((el) => el.getBoundingClientRect().top);
+    const canvas = page.locator('canvas');
+    // Hide overlaid HTML only for the screenshot so bar text, labels and pins do not count as Mars.
+    const capture = async (state: string) => {
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      const png = await canvas.screenshot({ path: test.info().outputPath(state + '.png'), scale: 'css', style: '.explore-overlay, .label-layer { visibility: hidden !important; }' });
+      return litBottomRow(png, Math.floor(viewport.width / 2));
+    };
+    const playingBottom = await capture('playing');
+    expect(playingBottom).toBeGreaterThan(viewport.height / 3);
+    expect(playingBottom).toBeLessThan(top);
+    await page.keyboard.press('c');
+    // At a paused Surface beat a phone shows its feature sheet. Closing it reveals the chapter controls.
+    if (viewport.width === 390) await page.getByRole('button', { name: 'Close feature card' }).click();
+    await bar(page).getByRole('button', { name: 'Close chapters' }).click();
+    const idleBottom = await capture('idle');
+    // Even where the original framing already cleared the bar, its appearance must re-centre the globe.
+    expect(idleBottom - playingBottom).toBeGreaterThan((viewport.height - top) / 4);
+  });
 }
 
 /** Waits until the body has fully closed and the normal interface is back. */

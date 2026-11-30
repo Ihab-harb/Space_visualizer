@@ -3,6 +3,7 @@ import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
 import { useChapterStore } from '../../state/chapterStore';
+import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../citations';
 import { CiteTargetContext, type CiteTarget } from '../explore/CompositionChart';
 import { SourcesList, sourceTitle } from '../explore/SourcesList';
@@ -42,7 +43,12 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
     const el = ref.current;
     if (!el) return;
     const root = document.documentElement.style;
-    const publish = () => root.setProperty('--chapter-bar-height', `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top)}px`);
+    const { setChapterInsetBottom } = useExploreStore.getState();
+    const publish = () => {
+      const height = window.innerHeight - el.getBoundingClientRect().top;
+      root.setProperty('--chapter-bar-height', `${Math.ceil(height)}px`);
+      setChapterInsetBottom(active ? height / window.innerHeight : 0);
+    };
     publish();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
     observer?.observe(el);
@@ -52,6 +58,7 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
       observer?.disconnect();
       window.removeEventListener('resize', publish);
       root.removeProperty('--chapter-bar-height');
+      setChapterInsetBottom(0);
     };
   }, [active]);
 

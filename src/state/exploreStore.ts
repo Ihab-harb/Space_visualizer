@@ -28,6 +28,8 @@ interface ExploreState {
   fieldsCardOpen: boolean;
   /** On a phone, the share of the screen height the Fields card's bottom sheet covers (0 when it is not shown). */
   insetBottom: number;
+  /** Share of the screen below the active chapter bar's top edge. */
+  chapterInsetBottom: number;
   /** The Missions panel is open (a list of the body's missions). */
   missionsOpen: boolean;
   /** The mission the panel marks, set by a Missions beat. */
@@ -44,10 +46,11 @@ interface ExploreState {
   toggleFeatureList(open?: boolean): void;
   closeFieldsCard(): void;
   setInsetBottom(frac: number): void;
+  setChapterInsetBottom(frac: number): void;
   showMissions(open: boolean, missionId?: string | null): void;
 }
 
-const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0, missionsOpen: false, highlightedMissionId: null as string | null };
+const IDLE = { active: false, bodyId: null, view: 'whole' as ExploreView, progress: 0, chartOpen: false, selectedLayerId: null, saved: null, lastInteriorView: 'exploded' as 'exploded' | 'section', selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true, insetBottom: 0, chapterInsetBottom: 0, missionsOpen: false, highlightedMissionId: null as string | null };
 
 export const useExploreStore = create<ExploreState>()((set, get) => ({
   ...IDLE,
@@ -92,6 +95,10 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
   setInsetBottom: (frac) => {
     const insetBottom = Number.isFinite(frac) ? Math.min(0.8, Math.max(0, frac)) : 0;
     if (insetBottom !== get().insetBottom) set({ insetBottom });
+  },
+  setChapterInsetBottom: (frac) => {
+    const chapterInsetBottom = Number.isFinite(frac) ? Math.min(0.45, Math.max(0, frac)) : 0;
+    if (chapterInsetBottom !== get().chapterInsetBottom) set({ chapterInsetBottom });
   },
   showMissions: (open, missionId = null) => set({ missionsOpen: open, highlightedMissionId: open ? missionId : null }),
   toggleFeatureList: (open) =>

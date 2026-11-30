@@ -6,11 +6,11 @@ import { DEG } from '../core/math/angles';
 import { useFrameState } from '../scene/FrameStateContext';
 import type { FrameState } from '../scene/frameState';
 import { writeMatrix4 } from '../scene/threeMath';
-import { chapterPlayingFor } from '../state/chapterStore';
+import { chapterPlayingFor, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
@@ -49,13 +49,12 @@ interface Rig {
   lastCoRotate: boolean;
   lastOverrideSeq: number;
   tour: { seq: number; startedAt: number; stops: TourStop[]; lastPhase: ReturnType<typeof tourPhase>; flightFrom: CameraPose | null } | null;
-  /** Explore: the pose found on entry (restored on leave) and the explode axis captured then. */
   /**
    * Explore: the pose found on entry (restored on leave) and the explode axis captured then. `fieldsTurned` is true once
-   * this visit to Fields has started its turn to the side-on view; `inset` follows the phone sheet's height; `maxKm` is
+   * this visit to Fields has started its turn to the side-on view; the insets follow the bar and sheet; `maxKm` is
    * the last outer zoom limit (a lower one flies the camera in rather than jumping).
    */
-  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; inset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
+  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; chapterInset: number; sheetInset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
 }
 
 /**
@@ -185,7 +184,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const azimuthRad = exploreEntryAzimuth(exploreBody, sunId, ctx.bodyPosition(exploreBody) ?? [0, 0, 0], (sunId && ctx.bodyPosition(sunId)) || [0, 0, 0], st.azimuthRad);
       r.orbit.setView({ distanceKm: ctx.bodyRadiusKm(exploreBody) * exploreFrameRadii(frame.fovRad, aspect), azimuthRad, elevationRad: st.elevationRad + EXPLORE_CAMERA.tiltRad });
       // lastFeatureSeq starts at 0: a selection always belongs to this session (enter clears it), even one made before the first frame.
-      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, inset: 0, maxKm: Infinity, saved };
+      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, chapterInset: 0, sheetInset: 0, maxKm: Infinity, saved };
       r.activeView = 'orbit';
       // A URL that opens Explore starts there; any other entry flies.
       if (!overrideNow) startTransition();
@@ -264,18 +263,21 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         r.explore.maxKm = maxKm;
         r.orbit.setView({ distanceKm: Math.min(st.distanceKm, maxKm) });
         let pose = r.orbit.update(NO_INPUT, ctx);
-        // The phone sheet: the camera follows its height, eased in with the Fields view.
-        r.explore.inset = approachInset(r.explore.inset, exploreState.insetBottom, delta, prefersReducedMotion());
+        // Follow the two panels separately; the chapter bar can stay visible across a view switch.
+        const chapterInset = useChapterStore.getState().bodyId === id ? exploreState.chapterInsetBottom : 0;
+        const reducedMotion = prefersReducedMotion();
+        r.explore.chapterInset = approachInset(r.explore.chapterInset, chapterInset, delta, reducedMotion);
+        r.explore.sheetInset = approachInset(r.explore.sheetInset, onFields ? exploreState.insetBottom : 0, delta, reducedMotion);
         // Look at the middle of what is drawn (the exploded caps rise above the centre), and step back while the stack is
         // taller than the body, so the whole stack stays in frame with room for the labels. Fields fits its frame both
         // ways, above the phone sheet, and the step-back falls away as the user zooms in.
         if (shown) {
           const shift = scale(shown.upWorld, shown.shiftRadii * (frame.bodyRenderRadiusKm.get(id) ?? radius));
           const aspect = gl.domElement.clientWidth / Math.max(gl.domElement.clientHeight, 1);
-          const inset = onFields ? r.explore.inset * shown.progress : 0;
+          const inset = exploreBottomInset(r.explore.chapterInset, r.explore.sheetInset, onFields ? shown.progress : 0);
           const fit = onFields
             ? fieldsZoomFit(fieldsFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset), r.orbit.getState().distanceKm / radius, exploreFrameRadii(frame.fovRad, aspect))
-            : exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect);
+            : exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset);
           const back = scale(sub(pose.positionKm, pose.lookAtKm), fit - 1);
           pose = { ...pose, positionKm: add(add(pose.positionKm, shift), back), lookAtKm: add(pose.lookAtKm, shift) };
           if (inset > 0) {

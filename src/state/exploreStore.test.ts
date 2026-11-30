@@ -245,6 +245,17 @@ describe('Surface and Interior tabs, features and the list', () => {
 
 describe('the phone sheet inset', () => {
   const s = () => useExploreStore.getState();
+  it('caps the separate chapter inset at 45% and clears it on leave', () => {
+    s().enter('mars');
+    s().setChapterInsetBottom(0.7);
+    expect(s().chapterInsetBottom).toBe(0.45);
+    expect(s().insetBottom).toBe(0);
+    s().setChapterInsetBottom(NaN);
+    expect(s().chapterInsetBottom).toBe(0);
+    s().setChapterInsetBottom(0.3);
+    s().leave();
+    expect(s().chapterInsetBottom).toBe(0);
+  });
   it('holds the sheet height as a share of the screen, kept within 0 and 0.8, and clears on leave', () => {
     s().enter('earth');
     expect(s().insetBottom).toBe(0);

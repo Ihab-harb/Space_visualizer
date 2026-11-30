@@ -285,7 +285,9 @@ for (const view of CHAPTER_VIEWS) {
     if ('missions' in view) await expect(page.getByRole('dialog', { name: 'Missions' }).locator('[aria-current="true"]')).toContainText(view.caption);
     await expect(page.locator('.explore-card')).toHaveCount(0);
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 10_000 });
+    await page.waitForFunction(() => document.getAnimations().every((a) =>
+      a.playState !== 'running' || (a instanceof CSSAnimation && a.animationName === 'chapter-progress'),
+    ), null, { timeout: 10_000 });
     const before = await caption.textContent();
     await page.screenshot({ path: `test-results/golden/${view.name}.png` });
     // Still the same beat, still playing: the screenshot shows the beat named above.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -41,6 +41,14 @@ describe('exploreFrameRadii', () => {
 });
 
 describe('exploreFitScale', () => {
+  it('fits the model in the height left above the chapter bar', () => {
+    const fov = Math.PI / 4;
+    const aspect = 16 / 9;
+    expect(exploreFitScale(1.5, fov, aspect, 0.25)).toBeCloseTo((1.5 / 1.05) / 0.75, 12);
+    expect(exploreFitScale(0.9, fov, aspect, 0.25)).toBeCloseTo((0.9 / 1.05) / 0.75, 12);
+    expect(exploreFitScale(0.9, fov, aspect, 0)).toBe(1);
+    expect(exploreFitScale(1, fov, aspect, NaN)).toBe(1);
+  });
   const fov = (50 * Math.PI) / 180;
   const desktop = 1280 / 720;
   it('keeps the entry framing while the model is no taller than the body (Whole, Half-section)', () => {
@@ -214,6 +222,21 @@ describe('fieldsFrame', () => {
     const uranus = real('uranus');
     const noAxis = { ...uranus, magnetosphere: { ...uranus.magnetosphere, tiltLongitudeDeg: null } } as BodyDetails;
     expect(fieldsFrame(noAxis)).toEqual({ frame: 1, full: 1 });
+  });
+});
+
+describe('exploreBottomInset', () => {
+  it('retains the chapter framing as Fields opens and closes', () => {
+    for (const progress of [0, 0.5, 1, 0.5, 0]) {
+      expect(exploreBottomInset(0.25, 0, progress)).toBe(0.25);
+    }
+  });
+
+  it('brings in only the Fields sheet with its opening progress', () => {
+    expect(exploreBottomInset(0, 0.6, 0.5)).toBe(0.3);
+    expect(exploreBottomInset(0.25, 0.6, 0)).toBe(0.25);
+    expect(exploreBottomInset(0.25, 0.6, 0.5)).toBe(0.3);
+    expect(exploreBottomInset(0.25, 0.6, 1)).toBe(0.6);
   });
 });
 

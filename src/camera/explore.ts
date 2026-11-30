@@ -36,10 +36,11 @@ export const EXPLORE_FIT_HALF_HEIGHT = 1.05;
  * How far to step the camera back (a factor on its distance from the look-at point) so a model of `halfHeightRadii` fits as
  * well as the whole body does. 1 when it already fits; a portrait phone, framed from further back, needs less.
  */
-export function exploreFitScale(halfHeightRadii: number, fovRad: number, aspect: number): number {
+export function exploreFitScale(halfHeightRadii: number, fovRad: number, aspect: number, insetFrac = 0): number {
   if (!(halfHeightRadii > 0)) return 1;
   const entry = exploreFrameRadii(fovRad, aspect);
-  return Math.max(1, ((halfHeightRadii / EXPLORE_FIT_HALF_HEIGHT) * EXPLORE_CAMERA.frameRadii) / entry);
+  const inset = Number.isFinite(insetFrac) ? Math.min(0.9, Math.max(0, insetFrac)) : 0;
+  return Math.max(1, ((halfHeightRadii / EXPLORE_FIT_HALF_HEIGHT) * EXPLORE_CAMERA.frameRadii) / (entry * (1 - inset)));
 }
 
 /** Room around the magnetosphere in the Fields framing (spec §4). */
@@ -122,7 +123,12 @@ export function fieldsInsetOffset(positionKm: Vec3, lookAtKm: Vec3, up: Vec3, in
   return scale(screenUp, -(insetFrac * Math.tan(fovRad / 2) * d) / n);
 }
 
-/** Per second: how fast the camera follows a change in the sheet's height (about 0.4 s to settle). */
+/** Only the Fields sheet moves into frame with the field. A visible chapter bar spans the transition. */
+export function exploreBottomInset(chapterInset: number, sheetInset: number, fieldsProgress: number): number {
+  return Math.max(chapterInset, sheetInset * fieldsProgress);
+}
+
+/** Per second: how fast the camera follows a change in a bottom panel's height (about 0.4 s to settle). */
 const INSET_RATE = 8;
 
 /** One frame of the camera following the sheet's height; reduced motion cuts to it. */
