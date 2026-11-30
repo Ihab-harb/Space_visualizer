@@ -114,6 +114,11 @@ test.describe('phone 390x844 specifics', () => {
     expect(target.height).toBeGreaterThanOrEqual(24);
     await expect(page.locator('.bottom-bar__footer')).toHaveCSS('font-size', '12px');
     await expect(page.locator('.sky-credit')).toHaveCSS('font-size', '12px');
+    const footer = await box(page.locator('.bottom-bar__footer'));
+    expect(footer.x + footer.width).toBeLessThanOrEqual(390);
+    const header = await box(page.locator('.header'));
+    const lastAction = await box(page.locator('.header__actions button').last());
+    expect(lastAction.x + lastAction.width).toBeLessThanOrEqual(header.x + header.width);
     const collapsed = await box(page.locator('.header__narrative'));
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
