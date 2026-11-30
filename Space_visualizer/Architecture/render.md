@@ -147,7 +147,7 @@ Auto, starting at High, `data-quality` every 500 ms for 20 s: `high` for 2 s, `m
 | Medium | 100.0 ms | 100.1 ms | 52 |
 | Low | 16.7 ms | 16.7 ms | 301 |
 
-Auto: `high` for 1.5 s, `medium` for 4.5 s, then `low`. It took the same two median steps as before; the long-frame rule did not fire, since no frame here exceeds 250 ms. After the M2a.3 change (consecutive long frames, cooldown from the first sample), three loads of `?quality=auto` on this Intel UHD, measured from the page request, (re-measured after the controller ruling that the start cooldown gates only the long-frame rule; two loads) gave: `high` at 1.5-2.3 s, `medium` at 3.4 s, `low` at 8.4-8.5 s. Both drops are the median rule (3 s warm-up, then one 5 s cooldown), not long-frame start-up drops.
+Auto: `high` for 1.5 s, `medium` for 4.5 s, then `low`. It took the same two median steps as before; the long-frame rule did not fire, since no frame here exceeds 250 ms. After the final M2a.3 cooldown change, two loads of `?quality=auto` on this Intel UHD gave these times from the page request: `high` at 1.5-2.3 s, `medium` at 3.4 s, `low` at 8.4-8.5 s. Both drops are the median rule (3 s warm-up, then one 5 s cooldown), not long-frame start-up drops.
 
 **Select/deselect hitch.** The probe selects and deselects Earth three times each at High (Earth view, Earth selected at the start). For each, it records the longest frame within 1 s after the click and, as a baseline, the longest frame in the 1 s before:
 
