@@ -3,9 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import type { FrameCostSummary } from '../src/render/frameCost';
 import { frameStats, type FrameStats } from '../src/render/frameStats';
-import { openView, PERF_VIEWS, recordFrameTimes, removeEffects } from './perfViews';
+import { openView, PERF_VIEWS, recordFrameTimes, removeEffects, type PerfViewId } from './perfViews';
 
-const VIEW = '/?jd=2461317.5&pause=1&target=earth&dist=36000&azSun=90&el=12&fx=1';
+const VIEW = PERF_VIEWS[0]!.url;
 const results: Record<string, unknown> = {};
 const SOFTWARE = /swiftshader|llvmpipe|software|unknown/i;
 
@@ -23,9 +23,9 @@ async function gpuName(page: Page): Promise<string> {
 }
 
 const QUALITIES = ['high', 'medium', 'low'] as const;
-const views: Record<string, Record<string, FrameStats & { cost?: FrameCostSummary }>> = {};
-const perPass: Record<string, Record<string, Record<string, number>>> = {};
-const autos: Record<string, unknown> = {};
+const views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary }>>> = {};
+const perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>> = {};
+const autos: Partial<Record<PerfViewId, unknown>> = {};
 const breakdown: Record<string, Record<string, FrameStats>> = {};
 results.views = views;
 results.perPass = perPass;
@@ -39,6 +39,7 @@ for (const view of PERF_VIEWS) {
       const gpu = await gpuName(page);
       requireRealGpu(gpu);
       results.gpu = gpu;
+      await page.evaluate(() => window.__svFrameCost!({ reset: true }));
       const stats = frameStats(await recordFrameTimes(page, 6000));
       const cost = await page.evaluate(() => window.__svFrameCost?.());
       expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
@@ -145,12 +146,7 @@ test('Auto recovers after the overview', async ({ page }) => {
 
 for (const view of PERF_VIEWS) {
   test(`Auto settles in ${view.id}`, async ({ page }) => {
-    await page.goto(`${view.url}&quality=auto`);
-    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
-    if (view.play) {
-      await page.waitForTimeout(500);
-      await page.keyboard.press('c');
-    }
+    await openView(page, view, 'auto', 0);
     const levels: string[] = [];
     for (let i = 0; i < 90; i++) {
       levels.push((await page.locator('.scene').getAttribute('data-quality')) ?? '?');

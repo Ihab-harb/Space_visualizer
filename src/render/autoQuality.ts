@@ -21,7 +21,7 @@ export const AUTO_QUALITY = {
   longWithinWindowMs: 1000,
 } as const;
 
-/** Sorted in place, so one scratch array serves every call; it grows to the largest window seen. */
+/** Each synchronous Auto sample fills and sorts this shared buffer. No caller retains a view of it. */
 let scratch = new Float64Array(256);
 
 function ensureScratch(count: number): Float64Array {

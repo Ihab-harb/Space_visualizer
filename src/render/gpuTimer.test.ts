@@ -129,8 +129,22 @@ describe('createGpuTimer', () => {
     const t = createGpuTimer(f.gl)!;
     t.begin('x');
     t.end();
+    t.begin('still open');
     t.dispose();
+    expect(f.state.open).toBeNull();
     expect(f.live.size).toBe(0);
+  });
+
+  it('keeps the original frame numbers across multiple pending samples', () => {
+    const f = fakeGl();
+    const t = createGpuTimer(f.gl)!;
+    for (let frame = 0; frame < 3; frame++) {
+      expect(t.begin('frame')).toBe(true);
+      t.end();
+      t.nextFrame();
+    }
+    f.finishAll(1e6);
+    expect(t.collect().map((sample) => sample.frame)).toEqual([0, 1, 2]);
   });
 
   it('abandons an open query: it is ended, its result is dropped and the pool is whole', () => {
@@ -167,6 +181,8 @@ describe('manageGpuTimer', () => {
     expect(second.begin('b')).toBe(true); // pool of two is whole
     m.dispose();
     canvas.dispatchEvent(new Event('webglcontextlost'));
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(resets).toBe(1);
     expect(m.current).toBeNull();
   });
 });

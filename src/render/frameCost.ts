@@ -1,4 +1,4 @@
-import { frameStats, type FrameStats } from './frameStats';
+import { frameStats, medianOf, type FrameStats } from './frameStats';
 
 export interface FrameCost {
   /** Null until the timer's result for this frame arrives (a few frames late), or always without the timer. */
@@ -38,19 +38,37 @@ export const STALE_GPU_FRAMES = 30;
 const PASS_SAMPLES = 2000;
 
 export function createFrameCostLog(capacity = 300): FrameCostLog {
-  let entries: Array<{ frame: number; cost: FrameCost }> = [];
-  let passes = new Map<string, number[]>();
-  const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1]!;
+  const frames = new Float64Array(capacity).fill(NaN);
+  const gpu = new Float64Array(capacity);
+  const cpu = new Float64Array(capacity);
+  const programs = new Uint32Array(capacity);
+  const textures = new Uint32Array(capacity);
+  const passes = new Map<string, number[]>();
+  let head = 0; // next slot to write
+  let count = 0;
+  let skippedFrame = false;
 
   return {
     push(frame, cost) {
-      entries.push({ frame, cost: { ...cost } });
-      if (entries.length > capacity) entries.shift();
+      if (capacity === 0) return;
+      if (!count) head = frame % capacity;
+      if (head !== frame % capacity) skippedFrame = true;
+      frames[head] = frame;
+      gpu[head] = cost.gpuMs ?? NaN;
+      cpu[head] = cost.cpuMs;
+      programs[head] = cost.programsAdded;
+      textures[head] = cost.texturesAdded;
+      head = (head + 1) % capacity;
+      count = Math.min(count + 1, capacity);
     },
     setGpu(frame, ms) {
       if (!(ms >= 0 && ms <= MAX_GPU_MS)) return;
-      const e = entries.find((x) => x.frame === frame);
-      if (e) e.cost.gpuMs = ms;
+      const slot = frame % capacity;
+      if (frames[slot] === frame) gpu[slot] = ms;
+      else if (skippedFrame) {
+        const found = frames.indexOf(frame);
+        if (found >= 0) gpu[found] = ms;
+      }
     },
     addPass(label, ms) {
       if (!(ms >= 0 && ms <= MAX_GPU_MS)) return;
@@ -60,37 +78,43 @@ export function createFrameCostLog(capacity = 300): FrameCostLog {
       passes.set(label, list);
     },
     summary() {
-      const gpuTimes = entries.flatMap((e) => (e.cost.gpuMs === null ? [] : [e.cost.gpuMs]));
+      const cpuTimes: number[] = [];
+      const gpuTimes: number[] = [];
+      const longFrames: FrameCostSummary['longFrames'] = [];
+      for (let i = 0; i < count; i++) {
+        const slot = (head + capacity - count + i) % capacity;
+        const gpuMs = Number.isNaN(gpu[slot]) ? null : gpu[slot]!;
+        const cpuMs = cpu[slot]!;
+        cpuTimes.push(cpuMs);
+        if (gpuMs !== null) gpuTimes.push(gpuMs);
+        if (cpuMs > LONG_MS || (gpuMs ?? 0) > LONG_MS) {
+          longFrames.push({ frame: frames[slot]!, cpuMs, gpuMs, programsAdded: programs[slot]!, texturesAdded: textures[slot]! });
+        }
+      }
       const perPassMs: Record<string, number> = {};
-      for (const [label, list] of passes) perPassMs[label] = Math.round(median(list) * 100) / 100;
+      for (const [label, list] of passes) perPassMs[label] = Math.round(medianOf(list) * 100) / 100;
       return {
         source: gpuTimes.length > 0 ? 'gpu-timer' : 'cpu',
         gpu: gpuTimes.length > 0 ? frameStats(gpuTimes) : null,
-        cpu: frameStats(entries.map((e) => e.cost.cpuMs)),
+        cpu: frameStats(cpuTimes),
         perPassMs,
-        longFrames: entries
-          .filter((e) => e.cost.cpuMs > LONG_MS || (e.cost.gpuMs ?? 0) > LONG_MS)
-          .map((e) => ({
-            frame: e.frame,
-            cpuMs: e.cost.cpuMs,
-            gpuMs: e.cost.gpuMs,
-            programsAdded: e.cost.programsAdded,
-            texturesAdded: e.cost.texturesAdded,
-          })),
+        longFrames,
       };
     },
     latestGpuMs() {
-      const newest = entries[entries.length - 1]?.frame ?? 0;
-      for (let i = entries.length - 1; i >= 0; i--) {
-        const g = entries[i]!.cost.gpuMs;
-        if (g === null) continue;
-        return newest - entries[i]!.frame > STALE_GPU_FRAMES ? null : g;
+      const newestSlot = (head + capacity - 1) % capacity;
+      for (let i = 0; i < count; i++) {
+        const slot = (newestSlot + capacity - i) % capacity;
+        if (frames[newestSlot]! - frames[slot]! > STALE_GPU_FRAMES) return null;
+        if (!Number.isNaN(gpu[slot])) return gpu[slot]!;
       }
       return null;
     },
     clear() {
-      entries = [];
-      passes = new Map();
+      count = 0;
+      skippedFrame = false;
+      frames.fill(NaN);
+      passes.clear();
     },
   };
 }

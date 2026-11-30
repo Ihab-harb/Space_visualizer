@@ -4,6 +4,46 @@ import { createFrameCostLog, MAX_GPU_MS, STALE_GPU_FRAMES, type FrameCost } from
 const cost = (over: Partial<FrameCost> = {}): FrameCost => ({ gpuMs: null, cpuMs: 5, programsAdded: 0, texturesAdded: 0, ...over });
 
 describe('createFrameCostLog', () => {
+  it('reuses slots and drops GPU queries for frames that have already left', () => {
+    const log = createFrameCostLog(4);
+    for (let f = 0; f < 10; f++) log.push(f, cost());
+    log.setGpu(5, 100);
+    expect(log.summary().gpu).toBeNull();
+    log.setGpu(9, 7);
+    expect(log.summary().cpu.frames).toBe(4);
+    expect(log.latestGpuMs()).toBe(7);
+    log.clear();
+    log.setGpu(9, 13);
+    log.push(10, cost());
+    expect(log.summary().gpu).toBeNull();
+  });
+
+  it('keeps a fixed window without shifting the entries for every frame', () => {
+    const log = createFrameCostLog(1200);
+    const sample = cost();
+    const shift = Array.prototype.shift;
+    let shifts = 0;
+    try {
+      Array.prototype.shift = function () {
+        shifts++;
+        return shift.call(this);
+      };
+      for (let f = 0; f < 10_000; f++) log.push(f, sample);
+    } finally {
+      Array.prototype.shift = shift;
+    }
+    expect(shifts).toBe(0);
+    expect(log.summary().cpu.frames).toBe(1200);
+  });
+
+  it('associates late GPU samples correctly when frame numbers skip', () => {
+    const log = createFrameCostLog(3);
+    for (const frame of [2, 8, 10, 11]) log.push(frame, cost());
+    log.setGpu(2, 500);
+    log.setGpu(8, 350);
+    expect(log.summary().longFrames.map((entry) => entry.frame)).toEqual([8]);
+    expect(log.latestGpuMs()).toBe(350);
+  });
   it('takes a late GPU time and reports the source as the timer', () => {
     const log = createFrameCostLog();
     for (let f = 0; f < 3; f++) log.push(f, cost());

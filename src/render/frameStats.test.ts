@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { frameStats } from './frameStats';
+import { frameStats, medianOf } from './frameStats';
 
 describe('frameStats', () => {
+  it('takes the upper middle sample without changing the input', () => {
+    const samples = new Float64Array([3, 1, 2]);
+    expect(medianOf(samples)).toBe(2);
+    expect([...samples]).toEqual([3, 1, 2]);
+    expect(medianOf([2, 6])).toBe(6);
+    expect(medianOf([])).toBe(0);
+  });
   it('summarises a run with one long frame', () => {
     const s = frameStats([16.7, 16.7, 16.7, 16.7, 100]);
     expect(s).toMatchObject({ frames: 5, medianMs: 16.7, maxMs: 100, over50: 1, over250: 0 });

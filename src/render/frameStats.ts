@@ -8,6 +8,13 @@ export interface FrameStats {
   over250: number;
 }
 
+const middleSample = (sorted: readonly number[]) => sorted[sorted.length >> 1] ?? 0;
+
+/** The upper middle sample of a sorted copy. */
+export function medianOf(values: ArrayLike<number>): number {
+  return middleSample(Array.from(values).sort((a, b) => a - b));
+}
+
 /** Summarises frame-to-frame times in ms (used by the perf probe). The median is at `n >> 1` of the sorted list, p95 at `floor(n * 0.95)`. */
 export function frameStats(times: readonly number[]): FrameStats {
   const n = times.length;
@@ -15,7 +22,7 @@ export function frameStats(times: readonly number[]): FrameStats {
   const sorted = [...times].sort((a, b) => a - b);
   return {
     frames: n,
-    medianMs: sorted[n >> 1]!,
+    medianMs: middleSample(sorted),
     meanMs: sorted.reduce((a, b) => a + b, 0) / n,
     p95Ms: sorted[Math.floor(n * 0.95)]!,
     maxMs: sorted[n - 1]!,

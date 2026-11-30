@@ -16,8 +16,8 @@ function passLabel(pass: ComposerPass, index: number): string {
 }
 
 /**
- * Times each frame: CPU from the first useFrame to the end of the composer's render, GPU from a timer query round the
- * same span, and the programs and textures that appeared in it. Runs in every build (Auto reads the GPU time); only
+ * Times the frame callbacks on the CPU and the composer render on the GPU. Also counts new programs and textures.
+ * Runs in every build (Auto reads the GPU time); only
  * `window.__svFrameCost` and the per-pass timing are dev only.
  */
 export function FrameCostProbe() {
@@ -29,21 +29,25 @@ export function FrameCostProbe() {
   const cpuStart = useRef(0);
   const programs = useRef(0);
   const textures = useRef(0);
-  const framesQueried = useRef(new Set<number>());
+  const frameQueryOpen = useRef(false);
+  const firstMeasuredFrame = useRef(0);
   /** Per-pass mode: the sum of a frame's pass times, committed once a later frame's sample shows it is complete. */
   const passSums = useRef(new Map<number, number>());
 
   useEffect(() => {
     const resetCounters = () => {
       frame.current = 0;
-      framesQueried.current.clear();
+      frameQueryOpen.current = false;
+      firstMeasuredFrame.current = 0;
       passSums.current.clear();
+      frameCostLog.clear();
     };
     // Dispose on context loss, make again on restore (the queries die with the context).
     const managed = manageGpuTimer(gl.domElement, gl.getContext() as WebGL2RenderingContext, 64, () => {
       resetCounters();
       timer.current = managed.current;
     });
+    resetCounters();
     timer.current = managed.current;
     const onLost = () => {
       timer.current = null;
@@ -53,7 +57,11 @@ export function FrameCostProbe() {
       window.__svFrameCost = (opts) => {
         if (opts?.perPass !== undefined) perPass.current = opts.perPass;
         const summary = { ...frameCostLog.summary(), latestGpuMs: frameCostLog.latestGpuMs() };
-        if (opts?.reset) frameCostLog.clear();
+        if (opts?.reset) {
+          firstMeasuredFrame.current = frame.current;
+          passSums.current.clear();
+          frameCostLog.clear();
+        }
         return summary;
       };
     }
@@ -73,8 +81,9 @@ export function FrameCostProbe() {
     if (!t) return;
     // A query still open here belongs to a frame that threw before its end: close it and drop its result.
     t.abandon();
-    framesQueried.current.clear();
+    frameQueryOpen.current = false;
     for (const s of t.collect()) {
+      if (s.frame < firstMeasuredFrame.current) continue;
       if (s.label === 'frame') frameCostLog.setGpu(s.frame, s.ms);
       else {
         frameCostLog.addPass(s.label, s.ms);
@@ -102,20 +111,28 @@ export function FrameCostProbe() {
           if (timed) live!.end();
         };
       });
-    } else if (t.begin('frame')) framesQueried.current.add(frame.current);
+    }
   }, -3);
 
+  // The composer renders at priority 1. Keep uploads and other frame callbacks outside the GPU query.
   useFrame(() => {
-    const t = timer.current;
+    if (!perPass.current) frameQueryOpen.current = timer.current?.begin('frame') ?? false;
+  }, 0.9);
+
+  useFrame(() => {
+    if (frameQueryOpen.current) timer.current?.end();
+    frameQueryOpen.current = false;
+  }, 1.1);
+
+  useFrame(() => {
     const f = frame.current++;
-    if (t && framesQueried.current.delete(f)) t.end();
     frameCostLog.push(f, {
       gpuMs: null,
       cpuMs: performance.now() - cpuStart.current,
       programsAdded: Math.max(0, (gl.info.programs?.length ?? 0) - programs.current),
       texturesAdded: Math.max(0, gl.info.memory.textures - textures.current),
     });
-    t?.nextFrame();
+    timer.current?.nextFrame();
   }, 2);
   return null;
 }
