@@ -94,11 +94,19 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     flare.secondaryGhosts = preset.flareGhosts;
   });
 
-  const streaks = useMemo(
-    () => new AnamorphicStreakEffect({ threshold: STREAKS.threshold, maxExcess: STREAKS.maxExcess, ...(preset.detailFx === 'full' ? STREAKS.full : STREAKS.light) }),
-    [preset.detailFx],
-  );
-  useEffect(() => () => streaks.dispose(), [streaks]);
+  const hasStreaks = passes.includes('streaks');
+  const streaks = useMemo(() => {
+    if (!hasStreaks) return null;
+    const settings = preset.detailFx === 'full' ? STREAKS.full : STREAKS.light;
+    return new AnamorphicStreakEffect({ threshold: STREAKS.threshold, maxExcess: STREAKS.maxExcess, ...settings });
+  }, [hasStreaks, preset.detailFx]);
+  useEffect(() => {
+    if (import.meta.env.DEV) window.__svStreaks = () => streaks !== null;
+    return () => {
+      if (import.meta.env.DEV) delete window.__svStreaks;
+      streaks?.dispose();
+    };
+  }, [streaks]);
   const dof = useRef<DepthOfFieldEffect | null>(null);
   const dofTarget = useMemo(() => new Vector3(), []);
   const bloom = useRef<BloomEffect | null>(null);
@@ -183,7 +191,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
 
   // HDR stage ends with tone mapping. With chromatic aberration the display stage is its own EffectPass (CA samples the raw
   // input buffer for R and B, so it must not share a pass with exposure or tone mapping); without it, vignette merges in.
-  const element = (pass: PassId): JSX.Element => {
+  const element = (pass: PassId): JSX.Element | null => {
     switch (pass) {
       case 'bloom':
         return <Bloom key="bloom" ref={bloom} mipmapBlur levels={preset.bloomLevels} luminanceThreshold={1} intensity={effects ? BLOOM_INTENSITY.effects : BLOOM_INTENSITY.plain} />;
@@ -192,7 +200,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       case 'flare':
         return <primitive key="flare" object={flare} />;
       case 'streaks':
-        return <primitive key="streaks" object={streaks} />;
+        return streaks && <primitive key="streaks" object={streaks} />;
       case 'dof':
         return <DepthOfField key="dof" ref={dof} resolutionScale={preset.dofResolutionScale} bokehScale={preset.detailFx === 'full' ? DOF_BOKEH.full : DOF_BOKEH.light} />;
       case 'exposure':

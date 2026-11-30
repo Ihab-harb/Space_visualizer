@@ -87,6 +87,7 @@ test('Medium assembles exactly the passes data-fx reports', async ({ page }) => 
   // here would pass without the feature (final-review M4).
   const multisampling = await page.evaluate(() => (window.__svComposer!() as unknown as { multisampling: number }).multisampling);
   expect(multisampling).toBe(PRESETS.medium.multisampling);
+  expect(await page.evaluate(() => window.__svStreaks?.())).toBe(false);
 });
 
 test('chromatic aberration runs in a later pass than tone mapping (High)', async ({ page }) => {
@@ -111,6 +112,7 @@ test('High with a focused body runs the full stack', async ({ page }) => {
   const names = passes.flat().map((n) => FX_NAME[n] ?? n);
   expect(names.join(',')).toBe((await page.locator('.scene').getAttribute('data-fx'))!);
   console.log('composer passes: ' + JSON.stringify(passes));
+  expect(await page.evaluate(() => window.__svStreaks?.())).toBe(true);
   await page.waitForTimeout(1500);
 });
 

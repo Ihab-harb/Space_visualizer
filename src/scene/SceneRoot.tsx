@@ -13,6 +13,7 @@ import { OrbitLine } from './OrbitLine';
 import { SatelliteOrbitLine } from './SatelliteOrbitLine';
 import { SkyBackground } from './sky/SkyBackground';
 import { canvasDpr } from '../render/quality';
+import { useDevicePixelRatio } from '../render/useDevicePixelRatio';
 import { useRenderStore } from '../state/renderStore';
 import { FrameCostProbe } from '../render/FrameCostProbe';
 import { QualityGovernor } from '../render/QualityGovernor';
@@ -65,6 +66,7 @@ function BodiesInView() {
 
 export function SceneRoot({ catalog }: { catalog: Catalog }) {
   const level = useRenderStore((s) => s.level);
+  const pixelRatio = useDevicePixelRatio();
   const labelLayer = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const interiorLabels = useMemo(createLabelBridge, []);
@@ -80,7 +82,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
         // The composer multisamples its own buffers; an MSAA backbuffer would cost memory and a resolve for nothing.
         gl={{ logarithmicDepthBuffer: true, antialias: false }}
         camera={{ fov: 50, near: 0.001, far: 1e13, position: [0, 0, 0] }}
-        dpr={canvasDpr(level, typeof window === 'undefined' ? 1 : window.devicePixelRatio)}
+        dpr={canvasDpr(level, pixelRatio)}
         onPointerMissed={onEmptyClick}
       >
         <color attach="background" args={['#03050b']} />
