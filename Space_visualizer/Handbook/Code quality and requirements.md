@@ -33,7 +33,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
-- **Next:** paused by the user (2026-11-29). When the user restarts, the next step is H2 Task 2's review, then H2 Task 3 (the ten-step program [[2026-11-27-next-ten-steps]]; H1 is complete and pushed as PR #12; PRs #10 to #12 are open, nothing merged; plans are ready for Steps 3 to 6). Push and PRs for M2b.4b, M2b.5 and H1 were done on 2026-11-28 (M2b.5, chapters and the mission timeline, is complete, see [[2026-11-26-session-m2b5-chapters]]); then M2 hardening and M2c Exhibit mode; M3–M7 per the M2 spec §3.
+- **Next:** H2 is active on the local branch. See [[2026-11-28-session-h2-carry-over]] for current implementation and checks. Exhibit and M3 foundations follow in [[2026-11-27-next-ten-steps]].
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |

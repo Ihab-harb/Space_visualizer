@@ -514,3 +514,6 @@ Everything labelled M2c, M3 or drop in §4. Any new data or source. The deploy (
 10. **Timer availability is a three-state store** that the composer subscribes to, and the timer-off case is made by a test init script, not an app flag (after the plan check).
 
 ## 10. Amended while building
+
+- The chapter bar reserves space while a chapter session is visible, including a paused desktop session. A hidden phone bar releases its space. The Fields sheet and chapter bar ease separately so opening Fields keeps the space for the chapter controls. The four chapter views in `Assets/h2/` show the new framing.
+- On the Intel UHD the composer query and the sum of individual pass medians still differ by about 0.9 to 1.9 ms at Medium. They are separate measurements. The table in [[2026-11-28-session-h2-carry-over]] keeps both readings.

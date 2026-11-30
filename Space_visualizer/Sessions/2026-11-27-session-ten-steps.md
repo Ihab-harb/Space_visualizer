@@ -20,7 +20,7 @@ After M2b.5 was finished, the user said: "i want you to write an implementation 
 ## Per-step log
 (Each step adds a line here when it finishes, with its session note if it has one.)
 - **Step 1, H1 Performance:** implemented, nine tasks on `h1-performance`; Auto settles at Medium on the dev GPU; T4 to T6 met; T1 missed in the overview and T3 in the Sun view (the Sun in frame), T2 missed by 1 ms in Explore Exploded; H1 is complete: the whole-branch review, the fix wave and the scoped re-review are done; not pushed (pushed 2026-11-28 as PR #12). See [[2026-11-27-session-h1-performance]].
-- **Step 2, H2 Carry-over:** paused after Task 2 of 13 on `h2-carry-over`; Task 1 reviewed clean, Task 2 built and not reviewed; the user stopped implementation on 2026-11-29. See [[2026-11-28-session-push-plans-pause]].
+- **Step 2, H2 Carry-over:** resumed on 2026-11-29 on `h2-carry-over`. Current checkpoint in [[2026-11-28-session-h2-carry-over]]. The earlier pause is recorded in [[2026-11-28-session-push-plans-pause]].
 - **Steps 3 to 6:** plans ready, not started: [[2026-11-28-m2c1-stylized-data]], [[2026-11-28-m2c2-exhibit-style]], [[2026-11-28-m2c3-exhibit-staging]], [[2026-11-28-m3-0-foundations]]. Steps 7 to 10 are not planned. See [[2026-11-28-session-push-plans-pause]].
 
 ## Open for the user

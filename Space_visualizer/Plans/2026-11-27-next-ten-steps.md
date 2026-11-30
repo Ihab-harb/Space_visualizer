@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: paused 2026-11-29 (the user stopped implementation); Step 1 complete (PR #12); Step 2 paused after Task 2; plans ready for Steps 3 to 6; Steps 7 to 10 not planned
+status: active; Step 1 complete (PR #12); Step 2 in progress; plans ready for Steps 3 to 6
 tags: [plan, roadmap, program]
 ---
 
@@ -140,11 +140,13 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 - **Ruling P7:** plans for Steps 2 to 6 are written ahead, at the user's request (2026-11-28: the next steps "should have a plan of implementation ready", then "draft only the 5 first not the 10") — this replaces P1 for those steps — each plan was checked by a separate checker and revised, and each has a Refresh check to run when its step starts, because earlier steps change the code — cost if wrong: a plan that has drifted; the Refresh check finds it. Steps 7 to 10 have no plan yet.
 - **Ruling P8:** implementation stopped by the user on 2026-11-29: "do not implement the plans once the plans are finished add them to the vault and update with what youve reached so far implementation wise and stop implementation" — nothing is built past H2 Task 2 — cost if wrong: none; the resume point is in the H2 plan's Execution record.
 
+- **Ruling P9:** the user resumed implementation on 2026-11-29. Continue on the local H2 branch.
+
 ## Execution record
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
 | 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); pushed 2026-11-28, PR #12 (stacked on #11); not merged |
-| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | paused after Task 2 of 13 (Task 1 reviewed clean, Task 2 built and not reviewed); not pushed |
+| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | active locally; Tasks 1 to 5 implemented and reviewed; see [[2026-11-28-session-h2-carry-over]] for the latest checkpoint |
 | 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | plan ready, not started (9 tasks) |
 | 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | plan ready, not started (10 tasks) |
 | 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | plan ready, not started (10 tasks) |

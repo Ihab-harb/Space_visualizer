@@ -1,7 +1,7 @@
 ---
 title: H2 Carry-over triage and fixes — Implementation Plan
 date: 2026-11-28
-status: paused after Task 2 (the user stopped implementation 2026-11-29); not pushed
+status: active on the local h2-carry-over branch
 milestone: H2 (program Step 2)
 tags: [plan, hardening, carry-over, accessibility, render]
 ---
@@ -72,15 +72,15 @@ Spec §5.1. Rows 15 to 20, 151.
   - `fetchBinaryCached`: `mkdir(path.dirname(file), { recursive: true })`; the Content-Length check runs only when `content-encoding` is absent or `identity`; on a non-OK status it calls `await res.body?.cancel()` before throwing `HTTP ${status} for ${url}`; a cache hit also needs `cacheMatches`.
   - `checkHead(product: { approxBytes: number }, res: { ok: boolean; status: number; headers: { get(n: string): string | null } }): { ok: boolean; note: string }` in `verifySources.ts`: not ok on a non-OK status, or when a Content-Length is given and differs from `approxBytes` by more than 25 % (exactly 25 % is ok). Each HEAD has `signal: AbortSignal.timeout(30_000)`. The script body moves under `if (import.meta.url === pathToFileURL(process.argv[1]!).href)` so the test can import `checkHead`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `fetchCached.test.ts`: a cache whose meta has `url: 'https://a.example/x'`, asked offline for `'https://a.example/y'`, rejects with a message containing both URLs. Online with a fake fetch that rejects, the same cache is not used: it rejects with the both-URLs message (the fallback case). With a matching URL both still return the cache, as today. `cacheMatches({}, 'u')` is false.
   - `fetchBinary.test.ts`: the offline mismatch and the cache-hit mismatch (online, a different URL fetches once); a cache name `sub/dir/x.bin` is written; a fake 200 with `content-encoding: gzip`, `content-length: 10` and a 20-byte body succeeds; a fake 404 rejects with `HTTP 404 for …` and its body's `cancel` was called once.
   - `verifySources.test.ts`: `checkHead({ approxBytes: 1000 }, …)`: 200 with length 1,100 ok; 1,250 ok; 1,300 not ok; status 404 not ok; no length ok.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib pipeline/textures/fetchBinary.test.ts pipeline/textures/verifySources.test.ts` → FAIL (every case above guards a fix; none is a pin).
-- [ ] **Step 3: Implement** the interfaces.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: The offline build.** `npm run data:offline` → clean, 222 sources, no file in `public/data` changed (`git status --short public/data` empty). If the URL check rejects a cached file, that cache is stale: record the file and both URLs in the Execution record and ask the controller (a refetch needs the network).
-- [ ] **Step 6: Commit** `fix(pipeline): use a cached copy only when it came from the same URL; binary fetch hardening`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib pipeline/textures/fetchBinary.test.ts pipeline/textures/verifySources.test.ts` → FAIL (every case above guards a fix; none is a pin).
+- [x] **Step 3: Implement** the interfaces.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. `npm test` and `npm run typecheck` → clean.
+- [x] **Step 5: The offline build.** `npm run data:offline` → clean, 222 sources, no file in `public/data` changed (`git status --short public/data` empty). If the URL check rejects a cached file, that cache is stale: record the file and both URLs in the Execution record and ask the controller (a refetch needs the network).
+- [x] **Step 6: Commit** `fix(pipeline): use a cached copy only when it came from the same URL; binary fetch hardening`.
 
 ### Task 2: Parser and build checks
 Spec §5.2. Rows 25, 28, 29, 110, 114, 127, 132, 134, 136, 194, 199.
@@ -96,7 +96,7 @@ Spec §5.2. Rows 25, 28, 29, 110, 114, 127, 132, 134, 136, 194, 199.
   - `buildDetails` logs `WARN <body>: mean radius not parsed from the sheet (<message>); using the catalogue radius` through its existing log function before the fallback.
   - `pruneDetailsFiles(dir: string, keep: ReadonlySet<string>): Promise<string[]>` exported from `pipeline/run.ts`'s helpers (or a small `pipeline/build/pruneDetails.ts`): removes every `<id>.json` in `dir` whose id is not in `keep`, returns the removed ids; `run.ts` calls it after writing and logs each removal.
 
-- [ ] **Step 1: Write the tests.** Pins (may pass at once) are marked.
+- [x] **Step 1: Write the tests.** Pins (may pass at once) are marked.
   - `derive.test.ts`: `calibrateMask` with `land: []` throws (guards a fix); `rollColumns(data, 4, 1, 1, 0)` equals the input (pin).
   - `build.test.ts`: `committedBytes` of a temp dir with a 3-byte and a 5-byte file is 8 (pin).
   - `generatedData.test.ts`: `bodies.json` has no body with id `sky` (pin).
@@ -104,11 +104,11 @@ Spec §5.2. Rows 25, 28, 29, 110, 114, 127, 132, 134, 136, 194, 199.
   - `quotedReference.test.ts`: a layer with a range `{ min: 100, max: 50 }` gives one error naming min and max (guards a fix).
   - `buildDetails.test.ts`: a sheet whose mean-radius line is unreadable logs one `WARN` containing `mean radius not parsed` and still builds (guards a fix).
   - A test for `pruneDetailsFiles`: a temp dir with `mars.json`, `pluto.json` and `keep = {'mars'}` removes `pluto.json` and returns `['pluto']` (guards a fix).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline` → the four "guards a fix" tests FAIL; the pins pass.
-- [ ] **Step 3: Implement** the interfaces. Fix the README: the example error at line 117 names a date that is not in its quote; remove the blank line in the Files list; correct the stale sentence named in row 194. Move the import at `landmarks.test.ts:10` to the top.
-- [ ] **Step 4: Run them to see them pass.** `npx vitest run pipeline` → PASS. `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: The offline build.** `npm run data:offline` → clean, 222 sources, `git status --short public/data` empty (no file pruned, none changed).
-- [ ] **Step 6: Commit** `fix(pipeline): unreadable dipole lines, reversed ranges and stale details files fail loudly`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline` → the four "guards a fix" tests FAIL; the pins pass.
+- [x] **Step 3: Implement** the interfaces. Fix the README: the example error at line 117 names a date that is not in its quote; remove the blank line in the Files list; correct the stale sentence named in row 194. Move the import at `landmarks.test.ts:10` to the top.
+- [x] **Step 4: Run them to see them pass.** `npx vitest run pipeline` → PASS. `npm test` and `npm run typecheck` → clean.
+- [x] **Step 5: The offline build.** `npm run data:offline` → clean, 222 sources, `git status --short public/data` empty (no file pruned, none changed).
+- [x] **Step 6: Commit** `fix(pipeline): unreadable dipole lines, reversed ranges and stale details files fail loudly`.
 
 ### Task 3: Chapters: keys, focus, progress line, captions and the store
 Spec §5.3. Rows 104, 240, 254, 257, 262, 269 to 272. Program item 2.
@@ -124,17 +124,17 @@ Spec §5.3. Rows 104, 240, 254, 257, 262, 269 to 272. Program item 2.
   - `ExploreOverlay`: two refs, `barWasHidden` and `cardWasShown`, hold the previous `barHidden` and `cardShown` (as `wasOpen` and `missionsWasOpen` do near line 318). An effect on `[barHidden, cardShown]` runs only when `document.activeElement` is null or `body`: if `barHidden` went from true to false it focuses `.chapter-bar .chapter-bar__play`; if `cardShown` went from false to true it focuses the card's close button (`.explore-card button[aria-label^="Close"]`); otherwise the checked tab, as the existing effect does. Then both refs update.
   - `chapterStore`: `goTo` and `finish` return `{}` when `bodyId` is null.
 
-- [ ] **Step 1: Convert** `src/ui/hotkeys.test.ts` to UTF-8: the byte `0xA7` at offset 947 becomes `§` (`0xC2 0xA7`); move every import above the first `describe`. `npx vitest run src/ui/hotkeys.test.ts` → PASS (no behaviour change). PowerShell check: the file has exactly two bytes ≥ 0x80 and they are `C2 A7`.
-- [ ] **Step 2: Write the tests.** Pins are marked.
+- [x] **Step 1: Convert** `src/ui/hotkeys.test.ts` to UTF-8: the byte `0xA7` at offset 947 becomes `§` (`0xC2 0xA7`); move every import above the first `describe`. `npx vitest run src/ui/hotkeys.test.ts` → PASS (no behaviour change). PowerShell check: the file has exactly two bytes ≥ 0x80 and they are `C2 A7`.
+- [x] **Step 2: Write the tests.** Pins are marked.
   - `hotkeys.test.ts`: chapters playing; a `keydown` `Tab` whose target is a button inside `<section data-chapter-control>` leaves `playing` true; `Tab` with `shiftKey` there too; `Tab` on `document.body` pauses (guards M6). C while a Tour runs: afterwards `useTourStore.getState().active` is false and the chapters have started (pin). A `keydown` `c` whose target is an `<input>` leaves `playing` and `bodyId` unchanged (pin). Esc with the missions panel open is already covered (`hotkeys.test.ts:251`); no new test.
   - `chapterModel.test.ts`: in "the caption rule over every committed details file", for every beat the last part's text does not match `/\s$/` and `captionText(beat.caption)` does not contain `'. .'` (guards M11). `closeSentence([{ kind: 'text', text: 'St.' }, { kind: 'text', text: '. ' }, { kind: 'quote', text: 'x', sourceId: 's' }])[1]` is `{ kind: 'text', text: ' ' }` (parts written literally; the model's `text` and `quote` helpers are private).
   - `ExploreOverlay.test.tsx` (Review Focus 5, guards M5): `matchMedia` mocked narrow; Mars Explore, Surface, `selectFeature('olympus-mons')`, chapters playing; focus the bar's Pause button; `pause()` → `document.activeElement` is the feature card's close button; `play()` → it is `.chapter-bar__play`.
   - `chapterStore.test.ts`: with no session, `goTo({ chapterId: 'fields', beatIndex: 0 })` leaves `pos` null and `applySeq` unchanged; `finish()` leaves `finished` false (guards a fix). `exploreStore.test.ts`: `showMissions(true)`, `leave()`, `enter('mars')` gives `missionsOpen` false (pin).
   - `e2e/chapters.spec.ts`: with `reducedMotion: 'reduce'`, while a beat plays, `getComputedStyle(.chapter-bar__progress).animationTimingFunction` is `steps(4, end)` and its `animationDuration` is not `0.001s` (guards M9).
-- [ ] **Step 3: Run them to see them fail.** `npx vitest run src/ui/hotkeys.test.ts src/ui/chapters/chapterModel.test.ts src/ui/explore/ExploreOverlay.test.tsx src/state/chapterStore.test.ts src/state/exploreStore.test.ts` → the guards FAIL; the pins pass.
-- [ ] **Step 4: Implement** the interfaces.
-- [ ] **Step 5: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/chapters.spec.ts --workers=3` → all pass.
-- [ ] **Step 6: Commit** `fix(chapters): Tab on the bar, focus on a swap, a stepped line, clean captions, store guards`.
+- [x] **Step 3: Run them to see them fail.** `npx vitest run src/ui/hotkeys.test.ts src/ui/chapters/chapterModel.test.ts src/ui/explore/ExploreOverlay.test.tsx src/state/chapterStore.test.ts src/state/exploreStore.test.ts` → the guards FAIL; the pins pass.
+- [x] **Step 4: Implement** the interfaces.
+- [x] **Step 5: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/chapters.spec.ts --workers=3` → all pass.
+- [x] **Step 6: Commit** `fix(chapters): Tab on the bar, focus on a swap, a stepped line, clean captions, store guards`.
 
 ### Task 4: Interface accessibility, text and the details store
 Spec §5.4. Rows 11, 75, 78, 80 to 82, 98, 99, 138 to 140, 296, 298. Program item 2 (Exhibit).
@@ -153,7 +153,7 @@ Spec §5.4. Rows 11, 75, 78, 80 to 82, 98, 99, 138 to 140, 296, 298. Program ite
   - `detailsStore`: `DETAILS_TIMEOUT_MS = 20_000`. `fetchDetails` makes its own `AbortController`, starts `setTimeout(() => controller.abort(), DETAILS_TIMEOUT_MS)`, passes `controller.signal` to `fetch` and clears the timer in `finally`. In `catch`, `controller.signal.aborted` gives `Loading details for ${bodyId} timed out.`; a `SyntaxError` from `res.json()` gives `Details for ${bodyId} are not valid JSON.`; any other error `Could not load details for ${bodyId}: ${message}`.
   - `reducedMotion.ts`: uses `addEventListener('change', …)` or, when missing, `addListener(…)`; keeps the query and listener so `resetReducedMotionForTests()` removes them. `FactsDrawer` and `MissionTimeline` call `prefersReducedMotion()` for their scroll behaviour.
 
-- [ ] **Step 1: Write the tests.** Pins are marked.
+- [x] **Step 1: Write the tests.** Pins are marked.
   - `ControlPanel.test.tsx`: the Exhibit button is not `disabled`, has `aria-disabled="true"`, its accessible description is `Exhibit mode arrives in M2c.`, and a click leaves Realistic pressed.
   - `Header.test.tsx`: the Facts button has `aria-keyshortcuts="F"` and its text contains `(F)`.
   - `FactsDrawer.test.tsx`: open the drawer from a focused button → the heading is focused; close it → that button is focused again; unmount while a highlight is pending (fake timers) → `vi.getTimerCount()` is 0.
@@ -162,10 +162,10 @@ Spec §5.4. Rows 11, 75, 78, 80 to 82, 98, 99, 138 to 140, 296, 298. Program ite
   - `detailsStore.test.ts` (fake timers): a fake fetch that rejects when its `signal` aborts, after `vi.advanceTimersByTime(20_000)`, gives `{ status: 'error', message: 'Loading details for mars timed out.' }`; a 200 whose `json()` throws `new SyntaxError('x')` gives the JSON message; a fetch rejecting `new TypeError('Failed to fetch')` gives `Could not load details for mars: Failed to fetch`; HTTP 500 gives the HTTP message (pin); `retry` while `loading` does not fetch again (pin); `retry` from `missing` fetches once (pin).
   - `reducedMotion.test.ts`: a fake `MediaQueryList` with only `addListener` flips the value on its listener; after `resetReducedMotionForTests()` the fake's listener was removed (`removeEventListener` or `removeListener` called once).
   - `e2e/layout.spec.ts` at 390x844: the "Show more" button's box is at least 24 by 24 px, and `.bottom-bar__footer` computes `font-size: 12px`; the existing overlap checks still pass.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/ui/ControlPanel.test.tsx src/ui/Header.test.tsx src/ui/FactsDrawer.test.tsx src/ui/format.test.ts src/ui/imagery.test.ts src/state/detailsStore.test.ts src/state/reducedMotion.test.ts` → the guards FAIL; the pins pass.
-- [ ] **Step 3: Implement** the interfaces.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/layout.spec.ts e2e/interface.spec.ts --workers=3` → all pass. Look at the 390x844 layout screenshots: the footer still fits on its line.
-- [ ] **Step 5: Commit** `fix(ui): Exhibit reachable as a disabled control, drawer focus, (F), rounding, small-screen sizes, details timeouts`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/ui/ControlPanel.test.tsx src/ui/Header.test.tsx src/ui/FactsDrawer.test.tsx src/ui/format.test.ts src/ui/imagery.test.ts src/state/detailsStore.test.ts src/state/reducedMotion.test.ts` → the guards FAIL; the pins pass.
+- [x] **Step 3: Implement** the interfaces.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/layout.spec.ts e2e/interface.spec.ts --workers=3` → all pass. Look at the 390x844 layout screenshots: the footer still fits on its line.
+- [x] **Step 5: Commit** `fix(ui): Exhibit reachable as a disabled control, drawer focus, (F), rounding, small-screen sizes, details timeouts`.
 
 ### Task 5: Camera fixes
 Spec §5.5. Rows 91, 94, 96, 251, 264. Program item 2 (the Fields turn).
@@ -180,13 +180,13 @@ Spec §5.5. Rows 91, 94, 96, 251, 264. Program item 2 (the Fields turn).
   - `tourDwellOffsetRad(phase: { phase: 'flight' | 'dwell'; t: number }, reducedMotion: boolean): number` in `tour.ts`: 0 under reduced motion or in flight; `phase.t * TOUR.dwellS * TOUR.orbitRadPerS` otherwise.
   - `tourExitStopIndex(index: number, phase: { phase: 'flight' | 'dwell'; t: number } | null): number`: in flight with `t < 0.5` and `index > 0`, `index - 1`; otherwise `index` (at least 0). `CameraSystem` keeps the last phase on `r.tour` and uses both.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `explore.test.ts` (Review Focus 3): `fieldsTurnKept('whole', -1)` false; `fieldsTurnKept('exploded', -1)` false; `fieldsTurnKept('fields', -1)` true; `fieldsTurnKept('whole', 3)` true. `chapterDriftRad(NaN, on)` and `chapterDriftRad(Infinity, on)` are 0.
   - `tour.test.ts`: `tourDwellOffsetRad({ phase: 'dwell', t: 0.5 }, true)` is 0; with `false` it is `0.5 * TOUR.dwellS * TOUR.orbitRadPerS`; a flight gives 0. `tourExitStopIndex(3, { phase: 'flight', t: 0.2 })` is 2; `t: 0.8` gives 3; `(0, { phase: 'flight', t: 0.2 })` gives 0; a dwell gives the index; `null` gives the index.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/camera` → FAIL.
-- [ ] **Step 3: Implement** the interfaces.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/fields.spec.ts e2e/app.spec.ts --workers=3` → all pass.
-- [ ] **Step 5: Commit** `fix(camera): stop the Fields turn off Fields; a reduced-motion tour that exits on the nearer stop`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/camera` → FAIL.
+- [x] **Step 3: Implement** the interfaces.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/fields.spec.ts e2e/app.spec.ts --workers=3` → all pass.
+- [x] **Step 5: Commit** `fix(camera): stop the Fields turn off Fields; a reduced-motion tour that exits on the nearer stop`.
 
 ### Task 6: The chapter bar's room
 Spec §5.6. Row 266. Program item 4.
@@ -387,7 +387,7 @@ Scan clean; no rulings needed.
 
 ### Task lines (from the ledger)
 - Task 1: dispatched (base 8eb363d, Sonnet); implemented in 9534dc9 (1,595 tests); review clean. Complete (commits 8eb363d..9534dc9). All 395 `pipeline/raw` metas carry a url (checked by the reviewer).
-- Task 2: dispatched (base 9534dc9, Sonnet); implemented in 0096dfd (1,602 tests; `npm run data:offline` clean); added an optional `log` to `DetailsInputs`. **Review not dispatched.**
+- Task 2: dispatched (base 9534dc9, Sonnet); implemented in 0096dfd (1,602 tests; `npm run data:offline` clean); added an optional `log` to `DetailsInputs`. Review was pending at the original pause. The resumed review is recorded below.
 - **Stopped by the user (2026-11-29):** "do not implement the plans once the plans are finished add them to the vault and update with what youve reached so far implementation wise and stop implementation". The review package (`review-9534dc9..0096dfd.diff`) was kept in the ledger directory.
 
 ### Deferred minors (Task 1)
@@ -399,6 +399,8 @@ Scan clean; no rulings needed.
 ### Where the work stands
 - Spec [[2026-11-28-h2-carry-over-design]]. Plan checked and revised in commit 8eb363d. The triage: 69 fix now, 48 done, 29 to M2c, 49 to M3 and 106 dropped.
 - **Task 1, the fetch layer** (9534dc9): carry-over rows 15 to 20 and 151 are fixed. A cached file is used only when it came from the same URL.
-- **Task 2, parser and build checks** (0096dfd): unreadable dipole lines, reversed ranges and stale details files now fail loudly. `npm test` gives 1,602 passed and typecheck is clean. Built, **not reviewed**.
+- **Task 2, parser and build checks** (0096dfd, review fixes in 432442c). Independent re-review passed. Malformed dipole values are rejected on their own line. Reversed bounds are reported even without a source page. The texture budget is tested at 60 MiB and one byte over. All 391 pipeline tests passed. The offline rebuild reproduced 10 bodies, 10 details files and 222 sources. Only generated timestamps differed.
+- **Tasks 3 to 5.** Chapter controls and focus (`b1ee369`), interface and details loading (`1bc0f5b`), and Fields and tour handoffs (`ee860e1`) passed review. The browser runs passed 8 chapter, 72 interface/layout and 15 Fields/app cases.
+- **Tasks 6 to 8.** Chapter framing, the composer timing probe and the timer-off measurements are tracked in [[2026-11-28-session-h2-carry-over]]. Its table records all eight Auto outcomes and the pre-pacing baseline.
 - Branch `h2-carry-over` (from `h1-performance`) is local only. Not pushed.
-- **Resume point:** review Task 2 (base 9534dc9, head 0096dfd), then start Task 3. The ledger is `.superpowers/sdd/2026-11-28-h2-carry-over/progress.md` (git-ignored; not deleted).
+- Implementation resumed on 2026-11-29 at the user's request. See [[2026-11-28-session-h2-carry-over]] for the active task and verification.

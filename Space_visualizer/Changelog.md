@@ -245,3 +245,6 @@ Back to [[Home]]
 - **H2 carry-over, Tasks 1 and 2:** the fetch layer (9534dc9, review clean: a cached file is used only when it came from the same URL) and the parser and build checks (0096dfd, not reviewed: unreadable dipole lines, reversed ranges and stale details files fail loudly). 1,602 unit tests, typecheck clean.
 - **Stopped by the user (2026-11-29):** implementation paused. Nothing is built past H2 Task 2. See [[2026-11-28-session-push-plans-pause]] and [[2026-11-27-next-ten-steps]] (Rulings P7 and P8).
 
+## 2026-11-29 to 2026-11-30 — H2 resumed
+
+Reviewed the parser and build checks, fixed keyboard and focus handling in chapters and the facts drawer, and corrected Fields and tour camera handoffs. Verification and subsequent tasks are tracked in [[2026-11-28-session-h2-carry-over]].
