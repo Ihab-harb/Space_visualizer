@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { publishCache } from './publishCache';
 
 export interface FetchedText {
   text: string;
@@ -56,9 +57,17 @@ export async function fetchCached(url: string, cacheName: string, options: Fetch
     // An empty body with HTTP 200 happened on 2026-11-19 (two JPL news pages); caching it erased the good copy.
     if (text.trim() === '') throw new Error(`empty response for ${url}`);
     const retrievedAt = (options.now ?? (() => new Date()))().toISOString().slice(0, 10);
-    await mkdir(options.rawDir, { recursive: true });
-    await writeFile(file, text, 'utf8');
-    await writeFile(metaFile, JSON.stringify({ url, retrievedAt }, null, 2), 'utf8');
+    await mkdir(path.dirname(file), { recursive: true });
+    const staged = await mkdtemp(`${file}.part-`);
+    try {
+      const body = path.join(staged, 'body');
+      const meta = path.join(staged, 'meta');
+      await writeFile(body, text, 'utf8');
+      await writeFile(meta, JSON.stringify({ url, retrievedAt }, null, 2), 'utf8');
+      publishCache(file, body, meta);
+    } finally {
+      await rm(staged, { recursive: true, force: true });
+    }
     return { text, retrievedAt, fromCache: false };
   } catch (error) {
     const cached = await readCache();

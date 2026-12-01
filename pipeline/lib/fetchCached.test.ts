@@ -84,6 +84,13 @@ describe('fetchCached', () => {
       await expect(fetchCached('https://a.example/y', 'x.html', { offline: false, rawDir: await seed(), fetchImpl: failFetch })).rejects.toThrow(mismatch);
     });
 
+    it('publishes a refreshed page with its new source URL', async () => {
+      const rawDir = await seed();
+      await fetchCached('https://a.example/y', 'x.html', { offline: false, rawDir, fetchImpl: okFetch('new page'), now });
+      expect((await fetchCached('https://a.example/y', 'x.html', { offline: true, rawDir })).text).toBe('new page');
+      await expect(fetchCached('https://a.example/x', 'x.html', { offline: true, rawDir })).rejects.toThrow(/fetched from https:\/\/a\.example\/y/);
+    });
+
     it('still uses a cache from the same url, offline and as a fallback', async () => {
       const rawDir = await seed();
       expect((await fetchCached('https://a.example/x', 'x.html', { offline: true, rawDir })).text).toBe('cached');

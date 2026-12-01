@@ -1,9 +1,10 @@
 import { createWriteStream, existsSync, statSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { cacheMatches } from '../lib/fetchCached';
+import { publishCache } from '../lib/publishCache';
 
 export interface BinaryFetchOptions {
   offline: boolean;
@@ -41,8 +42,6 @@ async function readCompleteCache(file: string, metaFile: string): Promise<{ meta
 export async function fetchBinaryCached(url: string, cacheName: string, options: BinaryFetchOptions): Promise<FetchedFile> {
   const file = path.join(options.rawDir, cacheName);
   const metaFile = `${file}.meta.json`;
-  const metaPartFile = `${metaFile}.part`;
-  const partFile = `${file}.part`;
 
   const cached = await readCompleteCache(file, metaFile);
   if (cached && cacheMatches(cached.meta, url)) return cached.found;
@@ -50,6 +49,9 @@ export async function fetchBinaryCached(url: string, cacheName: string, options:
   if (options.offline) throw new Error(`Offline mode: no complete cached copy of ${url} at ${file}`);
 
   await mkdir(path.dirname(file), { recursive: true });
+  const staged = await mkdtemp(`${file}.part-`);
+  const partFile = path.join(staged, 'body');
+  const metaPartFile = path.join(staged, 'meta');
   try {
     const res = await (options.fetchImpl ?? fetch)(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; solar-system-visualizer-texture-pipeline)' } });
     if (!res.ok || !res.body) {
@@ -64,14 +66,11 @@ export async function fetchBinaryCached(url: string, cacheName: string, options:
     const encoding = res.headers.get('content-encoding');
     const identity = encoding === null || encoding === '' || encoding.toLowerCase() === 'identity';
     if (identity && expected !== null && Number(expected) !== bytes) throw new Error(`Download of ${url} incomplete: expected ${expected} bytes, got ${bytes}`);
-    await rename(partFile, file);
     const retrievedAt = (options.now ?? (() => new Date()))().toISOString().slice(0, 10);
     await writeFile(metaPartFile, JSON.stringify({ url, retrievedAt, bytes } satisfies Meta, null, 2), 'utf8');
-    await rename(metaPartFile, metaFile);
+    publishCache(file, partFile, metaPartFile);
     return { path: file, retrievedAt, fromCache: false, bytes };
-  } catch (error) {
-    await rm(partFile, { force: true });
-    await rm(metaPartFile, { force: true });
-    throw error;
+  } finally {
+    await rm(staged, { recursive: true, force: true });
   }
 }

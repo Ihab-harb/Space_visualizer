@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { fetchBinaryCached } from './fetchBinary';
+import { publishCache } from '../lib/publishCache';
 
 const tempDir = () => mkdtemp(path.join(os.tmpdir(), 'ssv-bin-'));
 const now = () => new Date('2026-10-04T10:00:00Z');
@@ -142,6 +143,27 @@ describe('fetchBinaryCached', () => {
       const result = await fetchBinaryCached('https://example.org/new.bin', 'm.bin', { offline: false, rawDir, fetchImpl: fetchFn, now });
       expect(result).toMatchObject({ fromCache: false, bytes: 20 });
       expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps old bytes with their source if a same-size replacement cannot save its metadata', async () => {
+      const oldUrl = 'https://example.org/old.bin';
+      const rawDir = await seed(oldUrl);
+      const replacement = bytes(10).fill(255);
+      await expect(fetchBinaryCached('https://example.org/new.bin', 'm.bin', {
+        offline: false, rawDir, fetchImpl: okFetch(replacement), now: () => new Date(NaN),
+      })).rejects.toThrow();
+      const cached = await fetchBinaryCached(oldUrl, 'm.bin', { offline: true, rawDir });
+      expect(new Uint8Array(await readFile(cached.path))).toEqual(bytes(10));
+    });
+
+    it('rejects an incomplete cache if publication stops between the body and metadata renames', async () => {
+      const oldUrl = 'https://example.org/old.bin';
+      const rawDir = await seed(oldUrl);
+      const file = path.join(rawDir, 'm.bin');
+      const replacement = path.join(rawDir, 'replacement');
+      await writeFile(replacement, bytes(10).fill(255));
+      expect(() => publishCache(file, replacement, path.join(rawDir, 'missing-meta'))).toThrow();
+      await expect(fetchBinaryCached(oldUrl, 'm.bin', { offline: true, rawDir })).rejects.toThrow(/no complete cached copy/);
     });
 
     it('writes a cache name inside a sub-directory', async () => {
