@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { holdLongTimers } from '../e2e/holdTimers';
+import { PERF_VIEWS } from './perfViews';
 
 /**
  * The real-GPU look (H1 spec §7.7): the views checked on SwiftShader only, shot on this machine's GPU at High with effects,
@@ -65,6 +66,15 @@ async function settled(page: Page, root?: string): Promise<void> {
 async function shoot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(1500); // bloom and the flare settle over a few frames
   await page.screenshot({ path: `test-results/h1-look/${name}.png` });
+}
+
+for (const view of PERF_VIEWS.filter((v) => v.id === 'sun' || v.id === 'overview')) {
+  test(`look ${view.id}-medium`, async ({ page }) => {
+    await openOnGpu(page, `${view.url}&quality=medium`);
+    await settled(page);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/h2-look/${view.id}-medium.png` });
+  });
 }
 
 for (const [name, body, labels] of [

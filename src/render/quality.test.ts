@@ -12,10 +12,10 @@ describe('quality presets (spec §5)', () => {
     expect(PRESETS.medium).toMatchObject({ multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false });
     expect(PRESETS.low).toMatchObject({ multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false });
   });
-  it('keeps the flare ghost chain at High and Medium (H1 spec section 12: off saved 2 ms, far from T3)', () => {
-    expect(PRESETS.high.flareGhosts).toBe(true);
-    expect(PRESETS.medium.flareGhosts).toBe(true);
-    expect(PRESETS.low.flareGhosts).toBe(false);
+  it('draws the flare at full resolution at High and at reduced resolution at Medium', () => {
+    expect(PRESETS.high.flareResolutionScale).toBe(1);
+    expect(PRESETS.medium.flareResolutionScale).toBe(0.25);
+    expect(PRESETS.high).not.toHaveProperty('flareGhosts');
   });
   it('never renders above the device pixel ratio', () => {
     expect(pixelRatioFor('high', 3)).toBe(2);

@@ -13,6 +13,7 @@ import { DOF_BOKEH, dofSettings, ensureCocPatched } from './dof';
 import { AnamorphicStreakEffect } from './effects/AnamorphicStreakEffect';
 import { ExposureEffect } from './effects/ExposureEffect';
 import { patchLensFlareEarlyOut } from './effects/lensFlarePatch';
+import { LowResFlareEffect } from './effects/lowResFlare';
 import { createFramePacer, installPacing, PACING, pacingWanted } from './framePacing';
 import { composerGroups } from './passSegments';
 import { getTimerAvailability, subscribeTimerAvailability } from './timerAvailability';
@@ -83,16 +84,17 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     return effect;
   }, []);
   useEffect(() => () => flare.dispose(), [flare]);
+  const lowResFlare = useMemo(
+    () => effects && preset.flareResolutionScale < 1 ? new LowResFlareEffect(flare, preset.flareResolutionScale) : null,
+    [effects, flare, preset.flareResolutionScale],
+  );
+  useEffect(() => () => lowResFlare?.dispose(), [lowResFlare]);
   const godRays = useRef<GodRaysEffect | null>(null);
   const setGodRays = useCallback((effect: GodRaysEffect | null) => {
     godRays.current = effect;
     if (effect) skipWhenInvisible(effect as unknown as Parameters<typeof skipWhenInvisible>[0]);
   }, []);
   useSunFx({ sun, bodies, proxy, flare, godRays });
-  useFrame(() => {
-    // No effect at any level today (see PresetValues.flareGhosts); kept so H2 item 6 can switch the ghosts off at Medium.
-    flare.secondaryGhosts = preset.flareGhosts;
-  });
 
   const hasStreaks = passes.includes('streaks');
   const streaks = useMemo(() => {
@@ -198,7 +200,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       case 'rays':
         return <GodRays key="rays" ref={setGodRays} resolutionScale={preset.raysResolutionScale} sun={proxy} samples={preset.detailFx === 'full' ? 60 : 40} density={0.96} decay={0.93} weight={GOD_RAYS.weight} exposure={GOD_RAYS.exposure} clampMax={1} blur />;
       case 'flare':
-        return <primitive key="flare" object={flare} />;
+        return <primitive key="flare" object={lowResFlare ?? flare} />;
       case 'streaks':
         return streaks && <primitive key="streaks" object={streaks} />;
       case 'dof':

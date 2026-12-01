@@ -170,13 +170,14 @@ test('Auto recovers after the overview', async ({ page }) => {
   await page.goto(`${overview.url}&quality=auto`);
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
   const level = async () => (await page.locator('.scene').getAttribute('data-quality')) ?? '?';
-  // Wait until Auto has settled at Low (the Sun in frame at Medium costs too much on this machine, item 6 of H2).
-  await expect.poll(level, { timeout: 90_000, intervals: [1000] }).toBe('low');
-  await page.waitForTimeout(8000);
-  expect(await level(), 'Auto left Low before the new scene').toBe('low');
+  // Give the overview time to settle and probe before changing scene. Its level depends on the GPU.
+  await page.waitForTimeout(30_000);
+  console.log(`Auto before selecting Earth: ${await level()}`);
   // Earth's label is hidden at this distance and the canvas covers it, so click it in the page. No reload.
   await page.locator('.body-label[data-label-id="earth"]').evaluate((el) => (el as HTMLButtonElement).click());
   await expect.poll(level, { timeout: 30_000, intervals: [500] }).toMatch(/^(medium|high)$/);
+  await page.waitForTimeout(6000);
+  expect(await level(), 'Earth still holds Medium or High after a full cooldown').toMatch(/^(medium|high)$/);
 });
 
 for (const view of PERF_VIEWS) {
@@ -211,13 +212,13 @@ for (const view of PERF_VIEWS) {
 const CONFIGS: Array<[string, string[], { msaa0?: boolean; allPassesOff?: boolean }]> = [
   ['all', [], {}],
   ['no-msaa', [], { msaa0: true }],
-  ['no-flare', ['LensFlareEffect'], {}],
+  ['no-flare', ['LensFlareEffect', 'LowResFlareEffect'], {}],
   ['no-rays', ['GodRaysEffect'], {}],
-  ['no-rays-flare', ['GodRaysEffect', 'LensFlareEffect'], {}],
+  ['no-rays-flare', ['GodRaysEffect', 'LensFlareEffect', 'LowResFlareEffect'], {}],
   ['no-dof', ['DepthOfFieldEffect'], {}],
   ['no-streaks', ['AnamorphicStreakEffect'], {}],
   ['no-bloom', ['BloomEffect'], {}],
-  ['no-rays-flare-dof-msaa', ['GodRaysEffect', 'LensFlareEffect', 'DepthOfFieldEffect'], { msaa0: true }],
+  ['no-rays-flare-dof-msaa', ['GodRaysEffect', 'LensFlareEffect', 'LowResFlareEffect', 'DepthOfFieldEffect'], { msaa0: true }],
   ['scene-only', [], { allPassesOff: true }],
   ['scene-only-no-msaa', [], { allPassesOff: true, msaa0: true }],
 ];

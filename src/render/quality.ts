@@ -15,11 +15,8 @@ export interface QualityPreset {
   /** Depth of field, grain, chromatic aberration and streaks. */
   detailFx: 'full' | 'light' | 'off';
   sunRays: boolean;
-  /**
-   * The lens flare's secondary ghost chain. Today it changes nothing: Medium's true is the library default and Low mounts
-   * no flare. Kept for H2 item 6 (the Sun-in-view cost at Medium), which may turn the ghosts off there.
-   */
-  flareGhosts: boolean;
+  /** Scale of the offscreen flare target. At one the flare runs directly in the composer pass. */
+  flareResolutionScale: number;
   /** Explore Fields: magnetic longitudes each shell is drawn at, and particles per track (0: none). */
   fieldLongitudes: number;
   fieldParticles: number;
@@ -37,9 +34,9 @@ export interface QualityPreset {
 
 /** Spec §5 quality table. */
 export const PRESETS: Record<QualityLevel, QualityPreset> = {
-  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 3, multisampling: 4, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true },
-  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, flareGhosts: true, fieldLongitudes: 8, fieldParticles: 2, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
-  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, flareGhosts: false, fieldLongitudes: 4, fieldParticles: 0, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
+  high: { maxPixelRatio: 2, sphereSegments: [192, 96], maxTier: '8k', atmosphereSamples: 16, bloomLevels: 8, detailFx: 'full', sunRays: true, flareResolutionScale: 1, fieldLongitudes: 8, fieldParticles: 3, multisampling: 4, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: true, streaks: true },
+  medium: { maxPixelRatio: 1.25, sphereSegments: [96, 48], maxTier: '2k', atmosphereSamples: 8, bloomLevels: 5, detailFx: 'light', sunRays: true, flareResolutionScale: 0.25, fieldLongitudes: 8, fieldParticles: 2, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
+  low: { maxPixelRatio: 1, sphereSegments: [48, 24], maxTier: '1k', atmosphereSamples: 4, bloomLevels: 3, detailFx: 'off', sunRays: false, flareResolutionScale: 1, fieldLongitudes: 4, fieldParticles: 0, multisampling: 0, raysResolutionScale: 0.5, dofResolutionScale: 0.5, dof: false, streaks: false },
 };
 
 export function pixelRatioFor(level: QualityLevel, devicePixelRatio: number): number {

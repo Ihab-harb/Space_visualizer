@@ -58,6 +58,7 @@ const FX_NAME: Record<string, string> = {
   BloomEffect: 'bloom',
   GodRaysEffect: 'rays',
   LensFlareEffect: 'flare',
+  LowResFlareEffect: 'flare',
   AnamorphicStreakEffect: 'streaks',
   DepthOfFieldEffect: 'dof',
   ExposureEffect: 'exposure',
@@ -83,8 +84,7 @@ test('Medium assembles exactly the passes data-fx reports', async ({ page }) => 
   const names = passes.flat().map((n) => FX_NAME[n] ?? n);
   const fx = await page.locator('.scene').getAttribute('data-fx');
   expect(names.join(',')).toBe(fx);
-  // No ghost-chain assertion: flareGhosts equals the constructor default at every level that mounts the flare, so a check
-  // here would pass without the feature (final-review M4).
+  expect(passes.flat()).toContain('LowResFlareEffect');
   const multisampling = await page.evaluate(() => (window.__svComposer!() as unknown as { multisampling: number }).multisampling);
   expect(multisampling).toBe(PRESETS.medium.multisampling);
   expect(await page.evaluate(() => window.__svStreaks?.())).toBe(false);
@@ -112,6 +112,7 @@ test('High with a focused body runs the full stack', async ({ page }) => {
   const names = passes.flat().map((n) => FX_NAME[n] ?? n);
   expect(names.join(',')).toBe((await page.locator('.scene').getAttribute('data-fx'))!);
   console.log('composer passes: ' + JSON.stringify(passes));
+  expect(passes.flat()).toContain('LensFlareEffect');
   expect(await page.evaluate(() => window.__svStreaks?.())).toBe(true);
   await page.waitForTimeout(1500);
 });
