@@ -1,6 +1,6 @@
 import type { LensFlareEffect } from '@react-three/postprocessing';
 import { BlendFunction, ClearPass, Effect, ShaderPass } from 'postprocessing';
-import { Color, HalfFloatType, NoBlending, ShaderMaterial, Uniform, WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { Color, HalfFloatType, NoBlending, ShaderMaterial, Uniform, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
 const composite = /* glsl */ `
 uniform mediump sampler2D flareMap;
@@ -20,8 +20,13 @@ export class LowResFlareEffect extends Effect {
   private readonly flarePass: FlarePass;
   private readonly clearPass = new ClearPass(true, false, false);
   private cleared = false;
+  private readonly lastLens = new Vector2();
+  private readonly lastScreen = new Vector2();
+  private lastOpacity = NaN;
+  private ageSeconds = Infinity;
 
-  constructor(private readonly source: LensFlareEffect, private readonly scale: number) {
+  /** A fixed-style source can reuse stationary frames between updates of its slow colour cycle. */
+  constructor(private readonly source: LensFlareEffect, private readonly scale: number, private readonly stationaryRefreshSeconds = 0) {
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
     super('LowResFlareEffect', composite, {
       blendFunction: BlendFunction.NORMAL,
@@ -49,6 +54,8 @@ export class LowResFlareEffect extends Effect {
   }
 
   override initialize(renderer: WebGLRenderer): void {
+    this.ageSeconds = Infinity;
+    this.cleared = false;
     // Three chooses its shader variant from the current target's color space.
     const previous = renderer.getRenderTarget();
     try {
@@ -65,16 +72,28 @@ export class LowResFlareEffect extends Effect {
     if (w === this.target.width && h === this.target.height) return;
     this.target.setSize(w, h);
     this.cleared = false;
+    this.ageSeconds = Infinity;
   }
 
   override update(renderer: WebGLRenderer, input: WebGLRenderTarget, deltaTime = 0): void {
     this.source.update(renderer, input, deltaTime);
     const hidden = this.source.opacity >= 0.999;
     if (hidden && this.cleared) return;
+    const { lensPosition, screenRes, opacity, animated } = this.source;
+    this.ageSeconds += Math.abs(deltaTime);
+    if (!hidden && !this.cleared && !animated && this.ageSeconds < this.stationaryRefreshSeconds &&
+        this.lastOpacity === opacity && this.lastLens.x === lensPosition.x && this.lastLens.y === lensPosition.y &&
+        this.lastScreen.equals(screenRes)) return;
     const previous = renderer.getRenderTarget();
     try {
       if (hidden) this.clearPass.render(renderer, this.target, null);
-      else this.flarePass.render(renderer, null, this.target);
+      else {
+        this.flarePass.render(renderer, null, this.target);
+        this.ageSeconds = animated ? Infinity : 0;
+        this.lastOpacity = opacity;
+        this.lastLens.set(lensPosition.x, lensPosition.y);
+        this.lastScreen.copy(screenRes);
+      }
       this.cleared = hidden;
     } finally {
       renderer.setRenderTarget(previous);

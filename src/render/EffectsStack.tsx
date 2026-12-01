@@ -85,7 +85,8 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   }, []);
   useEffect(() => () => flare.dispose(), [flare]);
   const lowResFlare = useMemo(
-    () => effects && preset.flareResolutionScale < 1 ? new LowResFlareEffect(flare, preset.flareResolutionScale) : null,
+    // The fixed 0.004 hue cycles/s advance by at most 0.0004 of a turn between stationary updates.
+    () => effects && preset.flareResolutionScale < 1 ? new LowResFlareEffect(flare, preset.flareResolutionScale, 0.1) : null,
     [effects, flare, preset.flareResolutionScale],
   );
   useEffect(() => () => lowResFlare?.dispose(), [lowResFlare]);

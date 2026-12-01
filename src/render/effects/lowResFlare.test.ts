@@ -3,9 +3,9 @@ import { Color, HalfFloatType, Mesh, Scene, ShaderMaterial, WebGLRenderTarget, t
 import { describe, expect, it, vi } from 'vitest';
 import { LowResFlareEffect } from './lowResFlare';
 
-function setup() {
+function setup(stationaryRefreshSeconds = 0) {
   const source = new LensFlareEffect();
-  const effect = new LowResFlareEffect(source, 0.25);
+  const effect = new LowResFlareEffect(source, 0.25, stationaryRefreshSeconds);
   const previous = new WebGLRenderTarget();
   const clearColor = new Color('red');
   const renderer = {
@@ -24,6 +24,41 @@ function setup() {
 }
 
 describe('LowResFlareEffect', () => {
+  it('reuses stationary glare briefly and immediately follows the Sun, fades and viewport', () => {
+    const { source, effect, renderer, previous, update } = setup(0.1);
+    try {
+      source.animated = false;
+      source.opacity = 0.3;
+      update();
+      update();
+      expect(renderer.render).toHaveBeenCalledTimes(1);
+      source.lensPosition.x += 0.001;
+      update();
+      source.opacity = 0.2;
+      update();
+      source.screenRes.y += 1;
+      update();
+      effect.setSize(800, 450);
+      update();
+      expect(renderer.render).toHaveBeenCalledTimes(5);
+      for (let i = 0; i < 6; i++) update();
+      expect(renderer.render).toHaveBeenCalledTimes(6);
+      source.opacity = 1;
+      update();
+      source.opacity = 0.2;
+      update();
+      expect(renderer.render).toHaveBeenCalledTimes(7);
+      source.animated = true;
+      update();
+      update();
+      expect(renderer.render).toHaveBeenCalledTimes(9);
+    } finally {
+      effect.dispose();
+      source.dispose();
+      previous.dispose();
+    }
+  });
+
   it('compiles the hidden flare for its HDR target before the first reveal', () => {
     const { source, effect, renderer, previous, initialize, update } = setup();
     source.opacity = 1;

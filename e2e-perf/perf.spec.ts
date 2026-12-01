@@ -208,10 +208,7 @@ for (const view of PERF_VIEWS) {
     console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
     console.log(`perf auto reading ${view.id}: ${JSON.stringify(reading)}`);
     expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
-    // T1: medium or high everywhere except the two views with the Sun in frame, whose final level is only recorded.
-    if (view.id !== 'sun' && view.id !== 'overview') {
-      expect(['medium', 'high'], `T1: Auto ended at ${analysis.final}`).toContain(analysis.final);
-    }
+    expect(['medium', 'high'], `Auto ended at ${analysis.final} in ${view.id}`).toContain(analysis.final);
     expect(analysis.probes, 'Auto probed more than once').toBeLessThanOrEqual(1);
     expect(analysis.settled, 'Auto level still changing in the last 5 s').toBe(true);
   });
