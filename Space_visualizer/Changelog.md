@@ -248,3 +248,9 @@ Back to [[Home]]
 ## 2026-11-29 to 2026-11-30 — H2 resumed
 
 Reviewed the parser and build checks, fixed keyboard and focus handling in chapters and the facts drawer, and corrected Fields and tour camera handoffs. Verification and subsequent tasks are tracked in [[2026-11-28-session-h2-carry-over]].
+
+## 2026-12-01 — H2 rendering and Explore transitions
+
+- Medium renders the Sun’s flare at quarter resolution. The overview dropped from 37.03 to 13.65 ms GPU and Sun from 38.03 to 15.53 ms in the comparison on Intel UHD. See [[2026-11-28-session-h2-carry-over]].
+- The timerless renderer paces GPU submissions. A stalled frame advances an Explore transition by up to 100 ms. All 50 repeated exit checks passed.
+- [[2026-10-05-m2a1-carry-over]] now tracks all 301 review items by their original IDs.

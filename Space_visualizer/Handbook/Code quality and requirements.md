@@ -33,7 +33,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
-- **Next:** H2 is active on the local branch. See [[2026-11-28-session-h2-carry-over]] for current implementation and checks. Exhibit and M3 foundations follow in [[2026-11-27-next-ten-steps]].
+- **Next:** H2 is in verification on the local branch. The hardware comparison and interrupted-transition checks are recorded. See [[2026-11-28-session-h2-carry-over]] for current implementation and checks. Exhibit and M3 foundations follow in [[2026-11-27-next-ten-steps]].
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |

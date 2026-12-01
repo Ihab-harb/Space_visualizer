@@ -66,11 +66,13 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§4) · Program: [[
 ---
 
 ## Refresh check (before Task 1)
-- [ ] `git log --oneline h1-performance..h2-carry-over` and the H2 plan's Execution record: note anything H2 changed in `pipeline/textures/rasters.ts`, `fetchBinary.ts` (the carry-over's `fetchBinary` items), `pipeline/run.ts` and `src/core/catalog/schema.ts`. Adjust the signatures below if H2 moved them.
-- [ ] The carry-over note after H2's triage: the items labelled "move to M2c" that touch the pipeline (expected: none, or "download checksums", which Task 6 answers in part by recording SHA-256 per input). Add any such item to the task that owns the file.
-- [ ] `ls pipeline/raw/textures` still lists the 14 cached products of spec §4.1 (earth-day, earth-topography, earth-bathymetry, mars-color, mars-dem, mercury-color, mercury-dem, moon-color, moon-dem, venus-radar and the four OPAL maps; only `venus-topography.tif` is missing). If one is missing, Task 8 downloads it with `npm run exhibit` (network).
-- [ ] `npm test` count and `npm run data:offline` output at the start ("Wrote 10 bodies and 222 sources and 10 details files" before H2); record both in the Execution record.
-- [ ] HEAD `https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_Topography_Global_4641m_v02.tif` still answers (302 to the USGS bucket, 67,142,279 bytes).
+- [x] `git log --oneline h1-performance..h2-carry-over` and the H2 plan's Execution record: note anything H2 changed in `pipeline/textures/rasters.ts`, `fetchBinary.ts` (the carry-over's `fetchBinary` items), `pipeline/run.ts` and `src/core/catalog/schema.ts`. Adjust the signatures below if H2 moved them.
+- [x] The carry-over note after H2's triage: the items labelled "move to M2c" that touch the pipeline (expected: none, or "download checksums", which Task 6 answers in part by recording SHA-256 per input). Add any such item to the task that owns the file.
+- [x] `ls pipeline/raw/textures` still lists the 14 cached products of spec §4.1 (earth-day, earth-topography, earth-bathymetry, mars-color, mars-dem, mercury-color, mercury-dem, moon-color, moon-dem, venus-radar and the four OPAL maps; only `venus-topography.tif` is missing). If one is missing, Task 8 downloads it with `npm run exhibit` (network).
+- [x] `npm test` count and `npm run data:offline` output at the start ("Wrote 10 bodies and 222 sources and 10 details files" before H2); record both in the Execution record.
+- [x] HEAD `https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_Topography_Global_4641m_v02.tif` still answers (302 to the USGS bucket, 67,142,279 bytes).
+
+December 1 preflight. H2 preserved the `fetchBinaryCached` signature. It now checks the source URL and validates a download before publishing it. The data build logs parser warnings and prunes stale details after validation. The raster helpers and catalog schema retained their interfaces. At preflight 1,662 unit cases passed. After the cache publication fix, the offline pipeline reproduced all 14 JSON files apart from generated timestamps, with 10 bodies, 222 sources and 10 details files. The triage has no M2c pipeline checksum item, and Task 6 still records SHA-256 provenance. All 14 expected rasters are cached. A HEAD request to the USGS Venus product redirected to its S3 object and returned HTTP 200 with 67,142,279 bytes.
 
 ### Task 1: The shared icosphere, codec and schemas
 

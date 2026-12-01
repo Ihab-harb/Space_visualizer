@@ -94,7 +94,7 @@ Every item of [[2026-10-05-m2a1-carry-over]], in its order. Items the note alrea
 | drop | 106 |
 | **Total** | **301** |
 
-(Counted from the table below by the label column; plan Task 13 checks the count again when it rewrites the note.)
+The table above records planning-time labels. The implementation ledger in [[2026-10-05-m2a1-carry-over]] accounts for all 301 rows by their original number. After the 69 fixes, 117 are done, 29 move to M2c, 49 to M3 and 106 are dropped. Each H2 fix links its task to the local commit.
 
 ### 4.2 The table
 | # | Source | Item | Label | Reason | Task |
@@ -517,3 +517,8 @@ Everything labelled M2c, M3 or drop in §4. Any new data or source. The deploy (
 
 - The chapter bar reserves space while a chapter session is visible, including a paused desktop session. A hidden phone bar releases its space. The Fields sheet and chapter bar ease separately so opening Fields keeps the space for the chapter controls. The four chapter views in `Assets/h2/` show the new framing.
 - On the Intel UHD the composer query and the sum of individual pass medians still differ by about 0.9 to 1.9 ms at Medium. They are separate measurements. The table in [[2026-11-28-session-h2-carry-over]] keeps both readings.
+
+- The first stall need only exceed the **remaining** duration of an interrupted transition. Saturn closed in one 717 ms frame in the diagnostic. The 100 ms cap passed 20 Fields and 30 Explore repeat cases.
+- The quarter-resolution flare met S2 in the targeted run. At Medium the overview measured 13.65 ms GPU and the Sun measured 15.53 ms GPU, both with a 16.7 ms frame median. Only the overview met S3 in that run. The before and after images are in `Assets/h2/`.
+- All 301 triage rows keep their original IDs. The implementation counts are 117 done, 29 M2c, 49 M3 and 106 dropped. The hardware acceptance results are recorded separately in [[2026-11-28-session-h2-carry-over]].
+- A failed cache refresh could leave content paired with a previous source URL when the byte count matched. Text and binary refreshes stage the new content and metadata before publishing. The interrupted-refresh regression and offline comparison are recorded in [[2026-11-28-session-h2-carry-over]].

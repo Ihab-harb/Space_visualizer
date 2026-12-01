@@ -87,6 +87,8 @@ Use the Quality control (key **Q**) and Camera effects toggle (key **E**) in the
 
 The frame-cost log resets just before each frame-time measurement window. Late GPU results from the warm-up frames are discarded. The GPU query runs from frame callback priority 0.9 to 1.1 around the effect composer's render at priority 1. CPU timing covers the callbacks from priority −3 to 2. The separate per-pass measurements use one GPU query per composer pass.
 
+To reproduce the timer-off measurements, run `node node_modules/@playwright/test/cli.js test -c playwright.perf.config.ts -g "timer off"`. The Playwright helper `disableGpuTimer` hides the timer-query extension before the app starts. The ten tests exercise each Explore view and chapters at High and Medium. In `perf.json`, `timerOff[view][quality].frames` counts animation callbacks and `rendered` counts scene submissions. A skipped submission leaves the last image on screen. The tests require rendered frames and check for callback gaps over 250 ms.
+
 ## 6. Refreshing the data (optional)
 
 The app reads `public/data/*.json`, which is generated from official sources and committed to the repository, so you do **not** need to run the pipeline to use the app.

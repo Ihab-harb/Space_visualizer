@@ -146,7 +146,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
 | 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); pushed 2026-11-28, PR #12 (stacked on #11); not merged |
-| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | active locally; Tasks 1 to 5 implemented and reviewed; see [[2026-11-28-session-h2-carry-over]] for the latest checkpoint |
+| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | Tasks 1 to 11 implemented locally. Verification and whole-branch review remain open. See [[2026-11-28-session-h2-carry-over]] for the latest checkpoint |
 | 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | plan ready, not started (9 tasks) |
 | 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | plan ready, not started (10 tasks) |
 | 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | plan ready, not started (10 tasks) |

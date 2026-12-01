@@ -202,16 +202,16 @@ Spec §5.6. Row 266. Program item 4.
   - `CameraSystem`: the inset target is `Math.max(onFields ? exploreState.insetBottom : 0, chapterStore.bodyId === id ? exploreState.chapterInsetBottom : 0)`; `r.explore.inset` approaches it with `approachInset` (reduced motion cuts to it). Every view applies `fieldsInsetOffset` with `inset * shown.progress` on Fields and `inset` elsewhere, and calls `exploreFitScale(…, inset)` off Fields.
   - A helper in `e2e/chapters.spec.ts`: `litBottomRow(png, column): number`, the lowest row of the canvas element's centre column that ends a run of at least 5 rows with grey `0.2126 R + 0.7152 G + 0.0722 B` over 40 (5 rows skip single stars).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `exploreStore.test.ts`: `setChapterInsetBottom(0.7)` stores 0.45; `NaN` stores 0; `leave()` resets it to 0.
   - `explore.test.ts` (fov `Math.PI / 4`, aspect `16 / 9`, where the entry distance is `EXPLORE_CAMERA.frameRadii`): `exploreFitScale(1.5, fov, a, 0.25)` equals `(1.5 / 1.05) / 0.75` to 1e-12; `exploreFitScale(0.9, fov, a, 0.25)` equals `(0.9 / 1.05) / 0.75` (about 1.143: the base need is under 1, so this case tells inside from outside the `max`); `exploreFitScale(0.9, fov, a, 0)` is 1, as the three-argument call.
   - `ChapterBar.test.tsx`: with the bar's top mocked at 540 of a 720 px window, an active bar sets `chapterInsetBottom` to 0.25; `stop()` sets 0.
   - `e2e/chapters.spec.ts`, at 1280x720 and at 390x844: `target=mars&chapter=surface`, played, then paused (the beat held with `e2e/holdTimers.ts`); `litBottomRow` of a canvas screenshot is above the bar's top edge (`.chapter-bar` `getBoundingClientRect().top`, in canvas pixels).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/camera/explore.test.ts src/state/exploreStore.test.ts src/ui/chapters/ChapterBar.test.tsx` → FAIL; `npx playwright test e2e/chapters.spec.ts -g "clear of the bar"` → FAIL.
-- [ ] **Step 3: Implement** the interfaces.
-- [ ] **Step 4: Run them to see them pass.** Same commands → PASS. `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 5: The end-to-end checks.** `npx playwright test e2e/chapters.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts --workers=3` → all pass. `npx playwright test e2e/golden.spec.ts -g "10-|10b|10c|10d|9-|9d" --workers=3` → pass. Look at the four `10*` goldens against `Assets/m2b5/`: the body now sits higher, clear of the bar (intended); the Fields goldens `9*` are unchanged. Copy the new `10*` images to `Assets/h2/` and add one line to spec §10.
-- [ ] **Step 6: Commit** `fix(camera): leave room for the chapter bar in every Explore view`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/camera/explore.test.ts src/state/exploreStore.test.ts src/ui/chapters/ChapterBar.test.tsx` → FAIL; `npx playwright test e2e/chapters.spec.ts -g "clear of the bar"` → FAIL.
+- [x] **Step 3: Implement** the interfaces.
+- [x] **Step 4: Run them to see them pass.** Same commands → PASS. `npm test`, `npm run typecheck` → clean.
+- [x] **Step 5: The end-to-end checks.** `npx playwright test e2e/chapters.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts --workers=3` → all pass. `npx playwright test e2e/golden.spec.ts -g "10-|10b|10c|10d|9-|9d" --workers=3` → pass. Look at the four `10*` goldens against `Assets/m2b5/`: the body now sits higher, clear of the bar (intended); the Fields goldens `9*` are unchanged. Copy the new `10*` images to `Assets/h2/` and add one line to spec §10.
+- [x] **Step 6: Commit** `fix(camera): leave room for the chapter bar in every Explore view`.
 
 ### Task 7: The probe measures the composer only, and the measuring tidied
 Spec §5.7. Rows 279, 281, 284, 285, 291, 293, 297. Program item 7.
@@ -227,16 +227,16 @@ Spec §5.7. Rows 279, 281, 284, 285, 291, 293, 297. Program item 7.
   - `perf.spec.ts`: each `frame time` test calls `__svFrameCost({ reset: true })` before `recordFrameTimes`; the chapters Auto test waits 1,500 ms before C; `VIEW` is `PERF_VIEWS[0].url`; `views`, `perPass` and `autos` are typed `Partial<Record<PerfViewId, …>>`.
   - `quality.spec.ts` leak loop: 12 iterations; Q is pressed every iteration (the mode cycle `auto, high, medium, low` as today); the wanted effects state is `i % 3 !== 0`, and E is pressed only when the current state (read from `data-fx`: `bloom,tonemap` means off) differs. This visits High with effects at i = 1 and 5 and Medium with effects at i = 2 and 10. It asserts `highWithEffectsVisits` 2 and `mediumWithEffectsVisits` 2; `peaks` are taken at both; `programsAfterCycle` is read at i = 3, 7, 11 and each later value is at most the first.
 
-- [ ] **Step 1: Write the tests.** Pins are marked.
+- [x] **Step 1: Write the tests.** Pins are marked.
   - `frameStats.test.ts`: `medianOf([3, 1, 2])` is 2; `medianOf([])` is 0 (guards: the function does not exist).
   - `frameCost.test.ts`: with capacity 4, push frames 0 to 9: `summary().cpu.frames` is 4, `setGpu(5, 7)` is ignored and `setGpu(9, 7)` sets it, `latestGpuMs()` is 7 (pins: today's array behaves the same). Push 10,000 frames into capacity 1,200: `summary().cpu.frames` is 1,200 (pin). A white-box check that guards the ring: `push` does not call `Array.prototype.shift` (spy on it during 2,000 pushes; 0 calls).
   - `gpuTimer.test.ts`: `dispose()` with a query open deletes it (the fake's `deleteQuery` count equals its `createQuery` count); three frames of `begin`, `end`, `nextFrame` with results ready give frames 0, 1, 2 in order; after `manageGpuTimer`'s context is lost and restored, `current` is a new working timer and the old one gets no `begin` (pins: cover only).
 - [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/frameStats.test.ts src/render/frameCost.test.ts src/render/gpuTimer.test.ts` → the `medianOf` and no-`shift` tests FAIL; the pins pass.
-- [ ] **Step 3: Implement** the interfaces. Add the comment on the shared median scratch in `autoQuality.ts` (row 297).
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/quality.spec.ts --workers=3` → all pass (the new leak loop included; record its peaks).
-- [ ] **Step 5: Measure, with Auto.** `npm run perf -- -g "frame time|gpu per pass at medium|Auto settles"` (PowerShell). Record per view at Medium: the frame-query GPU median and the per-pass sum; expected, the frame query is within 0.5 ms of the pass sum (it read 1.0 to 1.6 ms above, spec §3.1). Record H1's T2 on the new reading for `explore-exploded` and `earth`. Record Auto per view: no view ends lower than after H1 (S4). The Medium `sun` and `overview` numbers here are Task 10's "before".
-- [ ] **Step 6: Update** `docs/SETUP.md` §5: the frame query spans the composer; the log is reset before each window.
-- [ ] **Step 7: Commit** `perf(probe): the frame query spans the composer; a ring buffer; the leak loop visits Medium`.
+- [x] **Step 3: Implement** the interfaces. Add the comment on the shared median scratch in `autoQuality.ts` (row 297).
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/quality.spec.ts --workers=3` → all pass (the new leak loop included; record its peaks).
+- [x] **Step 5: Measure, with Auto.** `npm run perf -- -g "frame time|gpu per pass at medium|Auto settles"` (PowerShell). Record per view at Medium: the frame-query GPU median and the per-pass sum; expected, the frame query is within 0.5 ms of the pass sum (it read 1.0 to 1.6 ms above, spec §3.1). Record H1's T2 on the new reading for `explore-exploded` and `earth`. Record Auto per view: no view ends lower than after H1 (S4). The Medium `sun` and `overview` numbers here are Task 10's "before".
+- [x] **Step 6: Update** `docs/SETUP.md` §5: the frame query spans the composer; the log is reset before each window.
+- [x] **Step 7: Commit** `perf(probe): the frame query spans the composer; a ring buffer; the leak loop visits Medium`.
 
 ### Task 8: Frames in flight without the GPU timer
 Spec §5.8 and §3.2. Row 289. Program item 5. Implementer on Opus (judgement on the measurements).
@@ -254,15 +254,15 @@ Spec §5.8 and §3.2. Row 289. Program item 5. Implementer on Opus (judgement on
   - `perfViews.ts`: `disableGpuTimer(page: Page): Promise<void>`, an `addInitScript` that wraps `HTMLCanvasElement.prototype.getContext` so every `webgl2` context's `getExtension('EXT_disjoint_timer_query_webgl2')` returns null (the method of spec §3.2). No flag in `src/`.
   - Perf tests `frame time <id> at <quality>, timer off` for `explore-surface`, `explore-exploded`, `explore-section`, `explore-fields` and `chapters`, at High and Medium: they call `disableGpuTimer` before `openView`, assert `cost.source === 'cpu'` and `over250 === 0` (S1), and record the frame stats.
 
-- [ ] **Step 1: Confirm the cause with the committed test, before any fix.** Add `disableGpuTimer` and the timer-off perf tests only. `npm run perf -- -g "timer off"` → they FAIL at High (spec §3.2 saw 4 frames over 250 ms in `explore-exploded` and `chapters`). Record every view.
-- [ ] **Step 2: Write the failing unit tests** (a fake WebGL2 context with `fenceSync`, `getSyncParameter`, `deleteSync`, `flush`, `clientWaitSync` as spies; the test marks fences signalled).
+- [x] **Step 1: Confirm the cause with the committed test, before any fix.** Add `disableGpuTimer` and the timer-off perf tests only. `npm run perf -- -g "timer off"` → they FAIL at High (spec §3.2 saw 4 frames over 250 ms in `explore-exploded` and `chapters`). Record every view.
+- [x] **Step 2: Write the failing unit tests** (a fake WebGL2 context with `fenceSync`, `getSyncParameter`, `deleteSync`, `flush`, `clientWaitSync` as spies; the test marks fences signalled).
   - `timerAvailability.test.ts` (Review Focus 1): starts `'unknown'`; a subscriber registered first is called once when the value becomes `'missing'`, not when it is set to `'missing'` again; `getTimerAvailability()` then reads `'missing'`.
   - `framePacing.test.ts`: `pacingWanted` gives false, false, true for `'unknown'`, `'present'`, `'missing'`. `shouldRender()` is true with no fences. After three `afterRender()` with none signalled and `maxInFlight` 2 it is false; after the oldest is signalled it is true, and that fence was deleted. `clientWaitSync` was never called. `installPacing`: with `shouldRender` false the original `render` and `afterRender` are not called; with true both are, once, in that order; the restore function puts the original back.
 - [ ] **Step 3: Run them to see them fail.** `npx vitest run src/render/timerAvailability.test.ts src/render/framePacing.test.ts` → FAIL (modules missing).
-- [ ] **Step 4: Measure the choices.** With a temporary edit of `PACING` and of the install (removed before the commit), run `npm run perf -- -g "timer off"` once each for a fence cap of 1, of 2, `gl.finish` after each render, and a 1x1 `readPixels` after each render. Keep the fence setting with the most frames and no frame over 250 ms at High and Medium; take `finish` or `readPixels` only if neither fence setting meets S1 (spec §9 call 4). Record the table in the Execution record and set `PACING.maxInFlight`.
-- [ ] **Step 5: Implement** the store, the pacer, its install and the probe's calls. `npx vitest run src/render` → PASS. `npm test`, `npm run typecheck` → clean.
+- [x] **Step 4: Measure the choices.** With a temporary edit of `PACING` and of the install (removed before the commit), run `npm run perf -- -g "timer off"` once each for a fence cap of 1, of 2, `gl.finish` after each render, and a 1x1 `readPixels` after each render. Keep the fence setting with the most frames and no frame over 250 ms at High and Medium; take `finish` or `readPixels` only if neither fence setting meets S1 (spec §9 call 4). Record the table in the Execution record and set `PACING.maxInFlight`.
+- [x] **Step 5: Implement** the store, the pacer, its install and the probe's calls. `npx vitest run src/render` → PASS. `npm test`, `npm run typecheck` → clean.
 - [ ] **Step 6: Measure after.** `npm run perf -- -g "timer off|frame time explore|frame time chapters|Auto settles"` → the timer-off tests pass (S1); the timer-on numbers are within 1 ms GPU of Task 7's (the pacer is off there); Auto per view no lower than Task 7 (S4). Record all three.
-- [ ] **Step 7: Update** `docs/SETUP.md` §5 (the timer-off tests and `disableGpuTimer`). **Commit** `perf(render): cap the frames in flight when the GPU timer is missing`.
+- [x] **Step 7: Update** `docs/SETUP.md` §5 (the timer-off tests and `disableGpuTimer`). **Commit** `perf(render): cap the frames in flight when the GPU timer is missing`.
 
 ### Task 9: Render hygiene
 Spec §5.9. Rows 37, 65, 288.
@@ -277,14 +277,14 @@ Spec §5.9. Rows 37, 65, 288.
   - The streak effect's `useMemo` returns null unless `activePasses(level, effects)` includes `'streaks'`; its dispose effect handles null.
   - `useDevicePixelRatio(): number`: the current `window.devicePixelRatio`, updated when `matchMedia('(resolution: <dpr>dppx)')` fires `change` (then re-armed on the new ratio's query). `SceneRoot` passes it to `canvasDpr`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `eclipse.test.ts`: `sunVisibleFraction(1, 0.3, 1.2999999999999998)` is at most 1 (today 1.0000000028); a sweep of `d` over 10,000 steps from `|ro - rs|` to `rs + ro` for `(rs, ro)` = (1, 0.3), (1, 0.5) and (1, 2) stays in [0, 1].
   - `useDevicePixelRatio.test.ts`: with a fake `matchMedia`, the hook returns 1, then 2 after the fake fires `change` with `devicePixelRatio` set to 2, and it then listens on `(resolution: 2dppx)`.
   - `e2e/quality.spec.ts` "Medium assembles exactly the passes data-fx reports": `window.__svStreaks?.()` (a dev hook returning whether a streak effect object exists) is false at Medium and true at High.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/core/shadows src/render/useDevicePixelRatio.test.ts` → FAIL.
-- [ ] **Step 3: Implement** the interfaces (and the `__svStreaks` dev hook, typed in `sv-debug.d.ts`).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/core/shadows src/render/useDevicePixelRatio.test.ts` → FAIL.
+- [x] **Step 3: Implement** the interfaces (and the `__svStreaks` dev hook, typed in `sv-debug.d.ts`).
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/quality.spec.ts --workers=3` → all pass.
-- [ ] **Step 5: Commit** `fix(render): clamp the Sun fraction, build streaks only when used, follow the pixel ratio`.
+- [x] **Step 5: Commit** `fix(render): clamp the Sun fraction, build streaks only when used, follow the pixel ratio`.
 
 ### Task 10: The Sun in view at Medium
 Spec §5.10 and §3.1. Rows 290, 292. Program items 6 and 7. Implementer on Opus (look work).
@@ -300,15 +300,15 @@ Spec §5.10 and §3.1. Rows 290, 292. Program items 6 and 7. Implementer on Opus
   - `class LowResFlareEffect extends Effect` in `lowResFlare.ts`: `constructor(source: LensFlareEffect, scale: number)`. It owns a `WebGLRenderTarget` (half float, no depth) sized `Math.max(1, Math.round(w * scale))` by the same for h on `setSize(w, h)`, and a full-screen `ShaderMaterial` that runs the source's `mainImage` with `inputColor` 0 and reads **the same `Uniform` objects** as the source (no copies). `update(renderer, inputBuffer)` renders into the target while `source.uniforms.get('opacity').value < 0.999`; otherwise it clears the target once and skips. Its fragment is `outputColor = vec4(inputColor.rgb + texture2D(flareMap, uv).rgb, inputColor.a);` with `flareMap` the target's texture. The blend function and the fragment are fixed at construction.
   - `EffectsStack`: the `flare` element mounts the source flare when `preset.flareResolutionScale === 1`, else a memoised `LowResFlareEffect(flare, scale)`, disposed on change.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `lowResFlare.test.ts` (Review Focus 2; a fake renderer that records `setRenderTarget`, `clear` and `render`): `setSize(1600, 900)` at scale 0.25 gives a 400x225 target; with the source's opacity 0.4, `update` renders once into the target; at 1 it clears once and then does not render; the material's `uniforms.lensPosition` is the same object as `source.uniforms.get('lensPosition')`; `blendMode.blendFunction` and `getFragmentShader()` are equal before and after the opacity moves from 1 to 0.4 and back; the fragment contains `texture2D(flareMap, uv)`.
   - `e2e/quality.spec.ts` "Medium assembles exactly the passes data-fx reports": the flare pass's effect is named `LowResFlareEffect`; at High ("High with a focused body runs the full stack") it is `LensFlareEffect`.
 - [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/effects/lowResFlare.test.ts` → FAIL (module missing).
-- [ ] **Step 3: Implement** the interfaces with Medium at 0.5. In `quality.test.ts` "match the spec table", assert `PRESETS.high.flareResolutionScale` 1 and no `flareGhosts` key now; the Medium value is asserted in Step 4.
+- [x] **Step 3: Implement** the interfaces with Medium at 0.5. In `quality.test.ts` "match the spec table", assert `PRESETS.high.flareResolutionScale` 1 and no `flareGhosts` key now; the Medium value is asserted in Step 4.
 - [ ] **Step 4: Measure and choose.** `npm run perf -- -g "(frame time|gpu per pass at medium in) (sun|overview)|Auto settles in (sun|overview)"` at 0.5, then at 0.25. Record each next to Task 7's "before": GPU median, the flare pass, frame median, Auto's final level. Keep the larger scale that meets S2 and S3; if 0.25 misses S2, keep 0.25 and write spec §10 with the numbers (H1's T3, 30 ms, is then the bar). Then add `PRESETS.medium.flareResolutionScale` with the chosen value to `quality.test.ts`.
-- [ ] **Step 5: The look.** Extend `e2e-perf/look.spec.ts` with `sun-medium` and `overview-medium` (`quality=medium&fx=1`). Shoot them before the change (check out Task 9's commit of `EffectsStack.tsx` and `quality.ts` into a scratch copy, or run Step 4's first command on that commit) and after: `npx playwright test -c playwright.perf.config.ts e2e-perf/look.spec.ts`. The glare, halo and ghosts are in the same place and of similar strength; soft edges are fine. Fix and re-shoot until they read as the same flare. Copy both pairs to `Assets/h2/`.
+- [x] **Step 5: The look.** Extend `e2e-perf/look.spec.ts` with `sun-medium` and `overview-medium` (`quality=medium&fx=1`). Shoot them before the change (check out Task 9's commit of `EffectsStack.tsx` and `quality.ts` into a scratch copy, or run Step 4's first command on that commit) and after: `npx playwright test -c playwright.perf.config.ts e2e-perf/look.spec.ts`. The glare, halo and ghosts are in the same place and of similar strength; soft edges are fine. Fix and re-shoot until they read as the same flare. Copy both pairs to `Assets/h2/`.
 - [ ] **Step 6: The guards.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts -g "quality|golden 3|6d-solar|god rays|atmosphere" --workers=3` → all pass (High unchanged; record the night-patch mean, under 77.5). `npm test`, `npm run typecheck` → clean. `npm run perf -- -g "Auto settles"` → S3 as recorded, and no view lower than Task 8 (S4).
-- [ ] **Step 7: Commit** `perf(render): the flare at a lower resolution at Medium`.
+- [x] **Step 7: Commit** `perf(render): the flare at a lower resolution at Medium`.
 
 ### Task 11: The Fields leave flake, and test hygiene
 Spec §5.11. Rows 41, 70 to 72, 175, 187, 248, 250, 295. Program item 8.
@@ -323,16 +323,16 @@ Spec §5.11. Rows 41, 70 to 72, 175, 187, 248, 250, 295. Program item 8.
   - `collectConsoleErrors(page: Page): { errors: string[] }` in `e2e/consoleErrors.ts` (the listener now copied in `golden.spec.ts:277-281`), used there and in `fields.spec.ts`.
   - `autoQuality.ts`: `longWithinWindowMs` is renamed `longRunTotalMs` (config, comment and every use).
 
-- [ ] **Step 1: Diagnose.** In the test "a leave while Fields opens …" (`fields.spec.ts:175`), add to each sample the animation-frame gap since the last sample. Run `npx playwright test e2e/fields.spec.ts -g "leave while Fields opens" --workers=3 --repeat-each=20` and keep the failing runs' samples. The cause is confirmed if a failing run shows a gap of 1.2 s or more (the whole open time) right after the Esc and the progress at 0 on the next sample. Record the samples in the Execution record. If the cause is something else, record it, fix that instead, and say so in spec §10.
-- [ ] **Step 2: Write the tests.** Pins are marked.
+- [x] **Step 1: Diagnose.** In the test "a leave while Fields opens …" (`fields.spec.ts:175`), add to each sample the animation-frame gap since the last sample. Run `npx playwright test e2e/fields.spec.ts -g "leave while Fields opens" --workers=3 --repeat-each=20` and keep the failing runs' samples. The cause is confirmed if a failing run shows a gap of 1.2 s or more (the whole open time) right after the Esc and the progress at 0 on the next sample. Record the samples in the Execution record. If the cause is something else, record it, fix that instead, and say so in spec §10.
+- [x] **Step 2: Write the tests.** Pins are marked.
   - `exploreTransition.test.ts` (Review Focus 4, guards the fix): from a state with `view: 'fields'`, `t: 0.3`, `focus: 1`, a leave (`active: false`) with `dtSeconds` 2 gives `t` = `0.3 - MAX_STEP_SECONDS / OPEN_SECONDS` (to 1e-12) and `focus` = `1 - MAX_STEP_SECONDS / FOCUS_SECONDS`; with `dtSeconds` 0.05 it moves by `0.05 / OPEN_SECONDS`; reduced motion still cuts at once.
   - `imagery.test.ts` (pins): Mars' `illustrativeNotes` do not contain `'Cloud drift is illustrative.'`; `radarShown` is true for Venus with a radar layer and `venusRadar` true, false with `venusRadar` false, false for Mars with `true`.
   - `autoQuality.test.ts` (pins; `AUTO_QUALITY`: `warmupMs` 3000, `windowMs` 2000, `downAboveMs` 20, `cooldownMs` 5000, `ignoreAboveMs` 250, `longRunFrames` 3, `longWithinWindowMs` 1000): (a) frames of 16.7 ms from 0 s, then 40 ms frames from 3.5 s: the first `medium` comes after 4.5 s and by 5.5 s (the median rule once the 2 s window is mostly slow). (b) frames of 16.7 ms to 4.6 s, then three 300 ms frames ending at 4.9, 5.2 and 5.5 s, then 16.7 ms frames: assert the level and time Auto gives today and write the result in the Execution record (this pins a run that straddles the end of the 5 s start cooldown).
-- [ ] **Step 3: Run them to see them fail.** `npx vitest run src/scene/interior/exploreTransition.test.ts src/ui/imagery.test.ts src/render/autoQuality.test.ts` → the transition test FAILS; the pins pass.
-- [ ] **Step 4: Implement** the cap, the shared console helper (drop the always-true `aurora` branch in `golden.spec.ts:266-298`), and the rename. Remove the diagnostic gap field from the test if it is not needed for the assertion.
-- [ ] **Step 5: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 6: The flake is gone.** `npx playwright test e2e/fields.spec.ts -g "leave while Fields opens" --workers=3 --repeat-each=20` → 20 of 20 (S5). `npx playwright test e2e/explore.spec.ts -g "leave|mid-transition" --workers=3 --repeat-each=10` → all pass.
-- [ ] **Step 7: Commit** `fix(explore): cap the transition step; tidy the e2e helpers and Auto tests`.
+- [x] **Step 3: Run them to see them fail.** `npx vitest run src/scene/interior/exploreTransition.test.ts src/ui/imagery.test.ts src/render/autoQuality.test.ts` → the transition test FAILS; the pins pass.
+- [x] **Step 4: Implement** the cap, the shared console helper (drop the always-true `aurora` branch in `golden.spec.ts:266-298`), and the rename. Remove the diagnostic gap field from the test if it is not needed for the assertion.
+- [x] **Step 5: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean.
+- [x] **Step 6: The flake is gone.** `npx playwright test e2e/fields.spec.ts -g "leave while Fields opens" --workers=3 --repeat-each=20` → 20 of 20 (S5). `npx playwright test e2e/explore.spec.ts -g "leave|mid-transition" --workers=3 --repeat-each=10` → all pass.
+- [x] **Step 7: Commit** `fix(explore): cap the transition step; tidy the e2e helpers and Auto tests`.
 
 ### Task 12: Verification
 Spec §5.12 and §6.
@@ -341,7 +341,7 @@ Spec §5.12 and §6.
 
 - [ ] **Step 1: The focused set, in one run.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/interface.spec.ts e2e/features.spec.ts --workers=3` → all pass. Record the count and time. Look at every golden against its copy in `Assets/`: only the `10*` chapter framing (Task 6) differs.
 - [ ] **Step 2: The full perf run.** `npm run perf` (PowerShell, about 25 min) → passes. Record per view and preset the frame and GPU medians, Auto per view (with `explore-fields`' reading, row 301), and S1 to S6 each met or not met with its number.
-- [ ] **Step 3: Unit and types.** `npm test`, `npm run typecheck` → clean. Record the totals.
+- [x] **Step 3: Unit and types.** `npm test`, `npm run typecheck` → clean. Record the totals.
 
 ### Task 13: Docs and the vault
 Spec §2 and §4. Row 73.
@@ -350,10 +350,10 @@ Spec §2 and §4. Row 73.
 - Modify: `docs/SETUP.md` (if anything is left), `README.md` only if a control changed (none expected)
 - Vault: `Plans/2026-10-05-m2a1-carry-over.md` (rewritten), `Architecture/render.md` (the garbled sentence at line 150; the quality table's flare row; pacing; the probe; the new numbers), `Architecture/camera.md` and `Architecture/ui.md` (the chapter bar's room, the focus rules), [[Changelog]], [[Home]], [[Start here]] §5 (the GPU line) and §6, [[Code quality and requirements]] (the "Next" line), a new session note `Sessions/2026-11-28-session-h2-carry-over.md`, [[2026-11-27-next-ten-steps]] (the Step 2 row of its Execution record) and its per-step log in [[2026-11-27-session-ten-steps]]
 
-- [ ] **Step 1: Rewrite the carry-over note** as the triage table of spec §4.2, with the rows that changed while building updated (a "fix now" now fixed reads "done (H2 Task n, `<commit>`)"; a re-labelled one carries its new label and the §10 reason). Keep the groups by source as table sections. Put a short "Open for later" summary at the top: the M2c list and the M3 list, one line each, with row 90 (Earth hidden in the overview) and row 12 (the startup texture cost, for Step 8) first in the M3 list. Every row keeps a label.
-- [ ] **Step 2: Check the counts.** Count the labels in the rewritten note (a short script over the table) and in spec §4.1; they match, with "done" grown by the fixed items. Write the final counts in spec §4.1 and §10.
+- [x] **Step 1: Rewrite the carry-over note** as the triage table of spec §4.2, with the rows that changed while building updated (a "fix now" now fixed reads "done (H2 Task n, `<commit>`)"; a re-labelled one carries its new label and the §10 reason). Keep the groups by source as table sections. Put a short "Open for later" summary at the top: the M2c list and the M3 list, one line each, with row 90 (Earth hidden in the overview) and row 12 (the startup texture cost, for Step 8) first in the M3 list. Every row keeps a label.
+- [x] **Step 2: Check the counts.** Count the labels in the rewritten note (a short script over the table) and in spec §4.1; they match, with "done" grown by the fixed items. Write the final counts in spec §4.1 and §10.
 - [ ] **Step 3: Write the other notes** in plain, short sentences: what was fixed, the numbers before and after (S1 to S6), and what moved to M2c and M3.
-- [ ] **Step 4: Check the vault links.** Every wiki link added resolves to a note (grep each name in `Space_visualizer/`).
+- [x] **Step 4: Check the vault links.** Every wiki link added resolves to a note (grep each name in `Space_visualizer/`).
 - [ ] **Step 5: Commit** `docs(vault): H2 carry-over triage and fixes`.
 
 ---
@@ -394,7 +394,7 @@ Scan clean; no rulings needed.
 - A url-less meta gives the message "fetched from undefined".
 - The `verifySources` `argv[1]` guard is missing.
 - A `NaN` Content-Length passes.
-- The online-mismatch test does not assert the meta rewrite.
+- The online mismatch originally lacked an assertion on the metadata rewrite. The later regression in `720377b` checks that only the new URL can read the replaced page offline.
 
 ### Where the work stands
 - Spec [[2026-11-28-h2-carry-over-design]]. Plan checked and revised in commit 8eb363d. The triage: 69 fix now, 48 done, 29 to M2c, 49 to M3 and 106 dropped.
@@ -404,3 +404,9 @@ Scan clean; no rulings needed.
 - **Tasks 6 to 8.** Chapter framing, the composer timing probe and the timer-off measurements are tracked in [[2026-11-28-session-h2-carry-over]]. Its table records all eight Auto outcomes and the pre-pacing baseline.
 - Branch `h2-carry-over` (from `h1-performance`) is local only. Not pushed.
 - Implementation resumed on 2026-11-29 at the user's request. See [[2026-11-28-session-h2-carry-over]] for the active task and verification.
+
+### December 1 checkpoint
+
+- Tasks 1–11 are implemented. The hardware comparison selected a Medium flare at quarter resolution (`7e06d5b`). In the targeted run S2 passed for overview and Sun. Auto reached Medium in overview and Low in Sun.
+- The stalled-frame cap (`5ee5440`) passed 20 Fields repetitions and all 30 companion Explore cases. All 1,662 unit tests passed, typecheck passed and the production build passed.
+- Task 13 reconciled every ID in [[2026-10-05-m2a1-carry-over]]. The 69 assigned items have implementation commits. Verification results and review status are in [[2026-11-28-session-h2-carry-over]].

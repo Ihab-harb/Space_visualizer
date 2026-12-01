@@ -25,6 +25,8 @@ Post-processing, adaptive quality and the Sun-driven effects. Everything here ch
 | `dof.ts` | Focus distance and range for depth of field, and the log-depth patch for the circle-of-confusion shader |
 | `effects/AnamorphicStreakEffect.ts` | Horizontal HDR streaks from bright sources |
 | `effects/ExposureEffect.ts` | Scene exposure multiplier ahead of tone mapping |
+| `framePacing.ts` | Polls a GPU fence before submitting another frame when timer queries are unavailable. Auto reads the interval between submissions. |
+| `effects/lowResFlare.ts` | Samples the Medium flare into an HDR texture and composites it before tone mapping. |
 | `effects/lensFlarePatch.ts` | A checked patch of the flare shader: it returns its input at once while the flare is fully hidden |
 | `gpuTimer.ts` | A pool of `EXT_disjoint_timer_query_webgl2` queries (`createGpuTimer`); null without the extension; drops every result of a disjoint frame |
 | `frameCost.ts` | `frameCostLog`: per frame, the CPU time, the GPU time and the source (`gpu-timer` or `cpu`); `latestGpuMs()` for Auto |
@@ -47,12 +49,12 @@ Spec §5 table, as implemented in `PRESETS`:
 | Depth of field | on | off | off |
 | Streaks | on | off | off |
 | Grain / chromatic aberration | on | on | off |
-| Flare ghosts (the six hexagons and the ring) | on | on | off |
+| Flare ghosts (the six hexagons and the ring) | on, full resolution | on, quarter width and height | off |
 | MSAA samples (composer) | 4 | 0 | 0 |
 | God-ray and depth-of-field resolution scale | 0.5 | 0.5 | 0.5 |
 | Sun rays | on | on | off |
 
-Medium no longer has depth of field or streaks, and no MSAA (H1 Task 4; the M2 spec §5 table said "on (lighter)"). Medium's pass list is `bloom, rays, flare, exposure, tonemap, chromatic, vignette, grain`. All of these are `PRESETS` values (`multisampling`, `raysResolutionScale`, `dofResolutionScale`, `dof`, `streaks`, `flareGhosts`); `passesFor(preset, effects)` builds the list from them. Measured on the Intel UHD, Sun off screen, GPU median in the Earth view: 61.5 ms with MSAA 4, 31.4 with MSAA 0, 18.7 with no depth of field, 13.9 with no streaks. MSAA 2 was as slow as 4, and a depth-of-field scale of 0.25 gained nothing, so neither was kept (spec §12).
+Medium no longer has depth of field or streaks, and no MSAA (H1 Task 4; the M2 spec §5 table said "on (lighter)"). Medium's pass list is `bloom, rays, flare, exposure, tonemap, chromatic, vignette, grain`. All of these are `PRESETS` values (`multisampling`, `raysResolutionScale`, `dofResolutionScale`, `dof`, `streaks`, `flareResolutionScale`); `passesFor(preset, effects)` builds the list from them. Measured on the Intel UHD, Sun off screen, GPU median in the Earth view: 61.5 ms with MSAA 4, 31.4 with MSAA 0, 18.7 with no depth of field, 13.9 with no streaks. MSAA 2 was as slow as 4, and a depth-of-field scale of 0.25 gained nothing, so neither was kept (spec §12).
 
 - **HD tiers** come from a build-time virtual module (`virtual:local-tiers`, `pipeline/vite/localTiers`) that lists the tier files present when the dev server or build starts. High asks for 8k but only requests tiers in that list, so a static host never produces a 404. Restart `npm run dev` after `npm run textures:hd`.
 - **Canvas dpr** is driven from the level: `canvasDpr(level, devicePixelRatio)` is passed as the numeric `dpr` prop. R3F resets its own dpr on every Canvas render, so there is a single writer.
@@ -211,3 +213,9 @@ Medium's frame median is 16.7 ms (p95 at most 33.3 ms) in six views, 33.4 ms in 
 - **Glare in any Explore session:** `exploreGlareKeep(explore)` is `1 - focus`. The lens flare and god rays fade with the Explore focus whichever body is explored. With the Sun behind Earth, the dimmed Sun otherwise threw a starburst and flare ghosts across the cut face. The Sun stays dimmed to 25 % as for every other body. Other bodies' interiors rely on bloom for their glow, so the bloom cut and the exposure floor stay the Sun's own.
 - **Depth of field:** the focus point is the explored body's shifted centre (`frame.explore.shiftRadii` along `upWorld`), where the cut face and the lifted shells are. The pass stays mounted as before.
 - **Effects stay on in Explore.** Dimming is a material-level fade (`uDim`), not a change to the pass stack. See [[scene]].
+
+## H2 measurements
+
+The composer query brackets the priority-1 render. CPU time covers priorities −3 through 2. Each measurement resets the log and ignores late results from before that window. If GPU timers are unavailable, the composer checks the oldest fence before submitting a new frame. Auto then uses the time between scene submissions. The tested fence setting of 1 kept every callback interval below 250 ms across ten timer-off windows.
+
+At Medium the procedural flare draws to a half-float target at one quarter of the canvas width and height. The pass uses the same uniforms as High and adds the sampled flare before tone mapping. With the flare fully hidden it clears the target once. See [[2026-11-28-session-h2-carry-over]] for the resolution comparison and Auto traces.
