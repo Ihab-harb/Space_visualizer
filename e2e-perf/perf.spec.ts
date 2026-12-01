@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import type { FrameCostSummary } from '../src/render/frameCost';
@@ -6,7 +7,26 @@ import { frameStats, type FrameStats } from '../src/render/frameStats';
 import { disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, removeEffects, type PerfViewId } from './perfViews';
 
 const VIEW = PERF_VIEWS[0]!.url;
-const results: Record<string, unknown> = {};
+interface PerfResults {
+  gpu?: string;
+  software: boolean;
+  hitch?: unknown;
+  views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary }>>>;
+  perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>>;
+  auto: Partial<Record<PerfViewId, unknown>>;
+  breakdown: Record<string, Record<string, FrameStats>>;
+  timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number }>>>>;
+}
+
+let results: PerfResults;
+let resultFile: string;
+test.beforeAll(({}, info) => {
+  // Playwright clears this project's output directory at launch and restarts its single GPU worker after a failure.
+  resultFile = path.join(info.project.outputDir, 'perf', 'perf.json');
+  results = existsSync(resultFile)
+    ? JSON.parse(readFileSync(resultFile, 'utf8')) as PerfResults
+    : { software: false, views: {}, perPass: {}, auto: {}, breakdown: {}, timerOff: {} };
+});
 const SOFTWARE = /swiftshader|llvmpipe|software|unknown/i;
 
 function requireRealGpu(gpu: string): void {
@@ -23,15 +43,6 @@ async function gpuName(page: Page): Promise<string> {
 }
 
 const QUALITIES = ['high', 'medium', 'low'] as const;
-const views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary }>>> = {};
-const perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>> = {};
-const autos: Partial<Record<PerfViewId, unknown>> = {};
-const breakdown: Record<string, Record<string, FrameStats>> = {};
-results.views = views;
-results.perPass = perPass;
-results.auto = autos;
-results.breakdown = breakdown;
-
 for (const view of PERF_VIEWS) {
   for (const q of QUALITIES) {
     test(`frame time ${view.id} at ${q}`, async ({ page }) => {
@@ -42,22 +53,20 @@ for (const view of PERF_VIEWS) {
       await page.evaluate(() => window.__svFrameCost!({ reset: true }));
       const stats = frameStats(await recordFrameTimes(page, 6000));
       const cost = await page.evaluate(() => window.__svFrameCost?.());
+      (results.views[view.id] ??= {})[q] = { ...stats, cost };
+      console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
+      console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
+      test.info().annotations.push({ type: 'gpu', description: gpu });
       expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
       expect(cost!.source, 'the real GPU must report through the GPU timer').toBe('gpu-timer');
       // T4: no frame over 250 ms in the 6 s window (Explore views and chapters, at the two presets Auto settles on).
       if ((view.id.startsWith('explore') || view.id === 'chapters') && q !== 'low') {
         expect(stats.over250, `T4: ${stats.over250} frames over 250 ms in ${view.id} at ${q}`).toBe(0);
       }
-      (views[view.id] ??= {})[q] = { ...stats, cost };
-      console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
-      console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
-      test.info().annotations.push({ type: 'gpu', description: gpu });
     });
   }
 }
 
-const timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number }>>>> = {};
-results.timerOff = timerOff;
 for (const view of PERF_VIEWS.filter(({ id }) => id.startsWith('explore-') || id === 'chapters')) {
   for (const quality of ['high', 'medium'] as const) {
     test(`frame time ${view.id} at ${quality}, timer off`, async ({ page }) => {
@@ -82,7 +91,7 @@ for (const view of PERF_VIEWS.filter(({ id }) => id.startsWith('explore-') || id
       const cost = await page.evaluate(() => window.__svFrameCost!());
       const { rendered } = await counter.jsonValue();
       await counter.dispose();
-      (timerOff[view.id] ??= {})[quality] = { ...stats, rendered };
+      (results.timerOff[view.id] ??= {})[quality] = { ...stats, rendered };
       console.log(`perf timer off ${view.id} ${quality}: ${JSON.stringify({ ...stats, rendered })}`);
       expect(cost.source).toBe('cpu');
       expect(rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
@@ -102,7 +111,7 @@ for (const view of PERF_VIEWS) {
       const cost = await page.evaluate(() => window.__svFrameCost?.({ perPass: false }));
       expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
       expect(cost!.source, 'the browser has no GPU timer').toBe('gpu-timer');
-      ((perPass[view.id] ??= {})[q] = cost!.perPassMs);
+      ((results.perPass[view.id] ??= {})[q] = cost!.perPassMs);
       console.log(`perf gpu per pass ${view.id} ${q}: total ${cost!.gpu?.medianMs}; ${JSON.stringify(cost!.perPassMs)}`);
     });
   }
@@ -195,7 +204,7 @@ for (const view of PERF_VIEWS) {
       const e = window.__svExplore?.();
       return { source: c?.source, gpuMedianMs: c?.gpu?.medianMs ?? null, latestGpuMs: c?.latestGpuMs ?? null, explore: e ? { view: e.view, progress: e.progress, focus: e.focus } : null };
     });
-    autos[view.id] = { levels, ...analysis, reading };
+    results.auto[view.id] = { levels, ...analysis, reading };
     console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
     console.log(`perf auto reading ${view.id}: ${JSON.stringify(reading)}`);
     expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
@@ -227,7 +236,7 @@ for (const q of ['high', 'medium'] as const) {
   test(`effect breakdown at ${q}`, async ({ page }) => {
     test.setTimeout(600_000);
     const earth = PERF_VIEWS[0]!;
-    const out = (breakdown[q] ??= {});
+    const out = (results.breakdown[q] ??= {});
     for (const [label, names, opts] of CONFIGS) {
       await openView(page, earth, q);
       if (label === 'all') requireRealGpu(await gpuName(page));
@@ -251,7 +260,6 @@ for (const q of ['high', 'medium'] as const) {
 }
 
 test.afterAll(() => {
-  results.software ??= false;
-  mkdirSync('test-results/perf', { recursive: true });
-  writeFileSync('test-results/perf/perf.json', JSON.stringify(results, null, 2));
+  mkdirSync(path.dirname(resultFile), { recursive: true });
+  writeFileSync(resultFile, JSON.stringify(results, null, 2));
 });
