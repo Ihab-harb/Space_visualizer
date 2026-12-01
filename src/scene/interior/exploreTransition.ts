@@ -4,6 +4,8 @@ import type { ExploreView } from '../../state/exploreStore';
 export const OPEN_SECONDS = 1.2;
 /** Dimming of the other bodies and the Sun's effects fade in and out over this time. */
 export const FOCUS_SECONDS = 0.6;
+/** A stalled frame advances the animation by at most one tenth of a second. */
+export const MAX_STEP_SECONDS = 0.1;
 
 /**
  * What the scene shows of Explore. It outlives the store: after a leave the store is idle at once, while the scene still
@@ -57,7 +59,7 @@ const toward = (x: number, target: number, step: number) => (x < target ? Math.m
  * from wherever it is (a leave mid-opening reverses from the current progress), then opens the next one.
  */
 export function stepTransition(prev: TransitionState, input: TransitionInput, dtSeconds: number): TransitionState {
-  const dt = Number.isFinite(dtSeconds) ? Math.max(0, dtSeconds) : 0;
+  const dt = Number.isFinite(dtSeconds) ? Math.min(MAX_STEP_SECONDS, Math.max(0, dtSeconds)) : 0;
   const rate = input.reducedMotion ? Infinity : dt / OPEN_SECONDS;
   const focusRate = input.reducedMotion ? Infinity : dt / FOCUS_SECONDS;
   const want = input.active ? input.bodyId : null;

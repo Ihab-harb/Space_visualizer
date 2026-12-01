@@ -13,12 +13,12 @@ export const AUTO_QUALITY = {
   ignoreAboveMs: 250,
   /**
    * Long frames are evidence when they persist (final-review ruling C1): this many consecutive ones, or at least two
-   * consecutive ones totalling more than longWithinWindowMs, drop straight to Low. Any normal frame resets the run, so
+   * consecutive ones totalling more than longRunTotalMs, drop straight to Low. Any normal frame resets the run, so
    * start-up compile hitches separated by normal frames never add up. A frame longer than the whole window is a
    * pause, not rendering, and never counts.
    */
   longRunFrames: 3,
-  longWithinWindowMs: 1000,
+  longRunTotalMs: 1000,
 } as const;
 
 /** Each synchronous Auto sample fills and sorts this shared buffer. No caller retains a view of it. */
@@ -147,7 +147,7 @@ export function createAutoQuality(start: QualityLevel, config: typeof AUTO_QUALI
         fastSince = null;
         longRun++;
         longRunMs += frameMs;
-        const sustained = longRun >= config.longRunFrames || (longRun >= 2 && longRunMs > config.longWithinWindowMs);
+        const sustained = longRun >= config.longRunFrames || (longRun >= 2 && longRunMs > config.longRunTotalMs);
         // Ignores the warm-up, but not the cooldown: the rebuild after a change compiles shaders in long frames.
         // The cooldown also starts at the first sample (start-up, and Auto entry: resyncAuto makes a new controller),
         // because the first seconds compile shaders and upload textures. Only this rule is gated by it; the median

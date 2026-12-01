@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Body } from '../core/catalog/schema';
 import { makeEarth, makeJupiter, makeSun } from '../test/fixtures';
 import { realCatalog } from '../test/realData';
-import { illustrativeNotes, imageryLines } from './imagery';
+import { illustrativeNotes, imageryLines, radarShown } from './imagery';
 
 const earth: Body = {
   ...makeEarth(),
@@ -24,6 +24,12 @@ const RADAR_NOTE = 'Radar view: Magellan radar backscatter of the surface under 
 const venusFull: Body = { ...venus, render: { ...venus.render, atmosphere: 'venus' } };
 
 describe('Venus radar', () => {
+  it('shows the radar mosaic only for Venus with the switch on and a map', () => {
+    expect(radarShown(venus, true)).toBe(true);
+    expect(radarShown(venus, false)).toBe(false);
+    expect(radarShown({ ...venus, imagery: null }, true)).toBe(false);
+    expect(radarShown(realCatalog().bodyById.get('mars')!, true)).toBe(false);
+  });
   it('lists the radar layer', () => {
     expect(imageryLines(venus)).toEqual([{ label: 'Radar (Magellan)', sourceId: 'usgs-venus-magellan-c3', derivation: 'Magellan C3-MDIR radar backscatter mosaic; radar brightness, not visible light.', illustrative: false }]);
   });
@@ -76,5 +82,6 @@ describe('imagery lines', () => {
     expect(illustrativeNotes({ ...makeEarth(), imagery: null }).join(' ')).toMatch(/no official surface map/i);
     const withClouds: Body = { ...earth, imagery: { ...earth.imagery, clouds: { tiers: { '2k': 'c' }, sourceId: 'nasa-blue-marble-clouds' } } };
     expect(illustrativeNotes(withClouds)).toContain('Cloud drift is illustrative.');
+    expect(illustrativeNotes(realCatalog().bodyById.get('mars')!)).not.toContain('Cloud drift is illustrative.');
   });
 });

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { collectConsoleErrors } from './consoleErrors';
 
 /**
  * Explore mode end to end (M2b.3 spec §3 and §7): entering and leaving by button, key and URL, the view switch and its keys,
@@ -8,20 +9,13 @@ import sharp from 'sharp';
  */
 
 let pageErrors: string[] = [];
-let shaderErrors: string[] = [];
 
 test.beforeEach(({ page }) => {
-  pageErrors = [];
-  shaderErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) shaderErrors.push(msg.text().slice(0, 500));
-  });
+  pageErrors = collectConsoleErrors(page).errors;
 });
 
 test.afterEach(() => {
   expect(pageErrors).toEqual([]);
-  expect(shaderErrors).toEqual([]);
 });
 
 const JD = 2461317.5;
@@ -301,7 +295,7 @@ test('a hidden phone dot is not drawn: interior layer dots and surface pins', as
   // The projector hides a dot that has no room (or faces away) with the hidden attribute; a later CSS display rule must not
   // override it, or the dot is drawn (and tappable) wherever it was last placed, the top-left corner at first.
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const { errors } = collectConsoleErrors(page);
   await page.goto(`/?jd=${JD}&quality=low&target=earth&pause=1&explore=1&view=exploded`);
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.xdot')).toHaveCount(4, { timeout: 30_000 });
@@ -315,6 +309,7 @@ test('a hidden phone dot is not drawn: interior layer dots and surface pins', as
   await expect(page.locator('.xpin.is-numbered').first()).toBeAttached({ timeout: 30_000 });
   expect(await hiddenDisplay('.xpin.is-numbered')).toBe('none');
   await page.close();
+  expect(errors).toEqual([]);
 });
 
 test('a failed details load says so on Interior and Retry loads again; the interior switch is not live meanwhile', async ({ page }) => {

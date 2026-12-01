@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSED, easeInOut, OPEN_SECONDS, shouldStoreProgress, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
+import { CLOSED, easeInOut, FOCUS_SECONDS, OPEN_SECONDS, shouldStoreProgress, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
 
 const input = (over: Partial<TransitionInput> = {}): TransitionInput => ({
   active: true, bodyId: 'earth', view: 'exploded', sectionSeq: 0, reducedMotion: false, ready: true, ...over,
@@ -122,11 +122,24 @@ describe('stepTransition', () => {
     expect(later.focus).toBe(1);
   });
 
-  it('never leaves [0, 1] and survives a huge or negative dt', () => {
+  it('bounds a stalled frame while Fields closes and keeps normal frames at their actual rate', () => {
+    const fields: TransitionState = { ...CLOSED, bodyId: 'earth', view: 'fields', t: 0.3, focus: 1 };
+    const leave = input({ active: false, bodyId: null });
+    const stalled = stepTransition(fields, leave, 2);
+    expect(stalled.t).toBeCloseTo(fields.t - 0.1 / OPEN_SECONDS, 12);
+    expect(stalled.focus).toBeCloseTo(1 - 0.1 / FOCUS_SECONDS, 12);
+    const normal = stepTransition(fields, leave, 0.05);
+    expect(normal.t).toBeCloseTo(fields.t - 0.05 / OPEN_SECONDS, 12);
+    expect(normal.focus).toBeCloseTo(1 - 0.05 / FOCUS_SECONDS, 12);
+    expect(stepTransition(fields, { ...leave, reducedMotion: true }, 2)).toEqual(CLOSED);
+  });
+
+  it('keeps transition progress finite and bounded for huge, negative and invalid deltas', () => {
     const a = stepTransition(CLOSED, input(), 100);
-    expect(a.t).toBe(1);
-    const b = stepTransition(a, input(), -5);
-    expect(b.t).toBe(1);
+    expect(a.t).toBeGreaterThan(0);
+    expect(a.t).toBeLessThanOrEqual(1);
+    expect(stepTransition(a, input(), -5)).toEqual(a);
+    expect(stepTransition(a, input(), NaN)).toEqual(a);
   });
 });
 

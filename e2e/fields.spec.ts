@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { collectConsoleErrors } from './consoleErrors';
 
 /**
  * The Fields tab end to end (M2b.4b spec §4, §6 and §8): view=fields opens it with the cited card and the illustrative labels;
@@ -9,20 +10,13 @@ import sharp from 'sharp';
  */
 
 let pageErrors: string[] = [];
-let shaderErrors: string[] = [];
 
 test.beforeEach(({ page }) => {
-  pageErrors = [];
-  shaderErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) shaderErrors.push(msg.text().slice(0, 500));
-  });
+  pageErrors = collectConsoleErrors(page).errors;
 });
 
 test.afterEach(() => {
   expect(pageErrors).toEqual([]);
-  expect(shaderErrors).toEqual([]);
 });
 
 const JD = 2461317.5;

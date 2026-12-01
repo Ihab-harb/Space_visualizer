@@ -27,6 +27,29 @@ describe('median', () => {
 });
 
 describe('Auto quality (spec §5)', () => {
+  it('steps down when 40 ms frames from 3.5 s overtake the fast samples in the 2 s window', () => {
+    const c = createAutoQuality('high');
+    const fast = run(c, 16.7, 0, 3500);
+    expect(fast.changes).toEqual([]);
+    let t = fast.end;
+    while (c.level === 'high' && t < 5500) {
+      t += 40;
+      c.sample(40, t);
+    }
+    expect(c.level).toBe('medium');
+    expect(t).toBeGreaterThan(4500);
+    expect(t).toBeLessThanOrEqual(5500);
+  });
+
+  it('counts a run that started before the startup cooldown ended', () => {
+    const c = createAutoQuality('high');
+    for (let t = 16.7; t <= 4600; t += 16.7) c.sample(16.7, t);
+    expect(c.sample(300, 4900)).toBeNull();
+    expect(c.sample(300, 5200)).toBeNull();
+    expect(c.sample(300, 5500)).toBe('low');
+    expect(run(c, 16.7, 5500, 3000).changes).toEqual([]);
+  });
+
   it('ignores everything during the 3 s warm-up', () => {
     const c = createAutoQuality('high');
     expect(run(c, 40, 0, 2900).changes).toEqual([]);
