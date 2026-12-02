@@ -216,6 +216,8 @@ Medium's frame median is 16.7 ms (p95 at most 33.3 ms) in six views, 33.4 ms in 
 
 ## H2 measurements
 
-The composer query brackets the priority-1 render. CPU time covers priorities −3 through 2. Each measurement resets the log and ignores late results from before that window. If GPU timers are unavailable, the composer checks the oldest fence before submitting a new frame. Auto then uses the time between scene submissions. The tested fence setting of 1 kept every callback interval below 250 ms across ten timer-off windows.
+The composer query brackets the priority-1 render. CPU time covers priorities −3 through 2. Each measurement resets the log and ignores late results from before that window. Without GPU timers the composer checks the oldest fence before submitting a new frame. Auto reads the elapsed time between submissions. The pacer accumulates skipped animation deltas and forwards them on the next render. A context loss or visibility change resets the accumulation.
 
-At Medium the procedural flare draws to a half-float target at one quarter of the canvas width and height. The pass uses the same uniforms as High and adds the sampled flare before tone mapping. With the flare fully hidden it clears the target once. See [[2026-11-28-session-h2-carry-over]] for the resolution comparison and Auto traces.
+At Medium the procedural flare draws to a half-float target at one quarter of each canvas dimension. It uses the same uniforms as High. The sampled flare is added before tone mapping. While the visible flare is stationary, Medium refreshes the colour cycle at 0.1 s intervals. A lens position, opacity or size change refreshes it immediately. The hidden target clears once.
+
+On the Intel UHD, Medium measured 12.21 ms GPU in overview and 14.64 ms in Sun, with 16.7 ms frame medians in both. All eight Auto views settled at Medium. Across ten six-second timer-off windows, the largest gap between actual scene submissions was 85.5 ms. The High GPU medians exceeded H1 by more than 1 ms in seven views. [[2026-11-28-session-h2-carry-over]] records all medians and the retry history.

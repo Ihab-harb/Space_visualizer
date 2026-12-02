@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: active; Step 1 complete (PR #12); Step 2 in progress; plans ready for Steps 3 to 6
+status: active; H2 reviewed and measured locally; Step 3 in progress; plans ready for Steps 4 to 6
 tags: [plan, roadmap, program]
 ---
 
@@ -146,8 +146,8 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | Step | Branch | Spec | Plan | Status |
 |---|---|---|---|---|
 | 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); pushed 2026-11-28, PR #12 (stacked on #11); not merged |
-| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | Tasks 1 to 11 implemented locally. Verification and whole-branch review remain open. See [[2026-11-28-session-h2-carry-over]] for the latest checkpoint |
-| 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | plan ready, not started (9 tasks) |
+| 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | Implemented and reviewed locally. Five hardware and browser targets passed. S4 High GPU time exceeded the 1 ms tolerance. See [[2026-11-28-session-h2-carry-over]]. |
+| 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | In progress in the sibling `Space_visualizer-m2c1` worktree. |
 | 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | plan ready, not started (10 tasks) |
 | 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | plan ready, not started (10 tasks) |
 | 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | plan ready, not started (10 tasks) |

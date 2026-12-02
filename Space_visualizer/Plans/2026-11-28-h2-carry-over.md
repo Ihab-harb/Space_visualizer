@@ -1,7 +1,7 @@
 ---
 title: H2 Carry-over triage and fixes — Implementation Plan
 date: 2026-11-28
-status: active on the local h2-carry-over branch
+status: implemented and reviewed locally; S4 High GPU tolerance missed
 milestone: H2 (program Step 2)
 tags: [plan, hardening, carry-over, accessibility, render]
 ---
@@ -261,7 +261,7 @@ Spec §5.8 and §3.2. Row 289. Program item 5. Implementer on Opus (judgement on
 - [ ] **Step 3: Run them to see them fail.** `npx vitest run src/render/timerAvailability.test.ts src/render/framePacing.test.ts` → FAIL (modules missing).
 - [x] **Step 4: Measure the choices.** With a temporary edit of `PACING` and of the install (removed before the commit), run `npm run perf -- -g "timer off"` once each for a fence cap of 1, of 2, `gl.finish` after each render, and a 1x1 `readPixels` after each render. Keep the fence setting with the most frames and no frame over 250 ms at High and Medium; take `finish` or `readPixels` only if neither fence setting meets S1 (spec §9 call 4). Record the table in the Execution record and set `PACING.maxInFlight`.
 - [x] **Step 5: Implement** the store, the pacer, its install and the probe's calls. `npx vitest run src/render` → PASS. `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 6: Measure after.** `npm run perf -- -g "timer off|frame time explore|frame time chapters|Auto settles"` → the timer-off tests pass (S1); the timer-on numbers are within 1 ms GPU of Task 7's (the pacer is off there); Auto per view no lower than Task 7 (S4). Record all three.
+- [x] **Step 6: Measure after.** `npm run perf -- -g "timer off|frame time explore|frame time chapters|Auto settles"` → the timer-off tests pass (S1); the timer-on numbers are within 1 ms GPU of Task 7's (the pacer is off there); Auto per view no lower than Task 7 (S4). Record all three.
 - [x] **Step 7: Update** `docs/SETUP.md` §5 (the timer-off tests and `disableGpuTimer`). **Commit** `perf(render): cap the frames in flight when the GPU timer is missing`.
 
 ### Task 9: Render hygiene
@@ -283,7 +283,7 @@ Spec §5.9. Rows 37, 65, 288.
   - `e2e/quality.spec.ts` "Medium assembles exactly the passes data-fx reports": `window.__svStreaks?.()` (a dev hook returning whether a streak effect object exists) is false at Medium and true at High.
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/core/shadows src/render/useDevicePixelRatio.test.ts` → FAIL.
 - [x] **Step 3: Implement** the interfaces (and the `__svStreaks` dev hook, typed in `sv-debug.d.ts`).
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/quality.spec.ts --workers=3` → all pass.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/quality.spec.ts --workers=3` → all pass.
 - [x] **Step 5: Commit** `fix(render): clamp the Sun fraction, build streaks only when used, follow the pixel ratio`.
 
 ### Task 10: The Sun in view at Medium
@@ -305,9 +305,9 @@ Spec §5.10 and §3.1. Rows 290, 292. Program items 6 and 7. Implementer on Opus
   - `e2e/quality.spec.ts` "Medium assembles exactly the passes data-fx reports": the flare pass's effect is named `LowResFlareEffect`; at High ("High with a focused body runs the full stack") it is `LensFlareEffect`.
 - [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/effects/lowResFlare.test.ts` → FAIL (module missing).
 - [x] **Step 3: Implement** the interfaces with Medium at 0.5. In `quality.test.ts` "match the spec table", assert `PRESETS.high.flareResolutionScale` 1 and no `flareGhosts` key now; the Medium value is asserted in Step 4.
-- [ ] **Step 4: Measure and choose.** `npm run perf -- -g "(frame time|gpu per pass at medium in) (sun|overview)|Auto settles in (sun|overview)"` at 0.5, then at 0.25. Record each next to Task 7's "before": GPU median, the flare pass, frame median, Auto's final level. Keep the larger scale that meets S2 and S3; if 0.25 misses S2, keep 0.25 and write spec §10 with the numbers (H1's T3, 30 ms, is then the bar). Then add `PRESETS.medium.flareResolutionScale` with the chosen value to `quality.test.ts`.
+- [x] **Step 4: Measure and choose.** `npm run perf -- -g "(frame time|gpu per pass at medium in) (sun|overview)|Auto settles in (sun|overview)"` at 0.5, then at 0.25. Record each next to Task 7's "before": GPU median, the flare pass, frame median, Auto's final level. Keep the larger scale that meets S2 and S3; if 0.25 misses S2, keep 0.25 and write spec §10 with the numbers (H1's T3, 30 ms, is then the bar). Then add `PRESETS.medium.flareResolutionScale` with the chosen value to `quality.test.ts`.
 - [x] **Step 5: The look.** Extend `e2e-perf/look.spec.ts` with `sun-medium` and `overview-medium` (`quality=medium&fx=1`). Shoot them before the change (check out Task 9's commit of `EffectsStack.tsx` and `quality.ts` into a scratch copy, or run Step 4's first command on that commit) and after: `npx playwright test -c playwright.perf.config.ts e2e-perf/look.spec.ts`. The glare, halo and ghosts are in the same place and of similar strength; soft edges are fine. Fix and re-shoot until they read as the same flare. Copy both pairs to `Assets/h2/`.
-- [ ] **Step 6: The guards.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts -g "quality|golden 3|6d-solar|god rays|atmosphere" --workers=3` → all pass (High unchanged; record the night-patch mean, under 77.5). `npm test`, `npm run typecheck` → clean. `npm run perf -- -g "Auto settles"` → S3 as recorded, and no view lower than Task 8 (S4).
+- [x] **Step 6: The guards.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts -g "quality|golden 3|6d-solar|god rays|atmosphere" --workers=3` → all pass (High unchanged; record the night-patch mean, under 77.5). `npm test`, `npm run typecheck` → clean. `npm run perf -- -g "Auto settles"` → S3 as recorded, and no view lower than Task 8 (S4).
 - [x] **Step 7: Commit** `perf(render): the flare at a lower resolution at Medium`.
 
 ### Task 11: The Fields leave flake, and test hygiene
@@ -339,8 +339,8 @@ Spec §5.12 and §6.
 
 **Files:** none changed, unless a run finds a fault (then fix it in the task that owns it, re-run, and record it).
 
-- [ ] **Step 1: The focused set, in one run.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/interface.spec.ts e2e/features.spec.ts --workers=3` → all pass. Record the count and time. Look at every golden against its copy in `Assets/`: only the `10*` chapter framing (Task 6) differs.
-- [ ] **Step 2: The full perf run.** `npm run perf` (PowerShell, about 25 min) → passes. Record per view and preset the frame and GPU medians, Auto per view (with `explore-fields`' reading, row 301), and S1 to S6 each met or not met with its number.
+- [x] **Step 1: The focused set, in one run.** `npx playwright test e2e/quality.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/interface.spec.ts e2e/features.spec.ts --workers=3` → all pass. Record the count and time. Look at every golden against its copy in `Assets/`: only the `10*` chapter framing (Task 6) differs.
+- [x] **Step 2: The full perf run.** `npm run perf` (PowerShell, about 25 min) → passes. Record per view and preset the frame and GPU medians, Auto per view (with `explore-fields`' reading, row 301), and S1 to S6 each met or not met with its number.
 - [x] **Step 3: Unit and types.** `npm test`, `npm run typecheck` → clean. Record the totals.
 
 ### Task 13: Docs and the vault
@@ -352,7 +352,7 @@ Spec §2 and §4. Row 73.
 
 - [x] **Step 1: Rewrite the carry-over note** as the triage table of spec §4.2, with the rows that changed while building updated (a "fix now" now fixed reads "done (H2 Task n, `<commit>`)"; a re-labelled one carries its new label and the §10 reason). Keep the groups by source as table sections. Put a short "Open for later" summary at the top: the M2c list and the M3 list, one line each, with row 90 (Earth hidden in the overview) and row 12 (the startup texture cost, for Step 8) first in the M3 list. Every row keeps a label.
 - [x] **Step 2: Check the counts.** Count the labels in the rewritten note (a short script over the table) and in spec §4.1; they match, with "done" grown by the fixed items. Write the final counts in spec §4.1 and §10.
-- [ ] **Step 3: Write the other notes** in plain, short sentences: what was fixed, the numbers before and after (S1 to S6), and what moved to M2c and M3.
+- [x] **Step 3: Write the other notes** in plain, short sentences: what was fixed, the numbers before and after (S1 to S6), and what moved to M2c and M3.
 - [x] **Step 4: Check the vault links.** Every wiki link added resolves to a note (grep each name in `Space_visualizer/`).
 - [ ] **Step 5: Commit** `docs(vault): H2 carry-over triage and fixes`.
 
@@ -410,3 +410,9 @@ Scan clean; no rulings needed.
 - Tasks 1–11 are implemented. The hardware comparison selected a Medium flare at quarter resolution (`7e06d5b`). In the targeted run S2 passed for overview and Sun. Auto reached Medium in overview and Low in Sun.
 - The stalled-frame cap (`5ee5440`) passed 20 Fields repetitions and all 30 companion Explore cases. All 1,662 unit tests passed, typecheck passed and the production build passed.
 - Task 13 reconciled every ID in [[2026-10-05-m2a1-carry-over]]. The 69 assigned items have implementation commits. Verification results and review status are in [[2026-11-28-session-h2-carry-over]].
+
+### December 3 result
+
+Tasks 12 and 13 recorded the reviewed fixes, measurements and final ledger counts. All 168 focused browser tests passed in 22.3 minutes. Two timer-off Fields cases passed on retry. Both effect breakdowns passed on resumption. In the corrected timer-off test, all ten six-second windows stayed within 250 ms between actual scene submissions, with a maximum gap of 85.5 ms. All eight Auto views settled at Medium. High Explore Exploded was 3.99 ms over the H1 median. The session gives all eight readings and the S4 comparison. [[2026-11-28-session-h2-carry-over]]
+
+The independent review found three issues. The performance test now measures scene submissions, the composer receives skipped animation time, and cache readers retain the exact published body while another process refreshes the same name. The scoped re-review confirmed all three fixes. The reviewer reran 37 targeted tests. The final 1,671 unit cases, typecheck and production build passed. Program Step 3 is active on `m2c1-stylized-data`. [[2026-11-28-m2c1-stylized-data]]

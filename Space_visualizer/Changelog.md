@@ -254,3 +254,9 @@ Reviewed the parser and build checks, fixed keyboard and focus handling in chapt
 - Medium renders the Sun’s flare at quarter resolution. The overview dropped from 37.03 to 13.65 ms GPU and Sun from 38.03 to 15.53 ms in the comparison on Intel UHD. See [[2026-11-28-session-h2-carry-over]].
 - The timerless renderer paces GPU submissions. A stalled frame advances an Explore transition by up to 100 ms. All 50 repeated exit checks passed.
 - [[2026-10-05-m2a1-carry-over]] now tracks all 301 review items by their original IDs.
+
+## 2026-12-03 — H2 verification and Exhibit data
+
+- On Intel UHD, reusing stationary Medium flare frames brought overview to 12.21 ms GPU and Sun to 14.64 ms. All eight Auto views settled at Medium. High Explore Exploded took 3.99 ms longer than its H1 baseline.
+- The pacing and cache fixes address the three independent review findings. The longest timer-off scene-submission gap was 85.5 ms. All 168 focused browser cases passed. See [[2026-11-28-session-h2-carry-over]].
+- The Exhibit data implementation is underway in the sibling worktree on `m2c1-stylized-data`. See [[2026-11-28-m2c1-stylized-data]].

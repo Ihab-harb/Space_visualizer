@@ -18,7 +18,7 @@ What the app must do, how well, and the standards the code is held to.
 | Positions match JPL Horizons within each model's documented accuracy, for any date in range | Tests against committed Horizons vectors; measured error stored and shown | Met (planets within 3× nominal, Neptune Table 1 within 10×; Moon ≤ 0.904 km inside its table) |
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
 | Accuracy, information and visuals equally weighted | Design reviews and golden views | Ongoing |
-| 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | Not yet measured on a discrete GPU; the dev machine's integrated GPU runs about 100 ms per frame at High and Medium, so Auto settles at Low ([[render]]) |
+| 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | On the Intel UHD all eight views settled at Medium with 16.7 ms frame medians. High took 63.85–93.10 ms GPU. Discrete GPU measurement remains open ([[render]]). |
 | Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | Realistic style met; Exhibit style is M2c |
 | No regressions in accuracy tests or the citation rule | `npm test` | Met |
 
@@ -33,7 +33,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
-- **Next:** H2 is in verification on the local branch. The hardware comparison and interrupted-transition checks are recorded. See [[2026-11-28-session-h2-carry-over]] for current implementation and checks. Exhibit and M3 foundations follow in [[2026-11-27-next-ten-steps]].
+- **Next.** Step 3 builds the stylized meshes and palettes in [[2026-11-28-m2c1-stylized-data]]. H2’s Intel UHD timing and the outstanding High tolerance are in [[2026-11-28-session-h2-carry-over]].
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -82,7 +82,7 @@ What the app must do, how well, and the standards the code is held to.
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
 | Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |
-| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (eight views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown | Measured on the integrated GPU only; Medium about 10 to 15 ms GPU with the Sun off screen, Auto settles at Medium ([[render]]) |
+| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (eight views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown | Integrated Intel UHD, all eight views. Auto settled at Medium. The longest timer-off scene-submission gap was 85.5 ms ([[render]]). |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
 **Practices:** test first; a failing test for every fix; fixtures from real responses; no pixel diffs; one Playwright run at a time; Vitest from PowerShell on Windows.
@@ -97,5 +97,5 @@ The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet; the interior colours and the feature light are unchecked on real GPUs.
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - The interior wording table lives in the UI instead of the data.
-- The Fields view is unchecked on a real GPU (the framing was fixed in the M2b.4b final fix wave).
+- Fields framing and motion were checked on the Intel UHD in H1 and H2. Discrete GPU coverage remains open.
 - `schemaVersion` stays 1 though fields became required.
