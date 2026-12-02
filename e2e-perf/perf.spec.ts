@@ -15,7 +15,7 @@ interface PerfResults {
   perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>>;
   auto: Partial<Record<PerfViewId, unknown>>;
   breakdown: Record<string, Record<string, FrameStats>>;
-  timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number }>>>>;
+  timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number; submissions: FrameStats; maxSubmissionGapMs: number }>>>>;
 }
 
 let results: PerfResults;
@@ -75,27 +75,53 @@ for (const view of PERF_VIEWS.filter(({ id }) => id.startsWith('explore-') || id
       const gpu = await gpuName(page);
       requireRealGpu(gpu);
       results.gpu = gpu;
-      const counter = await page.evaluateHandle(() => {
+      const sample = await page.evaluate(async () => {
         window.__svFrameCost!({ reset: true });
         const composer = window.__svComposer!() as { passes: { render(...args: unknown[]): void }[] };
         const scenePass = composer.passes[0]!;
         const original = scenePass.render;
-        const sample = { rendered: 0 };
+        const start = performance.now();
+        let lastCallback = start;
+        let lastSubmission = start;
+        const callbacks: number[] = [];
+        const submissionGaps: number[] = [];
         scenePass.render = function (...args) {
-          sample.rendered++;
           original.apply(this, args);
+          const now = performance.now();
+          submissionGaps.push(now - lastSubmission);
+          lastSubmission = now;
         };
-        return sample;
+        try {
+          await new Promise<void>((resolve) => {
+            const tick = () => {
+              const now = performance.now();
+              callbacks.push(now - lastCallback);
+              lastCallback = now;
+              if (now - start < 6000) requestAnimationFrame(tick);
+              else resolve();
+            };
+            requestAnimationFrame(tick);
+          });
+          const rendered = submissionGaps.length;
+          // Include time from the final submission to the end, even if the GPU stopped making progress.
+          submissionGaps.push(performance.now() - lastSubmission);
+          return { rendered, callbacks, submissionGaps };
+        } finally {
+          scenePass.render = original;
+        }
       });
-      const stats = frameStats(await recordFrameTimes(page, 6000));
+      const stats = frameStats(sample.callbacks);
+      const submissions = frameStats(sample.submissionGaps);
+      const maxSubmissionGapMs = Math.max(...sample.submissionGaps);
+      const rendered = sample.rendered;
       const cost = await page.evaluate(() => window.__svFrameCost!());
-      const { rendered } = await counter.jsonValue();
-      await counter.dispose();
-      (results.timerOff[view.id] ??= {})[quality] = { ...stats, rendered };
-      console.log(`perf timer off ${view.id} ${quality}: ${JSON.stringify({ ...stats, rendered })}`);
+      const result = { ...stats, rendered, submissions, maxSubmissionGapMs };
+      (results.timerOff[view.id] ??= {})[quality] = result;
+      console.log(`perf timer off ${view.id} ${quality}: ${JSON.stringify(result)}`);
       expect(cost.source).toBe('cpu');
       expect(rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
-      expect(stats.over250, 'S1: frames over 250 ms without the timer').toBe(0);
+      expect(stats.over250, 'animation callbacks over 250 ms without the timer').toBe(0);
+      expect(maxSubmissionGapMs, 'S1: longest gap between scene submissions, including window boundaries').toBeLessThanOrEqual(250);
     });
   }
 }

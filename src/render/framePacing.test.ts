@@ -37,13 +37,41 @@ describe('frame pacing', () => {
     const composer = { name: 'composer', render };
     const pacer = { shouldRender: vi.fn(() => false), afterRender: () => { calls.push('fenced'); }, dispose: vi.fn() };
     const restore = installPacing(composer, pacer, new EventTarget());
-    composer.render(0.1);
+    composer.render(0.125);
     expect(calls).toEqual([]);
     pacer.shouldRender.mockReturnValue(true);
-    composer.render(0.2);
-    expect(calls).toEqual(['composer 0.2', 'fenced']);
+    composer.render(0.25);
+    expect(calls).toEqual(['composer 0.375', 'fenced']);
     restore();
     expect(composer.render).toBe(render);
+  });
+
+  it('resets skipped time on visibility and context changes, and preserves the composer clock', () => {
+    const ownerDocument = new EventTarget() as Document;
+    const canvas = Object.assign(new EventTarget(), { ownerDocument });
+    const render = vi.fn<(_dt?: number) => void>();
+    const composer = { render };
+    const shouldRender = vi.fn(() => false);
+    const restore = installPacing(composer, { shouldRender, afterRender() {}, dispose() {} }, canvas);
+    try {
+      for (const [target, event] of [[ownerDocument, 'visibilitychange'], [canvas, 'webglcontextlost']] as const) {
+        shouldRender.mockReturnValue(false);
+        composer.render(1);
+        target.dispatchEvent(new Event(event));
+        shouldRender.mockReturnValue(true);
+        composer.render(0.25);
+        expect(render).toHaveBeenLastCalledWith(0.25);
+      }
+      shouldRender.mockReturnValue(false);
+      composer.render(1);
+      shouldRender.mockReturnValue(true);
+      composer.render();
+      expect(render).toHaveBeenLastCalledWith(undefined);
+      composer.render(0.25);
+      expect(render).toHaveBeenLastCalledWith(0.25);
+    } finally {
+      restore();
+    }
   });
 
   it('feeds Auto one interval per submitted frame and resumes RAF sampling after cleanup', () => {

@@ -56,7 +56,9 @@ export function createFramePacer(gl: WebGL2RenderingContext, opts: { maxInFlight
 export function installPacing(composer: { render(dt?: number): void }, pacer: FramePacer, canvas: EventTarget & { ownerDocument?: Document | null }): () => void {
   const original = composer.render;
   const cadence: RenderCadence = { lastSubmissionMs: null, pendingIntervalMs: null };
+  let skippedSeconds = 0;
   const resetCadence = () => {
+    skippedSeconds = 0;
     cadence.lastSubmissionMs = null;
     cadence.pendingIntervalMs = null;
   };
@@ -64,8 +66,13 @@ export function installPacing(composer: { render(dt?: number): void }, pacer: Fr
   canvas.addEventListener('webglcontextlost', resetCadence);
   canvas.ownerDocument?.addEventListener('visibilitychange', resetCadence);
   composer.render = function (dt) {
-    if (!pacer.shouldRender()) return;
-    original.call(this, dt);
+    if (!pacer.shouldRender()) {
+      skippedSeconds += dt ?? 0;
+      return;
+    }
+    // With no explicit delta the composer reads elapsed time from its own clock.
+    original.call(this, dt === undefined ? undefined : dt + skippedSeconds);
+    skippedSeconds = 0;
     pacer.afterRender();
     const submittedAt = performance.now();
     cadence.pendingIntervalMs = cadence.lastSubmissionMs === null ? null : submittedAt - cadence.lastSubmissionMs;
