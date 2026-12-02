@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,7 +16,7 @@ describe('fetchCached', () => {
     const rawDir = await tempDir();
     const result = await fetchCached('https://example.org/a', 'a.html', { offline: false, rawDir, fetchImpl: okFetch('hello'), now });
     expect(result).toEqual({ text: 'hello', retrievedAt: '2026-10-04', fromCache: false });
-    expect(await readFile(path.join(rawDir, 'a.html'), 'utf8')).toBe('hello');
+    expect(await fetchCached('https://example.org/a', 'a.html', { offline: true, rawDir })).toMatchObject({ text: 'hello', fromCache: true });
   });
 
   it('falls back to the cached copy and logs a warning when the network fails', async () => {
@@ -40,12 +40,22 @@ describe('fetchCached', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining('using cached copy'));
   });
 
+  it('reuses the same body for identical online responses while refreshing the date', async () => {
+    const rawDir = await tempDir();
+    const url = 'https://example.org/repeat';
+    await fetchCached(url, 'repeat.html', { offline: false, rawDir, fetchImpl: okFetch('same page'), now });
+    const nextDay = () => new Date('2026-10-05T10:00:00Z');
+    await fetchCached(url, 'repeat.html', { offline: false, rawDir, fetchImpl: okFetch('same page'), now: nextDay });
+    expect(await fetchCached(url, 'repeat.html', { offline: true, rawDir })).toMatchObject({ retrievedAt: '2026-10-05' });
+    expect(await readdir(path.join(rawDir, 'repeat.html.generations'))).toHaveLength(1);
+  });
+
   it('treats an empty page as a failure and keeps the cached copy', async () => {
     const rawDir = await tempDir();
     await fetchCached('https://example.org/e', 'e.html', { offline: false, rawDir, fetchImpl: okFetch('good page'), now });
     const result = await fetchCached('https://example.org/e', 'e.html', { offline: false, rawDir, fetchImpl: okFetch(' \t\n '), log: vi.fn() });
     expect(result.text).toBe('good page');
-    expect(await readFile(path.join(rawDir, 'e.html'), 'utf8')).toBe('good page');
+    expect(await fetchCached('https://example.org/e', 'e.html', { offline: true, rawDir })).toMatchObject({ text: 'good page' });
   });
 
   it('throws when the network fails and nothing is cached', async () => {

@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { publishCache } from './publishCache';
+import { publishCache, readCacheEntry } from './publishCache';
 
 export interface FetchedText {
   text: string;
@@ -35,13 +35,19 @@ export function cacheMatches(meta: { url?: string }, url: string): boolean {
 
 export async function fetchCached(url: string, cacheName: string, options: FetchOptions): Promise<FetchedText> {
   const file = path.join(options.rawDir, cacheName);
-  const metaFile = `${file}.meta.json`;
 
   const readCache = async (): Promise<FetchedText | null> => {
-    if (!existsSync(file) || !existsSync(metaFile)) return null;
-    const meta = JSON.parse(await readFile(metaFile, 'utf8')) as { url?: string; retrievedAt: string };
-    if (!cacheMatches(meta, url)) throw new Error(`Cached copy of ${url} at ${file} was fetched from ${meta.url}; fetch it again online`);
-    return { text: await readFile(file, 'utf8'), retrievedAt: meta.retrievedAt, fromCache: true };
+    const entry = await readCacheEntry(file);
+    if (!entry) return null;
+    const { meta, body } = entry;
+    try {
+      const text = await readFile(body, 'utf8');
+      if (!cacheMatches(meta, url)) throw new Error(`Cached copy of ${url} at ${file} was fetched from ${meta.url}; fetch it again online`);
+      return { text, retrievedAt: meta.retrievedAt, fromCache: true };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
   };
 
   if (options.offline) {
@@ -63,8 +69,7 @@ export async function fetchCached(url: string, cacheName: string, options: Fetch
       const body = path.join(staged, 'body');
       const meta = path.join(staged, 'meta');
       await writeFile(body, text, 'utf8');
-      await writeFile(meta, JSON.stringify({ url, retrievedAt }, null, 2), 'utf8');
-      publishCache(file, body, meta);
+      await publishCache(file, body, meta, { url, retrievedAt }, createHash('sha256').update(text, 'utf8').digest('hex'));
     } finally {
       await rm(staged, { recursive: true, force: true });
     }

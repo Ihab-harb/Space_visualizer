@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MISSION_OUTCOMES, MISSION_TYPES } from '../../src/core/details/schema';
+import { readCacheEntry } from '../lib/publishCache';
 import { pageText, verifyMissions, type MissionsFile } from '../sources/quotedReference';
 
 const file = JSON.parse(readFileSync('pipeline/reference/missions.json', 'utf8')) as MissionsFile;
@@ -44,13 +46,14 @@ describe('curated missions', () => {
     expect(file.bodies['earth']!.discovery).toBeNull();
     expect(file.bodies['sun']!.discovery).toBeNull();
   });
-  it('passes the quote and date checks against the cached pages', () => {
+  it('passes the quote and date checks against the cached pages', async () => {
     if (!existsSync(RAW_DIR)) return; // CI without the cache: run.ts performs the same check at build time
     const pages = new Map<string, string>();
     for (const s of file.sources) {
       const cached = path.join(RAW_DIR, `ref-${s.id}.html`);
-      expect(existsSync(cached), `page cache missing: ${cached}`).toBe(true);
-      pages.set(s.id, pageText(readFileSync(cached, 'utf8')));
+      const entry = await readCacheEntry(cached);
+      expect(entry, `page cache missing: ${cached}`).not.toBeNull();
+      pages.set(s.id, pageText(await readFile(entry!.body, 'utf8')));
     }
     expect(pages.size).toBeGreaterThan(0);
     expect(verifyMissions(file, pages)).toEqual([]);
