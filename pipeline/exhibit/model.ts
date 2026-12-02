@@ -4,6 +4,8 @@ import { fillMissing, GRID, sampleBilinear, type RockyId } from './grids';
 import { linearToSrgb8, oklabToHex, srgb8ToLinear, srgb8ToOklab } from './oklab';
 import { kmeansPalette } from './palette';
 
+export { UNMAPPED_LAT, rowColours, buildGiantModel, SUN_GRANULE_LEVEL, hash32, buildSunModel } from './atmosphericModels';
+
 export const RELIEF_TARGET = 0.03;
 export const MIN_ROCKY_SPAN_M = 100;
 export const PALETTE_SIZE = 8;
