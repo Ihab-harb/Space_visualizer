@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-11-19T21:41:59.081Z",
+  "generatedAt": "2026-12-02T22:22:39.059Z",
   "bodies": [
     {
       "id": "sun",
@@ -106,6 +106,20 @@
       "display": {
         "color": "#ffd27a",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/sun.json",
+        "sha256": "1680c22e1e2aa48068777fe6481bfb34e8ccc05f191c92d3eac35180f20a1daa",
+        "bytes": 27824,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "8 shades of the illustrative display colour; no official colour map."
+        },
+        "illustrative": true,
+        "noData": null
       }
     },
     {
@@ -381,6 +395,23 @@
       "display": {
         "color": "#9a9894",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/mercury.json",
+        "sha256": "a2899b6595391b610e64621993a47d5fad62449e1dc3b4ceb6b4f38f9ff697bf",
+        "bytes": 55687,
+        "paletteSize": 8,
+        "reliefExaggeration": 4,
+        "elevation": {
+          "sourceId": "usgs-mercury-dem",
+          "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×4."
+        },
+        "colour": {
+          "sourceId": "usgs-mercury-md3-color",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -601,6 +632,23 @@
       "display": {
         "color": "#e2c48e",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/venus.json",
+        "sha256": "aaff7627c19464ccc03138a8d725976c36706eff6dbc9533639b1ab5fa3f4b99",
+        "bytes": 55733,
+        "paletteSize": 8,
+        "reliefExaggeration": 16,
+        "elevation": {
+          "sourceId": "usgs-venus-magellan-topography",
+          "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×16."
+        },
+        "colour": {
+          "sourceId": "usgs-venus-magellan-c3",
+          "derivation": "Shades of Magellan radar brightness in an illustrative warm tint."
+        },
+        "illustrative": true,
+        "noData": "Grey: areas Magellan did not map."
       }
     },
     {
@@ -865,6 +913,23 @@
       "display": {
         "color": "#4c7bd0",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/earth.json",
+        "sha256": "da051184771b0925234f4ea277b23c22f96e677d38b9440e0d7e805671dab01d",
+        "bytes": 55890,
+        "paletteSize": 8,
+        "reliefExaggeration": 34,
+        "elevation": {
+          "sourceId": "nasa-topography",
+          "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×34."
+        },
+        "colour": {
+          "sourceId": "nasa-blue-marble-ng",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -1290,6 +1355,23 @@
       "display": {
         "color": "#c4673d",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/mars.json",
+        "sha256": "951be99dbf6af6cf20bf25d6f28fcf58ad236e2634182e9139f26f58d0d01ecb",
+        "bytes": 55678,
+        "paletteSize": 8,
+        "reliefExaggeration": 3,
+        "elevation": {
+          "sourceId": "usgs-mars-mola-dem",
+          "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×3."
+        },
+        "colour": {
+          "sourceId": "usgs-mars-viking-color",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -1635,6 +1717,20 @@
       "display": {
         "color": "#d6b48a",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/jupiter.json",
+        "sha256": "86a75d2b1cc75150ff69f6fdfbe566d73e66630ea4fd2a47fc6c09e7917f3673",
+        "bytes": 28024,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "stsci-opal",
+          "derivation": "One colour per latitude, 8 colours from the Hubble map."
+        },
+        "illustrative": false,
+        "noData": "Grey: polar latitudes without imagery in the Hubble map."
       }
     },
     {
@@ -1875,6 +1971,20 @@
       "display": {
         "color": "#e5d09c",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/saturn.json",
+        "sha256": "bab256db488db737b9251eb875eca4cac2577e4d019571f1bf9d0ea881005e44",
+        "bytes": 28020,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "stsci-opal",
+          "derivation": "One colour per latitude, 8 colours from the Hubble map."
+        },
+        "illustrative": false,
+        "noData": "Grey: gaps in the map's equatorial band and polar imagery."
       }
     },
     {
@@ -2115,6 +2225,20 @@
       "display": {
         "color": "#a3dbe2",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/uranus.json",
+        "sha256": "a56a60be037f5b2a01c60dcf8c0f53c69c2ab557a633c89987259fa466fa8183",
+        "bytes": 28021,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "stsci-opal",
+          "derivation": "One colour per latitude, 8 colours from the Hubble map."
+        },
+        "illustrative": false,
+        "noData": "Grey: latitudes Hubble could not see."
       }
     },
     {
@@ -2448,6 +2572,20 @@
       "display": {
         "color": "#4b70d8",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/neptune.json",
+        "sha256": "29729ab73096a9229cdf442496c83487ecd3f1b46c1df01fd42c73e38877646a",
+        "bytes": 28023,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "stsci-opal",
+          "derivation": "One colour per latitude, 8 colours from the Hubble map."
+        },
+        "illustrative": false,
+        "noData": "Grey: latitudes Hubble could not see."
       }
     },
     {
@@ -2768,6 +2906,23 @@
       "display": {
         "color": "#c9c5bd",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/moon.json",
+        "sha256": "dc9a0f87b6874ba7b2bfc3743ad39451a568b7c49ffe2cd2aa2747fcfa5ac783",
+        "bytes": 55679,
+        "paletteSize": 8,
+        "reliefExaggeration": 3,
+        "elevation": {
+          "sourceId": "nasa-svs-cgi-moon-kit",
+          "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×3."
+        },
+        "colour": {
+          "sourceId": "nasa-svs-cgi-moon-kit",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     }
   ]

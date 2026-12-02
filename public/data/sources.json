@@ -266,6 +266,14 @@
       "license": "NASA public domain (credit NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC)"
     },
     {
+      "id": "usgs-venus-magellan-topography",
+      "title": "Venus Magellan Global Topography 4641m",
+      "publisher": "USGS Astrogeology Science Center (NASA Magellan data; Magellan Team)",
+      "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m",
+      "retrievedAt": "2026-12-02",
+      "license": "USGS public domain (U.S. Government work); please cite the Magellan Team"
+    },
+    {
       "id": "nssdca-mercury-fact-sheet",
       "title": "Mercury Fact Sheet (D. R. Williams)",
       "publisher": "NASA Goddard Space Flight Center, NSSDCA",

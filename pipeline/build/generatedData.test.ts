@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { BodiesFileSchema, ChebyshevFileSchema, type Source } from '../../src/core/catalog/schema';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
@@ -10,6 +11,13 @@ const sources = read<{ sources: Source[] }>('sources.json').sources;
 const details = DETAIL_BODY_IDS.map((id) => read<BodyDetails>(`solar-system/details/${id}.json`));
 
 describe('generated data', () => {
+  it('ships every Exhibit model at the path and SHA-256 in the catalogue', () => {
+    for (const body of BodiesFileSchema.parse(read('solar-system/bodies.json')).bodies) {
+      expect(body.exhibit, body.id).toBeDefined();
+      const bytes = readFileSync('public/data/' + body.exhibit!.file);
+      expect(createHash('sha256').update(bytes).digest('hex'), body.id).toBe(body.exhibit!.sha256);
+    }
+  });
   it('has no body with the id sky', () => {
     const { bodies } = read<{ bodies: Array<{ id: string }> }>('solar-system/bodies.json');
     expect(bodies.some((b) => b.id === 'sky')).toBe(false);

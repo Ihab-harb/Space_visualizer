@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "usgs-mercury-md3-color",
+      "title": "Mercury MESSENGER MDIS Basemap MD3 Color Mosaic 665 m",
+      "publisher": "USGS Astrogeology Science Center (NASA MESSENGER data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif",
+      "license": "USGS public domain (U.S. Government work)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "usgs-mercury-dem",
+      "title": "Mercury MESSENGER USGS DEM 665 m",
+      "publisher": "USGS Astrogeology Science Center (NASA MESSENGER data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
+      "license": "USGS public domain (U.S. Government work)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "usgs-venus-magellan-c3",
+      "title": "Venus Magellan Global C3-MDIR Mosaic 2025m",
+      "publisher": "USGS Astrogeology Science Center (NASA Magellan data)",
+      "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m",
+      "license": "USGS public domain (U.S. Government work)",
+      "retrievedAt": "2026-10-07"
+    },
+    {
+      "id": "usgs-venus-magellan-topography",
+      "title": "Venus Magellan Global Topography 4641m",
+      "publisher": "USGS Astrogeology Science Center (NASA Magellan data; Magellan Team)",
+      "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m",
+      "license": "USGS public domain (U.S. Government work); please cite the Magellan Team",
+      "retrievedAt": "2026-12-02"
+    },
+    {
+      "id": "nasa-blue-marble-ng",
+      "title": "Blue Marble: Next Generation, July 2004 (R. Stöckli)",
+      "publisher": "NASA Earth Observatory / Visible Earth",
+      "url": "https://visibleearth.nasa.gov/images/74092",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "nasa-topography",
+      "title": "Topography (GEBCO 2008 data)",
+      "publisher": "NASA Earth Observatory / Visible Earth",
+      "url": "https://visibleearth.nasa.gov/images/73934",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "nasa-bathymetry",
+      "title": "Bathymetry (GEBCO 2008 data)",
+      "publisher": "NASA Earth Observatory / Visible Earth",
+      "url": "https://visibleearth.nasa.gov/images/73963",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "nasa-svs-cgi-moon-kit",
+      "title": "CGI Moon Kit",
+      "publisher": "NASA's Scientific Visualization Studio",
+      "url": "https://svs.gsfc.nasa.gov/4720",
+      "license": "NASA media usage guidelines (credit: NASA's Scientific Visualization Studio)",
+      "retrievedAt": "2026-10-29"
+    },
+    {
+      "id": "usgs-mars-viking-color",
+      "title": "Mars Viking Global Color Mosaic 925 m",
+      "publisher": "USGS Astrogeology Science Center",
+      "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+      "license": "USGS public domain (U.S. Government work)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "usgs-mars-mola-dem",
+      "title": "Mars MGS MOLA DEM 463 m",
+      "publisher": "USGS Astrogeology Science Center (NASA MGS MOLA team data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif",
+      "license": "USGS public domain (U.S. Government work)",
+      "retrievedAt": "2026-10-04"
+    },
+    {
+      "id": "stsci-opal",
+      "title": "Outer Planet Atmospheres Legacy (OPAL) global maps",
+      "publisher": "NASA/ESA Hubble Space Telescope via STScI MAST (OPAL program, PI A. Simon)",
+      "url": "https://doi.org/10.17909/T9G593",
+      "license": "Public HLSP data; acknowledge NASA/ESA HST OPAL program (PI: Simon, GO13937), archived by STScI",
+      "retrievedAt": "2026-10-04"
+    }
+  ],
+  "bodies": {
+    "sun": {
+      "file": "solar-system/exhibit/sun.json",
+      "sha256": "1680c22e1e2aa48068777fe6481bfb34e8ccc05f191c92d3eac35180f20a1daa",
+      "bytes": 27824,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "8 shades of the illustrative display colour; no official colour map."
+      },
+      "illustrative": true,
+      "noData": null
+    },
+    "mercury": {
+      "file": "solar-system/exhibit/mercury.json",
+      "sha256": "a2899b6595391b610e64621993a47d5fad62449e1dc3b4ceb6b4f38f9ff697bf",
+      "bytes": 55687,
+      "paletteSize": 8,
+      "reliefExaggeration": 4,
+      "elevation": {
+        "sourceId": "usgs-mercury-dem",
+        "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×4."
+      },
+      "colour": {
+        "sourceId": "usgs-mercury-md3-color",
+        "derivation": "8 colours quantized from the map (k-means in OKLab)."
+      },
+      "illustrative": false,
+      "noData": null
+    },
+    "venus": {
+      "file": "solar-system/exhibit/venus.json",
+      "sha256": "aaff7627c19464ccc03138a8d725976c36706eff6dbc9533639b1ab5fa3f4b99",
+      "bytes": 55733,
+      "paletteSize": 8,
+      "reliefExaggeration": 16,
+      "elevation": {
+        "sourceId": "usgs-venus-magellan-topography",
+        "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×16."
+      },
+      "colour": {
+        "sourceId": "usgs-venus-magellan-c3",
+        "derivation": "Shades of Magellan radar brightness in an illustrative warm tint."
+      },
+      "illustrative": true,
+      "noData": "Grey: areas Magellan did not map."
+    },
+    "earth": {
+      "file": "solar-system/exhibit/earth.json",
+      "sha256": "da051184771b0925234f4ea277b23c22f96e677d38b9440e0d7e805671dab01d",
+      "bytes": 55890,
+      "paletteSize": 8,
+      "reliefExaggeration": 34,
+      "elevation": {
+        "sourceId": "nasa-topography",
+        "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×34."
+      },
+      "colour": {
+        "sourceId": "nasa-blue-marble-ng",
+        "derivation": "8 colours quantized from the map (k-means in OKLab)."
+      },
+      "illustrative": false,
+      "noData": null
+    },
+    "moon": {
+      "file": "solar-system/exhibit/moon.json",
+      "sha256": "dc9a0f87b6874ba7b2bfc3743ad39451a568b7c49ffe2cd2aa2747fcfa5ac783",
+      "bytes": 55679,
+      "paletteSize": 8,
+      "reliefExaggeration": 3,
+      "elevation": {
+        "sourceId": "nasa-svs-cgi-moon-kit",
+        "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×3."
+      },
+      "colour": {
+        "sourceId": "nasa-svs-cgi-moon-kit",
+        "derivation": "8 colours quantized from the map (k-means in OKLab)."
+      },
+      "illustrative": false,
+      "noData": null
+    },
+    "mars": {
+      "file": "solar-system/exhibit/mars.json",
+      "sha256": "951be99dbf6af6cf20bf25d6f28fcf58ad236e2634182e9139f26f58d0d01ecb",
+      "bytes": 55678,
+      "paletteSize": 8,
+      "reliefExaggeration": 3,
+      "elevation": {
+        "sourceId": "usgs-mars-mola-dem",
+        "derivation": "Heights resampled to a 1° grid and sampled at 10,242 points; relief ×3."
+      },
+      "colour": {
+        "sourceId": "usgs-mars-viking-color",
+        "derivation": "8 colours quantized from the map (k-means in OKLab)."
+      },
+      "illustrative": false,
+      "noData": null
+    },
+    "jupiter": {
+      "file": "solar-system/exhibit/jupiter.json",
+      "sha256": "86a75d2b1cc75150ff69f6fdfbe566d73e66630ea4fd2a47fc6c09e7917f3673",
+      "bytes": 28024,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": "stsci-opal",
+        "derivation": "One colour per latitude, 8 colours from the Hubble map."
+      },
+      "illustrative": false,
+      "noData": "Grey: polar latitudes without imagery in the Hubble map."
+    },
+    "saturn": {
+      "file": "solar-system/exhibit/saturn.json",
+      "sha256": "bab256db488db737b9251eb875eca4cac2577e4d019571f1bf9d0ea881005e44",
+      "bytes": 28020,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": "stsci-opal",
+        "derivation": "One colour per latitude, 8 colours from the Hubble map."
+      },
+      "illustrative": false,
+      "noData": "Grey: gaps in the map's equatorial band and polar imagery."
+    },
+    "uranus": {
+      "file": "solar-system/exhibit/uranus.json",
+      "sha256": "a56a60be037f5b2a01c60dcf8c0f53c69c2ab557a633c89987259fa466fa8183",
+      "bytes": 28021,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": "stsci-opal",
+        "derivation": "One colour per latitude, 8 colours from the Hubble map."
+      },
+      "illustrative": false,
+      "noData": "Grey: latitudes Hubble could not see."
+    },
+    "neptune": {
+      "file": "solar-system/exhibit/neptune.json",
+      "sha256": "29729ab73096a9229cdf442496c83487ecd3f1b46c1df01fd42c73e38877646a",
+      "bytes": 28023,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": "stsci-opal",
+        "derivation": "One colour per latitude, 8 colours from the Hubble map."
+      },
+      "illustrative": false,
+      "noData": "Grey: latitudes Hubble could not see."
+    }
+  }
+}
