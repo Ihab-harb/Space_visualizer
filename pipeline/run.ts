@@ -1,10 +1,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ChebyshevFileSchema, ImageryFileSchema } from '../src/core/catalog/schema';
+import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem } from './build/buildSolarSystem';
 import { pruneDetailsFiles } from './build/pruneDetails';
-import { validateDetails, validateOutput } from './build/validate';
+import { validateDetails, validateExhibit, validateOutput } from './build/validate';
 import { fetchCached, type FetchedText, type FetchOptions } from './lib/fetchCached';
 import type { HorizonsMoonCheck, HorizonsReference } from './sources/horizons';
 import { DESCRIPTION_PAGES } from './sources/nasaScience';
@@ -50,7 +51,8 @@ try {
 
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
 
-  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, descriptions, horizons, imagery }, new Date().toISOString());
+  const { index: exhibit, files } = await readExhibit(OUT_DIR);
+  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
 
   const generatedAt = output.bodies.generatedAt;
   const planetSheets = {} as DetailsInputs['planetSheets'];
@@ -111,7 +113,8 @@ try {
   );
   output.sources.sources.push(...built.sources);
 
-  const errors = [...validateOutput(output, new Map([['solar-system/ephemeris/moon.json', moonTable]])), ...built.errors, ...validateDetails(built.details, output)];
+  const errors = [...validateOutput(output, new Map([['solar-system/ephemeris/moon.json', moonTable]])),
+    ...validateExhibit(output, files), ...built.errors, ...validateDetails(built.details, output)];
   if (errors.length > 0) {
     console.error(`Validation failed; public/data was NOT changed:\n${errors.join('\n')}`);
     process.exit(1);

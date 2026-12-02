@@ -1,8 +1,59 @@
 import { findUnresolvedSources, formatIssues } from '../../src/core/catalog/references';
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { decodeInt16, decodeUint8 } from '../../src/core/exhibit/codec';
+import { EXHIBIT_FACE_COUNT, EXHIBIT_VERTEX_COUNT } from '../../src/core/exhibit/icosphere';
+import { EXHIBIT_BUDGET, ExhibitModelSchema } from '../../src/core/exhibit/schema';
 import { BodiesFileSchema, ChebyshevFileSchema, RegionsFileSchema, SourcesFileSchema } from '../../src/core/catalog/schema';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import { BodyDetailsSchema, type BodyDetails } from '../../src/core/details/schema';
 import type { PipelineOutput } from './buildSolarSystem';
+
+export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<string, Buffer>): string[] {
+  if (!files) return [];
+  const errors: string[] = [];
+  const known = new Set(output.sources.sources.map(s => s.id));
+  let total = 0;
+  for (const body of output.bodies.bodies) {
+    const ref = body.exhibit;
+    if (!ref) {
+      errors.push(`${body.id}: missing Exhibit ref`);
+      continue;
+    }
+    try {
+      if (ref.file !== `solar-system/exhibit/${body.id}.json`) throw Error('unexpected model path for ' + body.id);
+      const bytes = files.get(ref.file);
+      if (!bytes) throw Error('file missing');
+      total += bytes.length;
+      if (bytes.length > EXHIBIT_BUDGET.fileBytes) throw Error('over the per-file budget');
+      if (bytes.length !== ref.bytes) throw Error('byte count differs from index');
+      if (createHash('sha256').update(bytes).digest('hex') !== ref.sha256) throw Error('SHA-256 differs from index');
+      const m = ExhibitModelSchema.parse(JSON.parse(bytes.toString('utf8')));
+      if (m.bodyId !== body.id) throw Error('model belongs to ' + m.bodyId);
+      if (m.palette.length !== ref.paletteSize || m.reliefExaggeration !== ref.reliefExaggeration ||
+        m.illustrative !== ref.illustrative || !isDeepStrictEqual(m.provenance.elevation, ref.elevation) ||
+        !isDeepStrictEqual(m.provenance.colour, ref.colour) || (ref.noData === null) !== (m.noDataIndex === null)) {
+        throw Error('model fields differ from index');
+      }
+      const faces = decodeUint8(m.faces, EXHIBIT_FACE_COUNT);
+      if (faces.some(i => i >= m.palette.length)) throw Error('face palette index out of bounds');
+      if ((m.heightsM === null) !== (m.reliefExaggeration === null) || (m.heightRangeM === null) !== (m.heightsM === null)) {
+        throw Error('inconsistent relief fields');
+      }
+      if (m.heightsM !== null) {
+        const heights = decodeInt16(m.heightsM, EXHIBIT_VERTEX_COUNT);
+        if (Math.min(...heights) !== m.heightRangeM![0] || Math.max(...heights) !== m.heightRangeM![1]) throw Error('incorrect height range');
+      }
+      const gaps = faces.reduce((n, i) => n + Number(i === m.noDataIndex), 0);
+      if (gaps !== m.provenance.noDataFaces) throw Error('incorrect no-data face count');
+      errors.push(...findUnresolvedSources(m.provenance, known).map(e => ref.file + ': ' + e));
+    } catch (error) {
+      errors.push(ref.file + ': ' + (error instanceof Error ? error.message : String(error)));
+    }
+  }
+  if (total > EXHIBIT_BUDGET.totalBytes) errors.push('Exhibit models exceed total byte budget');
+  return errors;
+}
 
 /** `ephemeris` maps each satellite's `table.file` (path under data/) to its parsed JSON; a missing entry means the file does not exist. */
 export function validateOutput(output: PipelineOutput, ephemeris: ReadonlyMap<string, unknown>): string[] {

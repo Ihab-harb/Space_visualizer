@@ -1,4 +1,5 @@
 import type { FactKey } from '../../src/core/catalog/facts';
+import type { ExhibitIndex } from '../../src/core/exhibit/schema';
 import type { ApproxTable, Body, BodiesFile, ChebyshevFile, HorizonsCheck, ImageryFile, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
 import { chebyshevRange, evaluateChebyshev } from '../../src/core/ephemeris/chebyshev';
 import { meanElementsGeocentricKm } from '../../src/core/ephemeris/meanElements';
@@ -34,6 +35,7 @@ export interface PipelineInputs {
   descriptions: Record<DescribedBody, FetchedText>;
   horizons: HorizonsReference;
   imagery: ImageryFile;
+  exhibit?: ExhibitIndex;
 }
 
 export interface PipelineOutput {
@@ -430,11 +432,23 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     ),
   ];
 
-  for (const s of inputs.imagery.sources) if (!sources.some((x) => x.id === s.id)) sources.push(s);
+  for (const s of [...inputs.imagery.sources, ...inputs.exhibit?.sources ?? []]) {
+    if (!sources.some((x) => x.id === s.id)) sources.push(s);
+  }
+  const bodies = [sun, ...planets, moon];
+  if (inputs.exhibit) {
+    for (const body of bodies) {
+      const ref = inputs.exhibit.bodies[body.id];
+      if (ref) body.exhibit = ref;
+    }
+    for (const id of Object.keys(inputs.exhibit.bodies)) {
+      if (!bodies.some(body => body.id === id)) throw Error(`Exhibit index contains unknown body "${id}"`);
+    }
+  }
 
   return {
     regions: { schemaVersion: 1, regions: [SOLAR_SYSTEM_REGION] },
     sources: { schemaVersion: 1, sources },
-    bodies: { schemaVersion: 1, regionId: SOLAR_SYSTEM_REGION.id, generatedAt, bodies: [sun, ...planets, moon] },
+    bodies: { schemaVersion: 1, regionId: SOLAR_SYSTEM_REGION.id, generatedAt, bodies },
   };
 }

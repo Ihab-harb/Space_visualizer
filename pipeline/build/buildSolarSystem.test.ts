@@ -5,7 +5,9 @@ import { angleBetween } from '../../src/core/math/vec3';
 import { orbitNormal } from '../../src/core/ephemeris/conic';
 import { elementsAt } from '../../src/core/ephemeris/planetApprox';
 import { poleEcliptic } from '../../src/core/frames/rotation';
-import type { ChebyshevFile, ImageryFile } from '../../src/core/catalog/schema';
+import type { ChebyshevFile, ExhibitRef, ImageryFile } from '../../src/core/catalog/schema';
+import { imagerySpec } from '../textures/manifest';
+import { toSource } from '../sources/registry';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { FetchedText } from '../lib/fetchCached';
 import { DESCRIPTION_PAGES } from '../sources/nasaScience';
@@ -23,13 +25,22 @@ const moonCheck = JSON.parse(readFileSync('pipeline/reference/horizons-moon-chec
 const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable]]);
 const imagery = JSON.parse(readFileSync('public/textures/imagery.json', 'utf8')) as ImageryFile;
 
-const out = buildSolarSystem(
-  { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery },
-  '2026-10-04T12:00:00.000Z',
-);
+const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery };
+const out = buildSolarSystem(inputs, '2026-10-04T12:00:00.000Z');
 const body = (id: string) => out.bodies.bodies.find((b) => b.id === id)!;
 
 describe('buildSolarSystem', () => {
+  it('merges Exhibit refs and deduplicates their sources with imagery', () => {
+    const ref: ExhibitRef = { file: 'solar-system/exhibit/mars.json', sha256: 'a'.repeat(64), bytes: 230,
+      paletteSize: 8, reliefExaggeration: 4, elevation: null, colour: { sourceId: null, derivation: 'fixture' },
+      illustrative: false, noData: null };
+    const source = toSource(imagerySpec('usgs-venus-magellan-topography'), '2026-12-02');
+    const merged = buildSolarSystem({ ...inputs, exhibit: { schemaVersion: 1, bodies: { mars: ref },
+      sources: [source, ...imagery.sources] } }, out.bodies.generatedAt);
+    expect(merged.bodies.bodies.find(body => body.id === 'mars')?.exhibit).toEqual(ref);
+    expect(merged.sources.sources).toHaveLength(out.sources.sources.length + 1);
+    expect(merged.sources.sources).toContainEqual(source);
+  });
   it('produces valid, fully sourced output', () => {
     expect(validateOutput(out, ephemeris)).toEqual([]);
   });
