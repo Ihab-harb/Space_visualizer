@@ -106,3 +106,15 @@ describe('satellite bodies', () => {
     expect(BodySchema.safeParse({ ...makeMoon(), parentId: null }).success).toBe(false);
   });
 });
+
+it('accepts legacy bodies and validates the optional Exhibit reference', () => {
+  const body = makeMoon();
+  const ref = {
+    file: 'solar-system/exhibit/moon.json', sha256: '0'.repeat(64), bytes: 51000, paletteSize: 8,
+    reliefExaggeration: 4, elevation: { sourceId: 'moon-dem', derivation: 'Sampled heights.' },
+    colour: { sourceId: 'moon-map', derivation: 'Quantized to eight colours.' }, illustrative: false, noData: null,
+  };
+  expect(BodySchema.parse(body)).not.toHaveProperty('exhibit');
+  expect(BodySchema.parse({ ...body, exhibit: ref })).toHaveProperty('exhibit', ref);
+  expect(BodySchema.safeParse({ ...body, exhibit: { ...ref, file: '../external.json' } }).success).toBe(false);
+});

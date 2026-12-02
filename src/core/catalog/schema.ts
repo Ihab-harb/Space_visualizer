@@ -157,6 +157,25 @@ export const RenderSchema = z.object({
   bandFlow: z.boolean(),
 });
 
+export const ExhibitCitationSchema = z.strictObject({
+  sourceId: SourceIdSchema, derivation: z.string().min(1),
+});
+export const ExhibitColourSchema = z.strictObject({
+  sourceId: SourceIdSchema.nullable(), derivation: z.string().min(1),
+});
+export const ExhibitRefSchema = z.strictObject({
+  file: z.string().regex(/^solar-system\/exhibit\/[a-z0-9-]+\.json$/),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  bytes: z.int().positive(),
+  paletteSize: z.int().min(1).max(8),
+  reliefExaggeration: z.int().positive().nullable(),
+  elevation: ExhibitCitationSchema.nullable(),
+  colour: ExhibitColourSchema,
+  illustrative: z.boolean(),
+  noData: z.string().min(1).nullable(),
+});
+export type ExhibitRef = z.infer<typeof ExhibitRefSchema>;
+
 export const BodySchema = z
   .object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -175,6 +194,7 @@ export const BodySchema = z
   }),
   description: z.object({ text: z.string().min(1), sourceId: SourceIdSchema }).nullable(),
   imagery: ImagerySchema.nullable(),
+  exhibit: ExhibitRefSchema.optional(),
   render: RenderSchema,
   display: z.object({ color: z.string().regex(/^#[0-9a-f]{6}$/i), note: z.literal('illustrative') }),
 })
