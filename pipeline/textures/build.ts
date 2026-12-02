@@ -49,13 +49,13 @@ export const LAYER_JOBS: LayerJob[] = [
   { body: 'neptune', layer: 'color', product: 'neptune-opal', kind: 'color', maxTier: '4k', derivation: 'Hubble OPAL 2025 global map (F467M/F547M/F657N composite); longitude alignment approximate.' },
 ];
 
-const EARTH_LAND: LonLat[] = [
+export const EARTH_LAND: LonLat[] = [
   { lonDeg: 13, latDeg: 23 },
   { lonDeg: 100, latDeg: 60 },
   { lonDeg: -55, latDeg: -10 },
   { lonDeg: 133, latDeg: -25 },
 ];
-const EARTH_WATER: LonLat[] = [
+export const EARTH_WATER: LonLat[] = [
   { lonDeg: -160, latDeg: 0 },
   { lonDeg: -40, latDeg: 30 },
   { lonDeg: 75, latDeg: -20 },

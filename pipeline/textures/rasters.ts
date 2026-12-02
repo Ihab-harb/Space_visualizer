@@ -79,7 +79,7 @@ async function probeSignedTiff(file: string, want: 'signed' | 'unsigned' = 'sign
 }
 
 /** Area-average (box filter) of a signed 16-bit TIFF to width x height, keeping negative values. Rows stream one strip at a time. */
-async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number, height: number): Promise<Float32Array> {
+async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number, height: number, noData?: number): Promise<Float32Array> {
   if (width > tiff.width || height > tiff.height) {
     throw new Error(`${file}: requested ${width}x${height} is larger than the source ${tiff.width}x${tiff.height}; the box filter does not upsample`);
   }
@@ -104,6 +104,7 @@ async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number
         for (let x = 0; x < tiff.width; x++) {
           const o = (r * tiff.width + x) * 2;
           const v = tiff.signed ? (tiff.littleEndian ? buf.readInt16LE(o) : buf.readInt16BE(o)) : tiff.littleEndian ? buf.readUInt16LE(o) : buf.readUInt16BE(o);
+          if (v === noData) continue;
           const i = rowBase + colBin[x]!;
           sum[i] = sum[i]! + v;
           count[i] = count[i]! + 1;
@@ -115,22 +116,22 @@ async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number
   }
   const out = new Float32Array(width * height);
   for (let i = 0; i < out.length; i++) {
-    if (!count[i]) throw new Error(`${file}: output cell ${i} received no source samples`);
+    if (!count[i] && noData === undefined) throw new Error(`${file}: output cell ${i} received no source samples`);
     out[i] = sum[i]! / count[i]!;
   }
   return out;
 }
 
-/** One band, resized with a Lanczos filter, as 32-bit floats. Signed 16-bit TIFFs are box-averaged by a dedicated reader so that negatives survive; `unsigned16` does the same for unsigned 16-bit TIFFs, keeping the raw 0..65535 values. */
-export async function readBandFloat(file: string, width: number, height: number, band: 0 | 1 | 2 | 3 = 0, opts: { unsigned16?: boolean } = {}): Promise<Float32Array> {
-  if (opts.unsigned16 && band === 0) return readSignedTiffFloat(file, (await probeSignedTiff(file, 'unsigned'))!, width, height);
+/** One band as 32-bit floats. The TIFF strip reader box-averages signed and requested unsigned 16-bit values, skipping the given NoData sentinel. Other rasters use the requested sharp kernel (Lanczos by default). */
+export async function readBandFloat(file: string, width: number, height: number, band: 0 | 1 | 2 | 3 = 0, opts: { unsigned16?: boolean; noData?: number; kernel?: 'lanczos3' | 'nearest' } = {}): Promise<Float32Array> {
+  if (opts.unsigned16 && band === 0) return readSignedTiffFloat(file, (await probeSignedTiff(file, 'unsigned'))!, width, height, opts.noData);
   if (band === 0) {
     const signed = await probeSignedTiff(file);
-    if (signed) return readSignedTiffFloat(file, signed, width, height);
+    if (signed) return readSignedTiffFloat(file, signed, width, height, opts.noData);
   }
   const { data, info } = await open(file)
     .extractChannel(band)
-    .resize(width, height, { fit: 'fill', kernel: 'lanczos3' })
+    .resize(width, height, { fit: 'fill', kernel: opts.kernel ?? 'lanczos3' })
     .raw({ depth: 'float' })
     .toBuffer({ resolveWithObject: true });
   return new Float32Array(data.buffer, data.byteOffset, info.width * info.height);

@@ -86,6 +86,17 @@ describe('rasters', () => {
     expect(Array.from(v)).toEqual([-5000, 250]);
   });
 
+  it('leaves signed TIFF NoData out before averaging', async () => {
+    const file = await signedTiff(await dir(), 4, 2, [-32768, -32768, -32768, 200, -32768, -32768, 300, 400]);
+    expect(Array.from(await readBandFloat(file, 2, 1, 0, { noData: -32768 }))).toEqual([NaN, 300]);
+    expect(Array.from(await readBandFloat(file, 2, 1))).toEqual([-32768, -7967]);
+  });
+
+  it('leaves unsigned TIFF NoData out before averaging', async () => {
+    const file = await signedTiff(await dir(), 4, 2, [65535, 65535, 65535, 200, 65535, 65535, 300, 400], { sampleFormat: 1 });
+    expect(Array.from(await readBandFloat(file, 2, 1, 0, { unsigned16: true, noData: 65535 }))).toEqual([NaN, 300]);
+  });
+
   it('keeps the full 0..65535 range of an unsigned 16-bit TIFF when asked (sharp would rescale it to 0..255)', async () => {
     const file = await signedTiff(await mkdtemp(path.join(os.tmpdir(), 'ssv-r-')), 4, 2, [60000, 40000, 100, 200, 20000, 2000, 300, 400], { sampleFormat: 1 });
     const v = await readBandFloat(file, 2, 1, 0, { unsigned16: true });
@@ -102,6 +113,13 @@ describe('rasters', () => {
     const v = await readBandFloat(file, 4, 2);
     expect(v.length).toBe(8);
     expect(v[3]!).toBeGreaterThan(v[0]!);
+  });
+
+  it('uses nearest resizing when asked so grayscale pixels are not blended', async () => {
+    const file = await gradientPng(await dir());
+    const values = await readBandFloat(file, 4, 2, 0, { kernel: 'nearest' });
+    expect(new Set(values).size).toBe(4);
+    expect(Array.from(values).every((value) => value % 32 === 0)).toBe(true);
   });
 
   it('writes WebP and reads RGB back', async () => {
