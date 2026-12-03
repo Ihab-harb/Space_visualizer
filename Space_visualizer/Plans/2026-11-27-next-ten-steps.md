@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: active; H2 reviewed and measured locally; Step 3 in progress; plans ready for Steps 4 to 6
+status: active; Steps 1 to 3 reviewed locally; Step 4 next
 tags: [plan, roadmap, program]
 ---
 

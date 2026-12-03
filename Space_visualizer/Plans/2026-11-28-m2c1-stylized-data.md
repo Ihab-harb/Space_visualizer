@@ -351,3 +351,5 @@ The shared sphere checksum is `0xbd8c4f05`. Three complete builds from the cache
 | neptune | 28,023 | — | #5bbb99 #63c39e #66c6a0 #6ecaa2 #80cc9f #7cd0a4 #85d1a2 #4a4a4a |
 
 The publisher holds a process lock during generation. A retry after interruption restores the last complete directory before opening new inputs. Catalogue generation now requires the published Exhibit index.
+
+Final checks after stacking on the reviewed H2 branch passed all 1,750 unit tests, typecheck and production build. The offline builder reproduced the committed files and the data command wrote 10 bodies, 223 sources and 10 detail files. The differences on the final catalogue rerun were generated timestamps only.

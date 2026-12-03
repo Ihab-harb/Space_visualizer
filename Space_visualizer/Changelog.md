@@ -260,3 +260,7 @@ Reviewed the parser and build checks, fixed keyboard and focus handling in chapt
 - On Intel UHD, reusing stationary Medium flare frames brought overview to 12.21 ms GPU and Sun to 14.64 ms. All eight Auto views settled at Medium. High Explore Exploded took 3.99 ms longer than its H1 baseline.
 - The pacing and cache fixes address the three independent review findings. The longest timer-off scene-submission gap was 85.5 ms. All 168 focused browser cases passed. See [[2026-11-28-session-h2-carry-over]].
 - The Exhibit data implementation is underway in the sibling worktree on `m2c1-stylized-data`. See [[2026-11-28-m2c1-stylized-data]].
+
+## December 3, 2026 — Exhibit data
+
+All ten models are in the catalogue, backed by fifteen source rasters and an illustrative solar palette. Three offline builds produced identical files. All 1,750 unit tests passed. [[2026-12-02-session-m2c1]]
