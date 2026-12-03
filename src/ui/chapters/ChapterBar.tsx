@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
+import { StylizedTag } from '../StylizedTag';
 import type { BodyDetails } from '../../core/details/schema';
 import { useChapterStore } from '../../state/chapterStore';
 import { useExploreStore } from '../../state/exploreStore';
@@ -78,6 +79,7 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
   if (!active) {
     return (
       <section ref={ref} className="chapter-bar chapter-bar--idle glass" aria-label="Chapters" data-chapter-control data-explore-reserved="chapters">
+        <StylizedTag body={body} />
         <button
           type="button"
           className="chapter-bar__play"
@@ -110,6 +112,7 @@ export function ChapterBar({ catalog, body, details, unavailable, player }: { ca
         </p>
         {ready && !finished && <Progress key={beatSeq} durationS={player.durationS} elapsedS={player.elapsedS} playing={playing} />}
         <div className="chapter-bar__controls">
+          <StylizedTag body={body} />
           <button type="button" className="chapter-bar__step" disabled={!prev} onClick={() => prev && store.goTo(prev)}>
             Previous beat
           </button>

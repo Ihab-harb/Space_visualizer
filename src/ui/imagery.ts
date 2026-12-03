@@ -1,4 +1,6 @@
 import type { Body, Imagery, TextureRef } from '../core/catalog/schema';
+import type { ExhibitEntry } from '../state/exhibitStore';
+import type { BodyStyle } from '../state/viewStore';
 import { EARTHSHINE, ECLIPSE_TINT, receivesEarthshine } from '../scene/materials/illustrative';
 
 export interface ImageryLine {
@@ -36,16 +38,43 @@ export function imageryLines(body: Body): ImageryLine[] {
 }
 
 /** True when the Magellan radar mosaic is what is on screen (the scene uses the same condition). */
-export function radarShown(body: Body, venusRadar: boolean): boolean {
-  return body.render.shader === 'venus' && venusRadar && !!body.imagery?.radar;
+export function radarShown(body: Body, venusRadar: boolean, style: BodyStyle = 'realistic'): boolean {
+  return style === 'realistic' && body.render.shader === 'venus' && venusRadar && !!body.imagery?.radar;
+}
+
+export interface ExhibitLine {
+  label: 'Stylized relief' | 'Stylized colours';
+  sourceId: string | null;
+  derivation: string;
+  illustrative: boolean;
+}
+
+export function exhibitLines(body: Body): ExhibitLine[] {
+  const ref = body.exhibit;
+  if (!ref) return [];
+  const lines: ExhibitLine[] = [];
+  if (ref.elevation) lines.push({ label: 'Stylized relief', ...ref.elevation, illustrative: false });
+  lines.push({ label: 'Stylized colours', ...ref.colour, illustrative: ref.colour.sourceId === null });
+  return lines;
+}
+
+export function exhibitListState(body: Body, style: BodyStyle, entry?: ExhibitEntry): 'lines' | 'none' {
+  const failed = entry?.status === 'error' || entry?.status === 'missing';
+  return body.exhibit && !(style === 'exhibit' && failed) ? 'lines' : 'none';
 }
 
 /** Notes for what is on screen: the radar view replaces the cloud deck and the atmosphere shell. `parent` is the body's parent, if any. */
-export function illustrativeNotes(body: Body, { venusRadar = false, parent }: { venusRadar?: boolean; parent?: Body } = {}): string[] {
-  if (radarShown(body, venusRadar)) return ['Radar view: Magellan radar backscatter of the surface under the clouds — brightness is radar roughness, not visible light.'];
+export function illustrativeNotes(body: Body, { venusRadar = false, parent, style = 'realistic' }: { venusRadar?: boolean; parent?: Body; style?: BodyStyle } = {}): string[] {
+  if (radarShown(body, venusRadar, style)) return ['Radar view: Magellan radar backscatter of the surface under the clouds — brightness is radar roughness, not visible light.'];
   const notes: string[] = [];
+  if (style === 'exhibit') {
+    notes.push('Exhibit style: a stylized model built from official data. No value is read from it.');
+    if (body.exhibit?.noData) notes.push(body.exhibit.noData);
+  }
   if (body.render.shader === 'sun') notes.push('Illustrative surface: granulation, limb darkening and corona are artistic, not imagery.');
-  else if (body.render.shader === 'venus') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
+  else if (body.render.shader === 'venus') {
+    if (style === 'realistic') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
+  }
   else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
   if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
   if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');

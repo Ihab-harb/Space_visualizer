@@ -3,11 +3,30 @@ import type { Body } from '../core/catalog/schema';
 import { createCatalog } from '../core/catalog/catalog';
 import { makeCatalogFiles, makeEarth, makeMoon } from '../test/fixtures';
 import { makeJupiterDetails, makeMarsDetails } from '../test/detailsFixtures';
-import { realDetails } from '../test/realData';
+import { realCatalog, realDetails } from '../test/realData';
+import { useViewStore } from '../state/viewStore';
 import { accuracyLines } from './accuracy';
 import { citationModel, citationOrder, detailsSourceOrder } from './citations';
 
 describe('citationOrder', () => {
+  it('appends the Venus topography once in both styles and preserves Mars chapter numbers', () => {
+    const catalog = realCatalog();
+    const venus = catalog.bodyById.get('venus')!;
+    const mars = catalog.bodyById.get('mars')!;
+    const originalStyle = useViewStore.getState().style;
+    try {
+      useViewStore.getState().setStyle('realistic');
+      const before = citationModel(catalog, venus, realDetails('venus'));
+      const previousOrder = citationOrder({ ...venus, exhibit: undefined });
+      expect(citationOrder(venus)).toEqual([...previousOrder, 'usgs-venus-magellan-topography']);
+      useViewStore.getState().setStyle('exhibit');
+      expect(citationModel(catalog, venus, realDetails('venus')).numbers).toEqual(before.numbers);
+      const details = realDetails('mars');
+      expect(citationModel(catalog, mars, details).numbers).toEqual(citationModel(catalog, { ...mars, exhibit: undefined }, details).numbers);
+    } finally {
+      useViewStore.getState().setStyle(originalStyle);
+    }
+  });
   it('puts imagery sources after the data sources, without duplicates', () => {
     const base = citationOrder(makeEarth());
     const earth: Body = {

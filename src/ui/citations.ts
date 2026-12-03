@@ -28,6 +28,8 @@ export function citationOrder(body: Body): string[] {
   for (const imageryLine of imageryLines(body)) add(imageryLine.sourceId);
   add(body.imagery?.rings?.innerKm.sourceId);
   add(body.imagery?.rings?.outerKm.sourceId);
+  add(body.exhibit?.elevation?.sourceId);
+  add(body.exhibit?.colour.sourceId ?? undefined);
   return ids;
 }
 

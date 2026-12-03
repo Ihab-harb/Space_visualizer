@@ -2,7 +2,32 @@ import { describe, expect, it } from 'vitest';
 import type { Body } from '../core/catalog/schema';
 import { makeEarth, makeJupiter, makeSun } from '../test/fixtures';
 import { realCatalog } from '../test/realData';
-import { illustrativeNotes, imageryLines, radarShown } from './imagery';
+import { exhibitLines, exhibitListState, illustrativeNotes, imageryLines, radarShown } from './imagery';
+
+describe('Exhibit imagery', () => {
+  const bodies = realCatalog().bodyById;
+  const mars = bodies.get('mars')!;
+  it('uses the committed derivations and keeps an uncited solar colour', () => {
+    expect(exhibitLines(mars)).toMatchObject([
+      { label: 'Stylized relief', sourceId: 'usgs-mars-mola-dem', derivation: expect.stringContaining('relief ×' + mars.exhibit!.reliefExaggeration) },
+      { label: 'Stylized colours', sourceId: 'usgs-mars-viking-color' },
+    ]);
+    expect(exhibitLines(bodies.get('sun')!)).toMatchObject([{ sourceId: null, illustrative: true }]);
+  });
+  it('distinguishes failed model loads from the unloaded Realistic state', () => {
+    expect(exhibitListState({ ...mars, exhibit: undefined }, 'realistic')).toBe('none');
+    expect(exhibitListState(mars, 'exhibit', { status: 'missing' })).toBe('none');
+    expect(exhibitListState(mars, 'exhibit', { status: 'error', message: 'failed' })).toBe('none');
+    expect(exhibitListState(mars, 'realistic')).toBe('lines');
+  });
+  it('introduces the Venus tint and gap notes with radar enabled', () => {
+    const venus = bodies.get('venus')!;
+    expect(radarShown(venus, true, 'exhibit')).toBe(false);
+    const notes = illustrativeNotes(venus, { style: 'exhibit', venusRadar: true });
+    expect(notes.slice(0, 2)).toEqual(['Exhibit style: a stylized model built from official data. No value is read from it.', venus.exhibit!.noData]);
+    expect(notes.join(' ')).not.toMatch(/cloud deck|Radar view:/);
+  });
+});
 
 const earth: Body = {
   ...makeEarth(),

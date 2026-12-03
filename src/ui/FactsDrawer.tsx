@@ -6,12 +6,13 @@ import { useSelectionStore } from '../state/selectionStore';
 import { readyDetails, useBodyDetails } from '../state/detailsStore';
 import { prefersReducedMotion } from '../state/reducedMotion';
 import { useViewStore } from '../state/viewStore';
+import { useExhibitStore } from '../state/exhibitStore';
 import { useUiStore } from '../state/uiStore';
 import { accuracyLines } from './accuracy';
 import { DetailsSections } from './DetailsSections';
 import { citationModel } from './citations';
 import { formatDistanceKm, formatFact, formatLightTime } from './format';
-import { illustrativeNotes, imageryLines } from './imagery';
+import { exhibitLines, exhibitListState, illustrativeNotes, imageryLines } from './imagery';
 import { liveStats } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 
@@ -25,6 +26,8 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
   const open = useUiStore((s) => s.drawerOpen);
   const setOpen = useUiStore((s) => s.setDrawerOpen);
   const venusRadar = useViewStore((s) => s.venusRadar);
+  const style = useViewStore((s) => s.style);
+  const exhibit = useExhibitStore(s => selectedId ? s.entries[selectedId] : undefined);
   const setVenusRadar = useViewStore((s) => s.setVenusRadar);
   const focusSource = useUiStore((s) => s.focusSource);
   const clearFocusSource = useUiStore((s) => s.clearFocusSource);
@@ -202,13 +205,27 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
             ))}
           </ul>
         )}
-        {body.imagery?.radar && (
+        <h4 id="exhibit-model-heading">Exhibit model (stylized)</h4>
+        {exhibitListState(body, style, exhibit) === 'lines' ? (
+          <ul className="info-panel__imagery" aria-labelledby="exhibit-model-heading">
+            {exhibitLines(body).map(line => (
+              <li key={line.label}>
+                <strong>{line.label}</strong>
+                <span className="tag">stylized</span>
+                {line.illustrative && <span className="tag">illustrative</span>}
+                {line.sourceId && cite(line.sourceId)}
+                <span className="info-panel__derivation"> — {line.derivation}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No stylized model</p>}
+        {style === 'realistic' && body.imagery?.radar && (
           <label className="toggle">
             <input type="checkbox" checked={venusRadar} onChange={(e) => setVenusRadar(e.target.checked)} />
             Show Magellan radar (surface under the clouds)
           </label>
         )}
-        {illustrativeNotes(body, { venusRadar, ...(parent ? { parent } : {}) }).map((note) => (
+        {illustrativeNotes(body, { venusRadar, style, ...(parent ? { parent } : {}) }).map((note) => (
           <p key={note} className="info-panel__note">
             {note}
           </p>

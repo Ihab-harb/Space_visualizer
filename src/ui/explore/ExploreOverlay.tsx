@@ -5,7 +5,8 @@ import type { BodyDetails } from '../../core/details/schema';
 import { drawnForDetails } from '../../scene/interior/useExploreTransition';
 import { readyDetails, useBodyDetails, useDetailsStore } from '../../state/detailsStore';
 import { tabOf, useExploreStore, type ExploreTab } from '../../state/exploreStore';
-import { useRadarShown } from '../../state/viewStore';
+import { useRadarShown, useViewStore } from '../../state/viewStore';
+import { StylizedTag } from '../StylizedTag';
 import { FEATURE_LIGHT_LABEL, useFeatureLightStore } from '../../state/featureLightStore';
 import { useChapterStore } from '../../state/chapterStore';
 import { ChapterBar } from '../chapters/ChapterBar';
@@ -232,6 +233,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const chartOpen = useExploreStore((s) => s.chartOpen);
   const tab = useExploreStore((s) => tabOf(s.view));
   const radarOn = useRadarShown();
+  const style = useViewStore(s => s.style);
   const selectedLayerId = useExploreStore((s) => s.selectedLayerId);
   const selectLayer = useExploreStore((s) => s.selectLayer);
   const selectedFeatureId = useExploreStore((s) => s.selectedFeatureId);
@@ -283,7 +285,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const onFields = tab === 'fields';
   // Venus's radar tag wherever the whole globe shows its radar imagery (Surface and Fields), and a plain line on Surface
   // for a body whose ready details name no features at all.
-  const radarTag = !onInterior && !!details && radarOn && radarShown(body, true);
+  const radarTag = !onInterior && !!details && radarShown(body, radarOn, style);
   // The feature light is illustrative, so it is labelled while it lights ground.
   const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
   const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
@@ -358,6 +360,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
         <div className="explore-top">
           <div className="explore-title" data-explore-reserved="title">
             <p className="explore-kicker">{tab === 'fields' ? 'Explore · Fields' : onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
+            <StylizedTag body={body} />
             <h1 className="explore-title__name">{body.name}</h1>
           </div>
           <SectionSwitch />

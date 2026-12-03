@@ -12,6 +12,7 @@ import { useViewStore } from '../state/viewStore';
 import { citationModel } from './citations';
 import { formatAu, formatDuration, formatKm, formatLightTimeShort, formatNumber } from './format';
 import { radarShown } from './imagery';
+import { StylizedTag } from './StylizedTag';
 import { liveStats } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 import { buildNarrative } from './narrative';
@@ -43,6 +44,7 @@ export function Header({ catalog }: { catalog: Catalog }) {
   const scaleMode = useViewStore((s) => s.scaleMode);
   const view = useViewStore((s) => s.view);
   const venusRadar = useViewStore((s) => s.venusRadar);
+  const style = useViewStore((s) => s.style);
   const requestFocus = useViewStore((s) => s.requestFocus);
   const inView = useSceneStatsStore((s) => s.bodiesInView);
   const revealSource = useUiStore((s) => s.revealSource);
@@ -56,6 +58,7 @@ export function Header({ catalog }: { catalog: Catalog }) {
       <header ref={ref} className="glass header" aria-label="Overview">
         <p className="header__subtitle">Overview</p>
         <h1 className="header__headline">Solar System</h1>
+        <StylizedTag />
         <ul className="chips">
           <li className="chip"><span className="chip__label">Date (UTC)</span><span className="num">{formatUtc(tdbToUtc(jdTdb))}</span></li>
           <li className="chip"><span className="chip__label">Scale</span><span>{scaleMode === 'true' ? 'True scale' : 'Readable'}</span></li>
@@ -105,7 +108,8 @@ export function Header({ catalog }: { catalog: Catalog }) {
             </>}
       </p>
       <h1 key={body.id} className="header__headline">{body.name}</h1>
-      {radarShown(body, venusRadar) && <p className="header__radar-tag">Radar view · not visible light</p>}
+      <StylizedTag body={body} />
+      {radarShown(body, venusRadar, style) && <p className="header__radar-tag">Radar view · not visible light</p>}
       <ul className="chips">
         {distanceKm !== null && stats.sourceId && (
           <li className="chip"><span className="chip__label">{distanceLabel}</span><span className="num">{showDistance(distanceKm)}</span>{cite(stats.sourceId)}</li>
