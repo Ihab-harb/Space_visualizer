@@ -5,6 +5,13 @@ import { useExploreStore } from './exploreStore';
 import { useViewStore, useRadarShown } from './viewStore';
 
 describe('viewStore', () => {
+  it('starts in Realistic and toggles the body style in both directions', () => {
+    expect(useViewStore.getInitialState().style).toBe('realistic');
+    useViewStore.getState().toggleStyle();
+    expect(useViewStore.getState().style).toBe('exhibit');
+    useViewStore.getState().toggleStyle();
+    expect(useViewStore.getState().style).toBe('realistic');
+  });
   it('switches views, toggles co-rotation and scale mode', () => {
     const s = useViewStore.getState();
     s.setView('follow');

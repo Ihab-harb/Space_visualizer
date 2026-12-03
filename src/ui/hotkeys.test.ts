@@ -16,6 +16,13 @@ const key = (k: string, extra: Partial<{ ctrlKey: boolean; metaKey: boolean; alt
 });
 
 describe('hotkeyAction (spec §4 keyboard)', () => {
+  it('maps S in either view and preserves modified browser shortcuts', () => {
+    for (const active of [true, false]) {
+      expect(hotkeyAction(key('s'), { active })).toBe('style');
+      expect(hotkeyAction(key('S'), { active })).toBe('style');
+      expect(hotkeyAction(key('s', { ctrlKey: true }), { active })).toBeNull();
+    }
+  });
   it('maps the spec keys', () => {
     expect(['1', '2', 'Escape', 't', 'T', 'q', 'E', 'f'].map((k) => hotkeyAction(key(k)))).toEqual(['orbit', 'follow', 'orbit', 'tour', 'tour', 'quality', 'effects', 'drawer']);
     expect(hotkeyAction(key('x'))).toBe('explore');
@@ -333,9 +340,20 @@ describe('chapter keys', () => {
   beforeEach(() => {
     useExploreStore.getState().leave();
     useChapterStore.getState().stop();
-    useViewStore.setState({ view: 'orbit' });
+    useViewStore.setState({ view: 'orbit', style: 'realistic' });
     useTourStore.setState({ active: false, seq: 0 });
     useSelectionStore.setState({ selectedId: 'mars' });
+  });
+
+  it('S changes style and pauses chapters while preserving the open Surface feature', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    useExploreStore.getState().selectFeature('olympus-mons');
+    expect(useChapterStore.getState().playing).toBe(true);
+    fireEvent.keyDown(window, { key: 'S' });
+    expect(useViewStore.getState().style).toBe('exhibit');
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: false });
+    expect(useExploreStore.getState()).toMatchObject({ bodyId: 'mars', view: 'whole', selectedFeatureId: 'olympus-mons' });
   });
 
   it('maps c and C to chapters, in and out of Explore', () => {

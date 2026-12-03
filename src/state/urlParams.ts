@@ -9,9 +9,10 @@ import { useExploreStore, type ExploreView } from './exploreStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
 import { JD_MAX, JD_MIN, RATE_STEPS, useTimeStore } from './timeStore';
-import { useViewStore } from './viewStore';
+import { useViewStore, type BodyStyle } from './viewStore';
 
 export interface UrlOverrides {
+  style?: BodyStyle;
   jdTdb?: number;
   paused?: boolean;
   rateIndex?: number;
@@ -30,9 +31,15 @@ export interface UrlOverrides {
   chapterId?: ChapterId;
 }
 
+export function parseBodyStyle(value: string | null): BodyStyle | undefined {
+  return value === 'realistic' || value === 'exhibit' ? value : undefined;
+}
+
 export function parseUrlOverrides(search: string): UrlOverrides {
   const p = new URLSearchParams(search);
   const o: UrlOverrides = {};
+  const style = parseBodyStyle(p.get('style'));
+  if (style) o.style = style;
   const num = (key: string) => {
     const raw = p.get(key);
     if (raw === null || raw.trim() === '') return undefined;
@@ -78,6 +85,7 @@ export function parseUrlOverrides(search: string): UrlOverrides {
 }
 
 export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
+  if (o.style) useViewStore.getState().setStyle(o.style);
   const time = useTimeStore.getState();
   if (o.jdTdb !== undefined) time.setJdTdb(o.jdTdb);
   if (o.paused) time.setPlaying(false);

@@ -7,7 +7,7 @@ import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 
-export type HotkeyAction = 'orbit' | 'follow' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreBack' | 'chapters';
+export type HotkeyAction = 'orbit' | 'follow' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreBack' | 'chapters';
 
 /** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
 const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
@@ -20,6 +20,7 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 const KEYS: Record<string, HotkeyAction> = {
+  s: 'style', S: 'style',
   '1': 'orbit', Escape: 'orbit', '2': 'follow', t: 'tour', T: 'tour', q: 'quality', Q: 'quality', e: 'effects', E: 'effects', f: 'drawer', F: 'drawer', x: 'explore', X: 'explore', c: 'chapters', C: 'chapters',
 };
 
@@ -60,6 +61,7 @@ export function useHotkeys(): void {
       if (!action) return;
       if (action === 'orbit') useViewStore.getState().setView('orbit');
       else if (action === 'follow') useViewStore.getState().setView('follow');
+      else if (action === 'style') useViewStore.getState().toggleStyle();
       else if (action === 'tour') tour.toggle();
       else if (action === 'quality') useRenderStore.getState().cycleMode();
       else if (action === 'effects') useRenderStore.getState().toggleEffects();

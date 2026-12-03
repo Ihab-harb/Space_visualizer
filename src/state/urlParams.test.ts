@@ -13,6 +13,22 @@ const f = makeCatalogFiles();
 const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
 
 describe('parseUrlOverrides', () => {
+  it('applies either body style and ignores unsupported values', () => {
+    for (const style of ['exhibit', 'realistic']) {
+      const overrides = parseUrlOverrides('?style=' + style);
+      expect(overrides.style).toBe(style);
+      applyUrlOverrides(overrides, catalog);
+      expect(useViewStore.getState().style).toBe(style);
+    }
+    for (const value of ['Exhibit', 'foo', '']) expect(parseUrlOverrides('?style=' + value)).not.toHaveProperty('style');
+  });
+
+  it('opens an old Explore link with the default Realistic style', () => {
+    const overrides = parseUrlOverrides('?target=mars&explore=1&view=exploded');
+    expect(overrides).not.toHaveProperty('style');
+    applyUrlOverrides(overrides, catalog);
+    expect(useViewStore.getState().style).toBe('realistic');
+  });
   it('reads golden-view parameters', () => {
     expect(parseUrlOverrides('?jd=2451545&pause=1&target=jupiter&dist=300000&azSun=90&el=20&tier=4k')).toEqual({
       jdTdb: 2451545, paused: true, target: 'jupiter', distanceKm: 300000, azFromSunDeg: 90, elDeg: 20, tier: '4k',

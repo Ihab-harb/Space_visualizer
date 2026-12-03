@@ -3,6 +3,7 @@ import type { Tier } from '../core/catalog/schema';
 import { useExploreStore } from './exploreStore';
 
 export type ViewId = 'orbit' | 'follow';
+export type BodyStyle = 'realistic' | 'exhibit';
 export type ScaleMode = 'readable' | 'true';
 
 export interface CameraOverride {
@@ -16,6 +17,9 @@ export interface CameraOverride {
 
 interface ViewState {
   view: ViewId;
+  style: BodyStyle;
+  setStyle(style: BodyStyle): void;
+  toggleStyle(): void;
   coRotate: boolean;
   scaleMode: ScaleMode;
   /** Orbit view: move the pivot to this body. seq makes repeated requests distinct. */
@@ -35,6 +39,9 @@ interface ViewState {
 
 export const useViewStore = create<ViewState>()((set) => ({
   view: 'orbit',
+  style: 'realistic',
+  setStyle: (style) => set({ style }),
+  toggleStyle: () => set((state) => ({ style: state.style === 'realistic' ? 'exhibit' : 'realistic' })),
   coRotate: false,
   scaleMode: 'readable',
   focusRequest: null,
