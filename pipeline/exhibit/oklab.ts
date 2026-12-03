@@ -1,10 +1,8 @@
 // sRGB transfer functions and Björn Ottosson's OKLab matrices.
 // https://www.w3.org/TR/css-color-4/#predefined-sRGB
 // https://bottosson.github.io/posts/oklab/
-export function srgb8ToLinear(c: number): number {
-  const channel = c / 255
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-}
+import { srgb8ToLinear } from '../../src/core/math/colour'
+export { srgb8ToLinear }
 
 export function linearToSrgb8(c: number): number {
   const channel = Math.max(0, Math.min(1, c))
