@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import type { FrameCostSummary } from '../src/render/frameCost';
 import { frameStats, type FrameStats } from '../src/render/frameStats';
-import { disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, removeEffects, type PerfViewId } from './perfViews';
+import { autoRecordedOnly, disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, removeEffects, t4Applies, type PerfViewId } from './perfViews';
 
 const VIEW = PERF_VIEWS[0]!.url;
 interface PerfResults {
@@ -60,14 +60,14 @@ for (const view of PERF_VIEWS) {
       expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
       expect(cost!.source, 'the real GPU must report through the GPU timer').toBe('gpu-timer');
       // T4: no frame over 250 ms in the 6 s window (Explore views and chapters, at the two presets Auto settles on).
-      if ((view.id.startsWith('explore') || view.id === 'chapters') && q !== 'low') {
+      if (t4Applies(view.id) && q !== 'low') {
         expect(stats.over250, `T4: ${stats.over250} frames over 250 ms in ${view.id} at ${q}`).toBe(0);
       }
     });
   }
 }
 
-for (const view of PERF_VIEWS.filter(({ id }) => id.startsWith('explore-') || id === 'chapters')) {
+for (const view of PERF_VIEWS.filter(({ id }) => t4Applies(id))) {
   for (const quality of ['high', 'medium'] as const) {
     test(`frame time ${view.id} at ${quality}, timer off`, async ({ page }) => {
       await disableGpuTimer(page);
@@ -234,7 +234,7 @@ for (const view of PERF_VIEWS) {
     console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
     console.log(`perf auto reading ${view.id}: ${JSON.stringify(reading)}`);
     expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
-    expect(['medium', 'high'], `Auto ended at ${analysis.final} in ${view.id}`).toContain(analysis.final);
+    if (!autoRecordedOnly(view.id)) expect(['medium', 'high'], `Auto ended at ${analysis.final} in ${view.id}`).toContain(analysis.final);
     expect(analysis.probes, 'Auto probed more than once').toBeLessThanOrEqual(1);
     expect(analysis.settled, 'Auto level still changing in the last 5 s').toBe(true);
   });

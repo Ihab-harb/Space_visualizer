@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-export type PerfViewId =
+type RealisticViewId =
   | 'earth'
   | 'overview'
   | 'sun'
@@ -9,10 +9,21 @@ export type PerfViewId =
   | 'explore-section'
   | 'explore-fields'
   | 'chapters';
+const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
+export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}`;
+
+export function t4Applies(id: PerfViewId): boolean {
+  return /^(exhibit-)?(explore-|chapters$)/.test(id);
+}
+
+// H2 added strict Auto acceptance to Realistic Sun and overview. Keep those checks.
+export function autoRecordedOnly(id: PerfViewId): boolean {
+  return id === 'exhibit-overview';
+}
 
 const J = 'jd=2461317.5&pause=1&fx=1';
 
-export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [
+const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean }> = [
   { id: 'earth', url: `/?${J}&target=earth&dist=36000&azSun=90&el=12`, play: false },
   { id: 'overview', url: `/?${J}`, play: false },
   { id: 'sun', url: `/?${J}&target=sun&dist=4500000&az=0&el=8`, play: false },
@@ -21,6 +32,14 @@ export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: bool
   { id: 'explore-section', url: `/?${J}&target=earth&explore=1&view=section`, play: false },
   { id: 'explore-fields', url: `/?${J}&target=earth&explore=1&view=fields`, play: false },
   { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
+];
+
+export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [
+  ...realistic,
+  ...EXHIBIT_BASES.map(id => {
+    const base = realistic.find(view => view.id === id)!;
+    return { ...base, id: `exhibit-${id}` as const, url: base.url + '&style=exhibit' };
+  }),
 ];
 
 /** Run the normal renderer with the same extension support as a browser without GPU timing. */
@@ -54,6 +73,9 @@ export async function openView(
 ): Promise<void> {
   await page.goto(`${view.url}&quality=${quality}`);
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
+  if (view.url.includes('style=exhibit')) {
+    await page.waitForSelector('.scene[data-exhibit-ready="true"]', { timeout: 60_000 });
+  }
   if (view.play) {
     await page.waitForTimeout(1500);
     await page.keyboard.press('c');
