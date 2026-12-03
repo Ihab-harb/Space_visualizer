@@ -2,15 +2,19 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh } from 'three';
 import type { Body } from '../core/catalog/schema';
+import { exhibitMeshArrays, placeholderMeshArrays } from '../core/exhibit/mesh';
 import { cross, dot, length, sub } from '../core/math/vec3';
 import { PRESETS } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
+import { useExhibitModel } from '../state/exhibitStore';
 import { clearFeatureOnEmptyClick } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useViewStore } from '../state/viewStore';
 import { BodyLabel } from './BodyLabel';
 import { useFrameState } from './FrameStateContext';
 import { BodyExtras, BodyMaterial } from './materials/BodyMaterial';
+import { StylizedMaterial } from './materials/StylizedMaterial';
+import { bodyGeometryChoice, exhibitGeometry } from './exhibitBody';
 import { minPixelsFor, pixelsPerRadian, renderRadiusKm } from './scaleMode';
 import { isInflated, satelliteHidden } from './satelliteVisibility';
 import { writeMatrix4 } from './threeMath';
@@ -32,19 +36,26 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
   const group = useRef<Group>(null);
   const mesh = useRef<Mesh>(null);
   const matrix = useMemo(() => new Matrix4(), []);
-  const isStar = body.category === 'star';
+  const style = useViewStore(s => s.style);
+  const entry = useExhibitModel(body, style === 'exhibit');
+  const choice = bodyGeometryChoice(style, entry);
+  const model = choice === 'model' && entry?.status === 'ready' ? entry.model : undefined;
   // A satellite of a planet is hidden while it sits inside the planet's drawn disc, but only when readable-scale
   // inflation causes the overlap (spec §6). With true radii on both bodies it is never hidden.
   const parent = useMemo(() => {
     const p = body.parentId ? bodies.find((b) => b.id === body.parentId) : undefined;
     return p && p.category !== 'star' ? p : undefined;
   }, [body.parentId, bodies]);
-  const [widthSegments, heightSegments] = useRenderStore((s) => PRESETS[s.level].sphereSegments);
+  const segments = useRenderStore(s => choice === 'sphere' ? PRESETS[s.level].sphereSegments : null);
   const geometry = useMemo(() => {
-    const g = new SphereGeometry(1, widthSegments, heightSegments);
-    g.rotateX(Math.PI / 2); // Three's sphere poles are on +Y; body-fixed poles are on +Z
-    return g;
-  }, [widthSegments, heightSegments]);
+    if (segments) {
+      const g = new SphereGeometry(1, ...segments);
+      return g.rotateX(Math.PI / 2); // Body-fixed poles are on +Z.
+    }
+    return exhibitGeometry(model
+      ? exhibitMeshArrays(model, body.shape.equatorialRadiusKm)
+      : placeholderMeshArrays(body.display.color));
+  }, [segments, model, body.shape.equatorialRadiusKm, body.display.color]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const select = useSelectionStore((s) => s.select);
   const hover = useSelectionStore((s) => s.hover);
@@ -117,7 +128,9 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
         }}
         onPointerOut={() => hover(null)}
       >
-        <BodyMaterial body={body} bodies={bodies} />
+        {style === 'exhibit'
+          ? <StylizedMaterial body={body} bodies={bodies} />
+          : <BodyMaterial body={body} bodies={bodies} />}
         <BodyExtras body={body} bodies={bodies} />
       </mesh>
       {explored && <InteriorModel body={body} bodies={bodies} />}

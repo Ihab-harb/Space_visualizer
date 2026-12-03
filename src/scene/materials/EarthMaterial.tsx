@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { Color } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { useMaxTier } from '../../render/useMaxTier';
 import { useTieredTexture } from '../textures/useTieredTexture';
@@ -16,7 +17,8 @@ uniform sampler2D uNightMap;
 uniform sampler2D uCloudMap;
 uniform sampler2D uOceanMask;
 uniform sampler2D uNormalMap;
-uniform float uReady;
+uniform float uHasDay;
+uniform vec3 uFallbackColor;
 uniform float uNormalStrength;
 uniform float uCloudDrift;
 void main() {
@@ -27,7 +29,7 @@ void main() {
   float geo = dot(n, l);
   float ocean = texture2D(uOceanMask, vUv).r;
   vec3 nb = perturbNormal(n, texture2D(uNormalMap, vUv).xyz, uNormalStrength * (1.0 - ocean));
-  vec3 dayColor = texture2D(uDayMap, vUv).rgb;
+  vec3 dayColor = uHasDay > 0.5 ? texture2D(uDayMap, vUv).rgb : uFallbackColor;
   // Soft terminator; sunlight reddens at grazing angles.
   float day = smoothstep(-0.10, 0.12, geo);
   vec3 sunColor = mix(vec3(1.0, 0.42, 0.18), vec3(1.0), smoothstep(0.0, 0.35, geo));
@@ -46,7 +48,7 @@ void main() {
   float night = 1.0 - smoothstep(-0.18, 0.06, geo);
   vec3 lights = texture2D(uNightMap, vUv).rgb * night * (1.0 - 0.7 * cloudHere) * vec3(1.0, 0.8, 0.55) * 1.4;
   vec3 color = diffuse + spec * sunColor * uSunIntensity * shade + lights + cinematicFill(dayColor, n, v) + featureLight(dayColor, vUnit, nb, geo);
-  gl_FragColor = vec4(color, uReady);
+  gl_FragColor = vec4(color, 1.0);
   ${FRAG_OUTRO}
 }`;
 
@@ -63,17 +65,20 @@ export function EarthMaterial({ body, bodies }: { body: Body; bodies: readonly B
         fragment: FRAGMENT,
         uniforms: {
           uDayMap: { value: null }, uNightMap: { value: null }, uCloudMap: { value: null }, uOceanMask: { value: null }, uNormalMap: { value: null },
-          uReady: { value: 1 }, uNormalStrength: { value: body.render.normalStrength }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY },
+          uHasDay: { value: 0 }, uFallbackColor: { value: new Color(body.display.color) },
+          uNormalStrength: { value: body.render.normalStrength }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY },
         },
       }),
-    [body.render.normalStrength],
+    [body.display.color, body.render.normalStrength],
   );
   useEffect(() => () => material.dispose(), [material]);
   material.uniforms.uDayMap!.value = day;
+  material.uniforms.uHasDay!.value = day ? 1 : 0;
   material.uniforms.uNightMap!.value = night;
   material.uniforms.uCloudMap!.value = clouds;
   material.uniforms.uOceanMask!.value = ocean;
   material.uniforms.uNormalMap!.value = normal;
+  material.uniforms.uNormalStrength!.value = normal ? body.render.normalStrength : 0;
   useBodyUniforms(body, [material], bodies);
   return <primitive object={material} attach="material" />;
 }

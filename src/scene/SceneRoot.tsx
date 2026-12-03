@@ -110,7 +110,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
           </FrameStateProvider>
         </LabelLayerContext.Provider>
       </Canvas>
-      <TextureReadiness target={sceneRef} />
+      <TextureReadiness target={sceneRef} bodies={catalog.bodies} />
       <RenderStateAttributes target={sceneRef} />
       <div className="label-layer" ref={labelLayer}>
         <InteriorLabels bridge={interiorLabels} catalog={catalog} />
