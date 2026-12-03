@@ -8,7 +8,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (222 on 2026-11-20), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (223 on 2026-12-03), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
@@ -16,10 +16,11 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | [[#NASA NSSDCA fact sheets and archive]] | 26 |
 | [[#NASA science and mission pages]] | 140 |
 | [[#NASA imagery (Visible Earth, Scientific Visualization Studio)]] | 10 |
-| [[#USGS Astrogeology maps]] | 5 |
-| [[#Peer-reviewed papers (decision 0009)]] | 5 |
+| [[#USGS Astrogeology maps]] | 6 |
+| [[#Hubble OPAL global maps]] | 1 |
 | [[#USGS and IAU Gazetteer of Planetary Nomenclature]] | 5 |
 | [[#Earth names databases (decision 0010)]] | 6 |
+| [[#Peer-reviewed papers (decision 0009)]] | 4 |
 | [[#ESA pages]] | 10 |
 | [[#USGS pages and publications]] | 10 |
 
@@ -221,12 +222,12 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 
 | Id | Title | Publisher | Licence | Retrieved | Supplies |
 |---|---|---|---|---|---|
-| `nasa-blue-marble-ng` | [Blue Marble: Next Generation, July 2004 (R. Stöckli)](https://visibleearth.nasa.gov/images/74092) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.color; imagery.json: bodies.earth |
+| `nasa-blue-marble-ng` | [Blue Marble: Next Generation, July 2004 (R. Stöckli)](https://visibleearth.nasa.gov/images/74092) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.color, exhibit.colour; Exhibit · earth: earth-day; imagery.json: bodies.earth |
 | `nasa-black-marble-2016` | [Earth at Night (Black Marble) 2016](https://visibleearth.nasa.gov/images/144898) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.night; imagery.json: bodies.earth |
 | `nasa-blue-marble-clouds` | [Blue Marble: Clouds](https://visibleearth.nasa.gov/images/57747) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.clouds; imagery.json: bodies.earth |
-| `nasa-topography` | [Topography (GEBCO 2008 data)](https://visibleearth.nasa.gov/images/73934) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.normal; imagery.json: bodies.earth |
-| `nasa-bathymetry` | [Bathymetry (GEBCO 2008 data)](https://visibleearth.nasa.gov/images/73963) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.specular; imagery.json: bodies.earth |
-| `nasa-svs-cgi-moon-kit` | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) | NASA's Scientific Visualization Studio | NASA media usage guidelines (credit: NASA's Scientific Visualization Studio) | 2026-10-29 | bodies.json · moon: imagery.color, imagery.normal; imagery.json: bodies.moon |
+| `nasa-topography` | [Topography (GEBCO 2008 data)](https://visibleearth.nasa.gov/images/73934) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.normal, exhibit.elevation; Exhibit · earth: earth-topography; imagery.json: bodies.earth |
+| `nasa-bathymetry` | [Bathymetry (GEBCO 2008 data)](https://visibleearth.nasa.gov/images/73963) | NASA Earth Observatory / Visible Earth | NASA public domain (NASA media usage guidelines) | 2026-10-04 | bodies.json · earth: imagery.specular; Exhibit · earth: earth-bathymetry; imagery.json: bodies.earth |
+| `nasa-svs-cgi-moon-kit` | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) | NASA's Scientific Visualization Studio | NASA media usage guidelines (credit: NASA's Scientific Visualization Studio) | 2026-10-29 | bodies.json · moon: imagery.color, imagery.normal, exhibit.elevation, exhibit.colour; Exhibit · moon: moon-dem, moon-color; imagery.json: bodies.moon |
 | `nasa-svs-deep-star-maps` | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851) | NASA Goddard Scientific Visualization Studio | NASA public domain (credit NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC) | 2026-10-04 | imagery.json: bodies.sky |
 | `nasa-svs-procellarum-rifts` | [Procellarum Rifts for the Cover of Nature (SVS 4218)](https://svs.gsfc.nasa.gov/4218) | NASA Scientific Visualization Studio | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · moon: landmarks.quote |
 | `nasa-svs-apollo-17-landing-site` | [Apollo 17 Landing Site (SVS 4302)](https://svs.gsfc.nasa.gov/4302) | NASA Scientific Visualization Studio | NASA public domain (NASA media usage guidelines) | 2026-11-19 | details · moon: landmarks.quote |
@@ -238,23 +239,20 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 
 | Id | Title | Publisher | Licence | Retrieved | Supplies |
 |---|---|---|---|---|---|
-| `usgs-mars-viking-color` | [Mars Viking Global Color Mosaic 925 m](https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m) | USGS Astrogeology Science Center | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mars: imagery.color; imagery.json: bodies.mars |
-| `usgs-mars-mola-dem` | [Mars MGS MOLA DEM 463 m](https://planetarymaps.usgs.gov/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif) | USGS Astrogeology Science Center (NASA MGS MOLA team data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mars: imagery.normal; imagery.json: bodies.mars |
-| `usgs-mercury-md3-color` | [Mercury MESSENGER MDIS Basemap MD3 Color Mosaic 665 m](https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif) | USGS Astrogeology Science Center (NASA MESSENGER data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mercury: imagery.color; imagery.json: bodies.mercury |
-| `usgs-mercury-dem` | [Mercury MESSENGER USGS DEM 665 m](https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif) | USGS Astrogeology Science Center (NASA MESSENGER data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mercury: imagery.normal; imagery.json: bodies.mercury |
-| `usgs-venus-magellan-c3` | [Venus Magellan Global C3-MDIR Mosaic 2025m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m) | USGS Astrogeology Science Center (NASA Magellan data) | USGS public domain (U.S. Government work) | 2026-10-07 | bodies.json · venus: imagery.radar; imagery.json: bodies.venus |
+| `usgs-mars-viking-color` | [Mars Viking Global Color Mosaic 925 m](https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m) | USGS Astrogeology Science Center | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mars: imagery.color, exhibit.colour; Exhibit · mars: mars-color; imagery.json: bodies.mars |
+| `usgs-mars-mola-dem` | [Mars MGS MOLA DEM 463 m](https://planetarymaps.usgs.gov/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif) | USGS Astrogeology Science Center (NASA MGS MOLA team data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mars: imagery.normal, exhibit.elevation; Exhibit · mars: mars-dem; imagery.json: bodies.mars |
+| `usgs-mercury-md3-color` | [Mercury MESSENGER MDIS Basemap MD3 Color Mosaic 665 m](https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif) | USGS Astrogeology Science Center (NASA MESSENGER data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mercury: imagery.color, exhibit.colour; Exhibit · mercury: mercury-color; imagery.json: bodies.mercury |
+| `usgs-mercury-dem` | [Mercury MESSENGER USGS DEM 665 m](https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif) | USGS Astrogeology Science Center (NASA MESSENGER data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mercury: imagery.normal, exhibit.elevation; Exhibit · mercury: mercury-dem; imagery.json: bodies.mercury |
+| `usgs-venus-magellan-c3` | [Venus Magellan Global C3-MDIR Mosaic 2025m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m) | USGS Astrogeology Science Center (NASA Magellan data) | USGS public domain (U.S. Government work) | 2026-10-07 | bodies.json · venus: imagery.radar, exhibit.colour; Exhibit · venus: venus-radar; imagery.json: bodies.venus |
+| `usgs-venus-magellan-topography` | [Venus Magellan Global Topography 4641m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) | USGS Astrogeology Science Center (NASA Magellan data; Magellan Team) | USGS public domain (U.S. Government work); please cite the Magellan Team | 2026-12-02 | bodies.json · venus: exhibit.elevation; Exhibit · venus: venus-topography |
 
-## Peer-reviewed papers (decision 0009)
+## Hubble OPAL global maps
 
-**Why this family:** Used only where no official source gives a number (interiors of Venus and the giants), from trusted journals, quote-checked on an open copy, and shown as Estimate.
+**Why this family:** The STScI MAST archive distributes the OPAL observing team’s global maps.
 
 | Id | Title | Publisher | Licence | Retrieved | Supplies |
 |---|---|---|---|---|---|
-| `stsci-opal` | [Outer Planet Atmospheres Legacy (OPAL) global maps](https://doi.org/10.17909/T9G593) | NASA/ESA Hubble Space Telescope via STScI MAST (OPAL program, PI A. Simon) | Public HLSP data; acknowledge NASA/ESA HST OPAL program (PI: Simon, GO13937), archived by STScI | 2026-10-04 | bodies.json · jupiter: imagery.color; bodies.json · saturn: imagery.color; bodies.json · uranus: imagery.color; bodies.json · neptune: imagery.color; imagery.json: bodies.jupiter, bodies.saturn, bodies.uranus, bodies.neptune |
-| `paper-maia-wieczorek-2022-venus-plateaus` | [Lithospheric Structure of Venusian Crustal Plateaus](https://doi.org/10.1029/2021JE007004) | Journal of Geophysical Research: Planets | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · venus: interior.layers |
-| `paper-shah-2022-venus-interior` | [Possible Chemical Composition and Interior Structure Models of Venus Inferred from Numerical Modelling](https://doi.org/10.3847/1538-4357/ac410d) | The Astrophysical Journal | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · venus: interior.layers |
-| `paper-militzer-2022-jupiter-dilute-core` | [Juno Spacecraft Measurements of Jupiter's Gravity Imply a Dilute Core](https://doi.org/10.3847/PSJ/ac7ec8) | The Planetary Science Journal | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · jupiter: interior.layers |
-| `paper-mankovich-fuller-2021-saturn-core` | [A diffuse core in Saturn revealed by ring seismology](https://doi.org/10.1038/s41550-021-01448-3) | Nature Astronomy | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · saturn: interior.layers |
+| `stsci-opal` | [Outer Planet Atmospheres Legacy (OPAL) global maps](https://doi.org/10.17909/T9G593) | NASA/ESA Hubble Space Telescope via STScI MAST (OPAL program, PI A. Simon) | Public HLSP data; acknowledge NASA/ESA HST OPAL program (PI: Simon, GO13937), archived by STScI | 2026-10-04 | bodies.json · jupiter: imagery.color, exhibit.colour; Exhibit · jupiter: jupiter-opal; bodies.json · saturn: imagery.color, exhibit.colour; Exhibit · saturn: saturn-opal; bodies.json · uranus: imagery.color, exhibit.colour; Exhibit · uranus: uranus-opal; bodies.json · neptune: imagery.color, exhibit.colour; Exhibit · neptune: neptune-opal; imagery.json: bodies.jupiter, bodies.saturn, bodies.uranus, bodies.neptune |
 
 ## USGS and IAU Gazetteer of Planetary Nomenclature
 
@@ -280,6 +278,17 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `gebco-undersea-feature-names` | [IHO-IOC GEBCO Gazetteer of Undersea Feature Names (single points)](https://www.gebco.net/data-products/undersea-feature-names) | IHO-IOC GEBCO Sub-Committee on Undersea Feature Names; hosted by the IHO Data Centre for Digital Bathymetry at NOAA NCEI | Use with citation: "IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net" (GEBCO and NCEI) | 2026-11-19 | details · earth: landmarks.position |
 | `nrcan-cgndb` | [Canadian Geographical Names Database (geographical names web service)](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/download-geographical-names-data) | Natural Resources Canada / Geographical Names Board of Canada | Open Government Licence - Canada ("Use of the data is subject to the Open Government Licence - Canada.") | 2026-11-19 | details · earth: landmarks.position |
 | `linz-nz-gazetteer` | [New Zealand Gazetteer of place names (gaz.csv)](https://www.linz.govt.nz/products-services/place-names/place-names-new-zealand) | Toitū Te Whenua Land Information New Zealand (LINZ) / New Zealand Geographic Board | CC BY 4.0 (Toitū Te Whenua LINZ: "content produced by Toitū Te Whenua Land Information New Zealand is licensed under the Creative Commons Attribution 4.0 International licence") | 2026-11-16 | details · earth: landmarks.position |
+
+## Peer-reviewed papers (decision 0009)
+
+**Why this family:** Used only where no official source gives a number (interiors of Venus and the giants), from trusted journals, quote-checked on an open copy, and shown as Estimate.
+
+| Id | Title | Publisher | Licence | Retrieved | Supplies |
+|---|---|---|---|---|---|
+| `paper-maia-wieczorek-2022-venus-plateaus` | [Lithospheric Structure of Venusian Crustal Plateaus](https://doi.org/10.1029/2021JE007004) | Journal of Geophysical Research: Planets | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · venus: interior.layers |
+| `paper-shah-2022-venus-interior` | [Possible Chemical Composition and Interior Structure Models of Venus Inferred from Numerical Modelling](https://doi.org/10.3847/1538-4357/ac410d) | The Astrophysical Journal | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · venus: interior.layers |
+| `paper-militzer-2022-jupiter-dilute-core` | [Juno Spacecraft Measurements of Jupiter's Gravity Imply a Dilute Core](https://doi.org/10.3847/PSJ/ac7ec8) | The Planetary Science Journal | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · jupiter: interior.layers |
+| `paper-mankovich-fuller-2021-saturn-core` | [A diffuse core in Saturn revealed by ring seismology](https://doi.org/10.1038/s41550-021-01448-3) | Nature Astronomy | Peer-reviewed article; quoted under fair use | 2026-11-19 | details · saturn: interior.layers |
 
 ## ESA pages
 

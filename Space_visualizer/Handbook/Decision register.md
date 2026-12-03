@@ -197,3 +197,7 @@ Kept current in the latest session notes, [[2026-11-15-session-m2b4-pins]] and [
 - Push the latest commits to PR #9, and merge it.
 - Extend the Moon's Horizons table beyond 1800–2051 (from M2b.2).
 - Check the interior colours and the pins on a real GPU (from M2b.3 and M2b.4a).
+
+## Exhibit data
+
+The builder derives rocky relief and palettes from official rasters. Giants use measured latitude bands, and the Sun uses explicitly illustrative granules. The shared icosphere lets both styles use the same planetographic coordinates. [[0011-exhibit-stylized-models]]

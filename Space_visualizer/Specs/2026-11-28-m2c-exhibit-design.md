@@ -254,3 +254,11 @@ Stylized rings; interactive dials; a staged overview; moons and dwarf planets (M
 17. **Studio entry pose:** 35° of azimuth, 18° up, 1.15 times the Surface distance.
 
 ## 13. Amended while building
+
+### December 3, 2026 · placement and Hubble coverage
+
+The committed 1k maps and the level-5 models use different sampling scales. The native 1k colour and relief comparisons still run for every mapped body listed in §4.7. The measured midpoints for Venus colour, Earth relief and Mars relief are 0.4228, 0.2367 and 0.2505. Correct placement must score above the applicable midpoint and every tested transform must score below it.
+
+Three native comparisons could rank the orientations but had less than 0.15 clearance on each side of a midpoint. Jupiter's belts resemble each other across the equator. Its individual 1k pixels also include weather detail absent from a latitude-only model. The additional guard compares the model against each 1k row's mean OKLab lightness. Its correct and flipped scores are 0.9791 and 0.6352, with a midpoint of 0.8072. Mercury and the Moon retain crater relief at finer scales than their Exhibit meshes can represent. For these bodies the additional guard averages the normal components of the 1k map into the same 360 × 180 cells as the Exhibit input before comparing slopes. Mercury's midpoint is 0.2610 and the Moon's is 0.2350. Each additional comparison clears its midpoint by at least 0.15 in both directions. The native comparisons still require the correct orientation to outrank each transform, and the named-feature guards remain in force. See [[2026-11-28-m2c1-stylized-data]] for all scores.
+
+The 2024 OPAL Jupiter product also has gaps at both poles. Its 135 unmapped faces use the sentence “Grey: polar latitudes without imagery in the Hubble map.” Saturn has 705 unmapped faces across its equatorial band and south polar cap. Its sentence reads “Grey: gaps in the map's equatorial band and polar imagery.” Uranus has mapped faces throughout the specified +5° to +80° band.

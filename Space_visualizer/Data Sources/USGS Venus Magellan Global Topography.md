@@ -26,3 +26,5 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] §4 · Plan: [[2026-
 - **Cache:** the download goes to `pipeline/raw/textures/venus-topography.tif` (git-ignored). It is the only new download of M2c.1; every other input is already cached.
 - **How it is refreshed:** `npm run exhibit` (add `-- --offline` to rebuild from the cache), then `npm run data:offline` to merge the Exhibit index into `public/data`.
 - **Built by:** `pipeline/exhibit/` (product `venus-topography` in `pipeline/textures/manifest.ts`).
+
+The December 2 download contained 67,142,279 bytes with SHA-256 `92dd2c8850b128f9dcceb400f1367e3df96229f5309840fee4275b74f192ea11`. The model stores −1,256 to 9,616 m, fills 145 vertices from their neighbours and uses 16× relief. [[2026-11-28-m2c1-stylized-data]]

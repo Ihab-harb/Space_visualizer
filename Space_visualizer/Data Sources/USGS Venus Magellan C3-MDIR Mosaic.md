@@ -23,3 +23,5 @@ Back to [[Home]]
 - **Cache:** the download goes to `pipeline/raw/textures/` (git-ignored).
 - **How it is refreshed:** `npm run textures`, then `npm run data:offline`.
 - **Built by:** `pipeline/textures/build.ts` (job in `LAYER_JOBS`, product in `pipeline/textures/manifest.ts`)
+
+The Exhibit pipeline uses this source for the brightness of Venus’s radar-tinted faces. [[2026-11-28-m2c1-stylized-data]]

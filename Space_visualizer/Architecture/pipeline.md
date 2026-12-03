@@ -102,3 +102,9 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Task 2) from spec [[2026-11-19-
 - **Numbers in quotes (`quotedReference.ts`):** the unit readers accept number words one to twenty and a "million" multiplier shared across a range ("three to seven million kilometers" is 3,000,000 and 7,000,000 km). `radiiIn` reads "N radii", "N to M times the radius of …" and "times Saturn's radius"; `degreesIn` reads "degree(s)" or "°". `numbersIn` (digits only) is unchanged.
 - **Build (`buildDetails.ts`, `run.ts`):** `run.ts` fetches the `fields.json` pages with the other curated pages. Every details file gets a `fields` block, all null where nothing is known; an unknown body id is an error. `noseRadii` is the upper value: a radii quote as it is; a km quote divided by the field's model radius (`magnetosphere.referenceRadiusKm`, Jupiter 71,398 km) for a dipole, else by the cited equatorial radius. The sources go through the same URL alias path, so a page already registered is listed once.
 - **Counts:** `npm run data:offline` writes 10 bodies, 222 sources and 10 details files (five new sources).
+
+## Stylized models (M2c.1)
+
+`npm run exhibit` reads the fifteen official rasters and builds ten files in `public/data/solar-system/exhibit/`. The Sun uses its catalogue display colour. Each file records the hashes and retrieval dates of its inputs. The ten files total 418,579 bytes against the 655,360-byte budget. Each model must fit in 65,536 bytes.
+
+`npm run data:offline` checks model hashes, lengths, palette indices, heights and citations before writing the catalogue. It reads the published models directly, so the large raster cache is only needed to rebuild them. The placement tests compare the models with committed 1k imagery and named features. [[2026-11-28-m2c1-stylized-data]]

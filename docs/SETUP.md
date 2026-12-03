@@ -145,3 +145,7 @@ HD tiers (4k/8k) are only requested when their files exist at the moment the dev
 | `public/data/` | Generated data the app loads |
 | `e2e/` | End-to-end browser tests |
 | `Space_visualizer/` | Project documentation as an [Obsidian](https://obsidian.md/) vault: design spec, plans, architecture notes, data-source notes, decisions, changelog. The notes are plain Markdown and also readable on GitHub. |
+
+### Rebuilding Exhibit data
+
+Run `npm run textures`, then `npm run exhibit`, then `npm run data:offline`. If the fifteen source rasters are already cached, `npm run exhibit -- --offline` builds all ten models without a network connection. The large inputs live under `pipeline/raw/textures/`. The ten models and `index.json` are committed under `public/data/solar-system/exhibit/`. A normal catalogue rebuild reads these small files and checks their hashes before writing.

@@ -380,3 +380,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 299 | H1 T7 | Boundary tests and the `downAboveMs` comment | done | the fix wave; `autoQuality.ts:7` |
 | 300 | H1 T7 | The jitter test at odd counts; stale GPU after a step; the permanent block; the gate's `runStart`; progress stuck at 0.5 | drop | Auto is pinned by more than 40 traces, the boundary tests and the perf Auto tests; `reset()` answers the permanent block |
 | 301 | H1 T7-8 | One 45 s `explore-fields` run stayed at High | drop | did not recur in three later runs; the perf test logs Auto's reading if it does |
+
+## From M2c.1
+
+Ledger item 14 concerned publisher checksums. The Exhibit index records a locally computed SHA-256 for every model, and each model records the hashes of its raw inputs. These hashes detect changed files across builds. The sources still supply no independent checksums for item 14. [[2026-11-28-m2c1-stylized-data]]

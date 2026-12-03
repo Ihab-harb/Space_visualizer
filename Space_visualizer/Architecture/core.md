@@ -61,3 +61,7 @@ Built in [[2026-11-15-m2b4a-feature-pins]] (Tasks 1 to 3) from spec [[2026-11-15
 - **Schema (`details/schema.ts`; `schemaVersion` stays 1):** `BodyDetails.fields` (required) holds `magnetopause` (`from`, `to`, `unit` radii or km, `noseRadii`, `sourceId`), `aurora` (`text`, `sourceId`), `auroraLatitude` (`from`, `to`, `sourceId`) and `note` (`text`, `sourceId`). Each part is null where no official sentence states it.
 - **Checks (`checkDetails`):** an auroral latitude is in (0, 90] and `to` is not below `from`; `noseRadii` is above 1; a latitude needs an aurora sentence.
 Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 1 and 2) from spec [[2026-11-19-m2b4b-fields-and-aurora-design]].
+
+## Exhibit geometry
+
+`src/core/exhibit/` defines the shared level-5 icosphere, point-to-face lookup and strict model and index schemas. The builder and the app use the same order for the 10,242 vertices and 20,480 faces. Heights use little-endian signed 16-bit integers, and each face uses one unsigned palette index. The geometry checksum is `0xbd8c4f05`. [[2026-11-28-m2c-exhibit-design]]

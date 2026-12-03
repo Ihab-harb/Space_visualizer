@@ -21,7 +21,12 @@ function walk(node, path, file, body) {
 }
 
 const bodies = read('public/data/solar-system/bodies.json').bodies;
-for (const b of bodies) walk(b, '', 'bodies.json', b.id);
+for (const b of bodies) {
+  walk(b, '', 'bodies.json', b.id);
+  if (b.exhibit) {
+    for (const input of read('public/data/' + b.exhibit.file).provenance.inputs) ref(input.sourceId, `Exhibit: ${b.id} ${input.product}`);
+  }
+}
 for (const f of readdirSync('public/data/solar-system/details')) {
   const d = read(`public/data/solar-system/details/${f}`);
   walk(d, '', 'details', f.replace('.json', ''));
@@ -50,6 +55,7 @@ const FAMILIES = [
   [/planetarynames\.wr\.usgs\.gov/, 'USGS and IAU Gazetteer of Planetary Nomenclature', 'The IAU\'s own register of approved feature names, kept by USGS: the only authority for names, positions and sizes of features on other worlds.'],
   [/astrogeology\.usgs\.gov|planetarymaps\.usgs\.gov/, 'USGS Astrogeology maps', 'USGS builds the standard global mosaics and elevation models from NASA mission data; used for surface imagery and relief.'],
   [/visibleearth\.nasa\.gov|svs\.gsfc\.nasa\.gov/, 'NASA imagery (Visible Earth, Scientific Visualization Studio)', 'NASA\'s published global maps (Blue Marble, Black Marble, CGI Moon Kit, Deep Star Maps); official imagery for Realistic mode.'],
+  [/doi\.org\/10\.17909\/T9G593/i, 'Hubble OPAL global maps', 'The STScI MAST archive distributes the OPAL observing team’s global maps.'],
   [/doi\.org/, 'Peer-reviewed papers (decision 0009)', 'Used only where no official source gives a number (interiors of Venus and the giants), from trusted journals, quote-checked on an open copy, and shown as Estimate.'],
   [/noaa\.gov|gebco\.net|natural-resources\.canada\.ca|linz\.govt\.nz|ga\.gov\.au|usgs\.gov\/(?:.*gnis|.*names)/i, 'Earth names databases (decision 0010)', 'Government or intergovernmental names databases, used only for the position (and class) of an Earth landmark; never for a quoted sentence; national ones only inside their country.'],
   [/esa\.int/, 'ESA pages', 'The European Space Agency is an official space agency; its mission pages supply quoted sentences for missions and landmarks.'],
@@ -76,7 +82,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by \`node scripts/sources-register.mjs\` from \`public/data/sources.json\`, \`bodies.json\`, the details files and \`public/textures/imagery.json\`. Do not edit by hand: rerun it after \`npm run data\`. It lists every source the app cites (${list.length} on ${new Date().toISOString().slice(0, 10)}), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the \`Data Sources/\` notes ([[Home#Data Sources]]).
+**Generated** by \`node scripts/sources-register.mjs\` from \`public/data/sources.json\`, \`bodies.json\`, the Exhibit model inputs, details files and \`public/textures/imagery.json\`. Do not edit by hand: rerun it after \`npm run data\`. It lists every source the app cites (${list.length} on ${new Date().toISOString().slice(0, 10)}), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the \`Data Sources/\` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
