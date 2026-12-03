@@ -4,7 +4,7 @@ import { Color, Vector2 } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { useMaxTier } from '../../render/useMaxTier';
 import { useTieredTexture } from '../textures/useTieredTexture';
-import { FRAG_OUTRO } from './chunks';
+import { FRAG_OUTRO, RING_SHADOW } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { fillsMapBand, mapCoverage } from './mapGaps';
 import { ringRadii, ringsVisible } from './rings';
@@ -15,9 +15,7 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D uColorMap;
 uniform float uHasColor;
 uniform vec3 uFallbackColor;
-uniform sampler2D uRingMap;
-uniform float uHasRings;
-uniform vec2 uRingRadii;
+${RING_SHADOW}
 uniform float uBandFlow;
 uniform vec3 uHazeColor;
 uniform float uFillGaps;
@@ -42,16 +40,6 @@ vec3 mapColour(vec2 uv) {
   // Both sides have data: their mean; one side is still in the gap: the other side.
   vec3 fill = min(ln, ls) > 0.55 * ref ? 0.5 * (north + south) : (ln > ls ? north : south);
   return mix(c, fill, smoothstep(0.75, 0.45, mapLuma(c) / ref));
-}
-/** Sunlight let through the rings on the way to point p (1 = no ring in the way). */
-float ringTransmission(vec3 p) {
-  if (uHasRings < 0.5 || abs(uSunDirObj.z) < 1e-4) return 1.0;
-  float t = -p.z / uSunDirObj.z;
-  if (t <= 0.0) return 1.0;
-  float r = length(p.xy + uSunDirObj.xy * t);
-  if (r < uRingRadii.x || r > uRingRadii.y) return 1.0;
-  float x = clamp((r - uRingRadii.x) / (uRingRadii.y - uRingRadii.x), 0.0005, 0.9995);
-  return 1.0 - 0.9 * texture2D(uRingMap, vec2(x, 0.5)).a;
 }
 void main() {
   vec3 s = surfacePoint(vUnit);

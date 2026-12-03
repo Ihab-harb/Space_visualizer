@@ -38,6 +38,9 @@ export function coronaProfile(b: number): number {
 /** Strength of the cinematic fill light (spec §5), applied only while Camera effects is on. */
 export const CINEMATIC_FILL = 0.4;
 
+/** Soft light on the sunlit limb of an Exhibit model. */
+export const EXHIBIT_LOOK = { rimStrength: 0.35, rimPower: 3, rimSunOffset: 0.3 } as const;
+
 // Look constants tuned in M2a.2 Task 9 (illustrative; no data meaning; Decision 0007 records start and final values).
 /** Unlit ring face brightness relative to the diffuse-transmission model. */
 export const RING_UNLIT_SCALE = 0.3;

@@ -18,6 +18,11 @@ void main() {
   #include <logdepthbuf_vertex>
 }`;
 
+/**
+ * A custom body vertex shader writes vUnit in object-space equatorial radii before flattening,
+ * vUv for surface coordinates and vPlane for equatorial-plane coordinates. Include the
+ * logdepthbuf_pars_vertex and logdepthbuf_vertex chunks to match the fragment depth calculation.
+ */
 export const FRAG_HEADER = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -94,8 +99,12 @@ float fbm(vec3 p) {
 }
 `;
 
-export const LIGHTING = /* glsl */ `
+export const SURFACE_POINT = /* glsl */ `
 vec3 surfacePoint(vec3 unit) { return vec3(unit.xy, unit.z * uFlattening); }
+`;
+
+export const LIGHTING = /* glsl */ `
+${SURFACE_POINT}
 vec3 surfaceNormal(vec3 unit) { return normalize(vec3(unit.xy, unit.z / uFlattening)); }
 /** Tangent-space normal map (x = east, y = north, z = up) applied around normal n (pole = +z). */
 vec3 perturbNormal(vec3 n, vec3 texel, float strength) {
@@ -208,6 +217,22 @@ bool rayHitsEllipsoid(vec3 o, vec3 d, float f) {
   float disc = b * b - a * c;
   if (disc < 0.0) return false;
   return (-b - sqrt(disc)) / a > 1e-4;
+}
+`;
+
+/** Sunlight transmitted through a body's own rings, sampled from the same profile as the visible rings. */
+export const RING_SHADOW = /* glsl */ `
+uniform sampler2D uRingMap;
+uniform float uHasRings;
+uniform vec2 uRingRadii;
+float ringTransmission(vec3 p) {
+  if (uHasRings < 0.5 || abs(uSunDirObj.z) < 1e-4) return 1.0;
+  float t = -p.z / uSunDirObj.z;
+  if (t <= 0.0) return 1.0;
+  float r = length(p.xy + uSunDirObj.xy * t);
+  if (r < uRingRadii.x || r > uRingRadii.y) return 1.0;
+  float x = clamp((r - uRingRadii.x) / (uRingRadii.y - uRingRadii.x), 0.0005, 0.9995);
+  return 1.0 - 0.9 * texture2D(uRingMap, vec2(x, 0.5)).a;
 }
 `;
 

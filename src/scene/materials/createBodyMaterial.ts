@@ -1,5 +1,5 @@
 import { FrontSide, NormalBlending, ShaderMaterial, Vector3, Vector4, type Blending, type IUniform, type Side } from 'three';
-import { BODY_VERTEX, ECLIPSE, FRAG_HEADER, LIGHTING, NOISE } from './chunks';
+import { BODY_VERTEX, ECLIPSE, FRAG_HEADER, LIGHTING, NOISE, SURFACE_POINT } from './chunks';
 
 export function createBaseUniforms(): Record<string, IUniform> {
   return {
@@ -53,12 +53,14 @@ export function createBodyMaterial(opts: {
   side?: Side;
   depthWrite?: boolean;
   toneMapped?: boolean;
+  /** Emissive fragments that only need the shared position for Explore clipping. */
+  unlit?: boolean;
   /** Radius of this shell in body equatorial radii (clouds 1.006, atmosphere its outer radius), for the Explore cut. */
   clipScale?: number;
 }): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: opts.vertex ?? BODY_VERTEX,
-    fragmentShader: `${FRAG_HEADER}\nuniform vec4 uClip;\nuniform float uDim;\n${NOISE}\n${LIGHTING}\n${ECLIPSE}\n${wrapForExplore(opts.fragment, opts.clipScale ?? 1)}`,
+    fragmentShader: `${FRAG_HEADER}\nuniform vec4 uClip;\nuniform float uDim;\n${opts.unlit ? SURFACE_POINT : [NOISE, LIGHTING, ECLIPSE].join('\n')}\n${wrapForExplore(opts.fragment, opts.clipScale ?? 1)}`,
     uniforms: { ...createBaseUniforms(), ...opts.uniforms },
     transparent: opts.transparent ?? false,
     blending: opts.blending ?? NormalBlending,
