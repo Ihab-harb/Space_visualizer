@@ -28,7 +28,7 @@ void main() {
   vec3 l = uSunDirObj;
   float geo = dot(n, l);
   float ocean = texture2D(uOceanMask, vUv).r;
-  vec3 nb = perturbNormal(n, texture2D(uNormalMap, vUv).xyz, uNormalStrength * (1.0 - ocean));
+  vec3 nb = uNormalStrength > 0.0 ? perturbNormal(n, texture2D(uNormalMap, vUv).xyz, uNormalStrength * (1.0 - ocean)) : n;
   vec3 dayColor = uHasDay > 0.5 ? texture2D(uDayMap, vUv).rgb : uFallbackColor;
   // Soft terminator; sunlight reddens at grazing angles.
   float day = smoothstep(-0.10, 0.12, geo);
