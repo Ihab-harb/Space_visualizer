@@ -135,6 +135,45 @@ const SURFACE_VIEWS = [
   { name: '8f-phone-mars-surface', url: '/?jd=2461317.9&pause=1&target=mars&explore=1&quality=high&fx=1', body: 'mars', pins: 5, phone: true },
 ] as const;
 
+/** Matched cameras let reviewers compare the silhouettes, lighting and landmark positions across styles. */
+const realisticUrl = (name: string) => {
+  const view = [...VIEWS, ...SURFACE_VIEWS].find(view => view.name === name);
+  if (!view) throw Error('Missing reference golden ' + name);
+  return view.url;
+};
+
+const EXHIBIT_VIEWS = [
+  { name: '11-exhibit-mars', url: realisticUrl('0-mars') },
+  { name: '11b-exhibit-earth', url: realisticUrl('1-earth-terminator') },
+  { name: '11c-exhibit-moon', url: realisticUrl('6-moon-quarter') },
+  { name: '11d-exhibit-venus', url: '/?jd=2461317.5&pause=1&target=venus&dist=30000&azSun=60&el=10&quality=high&fx=1' },
+  { name: '11e-exhibit-jupiter', url: '/?jd=2461317.5&pause=1&target=jupiter&dist=400000&azSun=50&el=10&quality=high&fx=1' },
+  { name: '11f-exhibit-saturn', url: realisticUrl('2b-saturn-equinox') },
+  { name: '11g-exhibit-sun', url: realisticUrl('3-sun') },
+  { name: '11h-exhibit-overview', url: realisticUrl('4-overview') },
+  { name: '11i-phone-exhibit-mars', url: realisticUrl('0-mars'), phone: true },
+  { name: '11j-exhibit-mars-surface', url: realisticUrl('8-mars-surface'), pins: 5 },
+] as const;
+
+for (const view of EXHIBIT_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(view.url + '&style=exhibit');
+    await expect(page.locator('.scene[data-textures-ready="true"][data-exhibit-ready="true"]')).toBeVisible({ timeout: 60_000 });
+    if ('pins' in view) {
+      await page.waitForFunction(() => {
+        const e = window.__svExplore?.();
+        return e?.bodyId === 'mars' && e.view === 'whole' && e.focus >= 1;
+      });
+      await expect.poll(() => page.locator('.xpin:visible').count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(view.pins);
+    }
+    await expect(page.locator('.stylized-tag:visible').first()).toHaveText('Stylized');
+    await page.waitForTimeout(1500); // allow the same bloom and depth-of-field settling time as the reference views
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}
+
 for (const view of SURFACE_VIEWS) {
   test(`golden ${view.name}`, async ({ browser }) => {
     const phone = 'phone' in view && view.phone;

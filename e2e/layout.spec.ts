@@ -25,6 +25,25 @@ async function open(page: Page, url: string) {
   await page.waitForTimeout(500); // the bar publishes its edge after mount
 }
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+  test(`the Exhibit label clears the chips, controls and drawer at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/?target=mars&style=exhibit&pause=1&quality=low');
+    await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30_000 });
+    await page.keyboard.press('f');
+    const drawer = page.locator('.drawer');
+    await expect(drawer).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+    const tag = await box(page.locator('.header .stylized-tag'));
+    expect(tag.y + tag.height).toBeLessThanOrEqual(viewport.height);
+    expect(tag.x + tag.width).toBeLessThanOrEqual(viewport.width);
+    for (const region of [page.locator('.header .chips'), page.locator('.control-panel'), drawer]) {
+      expect(intersects(tag, await box(region))).toBe(false);
+    }
+  });
+}
+
 for (const vp of VIEWPORTS) {
   test.describe(`${vp.name} ${vp.width}x${vp.height}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
