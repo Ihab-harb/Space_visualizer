@@ -5,6 +5,10 @@ import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useSelectionStore } from '../../state/selectionStore';
 import { realCatalog, realDetails } from '../../test/realData';
+import { readFileSync } from 'node:fs';
+import { useExhibitStore } from '../../state/exhibitStore';
+import { useViewStore } from '../../state/viewStore';
+import { decodeExhibitModel, exhibitRadiusAt } from '../../core/exhibit/mesh';
 import { createPinBridge, FeaturePins, hidePins, type PinBridge } from './FeaturePins';
 
 const catalog = realCatalog();
@@ -38,6 +42,21 @@ describe('FeaturePins', () => {
     useExploreStore.getState().leave();
   });
   afterEach(() => act(() => useExploreStore.getState().leave()));
+
+  it('updates the projected pin radii when the terrain finishes loading or style changes', () => {
+    const mars = catalog.bodyById.get('mars')!;
+    const model = decodeExhibitModel(JSON.parse(readFileSync('public/data/' + mars.exhibit!.file, 'utf8')));
+    explore('mars');
+    useExhibitStore.setState({ entries: { mars: { status: 'loading' } } });
+    const bridge = createPinBridge();
+    render(<FeaturePins bridge={bridge} catalog={catalog} />);
+    act(() => useViewStore.getState().setStyle('exhibit'));
+    expect(bridge.radiusAt).toBeUndefined();
+    act(() => useExhibitStore.setState({ entries: { mars: { status: 'ready', model } } }));
+    expect(bridge.radiusAt?.(90, 0)).toBe(exhibitRadiusAt(model, mars.shape.equatorialRadiusKm, 90, 0));
+    act(() => useViewStore.getState().setStyle('realistic'));
+    expect(bridge.radiusAt).toBeUndefined();
+  });
 
   it('renders one button per landmark, named after it, in rank order', () => {
     explore('mars');

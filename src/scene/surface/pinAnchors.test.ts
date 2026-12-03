@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IDENTITY, rotZ, transpose } from '../../core/math/mat3';
-import { length, type Vec3 } from '../../core/math/vec3';
+import { length, scale, type Vec3 } from '../../core/math/vec3';
 import { labelLayout, rectsOverlap } from '../../ui/explore/labelLayout';
 import { PIN_DOT_INSET, PIN_FADE, PIN_NAME_LAYOUT, pinDotShown, pinFacing, pinLayerShown, pinNameAnchors, pinPoints, pinSide, type PinLayerState } from './pinAnchors';
 
@@ -26,6 +26,17 @@ describe('pinFacing', () => {
 });
 
 describe('pinPoints', () => {
+  it('moves each dot to the terrain radius while preserving its ellipsoid limb fade', () => {
+    const pins = [0, 58, 180].map((lonDegE, rank) => ({ id: String(rank), rank, latDeg: 20, lonDegE }));
+    const flat = pinPoints(pins, IDENTITY, 0.98, [1, 0, 0], 3);
+    const raised = pinPoints(pins, IDENTITY, 0.98, [1, 0, 0], 3, () => 1.05);
+    expect(flat[1].facing).toBeGreaterThan(0);
+    expect(flat[1].facing).toBeLessThan(1);
+    raised.forEach((point, i) => {
+      expectCloseVec(point.offsetWorld, scale(flat[i].offsetWorld, 1.05), 12);
+      expect(point.facing).toBe(flat[i].facing);
+    });
+  });
   it('places a pole pin on the flattened pole', () => {
     expectCloseVec(pinPoints([{ id: 'p', latDeg: 90, lonDegE: 0, rank: 0 }], IDENTITY, 0.9, [1, 0, 0], 3.4)[0]!.offsetWorld, [0, 0, 0.9]);
   });

@@ -6,12 +6,14 @@ import type { BodyDetails } from '../../core/details/schema';
 import { add, length, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
+import { useExhibitStore } from '../../state/exhibitStore';
+import { useViewStore } from '../../state/viewStore';
 import { useNarrowViewport } from '../../ui/explore/narrowViewport';
 import { labelLayout, type PlacedLabel, type Size } from '../../ui/explore/labelLayout';
 import { useFrameState } from '../FrameStateContext';
 import { reservedRects } from '../interior/InteriorLabels';
 import { pixelsPerRadian } from '../scaleMode';
-import { PIN_NAME_LAYOUT, pinDotShown, pinLayerShown, pinNameAnchors, pinPoints, type PinInput } from './pinAnchors';
+import { PIN_NAME_LAYOUT, pinDotShown, pinLayerShown, pinNameAnchors, pinPoints, pinRadiusAt, type PinInput } from './pinAnchors';
 
 /** The DOM nodes of one pin, registered by FeaturePins and moved each frame by FeaturePinProjector. */
 interface PinItem {
@@ -36,6 +38,7 @@ export interface PinBridge {
   sizes: Map<string, Size>;
   /** Polar over equatorial radius of the explored body. */
   flattening: number;
+  radiusAt?: ReturnType<typeof pinRadiusAt>;
   narrow: boolean;
   /** The pin under the pointer or with keyboard focus: its name is placed first. */
   hoveredId: string | null;
@@ -123,7 +126,8 @@ export function FeaturePinProjector({ bridge }: { bridge: PinBridge }) {
     // Camera-relative world positions, km (the scene renders with the camera at the origin).
     const rel = sub(pos, frame.cameraPositionKm);
     const dist = Math.max(length(rel), 1e-9);
-    const points = pinPoints(bridge.pins, orientation, bridge.flattening, scale(rel, -1 / dist), dist / R).map((p) => ({ ...p, ...toScreen(add(rel, scale(p.offsetWorld, R))) }));
+    const points = pinPoints(bridge.pins, orientation, bridge.flattening, scale(rel, -1 / dist), dist / R, bridge.radiusAt)
+      .map((p) => ({ ...p, ...toScreen(add(rel, scale(p.offsetWorld, R))) }));
     const c = toScreen(rel);
     const body = { x: c.x, y: c.y, r: (R / dist) * pixelsPerRadian(size.height, frame.fovRad) };
 
@@ -205,6 +209,9 @@ export function FeaturePins({ bridge, catalog }: { bridge: PinBridge; catalog: C
   const selectedFeatureId = useExploreStore((s) => s.selectedFeatureId);
   const selectFeature = useExploreStore((s) => s.selectFeature);
   const body = bodyId ? catalog.bodyById.get(bodyId) : undefined;
+  const style = useViewStore(s => s.style);
+  const entry = useExhibitStore(s => active && style === 'exhibit' && bodyId ? s.entries[bodyId] : undefined);
+  bridge.radiusAt = useMemo(() => body ? pinRadiusAt(style, entry, body) : undefined, [body, entry, style]);
   const details = readyDetails(useBodyDetails(active ? (bodyId ?? undefined) : undefined));
   const narrow = useNarrowViewport();
   const pins = useMemo(() => (active ? shownPins(details, selectedFeatureId) : []), [active, details, selectedFeatureId]);

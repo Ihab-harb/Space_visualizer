@@ -42,6 +42,21 @@ describe('ExploreOverlay', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('preserves the tabs, composition strip and open Surface feature list across a style switch', () => {
+    explore('mars');
+    render(<ExploreOverlay catalog={catalog} />);
+    fireEvent.click(screen.getByRole('button', { name: /All features/i }));
+    const tabs = screen.getByRole('radiogroup', { name: 'Explore section' });
+    const strip = screen.getByRole('region', { name: 'Composition' });
+    const list = screen.getByRole('list', { name: 'Features' });
+    act(() => useViewStore.getState().setStyle('exhibit'));
+    expect(screen.getByRole('radiogroup', { name: 'Explore section' })).toBe(tabs);
+    expect(within(tabs).getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('region', { name: 'Composition' })).toBe(strip);
+    expect(screen.getByRole('list', { name: 'Features' })).toBe(list);
+    act(() => useViewStore.getState().setStyle('realistic'));
+  });
+
   it('shows the kind, the body name, the view switch and the leave button', () => {
     explore('earth');
     render(<ExploreOverlay catalog={catalog} />);

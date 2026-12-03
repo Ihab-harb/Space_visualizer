@@ -3,9 +3,13 @@
  * ecliptic, lengths in body radii (the explored body's render equatorial radius).
  */
 import { surfaceDirection, surfacePoint } from '../../core/frames/surfacePoint';
+import type { Body } from '../../core/catalog/schema';
+import { exhibitRadiusAt } from '../../core/exhibit/mesh';
 import { apply, type Mat3 } from '../../core/math/mat3';
 import { dot, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import type { ExploreView } from '../../state/exploreStore';
+import type { ExhibitEntry } from '../../state/exhibitStore';
+import type { BodyStyle } from '../../state/viewStore';
 import type { LabelAnchor, Side, Size } from '../../ui/explore/labelLayout';
 
 /** Cosine of the angle between the surface normal and the line to the camera: hidden at `from` and below, fully shown at `to`. */
@@ -41,20 +45,28 @@ export interface PinPoint {
   facing: number;
 }
 
+type RadiusAt = (latDeg: number, lonDegE: number) => number;
+
+export function pinRadiusAt(style: BodyStyle, entry: ExhibitEntry | undefined, body: Body): RadiusAt | undefined {
+  if (style !== 'exhibit' || entry?.status !== 'ready') return undefined;
+  return (lat, lon) => exhibitRadiusAt(entry.model, body.shape.equatorialRadiusKm, lat, lon);
+}
+
 /**
  * Each pin's point on the flattened globe (the same point the drawn mesh puts the feature's texel at) and how much it faces
  * the camera. The facing test uses the true ellipsoid normal: on a flattened body the direction of the point is not the
  * normal, and near the limb at mid latitudes the two differ by up to the flattening.
  * `orientation` turns body-fixed into world; the camera is at `toCameraWorld * distanceRadii` from the body centre.
  */
-export function pinPoints(pins: readonly PinInput[], orientation: Mat3, flattening: number, toCameraWorld: Vec3, distanceRadii: number): PinPoint[] {
+export function pinPoints(pins: readonly PinInput[], orientation: Mat3, flattening: number, toCameraWorld: Vec3, distanceRadii: number, radiusAt?: RadiusAt): PinPoint[] {
   const camera = scale(toCameraWorld, distanceRadii);
   return pins.map((p) => {
     const d = surfaceDirection(p.latDeg, p.lonDegE);
-    const offsetWorld = apply(orientation, surfacePoint(p.latDeg, p.lonDegE, flattening));
+    const surface = apply(orientation, surfacePoint(p.latDeg, p.lonDegE, flattening));
+    const offsetWorld = radiusAt ? scale(surface, radiusAt(p.latDeg, p.lonDegE)) : surface;
     // The gradient of x² + y² + (z/f)² at (d0, d1, f·d2) is along (d0, d1, d2/f).
     const normalWorld = apply(orientation, [d[0], d[1], d[2] / flattening]);
-    return { id: p.id, rank: p.rank, offsetWorld, facing: pinFacing(offsetWorld, normalWorld, camera) };
+    return { id: p.id, rank: p.rank, offsetWorld, facing: pinFacing(surface, normalWorld, camera) };
   });
 }
 
