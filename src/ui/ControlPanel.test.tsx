@@ -7,17 +7,29 @@ import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 import { ControlPanel } from './ControlPanel';
 
-beforeEach(() => useViewStore.setState({ view: 'orbit', coRotate: false, scaleMode: 'readable' }));
+beforeEach(() => useViewStore.setState({ view: 'orbit', coRotate: false, scaleMode: 'readable', style: 'realistic' }));
 
 describe('ControlPanel', () => {
-  it('keeps the unavailable Exhibit control focusable and explains its status', async () => {
+  it('switches style in both directions with keyboard-accessible controls', async () => {
+    const user = userEvent.setup();
     render(<ControlPanel />);
     const exhibit = screen.getByRole('button', { name: 'Exhibit' });
-    expect(exhibit).not.toBeDisabled();
-    expect(exhibit).toHaveAttribute('aria-disabled', 'true');
-    expect(exhibit).toHaveAccessibleDescription('Exhibit mode arrives in M2c.');
-    await userEvent.click(exhibit);
-    expect(screen.getByRole('button', { name: 'Realistic' })).toHaveAttribute('aria-pressed', 'true');
+    const realistic = screen.getByRole('button', { name: 'Realistic' });
+    for (const button of [exhibit, realistic]) {
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
+      expect(button.title).toMatch(/\(key S\)$/);
+    }
+    realistic.focus();
+    await user.tab();
+    expect(exhibit).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(useViewStore.getState().style).toBe('exhibit');
+    expect(exhibit).toHaveAttribute('aria-pressed', 'true');
+    await user.click(realistic);
+    expect(realistic).toHaveAttribute('aria-pressed', 'true');
+    expect(exhibit).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(/S style/)).toBeVisible();
   });
 
   it('publishes its bottom edge for the drawer', () => {

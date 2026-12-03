@@ -1,17 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
-test('the unavailable Exhibit option is reachable by keyboard and explains why', async ({ page }) => {
+test('the style controls support keyboard navigation and activation', async ({ page }) => {
   await page.goto('/?pause=1&quality=low');
   const realistic = page.getByRole('button', { name: 'Realistic' });
   const exhibit = page.getByRole('button', { name: 'Exhibit' });
   await realistic.focus();
   await page.keyboard.press('Tab');
   await expect(exhibit).toBeFocused();
-  await expect(exhibit).toBeDisabled();
-  await expect(exhibit).toHaveAccessibleDescription('Exhibit mode arrives in M2c.');
+  await expect(exhibit).toBeEnabled();
   await page.keyboard.press('Enter');
-  await expect(realistic).toHaveAttribute('aria-pressed', 'true');
+  await expect(exhibit).toHaveAttribute('aria-pressed', 'true');
+  await expect(realistic).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('opening and closing the facts drawer returns keyboard focus to the opener', async ({ page }) => {

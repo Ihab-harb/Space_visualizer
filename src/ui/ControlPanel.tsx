@@ -13,6 +13,8 @@ export const CONTROL_PANEL_BOTTOM_VAR = '--control-panel-bottom';
 export function ControlPanel() {
   const view = useViewStore((s) => s.view);
   const setView = useViewStore((s) => s.setView);
+  const style = useViewStore(s => s.style);
+  const setStyle = useViewStore(s => s.setStyle);
   const coRotate = useViewStore((s) => s.coRotate);
   const toggleCoRotate = useViewStore((s) => s.toggleCoRotate);
   const scaleMode = useViewStore((s) => s.scaleMode);
@@ -62,10 +64,9 @@ export function ControlPanel() {
         <div className="group">
           <span className="group__label">Style</span>
           <div className="segmented" role="group" aria-label="Style">
-            <button type="button" aria-pressed="true" title="Official NASA/USGS/STScI imagery">Realistic</button>
-            <button type="button" aria-disabled="true" aria-describedby="exhibit-note" title="Exhibit mode arrives in M2c">Exhibit</button>
+            <button type="button" aria-pressed={style === 'realistic'} onClick={() => setStyle('realistic')} title="Official NASA/USGS/STScI imagery (key S)">Realistic</button>
+            <button type="button" aria-pressed={style === 'exhibit'} onClick={() => setStyle('exhibit')} title="Stylized models built from official elevation and colour data (key S)">Exhibit</button>
           </div>
-          <span className="visually-hidden" id="exhibit-note">Exhibit mode arrives in M2c.</span>
         </div>
         <div className="group">
           <span className="group__label">Scale</span>
@@ -88,7 +89,7 @@ export function ControlPanel() {
           <input type="checkbox" checked={effects} onChange={toggleEffects} />
           Camera effects
         </label>
-        <p className="control-panel__hint">1/2 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move</p>
+        <p className="control-panel__hint">1/2 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style</p>
       </div>
     </nav>
   );
