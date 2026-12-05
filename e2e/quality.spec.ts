@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { PRESETS } from '../src/render/quality';
+import { expect, test, type Page } from '@playwright/test';
+import type { DirectionalLight, Mesh, MeshPhysicalMaterial, Scene } from 'three';
+import { exhibitPresetFor, PRESETS, type QualityLevel } from '../src/render/quality';
 
 let pageErrors: string[] = [];
 let shaderErrors: string[] = [];
@@ -54,6 +55,81 @@ async function composerPasses(page: import('@playwright/test').Page): Promise<st
   await page.waitForFunction(() => (window.__svPasses?.().length ?? 0) > 0);
   return page.evaluate(() => window.__svPasses!());
 }
+
+async function stageResources(page: Page) {
+  return page.evaluate(() => {
+    const composer = window.__svComposer?.() as { passes: Array<{ scene?: Scene }> } | undefined;
+    const scene = composer?.passes[0]?.scene;
+    const level = document.querySelector<HTMLElement>('.scene')?.dataset.quality as QualityLevel | undefined;
+    if (!scene || !level) return null;
+    const key = scene.getObjectByName('Exhibit key light') as DirectionalLight | undefined;
+    const glass = scene.getObjectByName('Exhibit glass globe') as Mesh | undefined;
+    return {
+      level, passes: window.__svPasses?.().flat() ?? [],
+      fx: document.querySelector<HTMLElement>('.scene')?.dataset.fx,
+      stand: scene.getObjectByName('Exhibit stand')?.visible ?? false,
+      backdrop: !!scene.getObjectByName('Exhibit backdrop'),
+      environment: !!scene.environment, key: !!key,
+      sky: scene.getObjectByName('Star sky')?.visible ?? null,
+      transmission: glass ? (glass.material as MeshPhysicalMaterial).transmission : null,
+      shadowSize: key?.castShadow ? key.shadow.map?.width ?? -1 : 0,
+    };
+  });
+}
+
+async function expectLabAtCurrentQuality(page: Page) {
+  await expect.poll(async () => {
+    const state = await stageResources(page);
+    if (!state?.stand || !state.backdrop || !state.environment || !state.key || state.sky !== false) return false;
+    const preset = exhibitPresetFor(state.level);
+    const transmission = preset.glass === 'off' ? null : preset.glass === 'refract' ? 1 : 0;
+    const passes = state.passes.map(name => FX_NAME[name] ?? name).join(',');
+    return state.shadowSize === preset.shadowMapSize && state.transmission === transmission && !!passes && passes === state.fx;
+  }, { timeout: 60_000, message: 'mounted Lab parts and composer must match the effective quality' }).toBe(true);
+}
+
+test('the Lab updates shadow, glass and composer passes when Q cycles from High', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/?target=earth&explore=1&style=exhibit&pause=1&quality=high');
+  const scene = page.locator('.scene');
+  await expect(scene).toHaveAttribute('data-quality-mode', 'high');
+  await expectLabAtCurrentQuality(page);
+  for (const mode of ['medium', 'low', 'auto']) {
+    await page.keyboard.press('q');
+    await expect(scene).toHaveAttribute('data-quality-mode', mode);
+    await expectLabAtCurrentQuality(page);
+  }
+});
+
+test('leaving five High Exhibit Labs releases their geometry and textures', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?target=earth&explore=1&style=exhibit&pause=1&quality=high');
+  await expect(page.locator('.scene[data-exhibit-ready="true"][data-textures-ready="true"]')).toBeAttached({ timeout: 60_000 });
+  async function leaveLab() {
+    await expectLabAtCurrentQuality(page);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__svExplore?.() === null);
+    await expect.poll(() => stageResources(page), { timeout: 30_000 }).toMatchObject({
+      stand: false, backdrop: false, environment: false, key: false, transmission: null, sky: true,
+    });
+  }
+  const memory = () => page.evaluate(() => {
+    const { textures, geometries } = window.__svRenderInfo!();
+    return { textures, geometries };
+  });
+  // Three keeps its first transmission target for the renderer and camera. Measure after that first visit.
+  await leaveLab();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+  });
+  const baseline = await memory();
+  for (let visit = 1; visit <= 5; visit++) {
+    await page.keyboard.press('x');
+    await leaveLab();
+    await expect.poll(memory, { timeout: 30_000, message: `GPU resources after Lab visit ${visit}` }).toEqual(baseline);
+  }
+});
 const FX_NAME: Record<string, string> = {
   BloomEffect: 'bloom',
   GodRaysEffect: 'rays',

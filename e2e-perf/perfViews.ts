@@ -10,10 +10,10 @@ type RealisticViewId =
   | 'explore-fields'
   | 'chapters';
 const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
-export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}`;
+export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}` | 'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio';
 
 export function t4Applies(id: PerfViewId): boolean {
-  return /^(exhibit-)?(explore-|chapters$)/.test(id);
+  return /^(exhibit-)?(explore-|chapters$)|^exhibit-(lab|exploded|studio)$/.test(id);
 }
 
 // H2 added strict Auto acceptance to Realistic Sun and overview. Keep those checks.
@@ -36,6 +36,11 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
 
 export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [
   ...realistic,
+  ...([['lab', 'surface'], ['exploded', 'exploded'], ['studio', 'studio']] as const).map(([stage, view]) => ({
+    id: `exhibit-${stage}` as const,
+    url: `/?${J}&target=earth&explore=1&style=exhibit&view=${view}`,
+    play: false,
+  })),
   ...EXHIBIT_BASES.map(id => {
     const base = realistic.find(view => view.id === id)!;
     return { ...base, id: `exhibit-${id}` as const, url: base.url + '&style=exhibit' };

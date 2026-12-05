@@ -1,3 +1,4 @@
+import { STAGING_VIEWS, stagingUrl, waitForStagingView } from './stagingViews';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { collectConsoleErrors } from './consoleErrors';
@@ -450,3 +451,13 @@ test('god rays do not cross the planet hiding part of the Sun', async ({ page })
   // so half of the unfixed value is unreachable and the threshold sits midway between the two measurements.
   expect(mean).toBeLessThan(77.5);
 });
+
+for (const view of STAGING_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(stagingUrl(view));
+    await waitForStagingView(page, view);
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}

@@ -410,18 +410,50 @@ test('the chapter bar on a phone keeps clear of the title and the section switch
   await page.close();
 });
 
-test('three tabs would fit on a phone', async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto('/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1');
-  await expect(page.locator('canvas')).toBeVisible();
-  const group = page.getByRole('radiogroup', { name: 'Explore section' });
-  await expect(group).toBeVisible();
-  const { box, tops } = await group.evaluate((el) => ({
-    box: el.getBoundingClientRect().toJSON() as DOMRect,
-    tops: [...el.querySelectorAll('[role="radio"]')].map((r) => Math.round(r.getBoundingClientRect().top)),
-  }));
-  expect(new Set(tops).size, 'all tabs on one row').toBe(1);
-  // Leaves room for a third tab of the same width: the group is narrower than 60 % of the viewport.
-  expect(box.width).toBeLessThan(390 * 0.6);
-  await page.close();
+for (const style of ['realistic', 'exhibit'] as const) {
+  test(`the ${style === 'exhibit' ? 'four Exhibit' : 'three Realistic'} tabs fit on one phone row`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/?jd=2461317.5&target=earth&pause=1&quality=low&chapter=overview&style=${style}`);
+    const group = page.getByRole('radiogroup', { name: 'Explore section' });
+    const tabs = group.getByRole('radio');
+    await expect(tabs).toHaveText(style === 'exhibit' ? ['Lab', 'Interior', 'Fields', 'Studio'] : ['Surface', 'Interior', 'Fields']);
+    const tops = await tabs.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size, 'all tabs on one row').toBe(1);
+    if (style === 'realistic') {
+      expect((await box(group)).width).toBeLessThan(390 * 0.6);
+      return;
+    }
+
+    const plaque = page.getByRole('region', { name: 'Exhibit plaque' });
+    await expect(plaque).toHaveClass(/exhibit-plaque--compact/);
+    await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30_000 });
+    const regions = [
+      { name: 'plaque', rect: await box(plaque) },
+      { name: 'tabs', rect: await box(group) },
+      { name: 'title', rect: await box(page.locator('.explore-title')) },
+      { name: 'chapter bar', rect: await box(page.getByRole('region', { name: 'Chapters', exact: true })) },
+    ];
+    for (const [i, part] of regions.entries()) {
+      expect(part.rect.x, part.name).toBeGreaterThanOrEqual(-0.5);
+      expect(part.rect.x + part.rect.width, part.name).toBeLessThanOrEqual(390.5);
+      expect(part.rect.y, part.name).toBeGreaterThanOrEqual(-0.5);
+      expect(part.rect.y + part.rect.height, part.name).toBeLessThanOrEqual(844.5);
+      for (const other of regions.slice(i + 1)) {
+        expect(intersects(part.rect, other.rect), `${part.name} overlaps ${other.name}`).toBe(false);
+      }
+    }
+  });
+}
+
+test('the Exhibit Lab plaque clears the open feature card at 1280x720', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?jd=2461317.9&target=mars&pause=1&quality=low&style=exhibit&explore=1&feature=olympus-mons');
+  const plaque = page.getByRole('region', { name: 'Exhibit plaque' });
+  await expect(plaque).toContainText('Equatorial radius');
+  const card = page.getByRole('region', { name: 'Olympus Mons', exact: true });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30_000 });
+  expect(intersects(await box(plaque), await box(card)), 'the plaque overlaps the feature card').toBe(false);
 });
