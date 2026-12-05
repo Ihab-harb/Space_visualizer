@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: active; Steps 1 to 3 reviewed locally; Step 4 next
+status: active; Steps 1 to 4 reviewed locally; Step 5 in progress
 tags: [plan, roadmap, program]
 ---
 
@@ -147,9 +147,9 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 |---|---|---|---|---|
 | 1 | `h1-performance` | [[2026-11-27-h1-performance-design]] | [[2026-11-27-h1-performance]] | complete (review, fix wave and re-review done); pushed 2026-11-28, PR #12 (stacked on #11); not merged |
 | 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | Implemented and reviewed locally. Five hardware and browser targets passed. S4 High GPU time exceeded the 1 ms tolerance. See [[2026-11-28-session-h2-carry-over]]. |
-| 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | In progress in the sibling `Space_visualizer-m2c1` worktree. |
-| 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | plan ready, not started (10 tasks) |
-| 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | plan ready, not started (10 tasks) |
+| 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | Complete locally. Ten calibrated models and 1,750 passing unit tests. [[2026-12-02-session-m2c1]] |
+| 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | Implemented locally. 170 browser cases passed. Performance variations are in [[2026-12-03-session-m2c2]]. |
+| 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | Implementation and verification in progress. |
 | 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | plan ready, not started (10 tasks) |
 | 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
 | 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |

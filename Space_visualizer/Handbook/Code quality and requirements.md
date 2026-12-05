@@ -19,7 +19,7 @@ What the app must do, how well, and the standards the code is held to.
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
 | Accuracy, information and visuals equally weighted | Design reviews and golden views | Ongoing |
 | 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | On the Intel UHD all eight views settled at Medium with 16.7 ms frame medians. High took 63.85–93.10 ms GPU. Discrete GPU measurement remains open ([[render]]). |
-| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | Realistic style met; Exhibit style is M2c |
+| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | 40 Realistic and 10 Exhibit style screenshots reviewed. Staging review is in Step 5. |
 | No regressions in accuracy tests or the citation rule | `npm test` | Met |
 
 ### 1.2 Functional requirements, by section (each spec has the full list)
@@ -33,7 +33,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
-- **Next.** Step 4 enables Exhibit in the running app. [[2026-11-28-m2c2-exhibit-style]]
+- **Next.** Step 5 stages the Exhibit models in Lab, Exploded and Studio. [[2026-11-28-m2c3-exhibit-staging]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |

@@ -221,3 +221,8 @@ The composer query brackets the priority-1 render. CPU time covers priorities âˆ
 At Medium the procedural flare draws to a half-float target at one quarter of each canvas dimension. It uses the same uniforms as High. The sampled flare is added before tone mapping. While the visible flare is stationary, Medium refreshes the colour cycle at 0.1 s intervals. A lens position, opacity or size change refreshes it immediately. The hidden target clears once.
 
 On the Intel UHD, Medium measured 12.21 ms GPU in overview and 14.64 ms in Sun, with 16.7 ms frame medians in both. All eight Auto views settled at Medium. Across ten six-second timer-off windows, the largest gap between actual scene submissions was 85.5 ms. The High GPU medians exceeded H1 by more than 1 ms in seven views. [[2026-11-28-session-h2-carry-over]] records all medians and the retry history.
+
+
+## Exhibit style on Intel UHD
+
+All four Exhibit Auto views settled at Medium. Explore Surface measured 11.94 ms median GPU time at Medium. Earth measured 13.86 ms in isolation and 18.75 ms in the full sweep. Its separate per-pass sample measured 12.48 ms overall. Realistic Chapters exceeded the H2 tolerance by 0.14 ms. See [[2026-11-28-m2c2-exhibit-style]] for the camera settings, frame times, pass timings and repeats.

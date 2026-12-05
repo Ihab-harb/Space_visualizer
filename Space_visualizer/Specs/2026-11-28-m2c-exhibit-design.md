@@ -262,3 +262,10 @@ The committed 1k maps and the level-5 models use different sampling scales. The 
 Three native comparisons could rank the orientations but had less than 0.15 clearance on each side of a midpoint. Jupiter's belts resemble each other across the equator. Its individual 1k pixels also include weather detail absent from a latitude-only model. The additional guard compares the model against each 1k row's mean OKLab lightness. Its correct and flipped scores are 0.9791 and 0.6352, with a midpoint of 0.8072. Mercury and the Moon retain crater relief at finer scales than their Exhibit meshes can represent. For these bodies the additional guard averages the normal components of the 1k map into the same 360 × 180 cells as the Exhibit input before comparing slopes. Mercury's midpoint is 0.2610 and the Moon's is 0.2350. Each additional comparison clears its midpoint by at least 0.15 in both directions. The native comparisons still require the correct orientation to outrank each transform, and the named-feature guards remain in force. See [[2026-11-28-m2c1-stylized-data]] for all scores.
 
 The 2024 OPAL Jupiter product also has gaps at both poles. Its 135 unmapped faces use the sentence “Grey: polar latitudes without imagery in the Hubble map.” Saturn has 705 unmapped faces across its equatorial band and south polar cap. Its sentence reads “Grey: gaps in the map's equatorial band and polar imagery.” Uranus has mapped faces throughout the specified +5° to +80° band.
+
+
+### December 6, 2026 · Exhibit style verification
+
+The label and drawer now distinguish a ready model from a one-colour placeholder during loading or failure. Descriptions of relief, map gaps and hidden effects follow what is drawn. E1 passed on Intel UHD. E2 varied for Exhibit Earth across samples, and the full sweep missed E5 for Realistic Chapters. The ten new goldens, comparison of 40 Realistic views and measured results are recorded in [[2026-11-28-m2c2-exhibit-style]].
+
+December 6 repeat, same Intel UHD and Medium preset. chapters 12.41 ms GPU, 16.7 ms frame median and 16.7 ms frame p95. exhibit-earth 14.21 ms GPU, 16.7 ms frame median and 33.3 ms frame p95.

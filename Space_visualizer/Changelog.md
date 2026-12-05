@@ -264,3 +264,10 @@ Reviewed the parser and build checks, fixed keyboard and focus handling in chapt
 ## December 3, 2026 — Exhibit data
 
 All ten models are in the catalogue, backed by fifteen source rasters and an illustrative solar palette. Three offline builds produced identical files. All 1,750 unit tests passed. [[2026-12-02-session-m2c1]]
+
+## December 3, 2026 — Exhibit style in the app
+
+The Style controls, S key and `style=exhibit` links now show the ten faceted models. Surface pins follow model relief, and the drawer gives the data sources and exaggeration factor. The initial browser run passed all nine cases. [[2026-12-03-session-m2c2]]
+
+
+On December 5 the full Exhibit style suite passed. Ten Exhibit screenshots were added and 40 Realistic screenshots compared with H2. The hardware sweep, including two budget misses, is in [[2026-11-28-m2c2-exhibit-style]]. Work continued on [[2026-11-28-m2c3-exhibit-staging]].

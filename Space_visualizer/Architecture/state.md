@@ -50,3 +50,9 @@ Built in [[2026-11-26-m2b5-chapters]] (Tasks 2 and 6).
 - **`exploreStore`:** adds `missionsOpen`, `highlightedMissionId` and `showMissions(open, id?)`. `enter` resets them. Opening the missions panel closes the chart, and the other way round.
 - **Keys (`hotkeys.ts`):** **C** is the `chapters` action. While playing, any other key (not a bare modifier, and not while typing) pauses; Esc only pauses. Space and Enter on a `[data-chapter-control]` are left to the control's own click. When not playing, Esc in Explore closes the missions panel, the chart, the layer card, the feature card, the feature list or the field card, then leaves.
 - **URL:** `chapter=<id>` with a valid `target` implies `explore=1` and opens Explore paused on that chapter through `chapterStore.open`, after the other Explore parameters, so the chapter wins over `view`. An unknown id is ignored.
+
+## Body style and Exhibit model loading (M2c.2)
+
+`viewStore.style` starts at `realistic`. The Style controls call `setStyle`, and **S** calls `toggleStyle`. The URL accepts `style=realistic` or `style=exhibit`. It applies the style before target and Explore overrides. Style changes preserve the current body, Explore tab and selected feature. The usual chapter keyboard rule pauses a playing chapter when S is pressed.
+
+`useExhibitModel` requests the model on first use in Exhibit. `exhibitStore` keeps one entry per body across style switches. A valid response becomes `ready` after schema, body identity, array length and palette checks. A missing catalogue reference or HTTP 404 becomes `missing`. Other failures become `error` with the body id. Responses update the cache even if the user switched back to Realistic in the meantime. `BodyMesh` uses the active style to decide what appears. [[2026-11-28-m2c2-exhibit-style]]

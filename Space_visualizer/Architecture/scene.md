@@ -83,3 +83,11 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 4, 5 and 7) from spec [[2
 - **Look constants (`fieldsLook.ts`):** all illustrative, tuned on screenshots. Values and reasons are in the plan's Execution record (Tasks 5 and 7).
 - **Goldens:** `9-earth-fields`, `9b-jupiter-fields`, `9c-uranus-fields`, `9d-phone-earth-fields` in `e2e/golden.spec.ts`; screenshots in `Assets/m2b4b/`.
 - **Not covered by unit tests:** the GLSL (covered by the CPU replay, a constant test and the screenshots) and the React wiring (end-to-end only).
+
+## Exhibit body rendering (M2c.2)
+
+`BodyMesh` chooses geometry from the active style and each body's cached model entry. Exhibit starts with a level-5 icosphere in the catalogue display colour. A ready entry replaces it with 20,480 non-indexed triangles. Vertex heights use the model's relief factor and the catalogue equatorial radius. Each face has one linear RGB colour. The mesh group supplies the orientation and polar flattening. Replacing a geometry disposes its buffers.
+
+`StylizedMaterial` derives a flat normal for each triangle, shades it with sunlight, and applies eclipse and ring shadows, cinematic fill and a soft sunlit rim. The Sun uses an emissive material. Both materials support logarithmic depth and the Explore cut plane. Earth’s cloud shell and Venus’s atmosphere are hidden in Exhibit so their surfaces remain visible. The rings, solar corona and atmospheres of Earth and Mars retain their usual rendering paths.
+
+Explore projects each surface pin at the radius interpolated from the three model vertex heights around its coordinates. The ellipsoid normal determines how the dot fades near the limb. [[2026-11-28-m2c-exhibit-design]] · [[2026-12-03-session-m2c2]]

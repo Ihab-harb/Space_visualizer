@@ -22,7 +22,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-26-m2b5-chapters-design|M2b.5 spec: chapters and the mission timeline]] — written on the builder's judgement (the user, 2026-11-26: "use your judgement"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
-- [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — written on the builder's judgement; plans ready, not started; calls in §12
+- [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models and style implemented, staging underway. Design decisions are in §12
 - [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — written on the builder's judgement; M3.0 plan ready, not started; calls in §17
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
@@ -42,8 +42,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; pushed 2026-11-28 as PR #12 (into `m2b5-chapters`). See [[2026-11-27-session-h1-performance]].
 - [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — review findings addressed. [[2026-11-28-session-h2-carry-over]] records the 168 browser checks, eight Auto results and remaining High GPU timing miss.
 - [[2026-11-28-m2c1-stylized-data|M2c.1 Stylized meshes and palettes]] — all ten models verified on `m2c1-stylized-data`. [[2026-12-02-session-m2c1]]
-- [[2026-11-28-m2c2-exhibit-style|M2c.2 Exhibit style in the app]] — plan ready, not started (ten tasks, branch `m2c2-exhibit-style`)
-- [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging: Lab, Exploded, Studio]] — plan ready, not started (ten tasks, branch `m2c3-exhibit-staging`)
+- [[2026-11-28-m2c2-exhibit-style|M2c.2 Exhibit style in the app]] — implemented and reviewed locally. Ten screenshots are in `Assets/m2c2/`. [[2026-12-03-session-m2c2]]
+- [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — in progress on `m2c3-exhibit-staging`.
 - [[2026-11-28-m3-0-foundations|M3.0 Foundations: positions, catalogue and far-body checks]] — plan ready, not started (ten tasks, branch `m3-0-foundations`)
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved

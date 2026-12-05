@@ -1,7 +1,7 @@
 ---
 title: Carry-over decisions from M2a.1 through H1
 date: 2026-10-05
-updated: 2026-12-01
+updated: 2026-12-03
 tags: [plan, backlog, hardening]
 ---
 
@@ -13,14 +13,14 @@ Each row keeps its original number from the H2 design. The evidence column recor
 
 ## Open for later
 
-- **M2c** covers Exhibit appearance, labels and staging. Rows 10, 13, 32, 33, 47, 48, 54, 61, 79, 162, 168, 169, 171, 174, 178, 180, 181, 182, 184, 185, 186, 210, 211, 220, 253, 274, 275, 276, 277.
+- **M2c** covers Exhibit appearance, labels and staging. Rows 10, 13, 47, 48, 54, 61, 162, 168, 169, 171, 174, 178, 180, 181, 182, 184, 185, 186, 210, 211, 220, 253, 274, 275, 276, 277.
 - **M3** starts with Earth’s hidden overview label (90) and startup texture cost in Step 8 (12). Rows 90, 12, 9, 21, 22, 23, 24, 31, 38, 42, 43, 87, 88, 89, 112, 118, 119, 120, 121, 122, 123, 124, 125, 126, 128, 131, 145, 147, 150, 153, 154, 155, 156, 157, 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 217, 221, 235, 236, 255.
 
 | Label | Items |
 |---|---:|
 | fix now | 0 |
-| done | 117 |
-| M2c | 29 |
+| done | 120 |
+| M2c | 26 |
 | M3 | 49 |
 | drop | 106 |
 | **Total** | **301** |
@@ -60,8 +60,8 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 29 | M2a.1 pipeline tests | Unit tests for `committedBytes` and the budget gate | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 30 | M2a.1 runtime | Uniforms mutated in the render body (Rocky, Sky) | drop | an idempotent write of the current texture; safe under StrictMode; no bug in eight sections |
 | 31 | M2a.1 runtime | `pickOccluders` allocates per frame and ranks by distance | M3 | allocation closed in H1 Task 6; ranking by angular size matters once moons occlude (the note says so) |
-| 32 | M2a.1 runtime | The `FRAG_HEADER` contract is undocumented | M2c | M2c.2 writes the stylized body shader, the first new consumer |
-| 33 | M2a.1 runtime | Earth has no fallback colour before its 1k tier loads; `uReady` is dead code | M2c | M2c.2 reworks the body material switch; both go with it |
+| 32 | M2a.1 runtime | The `FRAG_HEADER` contract is undocumented | done | M2c.2 documents all three vertex varyings and log-depth chunks in `chunks.ts`. `fd7fcc4`. |
+| 33 | M2a.1 runtime | Earth has no fallback colour before its 1k tier loads; `uReady` is dead code | done | M2c.2 uses the catalogue colour while the Earth day map loads, removes `uReady`, and uses the ellipsoid normal until the relief texture is ready. `f86f71f`, `bd75db4`. |
 | 34 | M2a.1 runtime | Camera override: `azSun` falls back to `[0,0,0]` if a body position is missing | drop | only with a missing position; every catalogue body has one |
 | 35 | M2a.1 runtime | `TextureReadiness` can report ready before loads start | drop | the 300 ms debounce covers it; no failure traced to it |
 | 36 | M2a.1 runtime | Golden specs swallow the readiness timeout | done | `golden.spec.ts:63` waits with no catch ("a golden fails if textures never load") |
@@ -122,7 +122,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 76 | M2a.3 header | "circles the Sun" for a body with no parent given | drop | correct for every body today; moons have parents (done in M2b.1 for satellites) |
 | 77 | M2a.3 header | Tests miss chip `[n]`, Sun and Earth headers, the bodies-in-view projection | drop | the citation model and the goldens cover them |
 | 78 | M2a.3 header | The Facts button's visible label lacks "(F)" | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
-| 79 | M2a.3 controls | Realistic is a focusable pressed button with no handler | M2c | M2c.2 makes the Style toggle live |
+| 79 | M2a.3 controls | Realistic is a focusable pressed button with no handler | done | Both Style buttons switch the active style and expose their pressed state. `1cac84a`. |
 | 80 | M2a.3 controls | The disabled Exhibit button hides its title from keyboard and touch (use `aria-disabled`) | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
 | 81 | M2a.3 drawer | Focus not moved into the drawer on open or restored on close | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
 | 82 | M2a.3 drawer | A highlight timeout is not cleaned up on unmount | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
@@ -384,3 +384,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 ## From M2c.1
 
 Ledger item 14 concerned publisher checksums. The Exhibit index records a locally computed SHA-256 for every model, and each model records the hashes of its raw inputs. These hashes detect changed files across builds. The sources still supply no independent checksums for item 14. [[2026-11-28-m2c1-stylized-data]]
+
+## From M2c.2
+
+Rows 32, 33 and 79 are complete. The ledger has 26 items left for M2c. [[2026-12-03-session-m2c2]]
