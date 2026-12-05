@@ -4,10 +4,10 @@ import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh } fro
 import type { Body } from '../core/catalog/schema';
 import { exhibitMeshArrays, placeholderMeshArrays } from '../core/exhibit/mesh';
 import { cross, dot, length, sub } from '../core/math/vec3';
-import { PRESETS } from '../render/quality';
+import { exhibitPresetFor, PRESETS } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
 import { useExhibitModel } from '../state/exhibitStore';
-import { clearFeatureOnEmptyClick } from '../state/exploreStore';
+import { clearFeatureOnEmptyClick, useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useViewStore } from '../state/viewStore';
 import { BodyLabel } from './BodyLabel';
@@ -15,6 +15,8 @@ import { useFrameState } from './FrameStateContext';
 import { BodyExtras, BodyMaterial } from './materials/BodyMaterial';
 import { StylizedMaterial } from './materials/StylizedMaterial';
 import { bodyGeometryChoice, exhibitGeometry } from './exhibitBody';
+import { stagedHides } from './exhibit/staging';
+import { useStage } from '../state/exhibitStage';
 import { minPixelsFor, pixelsPerRadian, renderRadiusKm } from './scaleMode';
 import { isInflated, satelliteHidden } from './satelliteVisibility';
 import { writeMatrix4 } from './threeMath';
@@ -37,6 +39,9 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
   const mesh = useRef<Mesh>(null);
   const matrix = useMemo(() => new Matrix4(), []);
   const style = useViewStore(s => s.style);
+  const stage = useStage();
+  const stageHasReceiver = stage !== null && stage !== 'fields';
+  const castsShadow = useRenderStore(s => stageHasReceiver && exhibitPresetFor(s.level).shadowMapSize > 0);
   const entry = useExhibitModel(body, style === 'exhibit');
   const choice = bodyGeometryChoice(style, entry);
   const model = choice === 'model' && entry?.status === 'ready' ? entry.model : undefined;
@@ -74,23 +79,24 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     const radius = renderRadiusKm(equatorialRadiusKm, distanceKm, scaleMode, minPixelsFor(body.category), pxPerRad);
     frame.bodyRenderRadiusKm.set(body.id, radius);
     const parentPosition = parent && frame.bodyPositionsKm.get(parent.id);
-    if (parent && parentPosition) {
+    let shown = !stagedHides(stage, body.id, useExploreStore.getState().bodyId);
+    if (!stage && parent && parentPosition) {
       // Computed inline (not from frame.bodyRenderRadiusKm) so the result does not depend on which BodyMesh runs first.
       const parentRel = sub(parentPosition, frame.cameraPositionKm);
       const parentDistance = length(parentRel);
       const parentRadius = renderRadiusKm(parent.shape.equatorialRadiusKm, parentDistance, scaleMode, minPixelsFor(parent.category), pxPerRad);
       const separationPx = Math.atan2(length(cross(rel, parentRel)), dot(rel, parentRel)) * pxPerRad;
-      const shown = !satelliteHidden({
+      shown = !satelliteHidden({
         separationPx,
         parentRadiusPx: (parentRadius / Math.max(parentDistance, 1e-9)) * pxPerRad,
         selfRadiusPx: (radius / Math.max(distanceKm, 1e-9)) * pxPerRad,
         selfInflated: isInflated(radius, equatorialRadiusKm),
         parentInflated: isInflated(parentRadius, parent.shape.equatorialRadiusKm),
       });
-      if (shown) frame.bodyHidden.delete(body.id);
-      else frame.bodyHidden.add(body.id);
-      group.current.visible = shown;
     }
+    if (shown) frame.bodyHidden.delete(body.id);
+    else frame.bodyHidden.add(body.id);
+    group.current.visible = shown;
     // Explore: the outer shell lifts with the outermost layer; while the body is open the interior model does the picking
     // (this sphere's own raycast would hit the cut-away part), and no other body takes clicks.
     const ex = frame.explore?.bodyId === body.id ? frame.explore : null;
@@ -116,6 +122,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     <group ref={group}>
       <mesh
         ref={mesh}
+        castShadow={explored && castsShadow}
         geometry={geometry}
         onClick={onClick}
         onDoubleClick={(e) => {

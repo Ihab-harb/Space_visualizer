@@ -1,4 +1,5 @@
 import type { Body } from '../../core/catalog/schema';
+import { useStage } from '../../state/exhibitStage';
 import { useRadarShown, useViewStore, type BodyStyle } from '../../state/viewStore';
 import { AtmosphereShell } from './AtmosphereShell';
 import { CloudShell } from './CloudShell';
@@ -36,6 +37,7 @@ export function exhibitHides(body: Body, style: BodyStyle) {
 
 /** Child meshes that ride with the body (clouds, atmosphere, rings, corona). */
 export function BodyExtras({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+  const stage = useStage();
   const style = useViewStore(s => s.style);
   const hidden = exhibitHides(body, style);
   const radarShown = useRadarShown();
@@ -43,7 +45,7 @@ export function BodyExtras({ body, bodies }: { body: Body; bodies: readonly Body
   return (
     <>
       {body.render.shader === 'earth' && !hidden.clouds && <CloudShell body={body} bodies={bodies} />}
-      {body.render.atmosphere && !hideAtmosphere && <AtmosphereShell body={body} bodies={bodies} />}
+      {body.render.atmosphere && !stage && !hideAtmosphere && <AtmosphereShell body={body} bodies={bodies} />}
       {ringRadii(body) && <RingShell body={body} bodies={bodies} />}
       {body.render.shader === 'sun' && <CoronaGlow body={body} bodies={bodies} />}
     </>

@@ -1,4 +1,6 @@
 import { useFrame } from '@react-three/fiber';
+import { useStage, type Stage } from '../state/exhibitStage';
+
 import type { LensFlareEffect } from '@react-three/postprocessing';
 import type { GodRaysEffect } from 'postprocessing';
 import { useMemo, type RefObject } from 'react';
@@ -8,6 +10,8 @@ import { length, sub, type Vec3 } from '../core/math/vec3';
 import { sunVisibilityFromObserver } from '../core/shadows/eclipse';
 import { useFrameState } from '../scene/FrameStateContext';
 import { damp, EXPOSURE, flareOpacity, godRayOpacity, sceneExposure, sunFrameWeight } from './exposure';
+
+export const stagedSunHidden = (stage: Stage | null) => stage !== null;
 
 /** Exposure floor while the Sun is explored (illustrative, Task 6). */
 export const SUN_EXPLORE_EXPOSURE = 0.8;
@@ -48,12 +52,19 @@ export function useSunFx(opts: {
   godRays: RefObject<GodRaysEffect | null>;
 }): void {
   const frame = useFrameState();
+  const stage = useStage();
   const rel = useMemo(() => new Vector3(), []);
   const view = useMemo(() => new Vector3(), []);
   const ndc = useMemo(() => new Vector3(), []);
   const occluders = useMemo<Array<{ posKm: Vec3; radiusKm: number }>>(() => [], []);
   useFrame((state, delta) => {
     const { sun, bodies, proxy, flare, godRays } = opts;
+    if (stagedSunHidden(stage)) {
+      flare.uniforms.get('opacity')!.value = 1;
+      if (godRays.current) godRays.current.blendMode.opacity.value = 0;
+      frame.fx.exposure = damp(frame.fx.exposure, sceneExposure(0, 0).exposure, EXPOSURE.damping, delta);
+      return;
+    }
     const sunKm = sun && frame.bodyPositionsKm.get(sun.id);
     const sunR = sun && frame.bodyRenderRadiusKm.get(sun.id);
     if (!sun || !sunKm || !sunR) return;

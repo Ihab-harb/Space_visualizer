@@ -5,6 +5,29 @@ export type QualityMode = 'auto' | QualityLevel;
 
 export const LEVELS_LOW_TO_HIGH: readonly QualityLevel[] = ['low', 'medium', 'high'];
 
+export interface ExhibitPreset {
+  shadowMapSize: 0 | 512 | 1024 | 2048;
+  glass: 'refract' | 'fresnel' | 'off';
+  dof: 'strong' | 'off';
+  transmissionScale: number;
+}
+
+export const EXHIBIT_PRESETS: Record<QualityLevel, ExhibitPreset> = {
+  high: { shadowMapSize: 2048, glass: 'refract', dof: 'strong', transmissionScale: 0.5 },
+  medium: { shadowMapSize: 1024, glass: 'fresnel', dof: 'off', transmissionScale: 0 },
+  low: { shadowMapSize: 0, glass: 'fresnel', dof: 'off', transmissionScale: 0 },
+};
+
+export const MEDIUM_LADDER: readonly Partial<ExhibitPreset>[] = [
+  { shadowMapSize: 512 }, { shadowMapSize: 0 }, { glass: 'off' },
+];
+export const EXHIBIT_MEDIUM_STEP = 0;
+
+export function exhibitPresetFor(level: QualityLevel, ladderStep = EXHIBIT_MEDIUM_STEP): ExhibitPreset {
+  if (level !== 'medium' || ladderStep < 1) return EXHIBIT_PRESETS[level];
+  return Object.assign({}, EXHIBIT_PRESETS.medium, ...MEDIUM_LADDER.slice(0, ladderStep));
+}
+
 export interface QualityPreset {
   maxPixelRatio: number;
   /** [widthSegments, heightSegments] for body spheres. */

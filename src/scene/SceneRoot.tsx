@@ -5,6 +5,8 @@ import { CameraSystem } from '../camera/CameraSystem';
 import type { Catalog } from '../core/catalog/catalog';
 import type { Body, PlanetApproxOrbit, SatelliteOrbit } from '../core/catalog/schema';
 import { BodyMesh } from './BodyMesh';
+import { ExhibitStage } from './exhibit/ExhibitStage';
+import { useStage } from '../state/exhibitStage';
 import { EffectsStack } from '../render/EffectsStack';
 import { FrameDriver } from './FrameDriver';
 import { FrameStateProvider } from './FrameStateContext';
@@ -65,6 +67,7 @@ function BodiesInView() {
 }
 
 export function SceneRoot({ catalog }: { catalog: Catalog }) {
+  const stage = useStage();
   const level = useRenderStore((s) => s.level);
   const pixelRatio = useDevicePixelRatio();
   const labelLayer = useRef<HTMLDivElement>(null);
@@ -79,6 +82,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
   return (
     <div className="scene" ref={sceneRef}>
       <Canvas
+        shadows="percentage"
         // The composer multisamples its own buffers; an MSAA backbuffer would cost memory and a resolve for nothing.
         gl={{ logarithmicDepthBuffer: true, antialias: false }}
         camera={{ fov: 50, near: 0.001, far: 1e13, position: [0, 0, 0] }}
@@ -88,7 +92,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
         <color attach="background" args={['#03050b']} />
         <LabelLayerContext.Provider value={labelLayer}>
           <FrameStateProvider>
-            <SkyBackground />
+            <SkyBackground hidden={stage !== null} />
             <FrameDriver catalog={catalog} />
             <CameraSystem catalog={catalog} />
             <ExploreDriver catalog={catalog} />
@@ -100,6 +104,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
             {catalog.bodies.map((body) => (
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />
             ))}
+            <ExhibitStage catalog={catalog} />
             {catalog.bodies.filter(hasApproxOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} />
             ))}
