@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, approachInset, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -377,5 +377,51 @@ describe('chapterDriftRad', () => {
   it('does not drift on a non-finite delta', () => {
     expect(chapterDriftRad(NaN, on)).toBe(0);
     expect(chapterDriftRad(Infinity, on)).toBe(0);
+  });
+});
+
+describe('Studio camera', () => {
+  const idle = { studio: true, turning: false, input: false, reducedMotion: false };
+
+  it('turns at six degrees per second and caps the delta after a suspended frame', () => {
+    const rate = 6 * Math.PI / 180;
+    expect(studioTurnRad(0.016, idle)).toBeCloseTo(rate * 0.016, 12);
+    expect(studioTurnRad(2, idle)).toBeCloseTo(rate * 0.1, 12);
+    for (const delta of [-1, NaN, Infinity]) expect(studioTurnRad(delta, idle)).toBe(0);
+  });
+
+  it('stops on input, during another move, outside Studio or for reduced motion', () => {
+    for (const change of [{ input: true }, { turning: true }, { studio: false }, { reducedMotion: true }]) {
+      expect(studioTurnRad(0.016, { ...idle, ...change })).toBe(0);
+    }
+  });
+
+  it('stays eighteen degrees above the captured floor even through a full revolution from a tilted entry', () => {
+    const from = { azimuthRad: 0.7, elevationRad: 0.43 };
+    const up = orbitUp(from.azimuthRad, from.elevationRad);
+    let pose = studioEntryView(from, up);
+    const entry = offsetDirection(pose.azimuthRad, pose.elevationRad);
+    for (let i = 0; i < 36; i++) {
+      pose = studioOrbitView(pose, up, Math.PI / 18);
+      expect(dot(up, offsetDirection(pose.azimuthRad, pose.elevationRad))).toBeCloseTo(Math.sin(18 * Math.PI / 180), 12);
+    }
+    expect(dot(entry, offsetDirection(pose.azimuthRad, pose.elevationRad))).toBeCloseTo(1, 12);
+  });
+
+  it('uses the faster of the chapter and Studio drifts', () => {
+    expect(stagedDriftRad(0.2, 0.3)).toBe(0.3);
+    expect(stagedDriftRad(0.2, 0)).toBe(0.2);
+  });
+
+  it('frames a three-quarter view immediately under reduced motion', () => {
+    const from = { azimuthRad: 0.2, elevationRad: 0.5 };
+    const to = studioEntryView(from);
+    expect(to.azimuthRad).toBeCloseTo(0.2 + 35 * Math.PI / 180, 12);
+    expect(to.elevationRad).toBeCloseTo(18 * Math.PI / 180, 12);
+    expect(STUDIO_CAMERA.distanceFactor).toBe(1.15);
+    const result = advanceTurn({ from, to, startedAt: 10, seq: 0 }, 10, false, true);
+    expect(result.turn).toBeNull();
+    expect(result.view?.azimuthRad).toBeCloseTo(to.azimuthRad, 12);
+    expect(result.view?.elevationRad).toBeCloseTo(to.elevationRad, 12);
   });
 });

@@ -75,7 +75,12 @@ export function createPointerInput() {
         el.removeEventListener('pointercancel', onPointerUp);
         el.removeEventListener('contextmenu', onContextMenu);
         wheelEl.removeEventListener('wheel', onWheel);
+        pointers.clear();
+        pinchDistance = null;
       };
+    },
+    pointerDown(): boolean {
+      return pointers.size > 0;
     },
     consume(): InputDeltas {
       const out = acc;

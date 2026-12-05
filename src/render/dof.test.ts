@@ -3,9 +3,13 @@ import { type CocMaterialLike, cocMagnitude, DOF_BOKEH, ensureCocPatched, DOF_FO
 
 describe('depth of field', () => {
   it('keeps the selected body sharp with a range proportional to distance and a mild bokeh', () => {
-    expect(DOF_BOKEH).toEqual({ full: 1, light: 0.6 });
+    expect(DOF_BOKEH).toEqual({ full: 1, light: 0.6, exhibit: 3 });
     expect(dofSettings(100000, 'full')).toEqual({ focusRange: 35000, bokehScale: 1 });
     expect(dofSettings(100000, 'light')).toEqual({ focusRange: 60000, bokehScale: 0.6 });
+  });
+  it('halves the full focus range around the staged body and triples bokeh', () => {
+    const full = dofSettings(30000, 'full', 6378);
+    expect(dofSettings(30000, 'exhibit', 6378)).toEqual({ focusRange: full.focusRange / 2, bokehScale: 3 * full.bokehScale });
   });
   it('has an in-focus plateau: no blur within DOF_FOCUS_PLATEAU of the range, full blur beyond the range', () => {
     expect(DOF_FOCUS_PLATEAU).toBe(0.25);

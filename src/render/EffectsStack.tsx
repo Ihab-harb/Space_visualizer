@@ -7,6 +7,7 @@ import type { BloomEffect, DepthOfFieldEffect, EffectComposer as EffectComposerI
 import { Color, Mesh, MeshBasicMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 import type { Body } from '../core/catalog/schema';
 import { useFrameState } from '../scene/FrameStateContext';
+import { useStage } from '../state/exhibitStage';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { DOF_BOKEH, dofSettings, ensureCocPatched } from './dof';
@@ -17,7 +18,7 @@ import { LowResFlareEffect } from './effects/lowResFlare';
 import { createFramePacer, installPacing, PACING, pacingWanted } from './framePacing';
 import { composerGroups } from './passSegments';
 import { getTimerAvailability, subscribeTimerAvailability } from './timerAvailability';
-import { activePasses, PRESETS, type PassId } from './quality';
+import { activePasses, EXHIBIT_MEDIUM_STEP, exhibitPresetFor, PRESETS, type PassId } from './quality';
 import { skipWhenInvisible, sunExploreWeight, useSunFx } from './sunFx';
 
 /** Filmic operator, chosen over ACES on the golden views (Decision 0007). */
@@ -48,6 +49,8 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   const level = useRenderStore((s) => s.level);
   const effects = useRenderStore((s) => s.effects);
   const preset = PRESETS[level];
+  const stage = useStage();
+  const dofDetail = stage && exhibitPresetFor(level, EXHIBIT_MEDIUM_STEP).dof === 'strong' ? 'exhibit' : preset.detailFx;
   const passes = activePasses(level, effects);
 
   const sun = bodies.find((b) => b.category === 'star');
@@ -119,11 +122,10 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     bloom.current.intensity = base * (1 - (1 - SUN_EXPLORE_BLOOM) * (sun ? sunExploreWeight(frame.explore, sun.id) : 0));
   });
   useFrame(() => {
-    // In Explore the focus is the explored body (its centre, where the cut face and the lifted shells are).
+    // Explore focuses the explored body even when the selection changes.
     const id = frame.explore?.bodyId ?? useSelectionStore.getState().selectedId;
     const effect = dof.current;
-    const detail = preset.detailFx;
-    if (!effect || detail === 'off') return;
+    if (!effect || dofDetail === 'off') return;
     ensureCocPatched(effect.cocMaterial);
     const pos = id ? frame.bodyPositionsKm.get(id) : undefined;
     const r = id ? frame.bodyRenderRadiusKm.get(id) : undefined;
@@ -136,8 +138,8 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     let x = pos[0] - cam[0];
     let y = pos[1] - cam[1];
     let z = pos[2] - cam[2];
-    if (ex) {
-      // Explore focuses the body's centre, lifted along the view's up by the section shift.
+    if (ex && !stage) {
+      // Realistic Explore focuses the body's centre, lifted along the view's up by the section shift.
       const lift = ex.shiftRadii * r;
       x += ex.upWorld[0] * lift;
       y += ex.upWorld[1] * lift;
@@ -154,7 +156,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     }
     dofTarget.set(x, y, z);
     effect.target = dofTarget;
-    const s = dofSettings(Math.hypot(x, y, z), detail, r);
+    const s = dofSettings(Math.hypot(x, y, z), dofDetail, r);
     effect.cocMaterial.focusRange = s.focusRange;
     effect.bokehScale = s.bokehScale;
   });
@@ -205,7 +207,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       case 'streaks':
         return streaks && <primitive key="streaks" object={streaks} />;
       case 'dof':
-        return <DepthOfField key="dof" ref={dof} resolutionScale={preset.dofResolutionScale} bokehScale={preset.detailFx === 'full' ? DOF_BOKEH.full : DOF_BOKEH.light} />;
+        return <DepthOfField key="dof" ref={dof} resolutionScale={preset.dofResolutionScale} bokehScale={DOF_BOKEH[dofDetail === 'off' ? 'light' : dofDetail]} />;
       case 'exposure':
         return <primitive key="exposure" object={exposure} />;
       case 'tonemap':

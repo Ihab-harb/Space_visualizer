@@ -7,6 +7,9 @@ import { drawnLayers, explodeOffsets, type DrawnLayer } from '../../core/interio
 import { apply, transpose, type Mat3 } from '../../core/math/mat3';
 import { scale, type Vec3 } from '../../core/math/vec3';
 import { fieldsFrame } from '../../camera/explore';
+import { stageOf } from '../../state/exhibitStage';
+import { useViewStore } from '../../state/viewStore';
+import { stageFraming } from '../exhibit/standParts';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreSession, useExploreStore } from '../../state/exploreStore';
 import { useFrameState } from '../FrameStateContext';
@@ -109,7 +112,8 @@ export function useExploreTransition(catalog: Catalog): void {
     const normalWorld = next.view === 'section' ? s.sectionNormal : scale(s.up, -1);
     const toObj = s.frozen ? transpose(s.frozen) : null;
     const obj = (v: Vec3): Vec3 => (toObj ? apply(toObj, v) : v);
-    const extent = next.view === 'exploded' ? drawnExtent(drawn, offsets, cut) : { bottom: -1, top: 1 };
+    const bodyExtent = next.view === 'exploded' ? drawnExtent(drawn, offsets, cut) : { bottom: -1, top: 1 };
+    const extent = stageFraming(stageOf(useViewStore.getState().style, ex), bodyExtent);
     frame.explore = {
       bodyId: s.bodyId,
       view: next.view,

@@ -2,9 +2,9 @@ import type { BodyDetails } from '../core/details/schema';
 import { magneticAxis } from '../core/fields/dipole';
 import { drawnShells } from '../core/fields/magnetopause';
 import { DEG } from '../core/math/angles';
-import { dot, length, scale, sub, type Vec3 } from '../core/math/vec3';
+import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../core/math/vec3';
 import type { ExploreView } from '../state/exploreStore';
-import { MIN_SURFACE_FACTOR } from './orbitController';
+import { MIN_SURFACE_FACTOR, offsetDirection } from './orbitController';
 import type { InputDeltas } from './types';
 import { litAzimuth } from './tour';
 
@@ -242,6 +242,43 @@ export const CHAPTER_DRIFT_RAD_PER_S = 1.5 * DEG;
 
 /** The azimuth to add this frame. None unless a chapter plays with no turn, no input and no reduced motion. */
 export function chapterDriftRad(deltaS: number, o: { playing: boolean; turning: boolean; input: boolean; reducedMotion: boolean }): number {
-  if (!o.playing || o.turning || o.input || o.reducedMotion || !Number.isFinite(deltaS)) return 0;
-  return CHAPTER_DRIFT_RAD_PER_S * Math.min(Math.max(deltaS, 0), 0.1);
+  return driftRad(CHAPTER_DRIFT_RAD_PER_S, deltaS, o.playing, o);
+}
+
+export const STUDIO_CAMERA = { azimuthOffsetRad: 35 * DEG, elevationRad: 18 * DEG, distanceFactor: 1.15 } as const;
+export const STUDIO_TURN_RAD_PER_S = 6 * DEG;
+
+/** Turn about Explore's captured up. Keep the height above the floor during a drift, including after user input. */
+export function studioOrbitView(current: OrbitAngles, up: Vec3, yaw: number, elevation?: number): OrbitAngles {
+  const direction = offsetDirection(current.azimuthRad, current.elevationRad);
+  const height = Math.min(1, Math.max(-1, dot(direction, up)));
+  let right = cross(up, direction);
+  if (length(right) < 1e-8) right = cross(up, Math.abs(up[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]);
+  right = normalize(right);
+  const forward = cross(right, up);
+  const pitch = elevation ?? Math.asin(height);
+  const horizontal = add(scale(forward, Math.cos(yaw)), scale(right, Math.sin(yaw)));
+  const target = add(scale(horizontal, Math.cos(pitch)), scale(up, Math.sin(pitch)));
+  const difference = Math.atan2(target[1], target[0]) - current.azimuthRad;
+  return {
+    azimuthRad: current.azimuthRad + Math.atan2(Math.sin(difference), Math.cos(difference)),
+    elevationRad: Math.atan2(target[2], Math.hypot(target[0], target[1])),
+  };
+}
+
+export function studioEntryView(current: OrbitAngles, up: Vec3 = [0, 0, 1]): OrbitAngles {
+  return studioOrbitView(current, up, STUDIO_CAMERA.azimuthOffsetRad, STUDIO_CAMERA.elevationRad);
+}
+
+function driftRad(rate: number, deltaS: number, enabled: boolean, o: { turning: boolean; input: boolean; reducedMotion: boolean }): number {
+  if (!enabled || o.turning || o.input || o.reducedMotion || !Number.isFinite(deltaS)) return 0;
+  return rate * Math.min(Math.max(deltaS, 0), 0.1);
+}
+
+export function studioTurnRad(deltaS: number, o: { studio: boolean; turning: boolean; input: boolean; reducedMotion: boolean }): number {
+  return driftRad(STUDIO_TURN_RAD_PER_S, deltaS, o.studio, o);
+}
+
+export function stagedDriftRad(chapterDrift: number, studioTurn: number): number {
+  return Math.max(chapterDrift, studioTurn);
 }

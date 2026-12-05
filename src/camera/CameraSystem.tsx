@@ -10,7 +10,7 @@ import { chapterPlayingFor, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
@@ -54,7 +54,7 @@ interface Rig {
    * this visit to Fields has started its turn to the side-on view; the insets follow the bar and sheet; `maxKm` is
    * the last outer zoom limit (a lower one flies the camera in rather than jumping).
    */
-  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; chapterInset: number; sheetInset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
+  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; studio: boolean; chapterInset: number; sheetInset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
 }
 
 /**
@@ -184,7 +184,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const azimuthRad = exploreEntryAzimuth(exploreBody, sunId, ctx.bodyPosition(exploreBody) ?? [0, 0, 0], (sunId && ctx.bodyPosition(sunId)) || [0, 0, 0], st.azimuthRad);
       r.orbit.setView({ distanceKm: ctx.bodyRadiusKm(exploreBody) * exploreFrameRadii(frame.fovRad, aspect), azimuthRad, elevationRad: st.elevationRad + EXPLORE_CAMERA.tiltRad });
       // lastFeatureSeq starts at 0: a selection always belongs to this session (enter clears it), even one made before the first frame.
-      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, chapterInset: 0, sheetInset: 0, maxKm: Infinity, saved };
+      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, studio: false, chapterInset: 0, sheetInset: 0, maxKm: Infinity, saved };
       r.activeView = 'orbit';
       // A URL that opens Explore starts there; any other entry flies.
       if (!overrideNow) startTransition();
@@ -211,6 +211,14 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         // Orbit and zoom only: a pan would move the body off centre stage.
         const deltas = exploreInput(input.consume());
         r.orbit.update(deltas, ctx);
+        const studio = exploreState.active && exploreState.view === 'studio';
+        if (studio !== r.explore.studio) {
+          r.explore.studio = studio;
+          const { azimuthRad, elevationRad } = r.orbit.getState();
+          const from = { azimuthRad, elevationRad };
+          // Each Studio visit replaces any previous feature or Fields turn. Leaving cancels its entry move.
+          r.explore.turn = studio ? { from, to: studioEntryView(from, r.explore.up), startedAt: now, seq: 0 } : null;
+        }
         // The turn to a selected feature (Surface tab only). Rotate or zoom input cancels it; that frame the user's input stands.
         const plan = featureTurnPlan(exploreState.view, exploreState.selectedFeatureId, exploreState.featureSeq, r.explore.lastFeatureSeq);
         if (plan === 'cancel' || (r.explore.turn && !fieldsTurnKept(exploreState.view, r.explore.turn.seq))) r.explore.turn = null;
@@ -247,12 +255,17 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
             r.explore.turn = { from, to: { azimuthRad: fieldsAzimuth(bodyKm, sunKm, cur.azimuthRad), elevationRad: cur.elevationRad }, startedAt: now, seq: -1 };
           }
         }
-        const hasInput = deltas.rotateX !== 0 || deltas.rotateY !== 0 || deltas.zoom !== 0;
-        const step = advanceTurn(r.explore.turn, now, hasInput, prefersReducedMotion());
+        const hasInput = deltas.rotateX !== 0 || deltas.rotateY !== 0 || deltas.zoom !== 0 || (studio && input.pointerDown());
+        const reducedMotion = prefersReducedMotion();
+        const step = advanceTurn(r.explore.turn, now, hasInput, reducedMotion);
         r.explore.turn = step.turn;
         if (step.view) r.orbit.setView(step.view);
-        const drift = chapterDriftRad(delta, { playing: chapterPlayingFor(id), turning: r.explore.turn !== null || r.transition !== null, input: hasInput, reducedMotion: prefersReducedMotion() });
-        if (drift !== 0) r.orbit.setView({ azimuthRad: r.orbit.getState().azimuthRad + drift });
+        const movement = { turning: step.view !== null || r.transition !== null, input: hasInput, reducedMotion };
+        const drift = stagedDriftRad(chapterDriftRad(delta, { ...movement, playing: chapterPlayingFor(id) }), studioTurnRad(delta, { ...movement, studio }));
+        if (drift !== 0) {
+          const current = r.orbit.getState();
+          r.orbit.setView(studio ? studioOrbitView(current, r.explore.up, drift) : { azimuthRad: current.azimuthRad + drift });
+        }
         const st = r.orbit.getState();
         // The scene's view (it lags the store's while one view closes before the next opens).
         const shown = frame.explore?.bodyId === id ? frame.explore : null;
@@ -263,9 +276,9 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
         r.explore.maxKm = maxKm;
         r.orbit.setView({ distanceKm: Math.min(st.distanceKm, maxKm) });
         let pose = r.orbit.update(NO_INPUT, ctx);
+        if (studio) pose = { ...pose, up: r.explore.up };
         // Follow the two panels separately; the chapter bar can stay visible across a view switch.
         const chapterInset = useChapterStore.getState().bodyId === id ? exploreState.chapterInsetBottom : 0;
-        const reducedMotion = prefersReducedMotion();
         r.explore.chapterInset = approachInset(r.explore.chapterInset, chapterInset, delta, reducedMotion);
         r.explore.sheetInset = approachInset(r.explore.sheetInset, onFields ? exploreState.insetBottom : 0, delta, reducedMotion);
         // Look at the middle of what is drawn (the exploded caps rise above the centre), and step back while the stack is
@@ -278,7 +291,9 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
           const fit = onFields
             ? fieldsZoomFit(fieldsFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset), r.orbit.getState().distanceKm / radius, exploreFrameRadii(frame.fovRad, aspect))
             : exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset);
-          const back = scale(sub(pose.positionKm, pose.lookAtKm), fit - 1);
+          // Scale the rendered orbit only. Switching tabs or quitting Studio restores the underlying zoom exactly.
+          const distanceFactor = studio ? STUDIO_CAMERA.distanceFactor : 1;
+          const back = scale(sub(pose.positionKm, pose.lookAtKm), fit * distanceFactor - 1);
           pose = { ...pose, positionKm: add(add(pose.positionKm, shift), back), lookAtKm: add(pose.lookAtKm, shift) };
           if (inset > 0) {
             const off = fieldsInsetOffset(pose.positionKm, pose.lookAtKm, pose.up, inset, frame.fovRad);

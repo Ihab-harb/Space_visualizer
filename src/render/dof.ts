@@ -6,13 +6,14 @@ import { length, scale, type Vec3 } from '../core/math/vec3';
  */
 export const DOF_RADIUS_RANGE = 2;
 /** Bokeh scale per detail level: mild, as spec §5 asks for Realistic mode (illustrative, M2a.2 Task 9). */
-export const DOF_BOKEH = { full: 1, light: 0.6 } as const;
+export const DOF_BOKEH = { full: 1, light: 0.6, exhibit: 3 } as const;
 /** Fraction of the focus range that stays fully sharp before the blur ramps up (illustrative, M2a.2 Task 9). */
 export const DOF_FOCUS_PLATEAU = 0.25;
 
-export function dofSettings(distanceKm: number, detail: 'full' | 'light', bodyRadiusKm = 0): { focusRange: number; bokehScale: number } {
+export function dofSettings(distanceKm: number, detail: keyof typeof DOF_BOKEH, bodyRadiusKm = 0): { focusRange: number; bokehScale: number } {
   const depth = DOF_RADIUS_RANGE * bodyRadiusKm;
-  return { focusRange: distanceKm * (detail === 'full' ? 0.35 : 0.6) + depth, bokehScale: DOF_BOKEH[detail] };
+  const range = distanceKm * (detail === 'light' ? 0.6 : 0.35) + depth;
+  return { focusRange: detail === 'exhibit' ? range / 2 : range, bokehScale: DOF_BOKEH[detail] };
 }
 
 /** CPU mirror of the circle of confusion in LOG_DEPTH_COC_FRAGMENT: 0 on the plateau, smoothstep up to 1 at the range. */
