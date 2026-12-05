@@ -12,7 +12,7 @@ import { accuracyLines } from './accuracy';
 import { DetailsSections } from './DetailsSections';
 import { citationModel } from './citations';
 import { formatDistanceKm, formatFact, formatLightTime } from './format';
-import { exhibitLines, exhibitListState, illustrativeNotes, imageryLines } from './imagery';
+import { EXHIBIT_PLACEHOLDER, exhibitLines, exhibitListState, illustrativeNotes, imageryLines } from './imagery';
 import { liveStats } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 
@@ -89,6 +89,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
     </sup>
   );
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
+  const modelState = exhibitListState(body, style, exhibit);
   const live = liveStats(catalog, body, jdTdb);
   const liveSource = live.sourceId;
 
@@ -206,7 +207,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
           </ul>
         )}
         <h4 id="exhibit-model-heading">Exhibit model (stylized)</h4>
-        {exhibitListState(body, style, exhibit) === 'lines' ? (
+        {modelState === 'lines' ? (
           <ul className="info-panel__imagery" aria-labelledby="exhibit-model-heading">
             {exhibitLines(body).map(line => (
               <li key={line.label}>
@@ -218,14 +219,17 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
               </li>
             ))}
           </ul>
-        ) : <p>No stylized model</p>}
+        ) : <>
+          {modelState === 'none' && <p>No stylized model</p>}
+          {style === 'exhibit' && <p>{EXHIBIT_PLACEHOLDER[modelState]}</p>}
+        </>}
         {style === 'realistic' && body.imagery?.radar && (
           <label className="toggle">
             <input type="checkbox" checked={venusRadar} onChange={(e) => setVenusRadar(e.target.checked)} />
             Show Magellan radar (surface under the clouds)
           </label>
         )}
-        {illustrativeNotes(body, { venusRadar, style, ...(parent ? { parent } : {}) }).map((note) => (
+        {illustrativeNotes(body, { venusRadar, style, modelState, ...(parent ? { parent } : {}) }).map((note) => (
           <p key={note} className="info-panel__note">
             {note}
           </p>

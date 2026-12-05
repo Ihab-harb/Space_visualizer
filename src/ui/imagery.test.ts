@@ -27,6 +27,18 @@ describe('Exhibit imagery', () => {
     expect(notes.slice(0, 2)).toEqual(['Exhibit style: a stylized model built from official data. No value is read from it.', venus.exhibit!.noData]);
     expect(notes.join(' ')).not.toMatch(/cloud deck|Radar view:/);
   });
+  it('describes the effects that are drawn on each Exhibit body', () => {
+    const notes = (id: string, parent?: Body) => illustrativeNotes(bodies.get(id)!, { style: 'exhibit', parent }).join(' ');
+    expect(notes('earth')).not.toMatch(/Cloud drift|Night-light tint/);
+    expect(notes('jupiter')).not.toMatch(/Cloud-band motion/);
+    expect(notes('venus')).not.toMatch(/Atmosphere tint/);
+    expect(notes('mars')).toContain('Atmosphere tint');
+    const lunar = notes('moon', bodies.get('earth'));
+    expect(lunar).not.toMatch(/Earthshine/);
+    expect(lunar).toContain('Eclipse colour');
+    expect(notes('sun')).toMatch(/corona/i);
+    expect(notes('sun')).not.toMatch(/limb darkening/);
+  });
 });
 
 const earth: Body = {

@@ -58,29 +58,41 @@ export function exhibitLines(body: Body): ExhibitLine[] {
   return lines;
 }
 
-export function exhibitListState(body: Body, style: BodyStyle, entry?: ExhibitEntry): 'lines' | 'none' {
-  const failed = entry?.status === 'error' || entry?.status === 'missing';
-  return body.exhibit && !(style === 'exhibit' && failed) ? 'lines' : 'none';
+type ExhibitListState = 'lines' | 'loading' | 'none';
+
+export function exhibitListState(body: Body, style: BodyStyle, entry?: ExhibitEntry): ExhibitListState {
+  if (!body.exhibit) return 'none';
+  if (style === 'realistic' || entry?.status === 'ready') return 'lines';
+  return !entry || entry.status === 'loading' ? 'loading' : 'none';
 }
 
+export const EXHIBIT_PLACEHOLDER = {
+  loading: 'Loading the stylized model. Showing a one-colour placeholder.',
+  none: 'Showing a one-colour placeholder.',
+} as const;
+
 /** Notes for what is on screen: the radar view replaces the cloud deck and the atmosphere shell. `parent` is the body's parent, if any. */
-export function illustrativeNotes(body: Body, { venusRadar = false, parent, style = 'realistic' }: { venusRadar?: boolean; parent?: Body; style?: BodyStyle } = {}): string[] {
+export function illustrativeNotes(body: Body, { venusRadar = false, parent, style = 'realistic', modelState = 'lines' }: {
+  venusRadar?: boolean; parent?: Body; style?: BodyStyle; modelState?: ExhibitListState;
+} = {}): string[] {
   if (radarShown(body, venusRadar, style)) return ['Radar view: Magellan radar backscatter of the surface under the clouds — brightness is radar roughness, not visible light.'];
   const notes: string[] = [];
   if (style === 'exhibit') {
     notes.push('Exhibit style: a stylized model built from official data. No value is read from it.');
-    if (body.exhibit?.noData) notes.push(body.exhibit.noData);
+    if (modelState === 'lines' && body.exhibit?.noData) notes.push(body.exhibit.noData);
+    if (body.render.shader === 'sun') notes.push(modelState === 'lines' ? 'The solar granules and corona are illustrative.' : 'The solar corona is illustrative.');
+  } else {
+    if (body.render.shader === 'sun') notes.push('Illustrative surface: granulation, limb darkening and corona are artistic, not imagery.');
+    else if (body.render.shader === 'venus') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
+    else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
+    if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
+    if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');
+    if (body.render.shader === 'earth' && body.imagery?.night) notes.push('Night-light tint is illustrative.');
   }
-  if (body.render.shader === 'sun') notes.push('Illustrative surface: granulation, limb darkening and corona are artistic, not imagery.');
-  else if (body.render.shader === 'venus') {
-    if (style === 'realistic') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
+  if (body.render.atmosphere && body.render.atmosphere !== 'earth' && (style === 'realistic' || body.render.shader !== 'venus')) {
+    notes.push('Atmosphere tint is illustrative.');
   }
-  else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
-  if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
-  if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');
-  if (body.render.shader === 'earth' && body.imagery?.night) notes.push('Night-light tint is illustrative.');
-  if (body.render.atmosphere && body.render.atmosphere !== 'earth') notes.push('Atmosphere tint is illustrative.');
-  if (receivesEarthshine(body)) notes.push(EARTHSHINE.note);
+  if (style === 'realistic' && receivesEarthshine(body)) notes.push(EARTHSHINE.note);
   if (parent?.render.atmosphere === 'earth') notes.push(ECLIPSE_TINT.note);
   return notes;
 }

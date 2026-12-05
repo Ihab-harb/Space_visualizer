@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act, render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
-import { useExhibitStore } from '../state/exhibitStore';
+import { readFileSync } from 'node:fs';
+import { decodeExhibitModel, useExhibitStore } from '../state/exhibitStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
@@ -12,6 +13,10 @@ import { StylizedTag } from './StylizedTag';
 
 const catalog = realCatalog();
 const mars = catalog.bodyById.get('mars')!;
+const ready = (id: string) => ({
+  status: 'ready' as const,
+  model: decodeExhibitModel(JSON.parse(readFileSync('public/data/solar-system/exhibit/' + id + '.json', 'utf8'))),
+});
 const list = () => within(screen.getByRole('list', { name: 'Exhibit model (stylized)' }));
 beforeEach(() => {
   useViewStore.setState({ style: 'realistic', venusRadar: false });
@@ -21,6 +26,7 @@ beforeEach(() => {
 });
 
 it('labels only Exhibit and includes the relief factor only on rocky bodies', () => {
+  useExhibitStore.setState({ entries: { mars: ready('mars'), jupiter: ready('jupiter') } });
   const tag = render(<StylizedTag body={mars} />);
   expect(screen.queryByText('Stylized')).toBeNull();
   act(() => useViewStore.getState().setStyle('exhibit'));
@@ -52,6 +58,7 @@ it('cites both Mars derivations in Realistic, and shows failed models in Exhibit
 });
 
 it('describes gaps on Uranus and labels the uncited illustrative solar palette', () => {
+  useExhibitStore.setState({ entries: { uranus: ready('uranus'), sun: ready('sun') } });
   useViewStore.setState({ style: 'exhibit' });
   useSelectionStore.setState({ selectedId: 'uranus' });
   render(<FactsDrawer catalog={catalog} />);
@@ -59,6 +66,30 @@ it('describes gaps on Uranus and labels the uncited illustrative solar palette',
   act(() => useSelectionStore.getState().select('sun'));
   expect(list().queryByRole('link')).toBeNull();
   expect(list().getByText('illustrative')).toBeInTheDocument();
+});
+
+it('describes the one-colour Venus placeholder while loading and after failure', () => {
+  const venus = catalog.bodyById.get('venus')!;
+  useSelectionStore.setState({ selectedId: 'venus' });
+  useViewStore.setState({ style: 'exhibit' });
+  render(<><Header catalog={catalog} /><FactsDrawer catalog={catalog} /></>);
+  const tag = screen.getByText('Stylized', { selector: '.stylized-tag' });
+  function expectPlaceholder() {
+    expect(tag).toBeVisible();
+    expect(tag.title).toMatch(/one-colour placeholder/i);
+    expect(tag.title).not.toMatch(/relief ×/);
+    expect(screen.queryByText(venus.exhibit!.noData!)).toBeNull();
+    expect(screen.queryByText('Stylized relief')).toBeNull();
+  }
+  expectPlaceholder();
+  expect(screen.getByText(/loading .*one-colour placeholder/i)).toBeVisible();
+  act(() => useExhibitStore.setState({ entries: { venus: { status: 'missing' } } }));
+  expectPlaceholder();
+  expect(screen.getByText('No stylized model')).toBeVisible();
+  expect(screen.getByText(/showing a one-colour placeholder/i)).toBeVisible();
+  act(() => useExhibitStore.setState({ entries: { venus: ready('venus') } }));
+  expect(tag.title).toContain('relief ×' + venus.exhibit!.reliefExaggeration);
+  expect(screen.getByText(venus.exhibit!.noData!)).toBeVisible();
 });
 
 it('hides the Venus radar controls in Exhibit and preserves the preference', () => {
