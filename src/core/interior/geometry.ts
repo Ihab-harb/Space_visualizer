@@ -1,3 +1,4 @@
+import type { GeometryView } from '../../state/exploreStore';
 import { resolveLayerRanges } from '../details/checks';
 import type { InteriorLayer } from '../details/schema';
 
@@ -97,7 +98,7 @@ export function explodeOffsets(layers: readonly DrawnLayer[], progress: number):
 }
 
 /** What each view shows at an animation progress (0 to 1): whether the wedge is cut away and how far the shells are exploded. */
-export function sectionVisible(view: 'whole' | 'exploded' | 'section' | 'fields', progress: number): { cut: boolean; explode: number } {
+export function sectionVisible(view: GeometryView, progress: number): { cut: boolean; explode: number } {
   const p = clamp01(progress);
   if (view === 'exploded') return { cut: false, explode: p };
   if (view === 'section') return { cut: p > 0, explode: 0 };

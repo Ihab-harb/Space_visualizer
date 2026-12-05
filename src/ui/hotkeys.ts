@@ -7,7 +7,7 @@ import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 
-export type HotkeyAction = 'orbit' | 'follow' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreBack' | 'chapters';
+export type HotkeyAction = 'orbit' | 'follow' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreView5' | 'exploreBack' | 'chapters';
 
 /** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
 const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
@@ -24,16 +24,17 @@ const KEYS: Record<string, HotkeyAction> = {
   '1': 'orbit', Escape: 'orbit', '2': 'follow', t: 'tour', T: 'tour', q: 'quality', Q: 'quality', e: 'effects', E: 'effects', f: 'drawer', F: 'drawer', x: 'explore', X: 'explore', c: 'chapters', C: 'chapters',
 };
 
-/** While Explore is open, 1/2/3/4 pick the view, Esc steps back and T is ignored. */
-const EXPLORE_KEYS: Record<string, HotkeyAction> = { '1': 'exploreView1', '2': 'exploreView2', '3': 'exploreView3', '4': 'exploreView4', Escape: 'exploreBack' };
+/** While Explore is open, 1–4 pick its views and 5 opens Exhibit Studio. */
+const EXPLORE_KEYS: Record<string, HotkeyAction> = { '1': 'exploreView1', '2': 'exploreView2', '3': 'exploreView3', '4': 'exploreView4', '5': 'exploreView5', Escape: 'exploreBack' };
 /** T would start a tour, X is already in, and F would open a drawer that is not on screen. */
 const BLOCKED_IN_EXPLORE = new Set<HotkeyAction>(['tour', 'explore', 'drawer']);
 
 /** Spec §4 keyboard. Browser shortcuts (Ctrl/Cmd/Alt) and auto-repeat are never ours. */
-export function hotkeyAction(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; repeat: boolean; target: EventTarget | null }, explore: { active: boolean } = { active: false }): HotkeyAction | null {
+export function hotkeyAction(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; repeat: boolean; target: EventTarget | null }, explore: { active: boolean; exhibit?: boolean } = { active: false }): HotkeyAction | null {
   if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return null;
   if (explore.active) {
     const own = EXPLORE_KEYS[e.key];
+    if (own === 'exploreView5' && !explore.exhibit) return null;
     if (own) return own;
     const base = KEYS[e.key];
     return base && !BLOCKED_IN_EXPLORE.has(base) ? base : null;
@@ -48,7 +49,7 @@ export function useHotkeys(): void {
     const onKey = (e: KeyboardEvent) => {
       // Auto-repeat is never input: holding T must not start the tour and then stop it.
       if (e.repeat) return;
-      const action = hotkeyAction(e, { active: useExploreStore.getState().active });
+      const action = hotkeyAction(e, { active: useExploreStore.getState().active, exhibit: useViewStore.getState().style === 'exhibit' });
       const tour = useTourStore.getState();
       const wasPlaying = useChapterStore.getState().playing;
       // Spec §5: any user input exits the tour (T toggles it instead).
@@ -57,7 +58,7 @@ export function useHotkeys(): void {
       if (tour.active && action !== 'tour' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onTourButton) tour.stop();
       // Let the browser navigate and activate chapter controls during playback.
       const onChapterControl = (e.key === ' ' || e.key === 'Enter' || e.key === 'Tab') && e.target instanceof Element && e.target.closest('[data-chapter-control]') !== null;
-      if (wasPlaying && action !== 'chapters' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onChapterControl) useChapterStore.getState().pause();
+      if (wasPlaying && action !== 'chapters' && action !== 'style' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onChapterControl) useChapterStore.getState().pause();
       if (!action) return;
       if (action === 'orbit') useViewStore.getState().setView('orbit');
       else if (action === 'follow') useViewStore.getState().setView('follow');
@@ -83,6 +84,7 @@ export function useHotkeys(): void {
       else if (action === 'exploreView2') useExploreStore.getState().setView('exploded');
       else if (action === 'exploreView3') useExploreStore.getState().setView('section');
       else if (action === 'exploreView4') useExploreStore.getState().setView('fields');
+      else if (action === 'exploreView5') useExploreStore.getState().setView('studio');
       else if (action === 'exploreBack') {
         // While the chapters played, Esc only paused them above.
         if (wasPlaying) return;

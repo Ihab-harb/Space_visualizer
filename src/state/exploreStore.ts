@@ -3,10 +3,16 @@ import { useSelectionStore } from './selectionStore';
 import { useTimeStore } from './timeStore';
 import { useTourStore } from './tourStore';
 
-export type ExploreView = 'whole' | 'exploded' | 'section' | 'fields';
-/** The three tabs: Surface is the 'whole' view, Interior is Exploded or Half-section, Fields is the 'fields' view. */
-export type ExploreTab = 'surface' | 'interior' | 'fields';
-export const tabOf = (view: ExploreView): ExploreTab => (view === 'whole' ? 'surface' : view === 'fields' ? 'fields' : 'interior');
+export type GeometryView = 'whole' | 'exploded' | 'section' | 'fields';
+export type ExploreView = GeometryView | 'studio';
+
+/** Studio changes the camera and stage around a closed body. */
+export const geometryView = (view: ExploreView): GeometryView => view === 'studio' ? 'whole' : view;
+export type ExploreTab = 'surface' | 'interior' | 'fields' | 'studio';
+export function tabOf(view: ExploreView): ExploreTab {
+  if (view === 'exploded' || view === 'section') return 'interior';
+  return view === 'whole' ? 'surface' : view;
+}
 
 interface ExploreState {
   active: boolean;
@@ -83,12 +89,14 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
         ? { selectedLayerId: null }
         : view === 'fields'
           ? { selectedLayerId: null, selectedFeatureId: null, featureListOpen: false, fieldsCardOpen: true }
-          : { lastInteriorView: view, selectedFeatureId: null, featureListOpen: false }),
+          : view === 'studio'
+            ? { selectedLayerId: null, selectedFeatureId: null, featureListOpen: false }
+            : { lastInteriorView: view, selectedFeatureId: null, featureListOpen: false }),
     })),
   setProgress: (progress) => set({ progress: Math.min(Math.max(progress, 0), 1) }),
   toggleChart: (open) => set((s) => ({ chartOpen: open ?? !s.chartOpen })),
   selectLayer: (selectedLayerId) => set({ selectedLayerId }),
-  setTab: (tab) => get().setView(tab === 'surface' ? 'whole' : tab === 'fields' ? 'fields' : get().lastInteriorView),
+  setTab: (tab) => get().setView(tab === 'surface' ? 'whole' : tab === 'interior' ? get().lastInteriorView : tab),
   selectFeature: (id) =>
     set((s) => (id === null ? { selectedFeatureId: null } : { selectedFeatureId: id, view: 'whole' as ExploreView, selectedLayerId: null, featureSeq: s.featureSeq + 1 })),
   closeFieldsCard: () => set({ fieldsCardOpen: false }),

@@ -1,4 +1,4 @@
-import type { ExploreView } from '../../state/exploreStore';
+import { geometryView, type ExploreView, type GeometryView } from '../../state/exploreStore';
 
 /** Whole to a view (or back) takes this long, eased in and out (spec §3.4). */
 export const OPEN_SECONDS = 1.2;
@@ -16,7 +16,7 @@ export interface TransitionState {
   /** The body being shown; null when no session is open. */
   bodyId: string | null;
   /** The view whose geometry is drawn. It lags the store's view while one view closes before the next opens. */
-  view: ExploreView;
+  view: GeometryView;
   /** Linear progress of `view`, 0 (closed) to 1 (open). Ease it with `easeInOut` before drawing. */
   t: number;
   /** Linear 0 to 1: dimming of the other bodies, effects. */
@@ -69,7 +69,7 @@ export function stepTransition(prev: TransitionState, input: TransitionInput, dt
     s = { bodyId: want, view: 'whole', t: 0, focus: 0, sectionSeq: input.sectionSeq };
   }
   const sameBody = want === s.bodyId;
-  const target: ExploreView = sameBody && input.ready ? input.view : 'whole';
+  const target: GeometryView = sameBody && input.ready ? geometryView(input.view) : 'whole';
   const reface = s.view === 'section' && target === 'section' && input.sectionSeq !== s.sectionSeq;
   let { bodyId, view, t, sectionSeq } = s;
   if (view !== target || reface) {

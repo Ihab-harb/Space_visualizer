@@ -62,7 +62,8 @@ export const useViewStore = create<ViewState>()((set) => ({
  * for Explore, so leaving (or opening Interior) gives the user's own setting back by itself.
  */
 export function useRadarShown(): boolean {
+  const style = useViewStore((s) => s.style);
   const venusRadar = useViewStore((s) => s.venusRadar);
   const inExplore = useExploreStore((s) => s.active && s.bodyId === 'venus' && s.view === 'whole');
-  return venusRadar || inExplore;
+  return style === 'realistic' && (venusRadar || inExplore);
 }

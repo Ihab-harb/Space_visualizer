@@ -7,7 +7,7 @@ import type { Body } from '../../core/catalog/schema';
 import { exhibitRadiusAt } from '../../core/exhibit/mesh';
 import { apply, type Mat3 } from '../../core/math/mat3';
 import { dot, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
-import type { ExploreView } from '../../state/exploreStore';
+import type { ExploreView, GeometryView } from '../../state/exploreStore';
 import type { ExhibitEntry } from '../../state/exhibitStore';
 import type { BodyStyle } from '../../state/viewStore';
 import type { LabelAnchor, Side, Size } from '../../ui/explore/labelLayout';
@@ -99,7 +99,7 @@ export interface PinLayerState {
   /** The store: what the user asked for. */
   store: { active: boolean; bodyId: string | null; view: ExploreView; chartOpen: boolean };
   /** The scene (`frame.explore`): what is drawn. */
-  explore: { bodyId: string; view: ExploreView; progress: number } | null;
+  explore: { bodyId: string; view: GeometryView; progress: number } | null;
   /** The body's position, render radius and orientation are known this frame. */
   ready: boolean;
 }

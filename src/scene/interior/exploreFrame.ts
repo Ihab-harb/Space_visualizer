@@ -1,6 +1,6 @@
 import type { DrawnLayer } from '../../core/interior/geometry';
 import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
-import type { ExploreView } from '../../state/exploreStore';
+import type { GeometryView } from '../../state/exploreStore';
 
 /**
  * Per-frame Explore geometry, published in FrameState as `frame.explore` (controller ruling R2) so the floating labels
@@ -17,7 +17,7 @@ import type { ExploreView } from '../../state/exploreStore';
 export interface ExploreFrame {
   bodyId: string;
   /** The view whose geometry is drawn (lags the store's view while one view closes before the next opens). */
-  view: ExploreView;
+  view: GeometryView;
   /** Eased progress of `view`, 0 (closed) to 1 (open). */
   progress: number;
   /** Eased 0 to 1: how far the other bodies are dimmed and the Sun's effects are turned down. */
@@ -68,7 +68,7 @@ export function sectionNormal(toCamera: Vec3, up: Vec3, yawRad: number): Vec3 {
  * How far the cut has swept (0 none, 1 through the centre) and how far the shells are lifted, at an eased progress.
  * Half-section slices in from the front. Exploded slices the lower halves off first, then lifts the caps.
  */
-export function cutAmounts(view: ExploreView, progress: number): { cut: number; explode: number } {
+export function cutAmounts(view: GeometryView, progress: number): { cut: number; explode: number } {
   const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
   if (view === 'section') return { cut: p, explode: 0 };
   if (view === 'exploded') return { cut: smoothstep(0, 0.4, p), explode: smoothstep(0.25, 1, p) };
@@ -81,7 +81,7 @@ export function interiorOpen(explore: Pick<ExploreFrame, 'view' | 'progress'> | 
 }
 
 /** Half-height the camera fits: the drawn extent, or for Fields the magnetosphere's, eased in with the progress. */
-export function exploreHalfHeight(view: ExploreView, progress: number, drawnHalf: number, fieldsHalf: number): number {
+export function exploreHalfHeight(view: GeometryView, progress: number, drawnHalf: number, fieldsHalf: number): number {
   if (view !== 'fields') return drawnHalf;
   const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
   return 1 + (fieldsHalf - 1) * p;

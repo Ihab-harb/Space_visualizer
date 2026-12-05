@@ -345,14 +345,14 @@ describe('chapter keys', () => {
     useSelectionStore.setState({ selectedId: 'mars' });
   });
 
-  it('S changes style and pauses chapters while preserving the open Surface feature', () => {
+  it('S changes style during playback while preserving the open Surface feature', () => {
     renderHook(() => useHotkeys());
     fireEvent.keyDown(window, { key: 'c' });
     useExploreStore.getState().selectFeature('olympus-mons');
     expect(useChapterStore.getState().playing).toBe(true);
     fireEvent.keyDown(window, { key: 'S' });
     expect(useViewStore.getState().style).toBe('exhibit');
-    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: false });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
     expect(useExploreStore.getState()).toMatchObject({ bodyId: 'mars', view: 'whole', selectedFeatureId: 'olympus-mons' });
   });
 

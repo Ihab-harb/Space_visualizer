@@ -5,6 +5,7 @@ import { utcToTdb } from '../core/time/timescales';
 import { parseQualityMode, type QualityMode } from '../render/quality';
 import { CHAPTER_IDS, type ChapterId } from '../ui/chapters/chapterModel';
 import { useChapterStore } from './chapterStore';
+import { viewForStyle } from './exhibitStage';
 import { useExploreStore, type ExploreView } from './exploreStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
@@ -76,7 +77,7 @@ export function parseUrlOverrides(search: string): UrlOverrides {
   if (p.get('explore') === '1') o.explore = true;
   const view = p.get('view');
   if (view === 'whole' || view === 'surface') o.exploreView = 'whole';
-  else if (view === 'exploded' || view === 'section' || view === 'fields') o.exploreView = view;
+  else if (view === 'exploded' || view === 'section' || view === 'fields' || view === 'studio') o.exploreView = view;
   const feature = p.get('feature');
   if (feature && /^[a-z0-9-]+$/.test(feature)) o.featureId = feature;
   const chapter = p.get('chapter');
@@ -107,7 +108,7 @@ export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
     if (o.explore || o.chapterId) {
       const explore = useExploreStore.getState();
       explore.enter(o.target);
-      if (o.exploreView && !o.chapterId) explore.setView(o.exploreView);
+      if (o.exploreView && !o.chapterId) explore.setView(viewForStyle(o.exploreView, useViewStore.getState().style));
       if (o.featureId) explore.selectFeature(o.featureId);
       // The chapter store ends a session unless Explore is already on this body, so open it last.
       if (o.chapterId) useChapterStore.getState().open(o.target, o.chapterId);

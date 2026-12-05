@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { useExploreStore } from '../state/exploreStore';
+import { geometryView, useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useRenderStore } from '../state/renderStore';
 import { frameCostLog } from './frameCost';
@@ -65,7 +65,7 @@ export function QualityGovernor() {
     // A transition into Exploded, Section or Fields is moving (its progress changed within 500 ms and is below 1, for 4 s at most): not evidence.
     const ex = useExploreStore.getState();
     const now = performance.now();
-    const transitioning = transitionGate.current(ex.active && ex.view !== 'whole', ex.progress, now);
+    const transitioning = transitionGate.current(ex.active && geometryView(ex.view) !== 'whole', ex.progress, now);
     const next = controller.current.sample(
       frameMs ?? rafMs,
       now,
