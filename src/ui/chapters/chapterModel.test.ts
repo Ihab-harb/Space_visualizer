@@ -3,7 +3,7 @@ import type { BodyDetails, Mission } from '../../core/details/schema';
 import { realCatalog, realDetails } from '../../test/realData';
 import { citationModel } from '../citations';
 import {
-  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, closeSentence, keyMissions, missionTypeText, normalisePos, showsCite, stepBeat,
+  CHAPTERS, CHAPTER_IDS, CHAPTER_TITLES, beatAt, beatDurationS, buildChapters, captionText, closeSentence, keyMissions, missionTypeText, normalisePos, showsCite, stagedBeatScene, stepBeat,
   type Beat, type CaptionPart, type Chapter,
 } from './chapterModel';
 
@@ -159,7 +159,7 @@ describe('the caption rule over every committed details file', () => {
     expect(closeSentence(parts)).toEqual([parts[0], { kind: 'text', text: ' ' }, quote]);
   });
   for (const id of ['earth', 'jupiter', 'mars', 'mercury', 'moon', 'neptune', 'saturn', 'sun', 'uranus', 'venus']) {
-    it(`holds for ${id}`, () => {
+    it.each(['realistic', 'exhibit'] as const)(`holds for ${id} in %s`, style => {
       const body = catalog.bodyById.get(id)!;
       const details = realDetails(id);
       const { numbers } = citationModel(catalog, body, details);
@@ -168,6 +168,9 @@ describe('the caption rule over every committed details file', () => {
       for (const c of chapters) {
         expect(c.beats.length).toBeGreaterThan(0);
         for (const b of c.beats) {
+          const scene = stagedBeatScene(b.scene, c.id, style);
+          if (c.id === 'overview' && style === 'exhibit') expect(scene).toEqual({ ...b.scene, view: 'studio' });
+          else expect(scene).toBe(b.scene);
           expect(b.caption.at(-1)?.text).not.toMatch(/\s$/);
           expect(captionText(b.caption)).not.toContain('. .');
           expect(b.caption.length, `${id}/${b.id} empty`).toBeGreaterThan(0);

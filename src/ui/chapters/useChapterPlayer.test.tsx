@@ -5,6 +5,7 @@ import { useChapterStore } from '../../state/chapterStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useSelectionStore } from '../../state/selectionStore';
 import { useTimeStore } from '../../state/timeStore';
+import { useViewStore } from '../../state/viewStore';
 import { realCatalog, realDetails } from '../../test/realData';
 import { beatAt, beatDurationS, buildChapters, type Chapter } from './chapterModel';
 import { useChapterPlayer } from './useChapterPlayer';
@@ -20,6 +21,7 @@ const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 describe('useChapterPlayer', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    useViewStore.setState({ style: 'realistic' });
     useExploreStore.getState().leave();
     chap.getState().stop();
     chap.setState({ applySeq: 0, beatSeq: 0 });
@@ -51,6 +53,38 @@ describe('useChapterPlayer', () => {
     expect(useExploreStore.getState().view).toBe('whole');
   });
 
+  it('plays Earth Overview in Studio and its first Surface landmark in Lab', () => {
+    const earth = build('earth');
+    useExploreStore.getState().leave();
+    useSelectionStore.setState({ selectedId: 'earth' });
+    useExploreStore.getState().enter('earth');
+    useViewStore.setState({ style: 'exhibit' });
+    const { result } = renderHook(() => useChapterPlayer('earth', earth));
+    act(() => chap.getState().start('earth'));
+    for (const _ of earth[0]!.beats) {
+      expect(useExploreStore.getState().view).toBe('studio');
+      advance(Math.ceil(result.current.durationS * 1000));
+    }
+    expect(pos()).toEqual({ chapterId: 'surface', beatIndex: 0 });
+    expect(useExploreStore.getState().view).toBe('whole');
+    expect(useExploreStore.getState().selectedFeatureId).toBe(earth[1]!.beats[0]!.scene.featureId);
+    expect(result.current.durationS).toBe(beatDurationS(earth[1]!.beats[0]!, true));
+  });
+
+  it('switches the current Overview scene without changing its deadline', () => {
+    useViewStore.setState({ style: 'exhibit' });
+    const { result } = renderHook(() => useChapterPlayer('mars', mars));
+    act(() => chap.getState().start('mars'));
+    const ms = Math.floor(result.current.durationS * 1000);
+    advance(1000);
+    act(() => useViewStore.getState().setStyle('realistic'));
+    expect(useExploreStore.getState().view).toBe('whole');
+    advance(ms - 1001);
+    expect(pos()).toEqual({ chapterId: 'overview', beatIndex: 0 });
+    advance(1);
+    expect(pos()).not.toEqual({ chapterId: 'overview', beatIndex: 0 });
+  });
+
   it('pause keeps elapsed time: resume finishes after the remaining half only', () => {
     renderHook(() => useChapterPlayer('mars', mars));
     act(() => chap.getState().start('mars'));
@@ -73,6 +107,7 @@ describe('useChapterPlayer', () => {
     expect(useExploreStore.getState().view).toBe('exploded');
     act(() => chap.getState().pause());
     act(() => useExploreStore.getState().setView('fields'));
+    act(() => useViewStore.getState().setStyle('exhibit'));
     expect(useExploreStore.getState().view).toBe('fields');
     act(() => chap.getState().play());
     expect(useExploreStore.getState().view).toBe('exploded');

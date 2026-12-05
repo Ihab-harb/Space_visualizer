@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useChapterStore } from '../../state/chapterStore';
 import { useExploreStore } from '../../state/exploreStore';
-import { beatAt, beatDurationS, normalisePos, stepBeat, type Beat, type BeatScene, type Chapter, type ChapterPos } from './chapterModel';
+import { useViewStore } from '../../state/viewStore';
+import { beatAt, beatDurationS, normalisePos, stagedBeatScene, stepBeat, type Beat, type BeatScene, type Chapter, type ChapterPos } from './chapterModel';
 
 /** Put Explore into the beat's scene, in a fixed order. */
 export function applyBeatScene(scene: BeatScene): void {
@@ -31,6 +32,7 @@ const NONE: readonly Chapter[] = [];
 /** Plays the chapters of one body: applies each beat, times it, steps on. `chapters` is null while the details load. */
 export function useChapterPlayer(bodyId: string, chapters: readonly Chapter[] | null): ChapterPlayer {
   const s = useChapterStore();
+  const style = useViewStore(s => s.style);
   const active = s.bodyId === bodyId;
   const ready = active && chapters !== null && chapters.length > 0;
   const list = chapters ?? NONE;
@@ -43,12 +45,12 @@ export function useChapterPlayer(bodyId: string, chapters: readonly Chapter[] | 
     if (!ready || !pos || !beat) return 0;
     const prev = stepBeat(list, pos, -1);
     const prevBeat = prev ? beatAt(list, prev) : null;
-    const prevView = prevBeat ? prevBeat.scene.view : useExploreStore.getState().view;
-    return beatDurationS(beat, beat.scene.view !== prevView);
+    const prevView = prev && prevBeat ? stagedBeatScene(prevBeat.scene, prev.chapterId, style).view : useExploreStore.getState().view;
+    return beatDurationS(beat, stagedBeatScene(beat.scene, pos.chapterId, style).view !== prevView);
   }, [ready, bodyId, s.beatSeq, beat === null]);
 
   const clock = useRef({ key: '', elapsedMs: 0, resumeAt: 0 });
-  const appliedKey = useRef('');
+  const applied = useRef({ key: '', style });
 
   // Make the position valid; end the session when the body has no chapters.
   useEffect(() => {
@@ -58,14 +60,14 @@ export function useChapterPlayer(bodyId: string, chapters: readonly Chapter[] | 
     if (fixed && s.pos && (fixed.chapterId !== s.pos.chapterId || fixed.beatIndex !== s.pos.beatIndex)) useChapterStore.getState().goTo(fixed);
   }, [active, chapters, s.pos]);
 
-  // Apply the beat on each new applySeq, once the chapters are ready and the position is valid.
+  // A paused session leaves the view the reader chose in place until playback resumes.
   useEffect(() => {
     if (!ready || !pos || !beat) return;
     const key = `${bodyId}:${s.applySeq}`;
-    if (appliedKey.current === key) return;
-    appliedKey.current = key;
-    applyBeatScene(beat.scene);
-  }, [ready, bodyId, s.applySeq, pos, beat]);
+    if (applied.current.key === key && (!s.playing || applied.current.style === style)) return;
+    applied.current = { key, style };
+    applyBeatScene(stagedBeatScene(beat.scene, pos.chapterId, style));
+  }, [ready, bodyId, s.applySeq, s.playing, pos, beat, style]);
 
   // One timer for the time left in the beat; elapsed time builds up across pauses.
   const running = ready && s.playing && beat !== null;

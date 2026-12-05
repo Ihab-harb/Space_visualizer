@@ -4,6 +4,7 @@ import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
 import { drawnForDetails } from '../../scene/interior/useExploreTransition';
 import { readyDetails, useBodyDetails, useDetailsStore } from '../../state/detailsStore';
+import { useExhibitStore } from '../../state/exhibitStore';
 import { tabOf, useExploreStore, type ExploreTab } from '../../state/exploreStore';
 import { useRadarShown, useViewStore } from '../../state/viewStore';
 import { StylizedTag } from '../StylizedTag';
@@ -19,6 +20,7 @@ import { interiorNotes, layerLabelText } from '../interiorText';
 import { CompositionChart, Cite, CiteTargetContext, type CiteTarget } from './CompositionChart';
 import { compositionModel, compositionPreview } from './compositionModel';
 import { FeatureCard } from './FeatureCard';
+import { ExhibitPlaque } from './ExhibitPlaque';
 import { FieldsCard } from './FieldsCard';
 import { MissionTimeline } from './MissionTimeline';
 import { AURORA_LABEL, FIELD_LINES_LABEL, hasAurora, hasDipole } from './fieldsModel';
@@ -34,6 +36,11 @@ const TABS: Array<Choice<ExploreTab>> = [
   { value: 'surface', name: 'Surface', key: '1' },
   { value: 'interior', name: 'Interior', key: '2', keys: ['2', '3'] },
   { value: 'fields', name: 'Fields', key: '4' },
+];
+const EXHIBIT_TABS: Array<Choice<ExploreTab>> = [
+  { value: 'surface', name: 'Lab', key: '1' },
+  ...TABS.slice(1),
+  { value: 'studio', name: 'Studio', key: '5' },
 ];
 const INTERIOR_VIEWS: Array<Choice<'exploded' | 'section'>> = [
   { value: 'exploded', name: 'Exploded', key: '2' },
@@ -72,11 +79,11 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
   );
 }
 
-/** Top centre: Surface · Interior · Fields (keys 1–4 work anywhere in Explore: 1 is Surface, 2 and 3 are the interior views, 4 is Fields). */
-function SectionSwitch() {
+/** The section switch shares the shortcut labels and section order with Explore's keyboard controls. */
+function SectionSwitch({ choices }: { choices: Array<Choice<ExploreTab>> }) {
   const view = useExploreStore((s) => s.view);
   const setTab = useExploreStore((s) => s.setTab);
-  return <PillSwitch label="Explore section" className="explore-switch" reserved="switch" choices={TABS} value={tabOf(view)} onChange={setTab} />;
+  return <PillSwitch label="Explore section" className="explore-switch" reserved="switch" choices={choices} value={tabOf(view)} onChange={setTab} />;
 }
 
 /** Under the tabs, on Interior only: Exploded · Half-section. */
@@ -145,13 +152,22 @@ const CHART_SOURCE = 'chart-source-';
  * The full ranked-bar chart, slid up over the strip (a bottom sheet on phones), with the sources its values cite. ✕ or Esc
  * closes it. Opened from a strip citation, focus goes to that source; otherwise to ✕.
  */
-function ChartPanel({ catalog, body, details, focusSourceId }: { catalog: Catalog; body: Body; details: BodyDetails; focusSourceId: string | null }) {
+function ChartPanel({ catalog, body, details, focusSourceId, plaqueShown }: { catalog: Catalog; body: Body; details: BodyDetails | null; focusSourceId: string | null; plaqueShown: boolean }) {
   const toggleChart = useExploreStore((s) => s.toggleChart);
   const close = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const { numbers } = citationModel(catalog, body, details);
-  const model = compositionModel(body, details);
-  const ids = [...new Set([...(model?.bars.map((b) => b.sourceId) ?? []), ...(model?.note ? [model.note.sourceId] : []), ...compositionPreview(model, details, body).parts.flatMap((p) => (p.sourceId ? [p.sourceId] : []))])];
+  const model = details ? compositionModel(body, details) : null;
+  const parts = details ? compositionPreview(model, details, body).parts : [];
+  const reliefReady = useExhibitStore(s => plaqueShown && s.entries[body.id]?.status === 'ready');
+  const ids = [...new Set([
+    ...(model?.bars.map(b => b.sourceId) ?? []),
+    ...(model?.note ? [model.note.sourceId] : []),
+    ...parts.flatMap(p => p.sourceId ? [p.sourceId] : []),
+    ...(plaqueShown ? [body.shape.sourceId] : []),
+    ...(reliefReady && body.exhibit?.elevation ? [body.exhibit.elevation.sourceId] : []),
+    ...(focusSourceId ? [focusSourceId] : []),
+  ])];
   useEffect(() => {
     const target = focusSourceId ? document.getElementById(`${CHART_SOURCE}${focusSourceId}`) : null;
     (target ?? close.current)?.focus();
@@ -160,7 +176,7 @@ function ChartPanel({ catalog, body, details, focusSourceId }: { catalog: Catalo
     <section className="explore-chart glass" role="dialog" aria-labelledby={titleId} data-explore-reserved="chart">
       <div className="explore-chart__head">
         <p id={titleId} className="explore-kicker">
-          Composition chart
+          {details ? 'Composition chart' : 'Sources'}
         </p>
         <button ref={close} type="button" className="explore-icon-button" aria-label="Close chart" title="Close chart (Esc)" onClick={() => toggleChart(false)}>
           ✕
@@ -234,6 +250,9 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const tab = useExploreStore((s) => tabOf(s.view));
   const radarOn = useRadarShown();
   const style = useViewStore(s => s.style);
+  const exhibit = style === 'exhibit';
+  const tabs = exhibit ? EXHIBIT_TABS : TABS;
+  const tabName = tabs.find(choice => choice.value === tab)?.name ?? 'Surface';
   const selectedLayerId = useExploreStore((s) => s.selectedLayerId);
   const selectLayer = useExploreStore((s) => s.selectLayer);
   const selectedFeatureId = useExploreStore((s) => s.selectedFeatureId);
@@ -245,6 +264,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const narrow = useNarrowViewport();
   const root = useRef<HTMLDivElement>(null);
   const openChart = useRef<HTMLButtonElement>(null);
+  const sourceOpener = useRef<HTMLElement | null>(null);
   const [focusNote, setFocusNote] = useState(false);
   const [chartSourceId, setChartSourceId] = useState<string | null>(null);
   const toggleChart = useExploreStore((s) => s.toggleChart);
@@ -260,6 +280,8 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
       prefix: CHART_SOURCE,
       title: (id) => sourceTitle(catalog, id),
       follow: (id) => {
+        const opener = document.activeElement;
+        if (opener instanceof HTMLAnchorElement && !useExploreStore.getState().chartOpen) sourceOpener.current = opener;
         setChartSourceId(id);
         showMissions(false);
         if (!useExploreStore.getState().chartOpen) toggleChart(true);
@@ -282,12 +304,13 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const onInterior = tab === 'interior';
   // Pins, the feature list and card and the feature light belong to Surface alone, not to Fields.
   const onSurface = tab === 'surface';
+  const plaqueShown = exhibit && (onSurface || tab === 'studio');
   const onFields = tab === 'fields';
   // Venus's radar tag wherever the whole globe shows its radar imagery (Surface and Fields), and a plain line on Surface
   // for a body whose ready details name no features at all.
   const radarTag = !onInterior && !!details && radarShown(body, radarOn, style);
   // The feature light is illustrative, so it is labelled while it lights ground.
-  const lightTag = useFeatureLightStore((s) => s.shown) && onSurface && selectedFeatureId !== null;
+  const lightTag = useFeatureLightStore((s) => s.shown) && !exhibit && onSurface && selectedFeatureId !== null;
   const noFeatures = onSurface && !!details && details.landmarks.length === 0 && !(details.features && details.features.items.length > 0);
   const showInteriorNotes = onInterior && layers.length > 0;
   // Fields notes: the drawn lines and the aurora are illustrative, so each is labelled while it shows.
@@ -334,7 +357,8 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   const wasOpen = useRef(chartOpen);
   useEffect(() => {
     if (wasOpen.current && !chartOpen) {
-      openChart.current?.focus();
+      (sourceOpener.current?.isConnected ? sourceOpener.current : openChart.current)?.focus();
+      sourceOpener.current = null;
       setChartSourceId(null);
     }
     wasOpen.current = chartOpen;
@@ -357,13 +381,14 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   return (
     <CiteTargetContext.Provider value={citeTarget}>
       <div ref={root} className={narrow ? 'explore-overlay is-narrow' : 'explore-overlay'} style={{ ['--body-accent' as string]: body.display.color } as CSSProperties}>
-        <div className="explore-top">
-          <div className="explore-title" data-explore-reserved="title">
-            <p className="explore-kicker">{tab === 'fields' ? 'Explore · Fields' : onInterior ? 'Explore · Interior' : 'Explore · Surface'}</p>
-            <StylizedTag body={body} />
-            <h1 className="explore-title__name">{body.name}</h1>
+        <div className={plaqueShown ? 'explore-top explore-top--plaque' : 'explore-top'}>
+          <div className="explore-title" data-explore-reserved={exhibit ? undefined : 'title'}>
+            <p className="explore-kicker" data-explore-reserved={exhibit ? 'kicker' : undefined}>{exhibit ? 'Exhibit' : 'Explore'} · {tabName}</p>
+            {exhibit && <div className="explore-title__tag" data-explore-reserved="stylized"><StylizedTag body={body} /></div>}
+            <h1 className="explore-title__name" data-explore-reserved={exhibit ? 'title' : undefined}>{body.name}</h1>
           </div>
-          <SectionSwitch />
+          <SectionSwitch choices={tabs} />
+          {plaqueShown && <ExhibitPlaque body={body} catalog={catalog} />}
           {onInterior &&
             (status === 'loading' ? (
               <p className="explore-subswitch explore-subswitch--empty glass" role="status" data-explore-reserved="subswitch">
@@ -488,7 +513,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
           )}
         </div>
         {missionsShown && details && <MissionTimeline catalog={catalog} body={body} details={details} autoFocus={missionsByButton} onClose={() => showMissions(false)} />}
-        {details && chartOpen && <ChartPanel catalog={catalog} body={body} details={details} focusSourceId={chartSourceId} />}
+        {chartOpen && (details || chartSourceId) && <ChartPanel catalog={catalog} body={body} details={details} focusSourceId={chartSourceId} plaqueShown={plaqueShown} />}
       </div>
     </CiteTargetContext.Provider>
   );

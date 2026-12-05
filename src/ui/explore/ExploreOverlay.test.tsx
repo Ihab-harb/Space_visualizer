@@ -33,6 +33,7 @@ function explore(bodyId: string, tab: 'surface' | 'interior' | 'fields' = 'surfa
 describe('ExploreOverlay', () => {
   beforeEach(() => {
     setWidth(false);
+    useViewStore.setState({ style: 'realistic' });
     useExploreStore.getState().leave();
   });
   afterEach(() => act(() => useExploreStore.getState().leave()));
@@ -51,7 +52,8 @@ describe('ExploreOverlay', () => {
     const list = screen.getByRole('list', { name: 'Features' });
     act(() => useViewStore.getState().setStyle('exhibit'));
     expect(screen.getByRole('radiogroup', { name: 'Explore section' })).toBe(tabs);
-    expect(within(tabs).getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(tabs).getAllByRole('radio').map(r => r.textContent)).toEqual(['Lab', 'Interior', 'Fields', 'Studio']);
+    expect(within(tabs).getByRole('radio', { name: 'Lab' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('region', { name: 'Composition' })).toBe(strip);
     expect(screen.getByRole('list', { name: 'Features' })).toBe(list);
     act(() => useViewStore.getState().setStyle('realistic'));
@@ -63,6 +65,27 @@ describe('ExploreOverlay', () => {
     expect(screen.getByText('Explore · Surface')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Earth' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Leave Explore' })).toBeInTheDocument();
+  });
+
+  it('keeps the plaque and its sources available in Lab and Studio without a details file', async () => {
+    explore('mars');
+    useViewStore.setState({ style: 'exhibit' });
+    useDetailsStore.setState({ entries: { mars: { status: 'missing' } } });
+    render(<ExploreOverlay catalog={catalog} />);
+    expect(screen.getByText('Exhibit · Lab')).toBeVisible();
+    const studio = screen.getByRole('radio', { name: 'Studio' });
+    expect(studio).toHaveAttribute('aria-keyshortcuts', '5');
+    await userEvent.click(studio);
+    expect(screen.getByText('Exhibit · Studio')).toBeVisible();
+    const plaque = screen.getByRole('region', { name: 'Exhibit plaque' });
+    const mark = within(plaque).getByRole('link', { name: /equatorial radius/ });
+    await userEvent.click(mark);
+    const target = document.getElementById(mark.getAttribute('href')!.slice(1));
+    expect(target).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Close chart' }));
+    expect(mark).toHaveFocus();
+    await userEvent.click(screen.getByRole('radio', { name: 'Interior' }));
+    expect(screen.queryByRole('region', { name: 'Exhibit plaque' })).toBeNull();
   });
 
   it('shows Surface and Interior, Surface checked on entry', () => {
@@ -164,6 +187,10 @@ describe('ExploreOverlay', () => {
       useExploreStore.getState().selectFeature('hellas-planitia');
       useFeatureLightStore.setState({ shown: true });
     });
+    expect(screen.getByText(FEATURE_LIGHT_LABEL)).toBeInTheDocument();
+    act(() => useViewStore.getState().setStyle('exhibit'));
+    expect(screen.queryByText(FEATURE_LIGHT_LABEL)).toBeNull();
+    act(() => useViewStore.getState().setStyle('realistic'));
     expect(screen.getByText(FEATURE_LIGHT_LABEL)).toBeInTheDocument();
     // Not on Interior, and not once the light is off.
     await userEvent.click(screen.getByRole('radio', { name: 'Interior' }));

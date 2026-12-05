@@ -35,6 +35,18 @@
   pointer-events: none;
 }
 .explore-top > * { pointer-events: auto; }
+.explore-title__tag { display: inline-block; }
+.explore-top--plaque { grid-template-areas: 'title switch leave' 'notes subswitch .' 'plaque . .' 'features . .'; }
+.exhibit-plaque {
+  grid-area: plaque;
+  justify-self: start;
+  padding: 9px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.exhibit-plaque h2 { margin: 0; color: var(--text); font-size: 16px; }
+.exhibit-plaque p { margin: 2px 0; }
 .explore-title { grid-area: title; justify-self: start; padding-left: 4px; }
 .explore-title .explore-kicker { color: var(--accent); }
 .explore-title__name {
@@ -389,6 +401,8 @@
 /* Phones: the top reflows into rows, labels become numbered dots with a list at the bottom, panels become sheets. */
 @media (max-width: 720px) {
   .explore-top { top: 12px; left: 12px; right: 12px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title leave' 'switch switch' 'subswitch subswitch' 'notes notes'; gap: 6px 8px; }
+  .explore-top--plaque { grid-template-areas: 'title leave' 'plaque plaque' 'switch switch' 'notes notes'; }
+  .exhibit-plaque--compact { max-width: 100%; padding: 3px 9px; font-size: 11px; }
   .explore-title__name { font-size: 26px; }
   .explore-switch { justify-self: center; margin-top: 4px; }
   .explore-switch [role='radio'] { padding: 6px 14px; }

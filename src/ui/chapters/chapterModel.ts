@@ -2,6 +2,7 @@ import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails, Mission } from '../../core/details/schema';
 import type { ExploreView } from '../../state/exploreStore';
+import type { BodyStyle } from '../../state/viewStore';
 import { tidyQuote } from '../explore/featureModel';
 import { fieldsRows, fieldsSentences } from '../explore/fieldsModel';
 import { layerLabelText } from '../interiorText';
@@ -22,6 +23,10 @@ export interface BeatScene {
   layerId: string | null;
   missionsOpen: boolean;
   missionId: string | null;
+}
+
+export function stagedBeatScene(scene: BeatScene, chapterId: ChapterId, style: BodyStyle): BeatScene {
+  return style === 'exhibit' && chapterId === 'overview' ? { ...scene, view: 'studio' } : scene;
 }
 
 export interface Beat {
