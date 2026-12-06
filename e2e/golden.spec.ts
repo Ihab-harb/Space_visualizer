@@ -1,4 +1,4 @@
-import { STAGING_VIEWS, stagingUrl, waitForStagingView } from './stagingViews';
+import { captureStagingView, STAGING_VIEWS, stagingUrl, waitForStagingView } from './stagingViews';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { collectConsoleErrors } from './consoleErrors';
@@ -458,6 +458,6 @@ for (const view of STAGING_VIEWS) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(stagingUrl(view));
     await waitForStagingView(page, view);
-    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    await captureStagingView(page, `test-results/golden/${view.name}.png`);
   });
 }

@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { holdLongTimers } from './holdTimers';
 
 interface StagingView {
@@ -27,6 +28,22 @@ export function stagingUrl(view: StagingView) {
   const jd = view.body === 'mars' ? '2461317.9' : '2461317.5';
   const route = view.chapter ? 'chapter=overview' : 'explore=1&view=' + view.view;
   return `/?jd=${jd}&quality=high&fx=1&pause=1&style=exhibit&target=${view.body}&${route}`;
+}
+
+/** The UI can be ready before the GPU presents its first frame. Check the pixels that will be saved. */
+export async function captureStagingView(page: Page, path: string) {
+  await expect.poll(async () => {
+    const png = await page.screenshot({ path });
+    const { width, height } = await sharp(png).metadata();
+    const region = { left: Math.floor(width * 0.36), top: Math.floor(height * 0.31),
+      width: Math.floor(width * 0.28), height: Math.floor(height * 0.26) };
+    const pixels = await sharp(png).extract(region).resize(64, 48).removeAlpha().raw().toBuffer();
+    let lit = 0;
+    for (let i = 0; i < pixels.length; i += 3) {
+      if (Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 48) lit++;
+    }
+    return lit / (64 * 48);
+  }, { timeout: 30_000, message: 'the staged object is visible in the captured frame' }).toBeGreaterThan(0.01);
 }
 
 export async function waitForStagingView(page: Page, view: StagingView) {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { holdLongTimers } from '../e2e/holdTimers';
-import { STAGING_VIEWS, stagingUrl, waitForStagingView } from '../e2e/stagingViews';
+import { captureStagingView, STAGING_VIEWS, stagingUrl, waitForStagingView } from '../e2e/stagingViews';
 import { PERF_VIEWS } from './perfViews';
 
 /**
@@ -133,6 +133,6 @@ for (const view of STAGING_VIEWS.filter(v => ['12-lab-earth', '12e-studio-saturn
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openOnGpu(page, stagingUrl(view));
     await waitForStagingView(page, view);
-    await page.screenshot({ path: `test-results/m2c3-look/${view.name}-gpu.png` });
+    await captureStagingView(page, `test-results/m2c3-look/${view.name}-gpu.png`);
   });
 }
