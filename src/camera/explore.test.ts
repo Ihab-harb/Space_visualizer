@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { add, cross, dot, length, normalize, sub, type Vec3 } from '../core/math/vec3';
 import { lookRotation } from './rig';
 import { offsetDirection, orbitPose } from './orbitController';
-import { advanceTurn, approachInset, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, CHAPTER_DRIFT_RAD_PER_S, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, EXPLORE_FIT_HALF_HEIGHT, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, FIELDS_FRAME_CAP_RADII, FIELDS_FRAME_MARGIN, FEATURE_MAX_ELEVATION_RAD, FEATURE_TURN_SECONDS, featureTurnPlan, featureView, orbitUp, reframeDistanceKm, turnStep, type FeatureTurn } from './explore';
 import { readFileSync } from 'node:fs';
 import type { BodyDetails } from '../core/details/schema';
 import { useExploreStore } from '../state/exploreStore';
@@ -406,6 +406,30 @@ describe('Studio camera', () => {
       expect(dot(up, offsetDirection(pose.azimuthRad, pose.elevationRad))).toBeCloseTo(Math.sin(18 * Math.PI / 180), 12);
     }
     expect(dot(entry, offsetDirection(pose.azimuthRad, pose.elevationRad))).toBeCloseTo(1, 12);
+  });
+
+  it('can enter Studio from directly above or below its floor', () => {
+    const up: Vec3 = [1, 0, 0];
+    for (const azimuthRad of [0, Math.PI]) {
+      const pose = studioEntryView({ azimuthRad, elevationRad: 0 }, up);
+      expect(dot(up, offsetDirection(pose.azimuthRad, pose.elevationRad))).toBeCloseTo(Math.sin(18 * Math.PI / 180), 12);
+    }
+  });
+
+  it('fits the glass and the full outer ring in the available phone or desktop viewport', () => {
+    const fov = 50 * Math.PI / 180;
+    for (const aspect of [390 / 844, 1280 / 720]) {
+      for (const inset of [0, 0.25]) {
+        for (const radius of [1.12, 139826 / 60268]) {
+          const distance = exploreFrameRadii(fov, aspect) * closedExhibitFitScale(radius, fov, aspect, inset);
+          // Distances from the translated target to the top and side perspective planes.
+          const topClearance = distance * Math.sin(fov / 2) * (1 - inset);
+          const sideClearance = distance * Math.sin(Math.atan(aspect * Math.tan(fov / 2)));
+          expect(Math.min(topClearance, sideClearance) + 1e-12).toBeGreaterThanOrEqual(radius);
+        }
+      }
+    }
+    expect(closedExhibitFitScale(1.12, fov, 1280 / 720, 0)).toBe(1);
   });
 
   it('uses the faster of the chapter and Studio drifts', () => {

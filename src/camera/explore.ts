@@ -43,6 +43,20 @@ export function exploreFitScale(halfHeightRadii: number, fovRad: number, aspect:
   return Math.max(1, ((halfHeightRadii / EXPLORE_FIT_HALF_HEIGHT) * EXPLORE_CAMERA.frameRadii) / (entry * (1 - inset)));
 }
 
+/**
+ * At the entry zoom, fit a closed exhibit from every orbit angle. The sphere enclosing its rim (or its outermost
+ * ring) touches the limiting perspective plane at distance radius / sin(half field of view).
+ */
+export function closedExhibitFitScale(radiusFromAim: number, fovRad: number, aspect: number, inset: number): number {
+  const entry = exploreFrameRadii(fovRad, aspect);
+  const halfFov = fovRad / 2;
+  const sideClearance = Math.sin(Math.atan(aspect * Math.tan(halfFov)));
+  // The chapter inset translates the target up; the top plane keeps the camera's original slope.
+  const topClearance = (1 - inset) * Math.sin(halfFov);
+  const clearance = Math.min(sideClearance, topClearance);
+  return clearance > 0 ? Math.max(1, radiusFromAim / (entry * clearance)) : 1;
+}
+
 /** Room around the magnetosphere in the Fields framing (spec §4). */
 export const FIELDS_FRAME_MARGIN = 1.15;
 

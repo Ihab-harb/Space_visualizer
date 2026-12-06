@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import type { Scene, Mesh, ShaderMaterial } from 'three';
+import type { Camera, Scene, Mesh, ShaderMaterial } from 'three';
 import { collectConsoleErrors } from './consoleErrors';
 import { holdLongTimers } from './holdTimers';
 
@@ -45,6 +45,34 @@ test('key 5 opens Studio and S restores Realistic Surface', async ({ page }) => 
 test('a Studio link opens on Surface in Realistic', async ({ page }) => {
   await open(page, 'target=mars&explore=1&view=studio');
   await expect(page.getByRole('radio', { name: 'Surface', exact: true })).toBeChecked();
+});
+
+test('Saturn’s full ring fits in the phone Studio viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'target=saturn&explore=1&view=studio&style=exhibit');
+  await expect(kicker(page)).toHaveText('Exhibit · Studio');
+  await page.waitForFunction(() => window.__svExplore?.()?.focus === 1);
+  await expect.poll(() => page.evaluate(() => {
+    const composer = window.__svComposer?.() as { passes: { scene?: Scene; camera?: Camera }[] } | undefined;
+    const pass = composer?.passes[0];
+    const camera = pass?.camera;
+    if (!pass?.scene || !camera) return null;
+    const rings: Mesh[] = [];
+    pass.scene.traverseVisible(object => {
+      const mesh = object as Mesh;
+      if (mesh.geometry?.type === 'RingGeometry' && (mesh.material as ShaderMaterial).uniforms?.uRingMap?.value) rings.push(mesh);
+    });
+    if (rings.length !== 1) return null;
+    const ring = rings[0]!;
+    const positions = ring.geometry.getAttribute('position');
+    const point = ring.position.clone();
+    let extent = 0;
+    for (let i = 0; i < positions.count; i++) {
+      point.set(positions.getX(i), positions.getY(i), positions.getZ(i)).applyMatrix4(ring.matrixWorld).project(camera);
+      extent = Math.max(extent, Math.abs(point.x), Math.abs(point.y));
+    }
+    return extent > 0 && extent <= 1;
+  }), { message: 'each visible ring vertex must project inside the canvas' }).toBe(true);
 });
 
 test('Earth exploded shows its four labelled layers in Exhibit', async ({ page }) => {

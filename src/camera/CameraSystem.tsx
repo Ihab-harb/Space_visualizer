@@ -10,8 +10,10 @@ import { chapterPlayingFor, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, scale, sub } from '../core/math/vec3';
-import { advanceTurn, approachInset, chapterDriftRad, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
+import { advanceTurn, approachInset, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
+import { ringRadii } from '../scene/materials/rings';
+import { STAGE_SIZES } from '../scene/exhibit/staging';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
 import { featureEntry } from '../ui/explore/featureModel';
@@ -54,7 +56,7 @@ interface Rig {
    * this visit to Fields has started its turn to the side-on view; the insets follow the bar and sheet; `maxKm` is
    * the last outer zoom limit (a lower one flies the camera in rather than jumping).
    */
-  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; studio: boolean; chapterInset: number; sheetInset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
+  explore: { bodyId: string; up: [number, number, number]; aspect: number; turn: FeatureTurn | null; lastFeatureSeq: number; fieldsTurned: boolean; studio: boolean; closedRadius: number; chapterInset: number; sheetInset: number; maxKm: number; saved: { view: ViewId; orbit: OrbitState; follow: FollowState } } | null;
 }
 
 /**
@@ -164,7 +166,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       r.tour = null;
       r.transition = null;
     }
-    const { view, coRotate, focusRequest } = useViewStore.getState();
+    const { view, style, coRotate, focusRequest } = useViewStore.getState();
     const selectedId = useSelectionStore.getState().selectedId;
     const startTransition = () => {
       if (r.lastPose) r.transition = { from: r.lastPose, startedAt: now };
@@ -183,8 +185,10 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const sunId = catalog.bodies.find((b) => b.category === 'star')?.id ?? null;
       const azimuthRad = exploreEntryAzimuth(exploreBody, sunId, ctx.bodyPosition(exploreBody) ?? [0, 0, 0], (sunId && ctx.bodyPosition(sunId)) || [0, 0, 0], st.azimuthRad);
       r.orbit.setView({ distanceKm: ctx.bodyRadiusKm(exploreBody) * exploreFrameRadii(frame.fovRad, aspect), azimuthRad, elevationRad: st.elevationRad + EXPLORE_CAMERA.tiltRad });
+      const body = catalog.bodyById.get(exploreBody);
+      const outerRing = body ? ringRadii(body)?.outer : undefined;
       // lastFeatureSeq starts at 0: a selection always belongs to this session (enter clears it), even one made before the first frame.
-      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, studio: false, chapterInset: 0, sheetInset: 0, maxKm: Infinity, saved };
+      r.explore = { bodyId: exploreBody, up: orbitUp(azimuthRad, st.elevationRad) as [number, number, number], aspect, turn: null, lastFeatureSeq: 0, fieldsTurned: false, studio: false, closedRadius: Math.max(STAGE_SIZES.globeRadius, outerRing ?? 0), chapterInset: 0, sheetInset: 0, maxKm: Infinity, saved };
       r.activeView = 'orbit';
       // A URL that opens Explore starts there; any other entry flies.
       if (!overrideNow) startTransition();
@@ -288,9 +292,14 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
           const shift = scale(shown.upWorld, shown.shiftRadii * (frame.bodyRenderRadiusKm.get(id) ?? radius));
           const aspect = gl.domElement.clientWidth / Math.max(gl.domElement.clientHeight, 1);
           const inset = exploreBottomInset(r.explore.chapterInset, r.explore.sheetInset, onFields ? shown.progress : 0);
-          const fit = onFields
+          let fit = onFields
             ? fieldsZoomFit(fieldsFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset), r.orbit.getState().distanceKm / radius, exploreFrameRadii(frame.fovRad, aspect))
             : exploreFitScale(shown.halfHeightRadii, frame.fovRad, aspect, inset);
+          if (style === 'exhibit' && exploreState.active && shown.view === 'whole' && (studio || exploreState.view === 'whole')) {
+            // A ringed model extends beyond the glass. Keep its entire silhouette in the free viewport at entry zoom.
+            const radiusFromAim = r.explore.closedRadius + Math.abs(shown.shiftRadii);
+            fit = Math.max(fit, closedExhibitFitScale(radiusFromAim, frame.fovRad, aspect, inset));
+          }
           // Scale the rendered orbit only. Switching tabs or quitting Studio restores the underlying zoom exactly.
           const distanceFactor = studio ? STUDIO_CAMERA.distanceFactor : 1;
           const back = scale(sub(pose.positionKm, pose.lookAtKm), fit * distanceFactor - 1);
