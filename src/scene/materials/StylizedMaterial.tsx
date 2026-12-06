@@ -1,9 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
-import { Vector2, Vector3, type ShaderMaterial } from 'three';
-import { apply, transpose } from '../../core/math/mat3';
-import { useStage } from '../../state/exhibitStage';
-import { STUDIO_LIGHTS, studioLightDirs } from '../exhibit/staging';
+import { DoubleSide, Vector2, type ShaderMaterial } from 'three';
+import { STUDIO_LIGHTS } from '../exhibit/staging';
 import type { Body } from '../../core/catalog/schema';
 import { useFrameState } from '../FrameStateContext';
 import { useTieredTexture } from '../textures/useTieredTexture';
@@ -11,6 +9,8 @@ import { FRAG_OUTRO, FRAG_OUTRO_NO_TONEMAP, RING_SHADOW } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { EXHIBIT_LOOK } from './illustrative';
 import { ringRadii, ringsVisible } from './rings';
+import { CutawayDepth } from '../interior/CutawayDepth';
+import { createStudioUniforms, STUDIO_GLSL, useStudioUniforms } from './useStudioUniforms';
 import { useBodyUniforms } from './useBodyUniforms';
 
 export const STYLIZED_VERTEX = /* glsl */ `
@@ -32,10 +32,7 @@ void main() {
 
 export const STYLIZED_FRAGMENT = /* glsl */ `
 varying vec3 vColor;
-uniform float uStudio;
-uniform vec3 uKeyDirObj;
-uniform vec3 uFillDirObj;
-uniform vec3 uRimDirObj;
+${STUDIO_GLSL}
 ${RING_SHADOW}
 void main() {
   vec3 p = surfacePoint(vUnit);
@@ -48,7 +45,9 @@ void main() {
     float key = max(dot(facet, uKeyDirObj), 0.0) * ${STUDIO_LIGHTS.key.intensity.toFixed(2)};
     float fill = max(dot(facet, uFillDirObj), 0.0) * ${STUDIO_LIGHTS.fill.intensity.toFixed(2)};
     float rim = max(dot(facet, uRimDirObj), 0.0) * ${STUDIO_LIGHTS.rim.intensity.toFixed(2)};
-    color = vColor * (key + fill + rim) + cinematicFill(vColor, facet, viewDir);
+    // A broad dielectric highlight makes the slopes of dark painted facets visible in the showroom.
+    float sheen = 0.024 * pow(max(dot(facet, normalize(uKeyDirObj + viewDir)), 0.0), 6.0);
+    color = vColor * (key + fill + rim) + cinematicFill(vColor, facet, viewDir) + vec3(sheen);
   } else {
     float diffuse = max(dot(facet, uSunDirObj), 0.0);
     float limb = 1.0 - clamp(dot(geometric, viewDir), 0.0, 1.0);
@@ -76,31 +75,12 @@ export function createStylizedMaterial(kind: 'lit' | 'sun'): ShaderMaterial {
     vertex: STYLIZED_VERTEX, fragment: STYLIZED_FRAGMENT,
     uniforms: {
       uRingMap: { value: null }, uHasRings: { value: 0 }, uRingRadii: { value: new Vector2() },
-      uStudio: { value: 0 }, uKeyDirObj: { value: new Vector3() },
-      uFillDirObj: { value: new Vector3() }, uRimDirObj: { value: new Vector3() },
+      ...createStudioUniforms(),
     },
   });
 }
 
-export function useStudioUniforms(material: ShaderMaterial, body: Body) {
-  const stage = useStage();
-  const frame = useFrameState();
-  useFrame(() => {
-    if (!material.uniforms.uStudio) return; // The Sun stays emissive.
-    const camera = frame.exploreCamera;
-    const orientation = frame.bodyOrientation.get(body.id);
-    const active = stage !== null && frame.explore?.bodyId === body.id;
-    material.uniforms.uStudio.value = active && camera && orientation ? 1 : 0;
-    if (!active || !camera || !orientation) return;
-    const dirs = studioLightDirs(camera.toCameraWorld, camera.upWorld);
-    const toObject = transpose(orientation);
-    material.uniforms.uKeyDirObj!.value.set(...apply(toObject, dirs.key));
-    material.uniforms.uFillDirObj!.value.set(...apply(toObject, dirs.fill));
-    material.uniforms.uRimDirObj!.value.set(...apply(toObject, dirs.rim));
-  });
-}
-
-export function StylizedMaterial({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+export function StylizedMaterial({ body, bodies, castShadow = false }: { body: Body; bodies: readonly Body[]; castShadow?: boolean }) {
   const kind = body.category === 'star' ? 'sun' : 'lit';
   const material = useMemo(() => createStylizedMaterial(kind), [kind]);
   useEffect(() => () => material.dispose(), [material]);
@@ -115,5 +95,8 @@ export function StylizedMaterial({ body, bodies }: { body: Body; bodies: readonl
     material.uniforms.uHasRings!.value = rings && radii && ringsVisible(body.id, frame.explore) ? 1 : 0;
     if (radii) material.uniforms.uRingRadii!.value.set(radii.inner, radii.outer);
   });
-  return <primitive object={material} attach="material" />;
+  return <>
+    <primitive object={material} attach="material" shadowSide={DoubleSide} />
+    {castShadow && <CutawayDepth part="body" uniforms={material.uniforms} />}
+  </>;
 }

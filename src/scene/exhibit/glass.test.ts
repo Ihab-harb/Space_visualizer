@@ -4,7 +4,7 @@ import { EXHIBIT_PRESETS } from '../../render/quality';
 import { applyTransmissionScale, createGlassMesh, glassMaterialParams, glassShown } from './glass';
 
 it('refracts at High and preserves transparent depth for the Fresnel rim', () => {
-  expect(glassMaterialParams('refract')).toMatchObject({ ior: 1.45, transmission: 1, transparent: false });
+  expect(glassMaterialParams('refract')).toMatchObject({ ior: 1.45, transmission: 1, transparent: false, depthWrite: false });
   expect(glassMaterialParams('fresnel')).toMatchObject({ transmission: 0, depthWrite: false });
 });
 

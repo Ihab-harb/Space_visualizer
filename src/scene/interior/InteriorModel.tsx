@@ -5,15 +5,18 @@ import type { Body } from '../../core/catalog/schema';
 import { apply, transpose } from '../../core/math/mat3';
 import { add, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { PRESETS } from '../../render/quality';
+import { useStage } from '../../state/exhibitStage';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useRenderStore } from '../../state/renderStore';
 import { useFrameState } from '../FrameStateContext';
+import { studioLightDirs } from '../exhibit/staging';
 import { writeMatrix4 } from '../threeMath';
 import { interiorOpen, rayHitShell } from './exploreFrame';
 import { createInteriorMaterial, createSharedUniforms, writeLayerTable } from './interiorMaterial';
 import { interiorKind } from './interiorPalette';
 import { drawnForDetails } from './useExploreTransition';
+import { CutawayDepth } from './CutawayDepth';
 
 const CLICK_DRAG_TOLERANCE_PX = 4;
 const Z: Vector3 = new Vector3(0, 0, 1);
@@ -24,8 +27,9 @@ const Z: Vector3 = new Vector3(0, 0, 1);
  * cut plane, coloured by radius), its outer surface and the inside of its hollow. Layer 0's outer surface is the body's
  * own mesh (cut by the same plane in createBodyMaterial). Everything reads `frame.explore`.
  */
-export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies: readonly Body[]; castShadow: boolean }) {
   const frame = useFrameState();
+  const stage = useStage();
   const entry = useBodyDetails(body.id);
   const details = readyDetails(entry);
   const drawn = useMemo(() => drawnForDetails(body, details), [body, details]);
@@ -84,9 +88,13 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
     const obj = (v: Vec3): Vec3 => (toObj ? apply(toObj, v) : v);
     if (orientation) scratch.q.setFromRotationMatrix(writeMatrix4(orientation, scratch.m));
     else scratch.q.identity();
-    const sunPos = sunId ? frame.bodyPositionsKm.get(sunId) : undefined;
-    const sunDir = sunPos && sunId !== body.id ? obj(normalize(sub(sunPos, pos))) : obj(normalize(sub(frame.cameraPositionKm, pos)));
-    shared.uSunDirObj!.value.set(...sunDir);
+    const camera = frame.exploreCamera;
+    if (stage && camera) {
+      shared.uSunDirObj!.value.set(...obj(studioLightDirs(camera.toCameraWorld, camera.upWorld).key));
+    } else {
+      const sunPos = sunId && sunId !== body.id ? frame.bodyPositionsKm.get(sunId) : undefined;
+      shared.uSunDirObj!.value.set(...obj(normalize(sub(sunPos ?? frame.cameraPositionKm, pos))));
+    }
     // The Sun's own interior is lit from inside: no sunlight term.
     shared.uSunLight!.value = sunId === body.id ? 0 : 1;
     shared.uPlane!.value.set(...ex.planeNormalObj);
@@ -179,12 +187,21 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
             ref={(m) => void (faces.current[i] = m)}
             geometry={disc}
             material={parts[i]!.face}
+            castShadow={castShadow}
             frustumCulled={false}
             raycast={raycastFor(i)}
             onClick={onClick(layer.id)}
-          />
-          {parts[i]!.shell && <mesh ref={(m) => void (shells.current[i] = m)} geometry={sphere} material={parts[i]!.shell!} frustumCulled={false} raycast={() => undefined} />}
-          {parts[i]!.hollow && <mesh ref={(m) => void (hollows.current[i] = m)} geometry={sphere} material={parts[i]!.hollow!} frustumCulled={false} raycast={() => undefined} />}
+          >
+            {castShadow && <CutawayDepth part="face" uniforms={parts[i]!.face.uniforms} />}
+          </mesh>
+          {parts[i]!.shell && <mesh ref={(m) => void (shells.current[i] = m)} geometry={sphere} material={parts[i]!.shell!}
+            castShadow={castShadow} frustumCulled={false} raycast={() => undefined}>
+            {castShadow && <CutawayDepth part="shell" uniforms={parts[i]!.shell!.uniforms} />}
+          </mesh>}
+          {parts[i]!.hollow && <mesh ref={(m) => void (hollows.current[i] = m)} geometry={sphere} material={parts[i]!.hollow!}
+            castShadow={castShadow} frustumCulled={false} raycast={() => undefined}>
+            {castShadow && <CutawayDepth part="hollow" uniforms={parts[i]!.hollow!.uniforms} />}
+          </mesh>}
         </group>
       ))}
     </group>

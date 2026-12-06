@@ -3,6 +3,7 @@ import type { Body } from '../../core/catalog/schema';
 import { normalize, type Vec3 } from '../../core/math/vec3';
 import { rayHitsEllipsoid } from '../../core/shadows/eclipse';
 import { makeJupiter } from '../../test/fixtures';
+import { createRingMaterial } from './RingShell';
 import { ringFaceLighting, ringRadii, ringShadowCoord, ringsVisible } from './rings';
 
 const DEG = Math.PI / 180;
@@ -19,6 +20,26 @@ const saturn: Body = {
     },
   },
 };
+
+it('lights staged rings with the three room lights and returns to solar illumination outside the stage', () => {
+  const material = createRingMaterial(1.23, 2.32);
+  try {
+    expect(material.uniforms.uStudio.value).toBe(0);
+    const studio = material.fragmentShader.split('if (uStudio > 0.5) {')[1]?.split('} else {');
+    expect(studio).toBeDefined();
+    for (const name of ['uKeyDirObj', 'uFillDirObj', 'uRimDirObj']) {
+      expect(material.uniforms[name]).toBeDefined();
+      expect(studio![0]).toContain('ringLight(' + name);
+    }
+    expect(studio![0]).not.toContain('uSun');
+    expect(studio![1]).toContain('ringLight(uSunDirObj');
+    expect(studio![1]).toContain('uSunIntensity');
+    expect(material.fragmentShader).toContain('rayHitsEllipsoid(p, lightDir, uFlattening)');
+    expect(material.fragmentShader).toContain('vec4(color, ring.a)');
+  } finally {
+    material.dispose();
+  }
+});
 
 describe('ring helpers', () => {
   it('expresses ring radii in equatorial radii', () => {

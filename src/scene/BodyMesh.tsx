@@ -136,11 +136,11 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
         onPointerOut={() => hover(null)}
       >
         {style === 'exhibit'
-          ? <StylizedMaterial body={body} bodies={bodies} />
+          ? <StylizedMaterial body={body} bodies={bodies} castShadow={explored && castsShadow} />
           : <BodyMaterial body={body} bodies={bodies} />}
         <BodyExtras body={body} bodies={bodies} />
       </mesh>
-      {explored && <InteriorModel body={body} bodies={bodies} />}
+      {explored && <InteriorModel body={body} bodies={bodies} castShadow={castsShadow} />}
       {explored && <FieldsModel body={body} bodies={bodies} />}
       <BodyLabel body={body} sunId={bodies.find((b) => b.category === 'star')?.id} />
     </group>

@@ -87,13 +87,22 @@ export function writeLayerTable(shared: Record<string, IUniform>, drawn: readonl
   shared.uEmitGain!.value = kind === 'star' ? INTERIOR_LOOK.starGain : 1;
 }
 
+/** Both passes use the draw mesh's transform relative to its layer, in equatorial radii. */
+export const INTERIOR_VERTEX_POSITION = 'vBody = (uLocal * vec4(position, 1.0)).xyz;';
+export const INTERIOR_RADIUS = 'float bodyRadius(vec3 p) { return length(vec3(p.xy, p.z / uFlattening)); }';
+export const INTERIOR_CLIP = 'bool clipped(vec3 p) { return uClipOn > 0.5 && dot(uPlane, p) > uPlaneOffset; }';
+export const FACE_RANGE = /* glsl */ `
+  float r = bodyRadius(p);
+  float aa = max(fwidth(r), 1e-5);
+  if (r > uRange.y + aa || r < uRange.x - aa) discard;`;
+
 const VERTEX = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
 uniform mat4 uLocal;
 varying vec3 vBody;
 void main() {
-  vBody = (uLocal * vec4(position, 1.0)).xyz;
+  ${INTERIOR_VERTEX_POSITION}
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
 }`;
@@ -126,7 +135,7 @@ uniform float uClipOn;
 varying vec3 vBody;
 ${NOISE}
 /** Ellipsoidal radius: 1 on the surface, layer boundaries at their drawn fractions. */
-float bodyRadius(vec3 p) { return length(vec3(p.xy, p.z / uFlattening)); }
+${INTERIOR_RADIUS}
 /** Colour and glow of layer i at radius r (top to bottom gradient). */
 vec3 layerColour(int i, float r, out float glow) {
   float top = uOuter[i];
@@ -160,7 +169,7 @@ float selectionScale(int i) {
   if (uSelected < 0) return 1.0;
   return i == uSelected ? 1.2 : ${INTERIOR_LOOK.unselected.toFixed(3)};
 }
-bool clipped(vec3 p) { return uClipOn > 0.5 && dot(uPlane, p) > uPlaneOffset; }
+${INTERIOR_CLIP}
 `;
 
 const OUTRO = /* glsl */ `
@@ -174,9 +183,7 @@ const FACE = /* glsl */ `
 uniform vec2 uRange;
 void main() {
   vec3 p = vBody;
-  float r = bodyRadius(p);
-  float aa = max(fwidth(r), 1e-5);
-  if (r > uRange.y + aa || r < uRange.x - aa) discard;
+  ${FACE_RANGE}
   // Soft membership of each layer: a band where the bound is a range, a pixel-wide edge where it is sharp.
   vec3 colour = vec3(0.0);
   float glow = 0.0;
@@ -289,5 +296,6 @@ export function createInteriorMaterial(part: InteriorPart, shared: Record<string
     fragmentShader: `${HEADER}\n${fragment}`,
     uniforms: { ...shared, ...own },
     side: part === 'face' ? DoubleSide : part === 'hollow' ? BackSide : FrontSide,
+    shadowSide: DoubleSide,
   });
 }

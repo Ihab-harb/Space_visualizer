@@ -7,7 +7,9 @@ type Glass = Exclude<ExhibitPreset['glass'], 'off'>;
 
 export function glassMaterialParams(glass: Glass): MeshPhysicalMaterialParameters {
   return glass === 'refract'
-    ? { transmission: 1, ior: 1.45, thickness: 0.04, roughness: 0.04, metalness: 0, transparent: false }
+    // Keep the room's light panels below the streak threshold and let depth of field focus on the model.
+    ? { transmission: 1, ior: 1.45, thickness: 0.025, roughness: 0.05, specularIntensity: 0.055,
+        metalness: 0, transparent: false, depthWrite: false }
     : { transparent: true, transmission: 0, opacity: 0.18, roughness: 0.05, metalness: 0, clearcoat: 1, depthWrite: false };
 }
 
