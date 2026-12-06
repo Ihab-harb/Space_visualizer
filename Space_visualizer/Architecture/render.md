@@ -226,3 +226,7 @@ On the Intel UHD, Medium measured 12.21 ms GPU in overview and 14.64 ms in Sun, 
 ## Exhibit style on Intel UHD
 
 All four Exhibit Auto views settled at Medium. Explore Surface measured 11.94 ms median GPU time at Medium. Earth measured 13.86 ms in isolation and 18.75 ms in the full sweep. Its separate per-pass sample measured 12.48 ms overall. Realistic Chapters exceeded the H2 tolerance by 0.14 ms. See [[2026-11-28-m2c2-exhibit-style]] for the camera settings, frame times, pass timings and repeats.
+
+## Exhibit staging measurements
+
+On December 6, Intel UHD measured 11.12 ms median GPU time in Earth Lab, 12.13 ms in Exploded and 11.26 ms in Studio at Medium. All three frame medians were 16.7 ms. The measurements used the initial 1,024-pixel shadow map and Fresnel glass. Auto settling and the final High measurements remain open. [[2026-12-06-session-m2c3]]

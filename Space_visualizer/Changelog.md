@@ -271,3 +271,7 @@ The Style controls, S key and `style=exhibit` links now show the ten faceted mod
 
 
 On December 5 the full Exhibit style suite passed. Ten Exhibit screenshots were added and 40 Realistic screenshots compared with H2. The hardware sweep, including two budget misses, is in [[2026-11-28-m2c2-exhibit-style]]. Work continued on [[2026-11-28-m2c3-exhibit-staging]].
+
+## December 6, 2026 — Exhibit staging
+
+Lab, the staged interior views, Studio and chapter staging are in the main checkout. The first Intel UHD measurements met the fixed Medium budgets in all three staged Earth views. The High captures exposed glass glare, and review found two lighting and shadow issues. The checkpoint records the screenshots, measurements and remaining work. [[2026-12-06-session-m2c3]]

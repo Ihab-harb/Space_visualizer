@@ -43,7 +43,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — review findings addressed. [[2026-11-28-session-h2-carry-over]] records the 168 browser checks, eight Auto results and remaining High GPU timing miss.
 - [[2026-11-28-m2c1-stylized-data|M2c.1 Stylized meshes and palettes]] — all ten models verified on `m2c1-stylized-data`. [[2026-12-02-session-m2c1]]
 - [[2026-11-28-m2c2-exhibit-style|M2c.2 Exhibit style in the app]] — implemented and reviewed locally. Ten screenshots are in `Assets/m2c2/`. [[2026-12-03-session-m2c2]]
-- [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — in progress on `m2c3-exhibit-staging`.
+- [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — Lab, interior views and Studio are implemented. First visual review and measurements are in [[2026-12-06-session-m2c3]].
 - [[2026-11-28-m3-0-foundations|M3.0 Foundations: positions, catalogue and far-body checks]] — plan ready, not started (ten tasks, branch `m3-0-foundations`)
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
@@ -123,6 +123,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[Changelog]]
 
 ## Sessions
+
+- [[2026-12-06-session-m2c3]] — staging checkpoint, first hardware measurements and remaining fixes.
 - [[2026-11-28-session-h2-carry-over]] — H2 implementation and Intel UHD acceptance results through December 3.
 
 Chat history with Claude Code and Codex. Each session records requests, decisions and open questions.

@@ -1,7 +1,7 @@
 ---
 title: M2c.3 Exhibit staging (Lab, Exploded, Studio) — Implementation Plan
 date: 2026-11-28
-status: written ahead (program Step 5); not started
+status: implementation and verification in progress (program Step 5)
 milestone: M2c.3 (program Step 5)
 tags: [plan, m2c, exhibit, render, explore]
 ---
@@ -66,11 +66,11 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 
 ## Refresh check (before Task 1)
 - [ ] M2c.2's Execution record: the final `EXHIBIT_LOOK` values, the names `StylizedMaterial`, `createStylizedMaterial`, `useExhibitModel`, `StylizedTag`, `BodyStyle`, and any look ruling. Adjust the Interfaces below if they differ.
-- [ ] M2c.2's perf numbers (the E1, E2 and E5 results) and H2's Medium numbers: the baseline for E3 and E5.
+- [x] M2c.2's perf numbers (the E1, E2 and E5 results) and H2's Medium numbers: the baseline for E3 and E5.
 - [ ] The chapter-bar camera inset from H2 (program Step 2 item 4): `stageFraming` must compose with it, not replace it.
 - [ ] `ExploreView` comparisons today: run `grep -rn "'whole'\|'exploded'\|'section'\|'fields'" src --include=*.ts --include=*.tsx | grep -v "\.test\."` and check every hit against Task 1's rule table (drafted on 2026-11-28 from the same grep). A new site gets a row in the table before Task 1 starts; record it in the Execution record.
 - [ ] The carry-over after H2's triage: items labelled "move to M2c" that touch staging, chapters in Exhibit (the M2b.5 out-of-scope line) or the look (for example the Jupiter Half-section tones). Fold each into the owning task or record why not.
-- [ ] Record `npm test` and the focused end-to-end count at the start.
+- [x] Record `npm test` and the focused end-to-end count at the start.
 
 ### Task 1: The Studio view, the stage and the links
 
@@ -105,17 +105,17 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - URL: `view=studio` parses to `exploreView: 'studio'`; `applyUrlOverrides` applies it only when the style is `'exhibit'` (applied first), else `'whole'`.
   - Hotkeys: `EXPLORE_KEYS['5'] = 'exploreView5'`; it sets `'studio'` only in Exhibit and does nothing in Realistic.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `stageOf` for each row of the stage table, and null for Realistic or `active: false`.
   - Review Focus 2: `?target=mars&explore=1&view=studio` gives view `'whole'`; with `&style=exhibit` it gives `'studio'`. Key 5 in Realistic leaves the view; in Exhibit it sets `'studio'`. On `'studio'`, `setStyle('realistic')` makes the view `'whole'`.
   - `setView('studio')` after a feature was selected clears `selectedFeatureId` and `featureListOpen`.
   - Review Focus 1 (state half): after `leave()`, `stageOf` is null.
   - `geometryView('studio')` is `'whole'`; `stepTransition` with input view `'studio'` keeps `t` at 0 and its view `'whole'`; `sectionVisible(geometryView('studio'), 1)` equals the `'whole'` result.
   - Venus in Explore on `'studio'`: `useRadarShown` is false (a store test reading the selector's logic); `pinLayerShown` with store view `'studio'` is false; the feature-light helper at `useBodyUniforms.ts:38` returns null on `'studio'`.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/state src/ui/hotkeys.test.ts src/scene/interior src/core/interior src/scene/surface` → FAIL.
-- [ ] **Step 3: Implement** the view, `geometryView`, the stage, the subscription, the URL and the key, and apply the rule table site by site.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/state src/ui/hotkeys.test.ts src/scene/interior src/core/interior src/scene/surface` → FAIL.
+- [x] **Step 3: Implement** the view, `geometryView`, the stage, the subscription, the URL and the key, and apply the rule table site by site.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(explore): the Studio view and the Exhibit stage`.
+- [x] **Step 5: Commit** `feat(explore): the Studio view and the Exhibit stage`.
 
 ### Task 2: The studio: backdrop, lights, environment and what hides
 
@@ -134,17 +134,17 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `applyStageEnvironment(scene: { environment: Texture | null }, make: () => { texture: Texture; dispose(): void }): () => void`: sets `scene.environment` to the made texture and returns a restore that puts the old value back and calls `dispose`. `ExhibitStage` passes a `make` that builds a PMREM of `RoomEnvironment`.
   - `<ExhibitStage catalog />` in `SceneRoot` after the bodies: while a stage is set it mounts `StudioBackdrop` (an inverted sphere around the camera, `depthWrite` false, drawn first) and the rig from `createStudioRig`, placed each frame with `placeStudioRig`, and calls `applyStageEnvironment` in an effect whose cleanup is the restore.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `studioLightDirs` with the camera on +X and up +Z: `key` has a positive Z part and points toward the camera side (dot with +X above 0.5); `fill` and `key` lie on opposite sides of the camera plane; all three are unit (1e-12).
   - `stagedHides('lab', 'earth', 'mars')` is true; `('lab', 'mars', 'mars')` false; `(null, 'earth', 'mars')` false.
   - `stagedSunHidden('studio')` true, `(null)` false.
   - `createStudioRig()` has three directional lights and only the key casts shadows; `placeStudioRig` puts the key 6 radii from the body along `dirs.key` (1e-9) and its target on the body.
   - Review Focus 1: `applyStageEnvironment` on a plain object whose `environment` is `t0` sets it to the made texture; the restore puts back `t0` and calls `dispose` once; calling the restore twice does not dispose twice.
   - `createStylizedMaterial('lit')` has `uStudio` and the three direction uniforms, and its fragment guards `eclipseLight` with `uStudio`.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene src/render/sunFx.test.ts` → FAIL.
-- [ ] **Step 3: Implement** the studio parts and the hide rules.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene src/render/sunFx.test.ts` → FAIL.
+- [x] **Step 3: Implement** the studio parts and the hide rules.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(scene): the Exhibit studio: backdrop, studio light and the hidden scene`.
+- [x] **Step 5: Commit** `feat(scene): the Exhibit studio: backdrop, studio light and the hidden scene`.
 
 ### Task 3: The stand, the dials and the plaque
 
@@ -163,16 +163,16 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `<ExhibitPlaque catalog body />`: a `section` with `aria-label="Exhibit plaque"` and `data-explore-reserved="plaque"` (so the layout checks and the label layout avoid it; the Stylized tag in the kicker carries `data-explore-reserved="stylized"`): the name; "Stylized model"; "Equatorial radius <formatKm(shape.equatorialRadiusKm)>" with a `Cite` of `shape.sourceId`; "Relief ×k" with a `Cite` of the elevation source (when k is not null); "Lit by studio lights, not the Sun." On a narrow screen it is one line: "Stylized model · Relief ×k · studio light".
   - `ExploreOverlay`: in Exhibit the Surface tab name is "Lab", a fourth tab "Studio" (key 5) is added after Fields, the kicker reads "Exhibit · <Lab | Interior | Fields | Studio>", and the plaque shows while a stage is `lab` or `studio`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - Review Focus 4: `stageFraming('lab', { bottom: -1, top: 1 })` is `{ bottom: -1.67, top: 1 }` (1e-12), which gives `shiftRadii` −0.335 and a half height of 1.335; `stageFraming('exploded', { bottom: -1.4, top: 2.0 })` is `{ bottom: -2.07, top: 2.0 }` (the stand top at −1.52); `stageFraming('studio', e)` and `stageFraming(null, e)` return `e`.
   - `isoDateUtc(2461317.5)` is `'2026-10-03'` (2026-10-04 00:00 TDB is 69 s before midnight UTC) and `isoDateUtc(2461318.0)` is `'2026-10-04'`; `dateDial(2461318.0)` has the value `'2026-10-04'` and a needle of 276.5 / 365.25 ≈ 0.757 (within 0.001); `reliefDial(4)` gives `'×4'` and 0.1; `reliefDial(null)` gives `'none'` and 0.
   - `drawDialFace` on a stub context calls `fillText` with the title and the value.
   - Plaque: for Mars it shows "Equatorial radius 3,396 km" (`formatKm(3396.19)`) with an `[n]` whose number matches `citationModel`, and "Relief ×" with the committed k; for Jupiter no relief line; narrow shows one line.
   - Overlay in Exhibit: the tab names are Lab, Interior, Fields, Studio; in Realistic they are Surface, Interior, Fields (unchanged).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene/exhibit src/ui/explore` → FAIL.
-- [ ] **Step 3: Implement** the stand, the dials, the plaque, the tabs and the framing.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/exhibit src/ui/explore` → FAIL.
+- [x] **Step 3: Implement** the stand, the dials, the plaque, the tabs and the framing.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(exhibit): the stand with date and relief dials, and the plaque`.
+- [x] **Step 5: Commit** `feat(exhibit): the stand with date and relief dials, and the plaque`.
 
 ### Task 4: Shadow maps and the Exhibit presets
 
@@ -189,15 +189,15 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - The Canvas gets `shadows="percentage"`. The key light's shadow camera is orthographic with `shadowFrustum`; its map size follows the preset; when the size changes, `shadow.map` is disposed and set to null so three rebuilds it. In staging the explored body's mesh has `castShadow`; the stand receives. Size 0 mounts `BlobShadow` (a soft radial-gradient disc on the stand top or the floor) and no shadow-casting light.
   - `<StudioFloor />`: in Studio, a large disc 1.6 radii below the centre with `ShadowMaterial` (opacity 0.35), or the blob at size 0.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `EXHIBIT_PRESETS.medium` is `{ shadowMapSize: 1024, glass: 'fresnel', dof: 'off', transmissionScale: 0 }`; `exhibitPresetFor('medium', 2)` has `shadowMapSize` 0 and glass `'fresnel'`; `exhibitPresetFor('medium', 3)` has glass `'off'`; `exhibitPresetFor('high', 3)` equals `EXHIBIT_PRESETS.high`.
   - `shadowFrustum(6378.1366)` gives `halfSizeKm` 14,031.9 (1e-6) and `distanceKm` 38,268.8.
   - Review Focus 3: a test of the `StudioLights` update helper (`applyShadowSize(light, size)`) shows a size change from 2048 to 1024 calls `dispose` on the old map and sets `map` to null; the same size does nothing.
   - No `PCFSoftShadowMap` anywhere in `src/` (a grep test, as other string guards do).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/quality.test.ts src/scene/exhibit` → FAIL.
-- [ ] **Step 3: Implement** the presets, the frustum, the shadow wiring, the floor and the blob.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/render/quality.test.ts src/scene/exhibit` → FAIL.
+- [x] **Step 3: Implement** the presets, the frustum, the shadow wiring, the floor and the blob.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(exhibit): shadow maps at local scale, the Studio floor and the Exhibit presets`.
+- [x] **Step 5: Commit** `feat(exhibit): shadow maps at local scale, the Studio floor and the Exhibit presets`.
 
 ### Task 5: The glass globe
 
@@ -214,15 +214,15 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `applyTransmissionScale(gl: { transmissionResolutionScale: number }, scale: number): () => void` (sets it and returns a restore of the old value).
   - `<GlassGlobe body />` uses them; the mount is checked end to end (Task 8).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `glassMaterialParams('refract').ior` is 1.45 and `transmission` 1; `('fresnel').transmission` is 0 and `depthWrite` false.
   - A three `Raycaster` aimed through `createGlassMesh('fresnel', 32)` at the origin gets no hit from it, so a click reaches the body or the pins.
   - `glassShown` is false for `exploded`, `fields` and `null`, and for any stage when the glass is `'off'`; true for `lab` and `studio` otherwise.
   - `applyTransmissionScale({ transmissionResolutionScale: 1 }, 0.5)` sets 0.5, and its restore sets 1.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene/exhibit/glass.test.ts` → FAIL.
-- [ ] **Step 3: Implement** the globe.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(exhibit): a glass globe with Fresnel, and refraction at High`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/exhibit/glass.test.ts` → FAIL.
+- [x] **Step 3: Implement** the globe.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `feat(exhibit): a glass globe with Fresnel, and refraction at High`.
 
 ### Task 6: Strong depth of field, the Studio framing and the Studio turn
 
@@ -237,15 +237,15 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `stagedDriftRad(chapterDrift: number, studioTurn: number): number` = `Math.max(chapterDrift, studioTurn)`. `CameraSystem` adds `stagedDriftRad(...)` to the orbit azimuth where it adds the chapter drift today.
   - `STUDIO_CAMERA = { azimuthOffsetRad: 35 * DEG, elevationRad: 18 * DEG, distanceFactor: 1.15 } as const`; `studioEntryView(current: OrbitAngles): OrbitAngles` (azimuth + 35°, elevation 18°). `CameraSystem`, on a change of the store view to `'studio'`, starts a `FeatureTurn` (the existing `advanceTurn` path, `FEATURE_TURN_SECONDS`, cut at once under reduced motion) to `studioEntryView`, and scales the orbit distance by `distanceFactor`; leaving Studio scales it back.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `dofSettings(30000, 'exhibit', 6378).bokehScale` is 3 times the `'full'` value, and its `focusRange` half.
   - Review Focus 5: `studioTurnRad(0.016, studio)` is `6° × 0.016` in radians (1e-12); 0 under reduced motion, on input, during a turn, or outside Studio; a delta of 2 s gives the 0.1 s value.
   - `stagedDriftRad(a, b)` is the larger, never `a + b`.
   - `studioEntryView({ azimuthRad: 0.2, elevationRad: 0.5 })` is `{ azimuthRad: 0.2 + 35°, elevationRad: 18° }` in radians (1e-12). `advanceTurn` with the reduced-motion flag reaches the Studio pose on the first frame (the existing behaviour, asserted for this pose).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/render/dof.test.ts src/camera/explore.test.ts` → FAIL.
-- [ ] **Step 3: Implement** the settings, the turn and the wiring.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/render/dof.test.ts src/camera/explore.test.ts` → FAIL.
+- [x] **Step 3: Implement** the settings, the turn and the wiring.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(exhibit): strong depth of field at High and the Studio turn`.
+- [x] **Step 5: Commit** `feat(exhibit): strong depth of field at High and the Studio turn`.
 
 ### Task 7: Chapters in Exhibit
 
@@ -259,14 +259,14 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `useChapterPlayer` applies `stagedBeatScene(beat.scene, pos.chapterId, style)` and computes `viewChanged` on the staged views. A style change while playing re-applies the current beat's staged scene without restarting its timer.
   - The chapter bar shows `<StylizedTag>` in Exhibit (from M2c.2) and no other change.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `stagedBeatScene(overviewBeat.scene, 'overview', 'exhibit').view` is `'studio'`; a Surface beat stays `'whole'` with its feature; any beat in Realistic is unchanged.
   - Player (fake timers): in Exhibit, starting Earth's chapters sets Explore's view to `'studio'`; after the Overview beats, the Surface beat sets `'whole'` and selects the landmark. Switching to Realistic mid-beat sets `'whole'` and the remaining time of the beat is unchanged (± 1 ms).
   - Every caption of every committed details file is the same in both styles (the caption rule test runs once per style).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/ui/chapters` → FAIL.
-- [ ] **Step 3: Implement** the mapping and the player change.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/ui/chapters` → FAIL.
+- [x] **Step 3: Implement** the mapping and the player change.
 - [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(chapters): chapters play staged in Exhibit, the Overview in Studio`.
+- [x] **Step 5: Commit** `feat(chapters): chapters play staged in Exhibit, the Overview in Studio`.
 
 ### Task 8: End-to-end tests, goldens and the look (opus)
 
@@ -278,7 +278,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 **Interfaces:**
 - Consumes: everything above; the guards and helpers of `fields.spec.ts` and `e2e/holdTimers.ts`.
 
-- [ ] **Step 1: Write `e2e/exhibit-staging.spec.ts`** (`jd=2461317.5&pause=1&quality=low`, page-error and shader-error guards):
+- [x] **Step 1: Write `e2e/exhibit-staging.spec.ts`** (`jd=2461317.5&pause=1&quality=low`, page-error and shader-error guards):
   1. `?target=mars&explore=1&style=exhibit`: the kicker reads "Exhibit · Lab"; the tabs read Lab, Interior, Fields, Studio; the "Exhibit plaque" region shows "Equatorial radius" with an `[n]` link and "Lit by studio lights, not the Sun."; at least 5 pins show.
   2. Press 5: the kicker reads "Exhibit · Studio"; no pins; the plaque stays. Press S: the kicker reads "Explore · Surface" (Realistic, Review Focus 2).
   3. `?target=mars&explore=1&view=studio`: the Surface tab is checked (Realistic fallback).
@@ -286,13 +286,13 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   5. `?target=earth&chapter=overview&style=exhibit`, press C: the kicker reads "Exhibit · Studio" while the Overview beat plays.
   6. Reduced motion (`page.emulateMedia({ reducedMotion: 'reduce' })`) in Studio: two canvas screenshots 1 s apart have the same body silhouette (no turn; compare the body's bounding box within 1 px).
   7. Leave with Esc from the Lab: the star sky and the other bodies' labels return.
-- [ ] **Step 2: The leak test and the level change.** In `quality.spec.ts`, extend the leak loop: enter and leave `?target=earth&explore=1&style=exhibit` at High five times; geometry and texture counts return to the start (Review Focus 1). Add: in the Lab at High press Q three times; no page error; `data-fx` matches the mounted passes (Review Focus 3).
+- [x] **Step 2: The leak test and the level change.** In `quality.spec.ts`, extend the leak loop: enter and leave `?target=earth&explore=1&style=exhibit` at High five times; geometry and texture counts return to the start (Review Focus 1). Add: in the Lab at High press Q three times; no page error; `data-fx` matches the mounted passes (Review Focus 3).
 - [ ] **Step 3: Run them.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/quality.spec.ts` → all pass. Fix the code, not the assertion, unless it contradicts the spec.
-- [ ] **Step 4: Goldens.** Add `STAGING_VIEWS` to `golden.spec.ts` (`quality=high&fx=1`, `style=exhibit`, reduced motion): `12-lab-earth`, `12b-lab-mars-pins` (with its pin count), `12c-exploded-earth` (4 labels), `12d-section-jupiter`, `12e-studio-saturn`, `12f-studio-sun`, `12g-fields-earth`, `12h-chapter-earth-overview` (Studio, with the bar), `12i-phone-lab-mars` (390x844). In `layout.spec.ts`, at 390x844: the plaque line, the switch with four tabs and the chapter bar do not overlap each other or the title; at 1280x720 the plaque does not overlap the card. Extend the existing test "three tabs would fit on a phone" to the four Exhibit tabs.
+- [x] **Step 4: Goldens.** Add `STAGING_VIEWS` to `golden.spec.ts` (`quality=high&fx=1`, `style=exhibit`, reduced motion): `12-lab-earth`, `12b-lab-mars-pins` (with its pin count), `12c-exploded-earth` (4 labels), `12d-section-jupiter`, `12e-studio-saturn`, `12f-studio-sun`, `12g-fields-earth`, `12h-chapter-earth-overview` (Studio, with the bar), `12i-phone-lab-mars` (390x844). In `layout.spec.ts`, at 390x844: the plaque line, the switch with four tabs and the chapter bar do not overlap each other or the title; at 1280x720 the plaque does not overlap the card. Extend the existing test "three tabs would fit on a phone" to the four Exhibit tabs.
 - [ ] **Step 5: Screenshot-and-refine loop.** `npx playwright test e2e/golden.spec.ts -g "12"`. Look at each image against the Exhibit look checklist (spec §9, items 1 to 8) and the sael.net bar: the stand as a physical object, the shadow on it, legible dials, the glass rim, the backdrop gradient, the Studio hero framing. Tune the sizes, light intensities, glass and backdrop colours, and repeat. Record each round in the Execution record. Copy the reviewed images to `Assets/m2c3/`.
 - [ ] **Step 6: A real-GPU look.** Shoot `12-lab-earth`, `12e-studio-saturn` and `12h-chapter-earth-overview` on the dev machine's GPU at High (strong depth of field and refraction are on) with `e2e-perf/look.spec.ts`; copy them to `Assets/m2c3/` with a `-gpu` suffix and check them against items 5 and 6 of the checklist.
 - [ ] **Step 7: The focused set, in one run.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/exhibit.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/quality.spec.ts --workers=3` → all pass. Record the count and the time.
-- [ ] **Step 8: Commit** `test(e2e): Exhibit staging, nine goldens, layout and the leak test`.
+- [x] **Step 8: Commit** `test(e2e): Exhibit staging, nine goldens, layout and the leak test`.
 
 ### Task 9: The perf check and the Medium ladder
 
@@ -328,3 +328,13 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 - Left open: none.
 
 ## Execution record
+
+### December 6, 2026
+
+The branch stacks on the reviewed M2c.2 commit `2a313bd`. Its baseline is 1,791 unit tests, 170 focused Chromium cases and the hardware table in [[2026-11-28-m2c2-exhibit-style]]. Tasks 1 to 7 are implemented. The plaque and the relief dial report a measured factor only when the model has loaded. The shape citation is available even if the body details did not load. S preserves the current beat deadline during playback. A reduced-motion Studio entry cuts directly to the pose.
+
+The first seven browser cases passed in 37.8 seconds. Vite excluded fonts in the sibling checkout because its dependencies were linked from the main checkout. Visual and layout verification runs from the main checkout, on the restacked branch with its local assets.
+
+The main checkout passed 42 selected browser cases in 8.6 minutes, including all nine staging captures, Lab quality switching and five-visit resource cleanup. The first Intel UHD run passed six cases. At fixed Medium, Lab, Exploded and Studio measured 11.12, 12.13 and 11.26 ms median GPU time. The 16.7 ms frame medians met the target in all three views. Auto and the full High/Medium sweep remain open. Full-suite checkboxes remain open where the task also requires the final staging unit run.
+
+Continue Task 8 with the High glass glare, cutaway shadow geometry and Saturn ring lighting. Review the separate phone camera changes before recording final images. [[2026-12-06-session-m2c3]]
