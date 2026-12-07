@@ -1,4 +1,4 @@
-import type { Body, BodiesFile, ChebyshevFile, RegionsFile, SatelliteOrbit, Source, SourcesFile } from '../core/catalog/schema';
+import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, RegionsFile, SatelliteOrbit, Source, SourcesFile } from '../core/catalog/schema';
 import { meanElementsGeocentricKm } from '../core/ephemeris/meanElements';
 import { calendarToJd } from '../core/time/julian';
 import { APPROX_ORBITS } from './approxOrbits';
@@ -152,6 +152,15 @@ export function makeMoonTable(): ChebyshevFile {
   return {
     schemaVersion: 1, bodyId: 'moon', centreId: 'earth', frame: 'ecliptic-j2000', unit: 'km',
     sourceId: 'jpl-horizons', startJdTdb: MOON_TABLE_RANGE.from, segmentDays, degree, segments,
+  };
+}
+
+/** Synthetic Io-like segments. A different radius per segment exposes boundary selection in tests. */
+export function makeEllipseTable(count = 1): EllipseSegmentsFile {
+  return {
+    schemaVersion: 1, kind: 'ellipse-segments', bodyId: 'io', centreId: 'jupiter',
+    frame: 'ecliptic-j2000', unit: 'km', sourceId: 'jpl-horizons', startJdTdb: 0, segmentDays: 32,
+    segments: Array.from({ length: count }, (_, k) => [421700 + 100 * k, 0, 0, 0, 0, 0, 0, 0, 203.4889538, 0]),
   };
 }
 

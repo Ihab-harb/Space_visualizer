@@ -248,16 +248,19 @@ export type Imagery = z.infer<typeof ImagerySchema>;
 export type Render = z.infer<typeof RenderSchema>;
 export type ImageryFile = z.infer<typeof ImageryFileSchema>;
 
-export const ChebyshevFileSchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    bodyId: z.string().min(1),
-    centreId: z.string().min(1),
-    frame: z.literal('ecliptic-j2000'),
-    unit: z.literal('km'),
-    sourceId: z.string().min(1),
-    startJdTdb: z.number().finite(),
-    segmentDays: z.number().finite().positive(),
+const TableHeaderSchema = z.object({
+  schemaVersion: z.literal(1),
+  bodyId: z.string().min(1),
+  centreId: z.string().min(1),
+  frame: z.literal('ecliptic-j2000'),
+  unit: z.literal('km'),
+  sourceId: SourceIdSchema,
+  startJdTdb: z.number().finite(),
+  segmentDays: z.number().finite().positive(),
+});
+
+export const ChebyshevFileSchema = TableHeaderSchema
+  .extend({
     degree: z.number().int().min(1).max(30),
     // Each segment: x coefficients, then y, then z (3 * (degree + 1) numbers).
     segments: z.array(z.array(z.number().finite())).min(1),
@@ -271,3 +274,21 @@ export const ChebyshevFileSchema = z
     });
   });
 export type ChebyshevFile = z.infer<typeof ChebyshevFileSchema>;
+
+export const ELLIPSE_FIELDS = [
+  'aKm', 'e', 'iDeg', 'nodeDeg', 'nodeRateDegPerDay', 'varpiDeg', 'varpiRateDegPerDay',
+  'lambdaDeg', 'lambdaRateDegPerDay', 'lambdaAccelDegPerDay2',
+] as const;
+
+const EllipseSegmentSchema = z.array(z.number().finite()).length(ELLIPSE_FIELDS.length)
+  .refine(([aKm]) => aKm > 0, { path: [0], message: 'aKm must be positive' })
+  .refine(([, e]) => e >= 0 && e < 1, { path: [1], message: 'eccentricity must be in [0, 1)' });
+
+export const EllipseSegmentsFileSchema = TableHeaderSchema.extend({
+  kind: z.literal('ellipse-segments'),
+  segments: z.array(EllipseSegmentSchema).min(1),
+});
+export type EllipseSegmentsFile = z.infer<typeof EllipseSegmentsFileSchema>;
+
+export const EphemerisTableSchema = z.union([EllipseSegmentsFileSchema, ChebyshevFileSchema]);
+export type EphemerisTable = z.infer<typeof EphemerisTableSchema>;

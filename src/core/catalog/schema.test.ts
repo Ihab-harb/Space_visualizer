@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCatalogFiles, makeMoon } from '../../test/fixtures';
-import { BodiesFileSchema, BodySchema, ImageryFileSchema, RegionsFileSchema, SourcesFileSchema, TextureRefSchema } from './schema';
+import { makeCatalogFiles, makeEllipseTable, makeMoon } from '../../test/fixtures';
+import { BodiesFileSchema, BodySchema, EllipseSegmentsFileSchema, ImageryFileSchema, RegionsFileSchema, SourcesFileSchema, TextureRefSchema } from './schema';
 import { collectSourceIds, findUnresolvedSources, formatIssues } from './references';
 
 describe('catalogue schema', () => {
@@ -117,4 +117,21 @@ it('accepts legacy bodies and validates the optional Exhibit reference', () => {
   expect(BodySchema.parse(body)).not.toHaveProperty('exhibit');
   expect(BodySchema.parse({ ...body, exhibit: ref })).toHaveProperty('exhibit', ref);
   expect(BodySchema.safeParse({ ...body, exhibit: { ...ref, file: '../external.json' } }).success).toBe(false);
+});
+
+describe('EllipseSegmentsFileSchema', () => {
+  it('accepts a table of finite elliptic elements and secular rates', () => {
+    const table = makeEllipseTable(3);
+    expect(EllipseSegmentsFileSchema.parse(table)).toEqual(table);
+  });
+
+  it.each([
+    ['nine values', [1, 0, 0, 0, 0, 0, 0, 0, 1]],
+    ['parabolic orbit', [1, 1, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['negative eccentricity', [1, -0.1, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['zero axis', [0, 0, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['nonfinite rate', [1, 0, 0, 0, 0, 0, 0, 0, Infinity, 0]],
+  ])('rejects an invalid segment with %s', (_, segment) => {
+    expect(EllipseSegmentsFileSchema.safeParse({ ...makeEllipseTable(), segments: [segment] }).success).toBe(false);
+  });
 });
