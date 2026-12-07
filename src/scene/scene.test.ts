@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { makeEarth, makeJupiter, makeMoon, makeMoonTable, makeSun } from '../test/fixtures';
+import { makeEarth, makeEllipseMoon, makeEllipseTable, makeJupiter, makeMoon, makeMoonTable, makeSun } from '../test/fixtures';
 import { apply, mul, rotX, rotZ } from '../core/math/mat3';
 import { createFrameState, updateBodies } from './frameState';
 import { pixelsPerRadian, renderRadiusKm } from './scaleMode';
@@ -15,6 +15,17 @@ describe('updateBodies', () => {
     expect(Math.hypot(...frame.bodyPositionsKm.get('jupiter')!)).toBeGreaterThan(7e8);
     expect(frame.bodyInValidRange.get('earth')).toBe(true);
     expect(frame.bodyOrientation.get('earth')).toHaveLength(9);
+  });
+  it('removes a moon from bodyUnknown when the date returns to its table', () => {
+    const moon = makeEllipseMoon();
+    const start = moon.orbit.table.validFromJdTdb;
+    const frame = createFrameState();
+    const bodies = [makeJupiter(), moon];
+    const tables = new Map([[moon.id, { ...makeEllipseTable(), startJdTdb: start }]]);
+    updateBodies(frame, bodies, tables, start - 1);
+    expect([...frame.bodyUnknown]).toEqual([moon.id]);
+    updateBodies(frame, bodies, tables, start);
+    expect(frame.bodyUnknown.size).toBe(0);
   });
 });
 

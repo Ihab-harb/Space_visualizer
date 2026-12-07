@@ -1,6 +1,8 @@
 import type { Body, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalog/schema';
 import { add, scale, sub, ZERO, type Vec3 } from '../math/vec3';
-import { evaluateChebyshev } from './chebyshev';
+import { chebyshevRange, evaluateChebyshev } from './chebyshev';
+import { orbitPolylineKm, positionAtEccentricAnomaly } from './conic';
+import { ellipseAt } from './ellipseSegments';
 import { meanElementsGeocentricKm } from './meanElements';
 import { bodyState } from './state';
 import { evaluateTable, isEllipseSegments } from './tables';
@@ -37,9 +39,8 @@ export function satelliteGeocentricKm(
 }
 
 /**
- * The satellite's path over one sidereal period around a date, sampled with the single model in force at that date,
- * so the line never joins the table and the mean elements. Inside the table the window is slid to stay inside it
- * (clamped when the table is shorter than one period). Parent-relative, km.
+ * Parent-relative orbit line, km. Ellipse paths start at the satellite. For a
+ * sampled path, keep the whole window in the model in force at the date.
  */
 export function satelliteOrbitPathKm(
   orbit: SatelliteOrbit,
@@ -47,23 +48,36 @@ export function satelliteOrbitPathKm(
   bodyId: string,
   jdTdb: number,
   points: number,
+  orbitalPeriodDays?: number,
 ): Vec3[] {
-  const m = orbit.meanElements;
-  if (!m) return [];
-  const period = m.siderealPeriodDays;
+  if (points < 1) return [];
   const file = tables.get(bodyId);
   const from = orbit.table.validFromJdTdb;
   const to = orbit.table.validToJdTdb;
-  const useTable = file && !isEllipseSegments(file) && jdTdb >= from && jdTdb <= to && evaluateChebyshev(file, jdTdb) !== null;
-  let start = jdTdb - period / 2;
-  if (useTable) start = Math.max(from, Math.min(start, to - period));
-  const out: Vec3[] = [];
-  for (let i = 0; i < points; i++) {
-    const jd = start + (period * i) / Math.max(points - 1, 1);
-    const r = useTable ? evaluateChebyshev(file!, Math.min(Math.max(jd, from), to)) : null;
-    out.push(r ?? meanElementsGeocentricKm(m, jd));
+  if (file && jdTdb >= from && jdTdb <= to) {
+    if (isEllipseSegments(file)) {
+      const at = ellipseAt(file, jdTdb);
+      if (at) {
+        if (points === 1) return [positionAtEccentricAnomaly(at.conic, at.eccentricAnomalyRad)];
+        return orbitPolylineKm(at.conic, at.eccentricAnomalyRad, points - 1);
+      }
+    } else {
+      const range = chebyshevRange(file);
+      const lo = Math.max(from, range.fromJdTdb), hi = Math.min(to, range.toJdTdb);
+      if (jdTdb >= lo && jdTdb <= hi) {
+        // A ladder moon supplies its catalogue period. With no period available, show one fitted segment.
+        const period = orbit.meanElements?.siderealPeriodDays ?? orbitalPeriodDays ?? file.segmentDays;
+        const start = Math.max(lo, Math.min(jdTdb - period / 2, hi - period));
+        return Array.from({ length: points }, (_, i) =>
+          evaluateChebyshev(file, Math.min(start + period * i / Math.max(points - 1, 1), hi))!);
+      }
+    }
   }
-  return out;
+  const m = orbit.meanElements;
+  if (!m) return [];
+  const start = jdTdb - m.siderealPeriodDays / 2;
+  return Array.from({ length: points }, (_, i) =>
+    meanElementsGeocentricKm(m, start + m.siderealPeriodDays * i / Math.max(points - 1, 1)));
 }
 
 /** Resolve barycentres first, then compose parent-relative vectors outward through each satellite system. */

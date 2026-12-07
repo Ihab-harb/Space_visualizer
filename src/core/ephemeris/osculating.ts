@@ -1,5 +1,8 @@
+import type { EphemerisTable, TableOrbit } from '../catalog/schema';
 import { cross, dot, length, scale, sub, type Vec3 } from '../math/vec3';
+import { SECONDS_PER_DAY } from '../units';
 import type { ConicElements } from './conic';
+import { evaluateTable, tableRange } from './tables';
 
 /** Convert a centre-relative Cartesian state (km, km/s) to its instantaneous Kepler ellipse. */
 export function stateToConic(rKm: Vec3, vKmS: Vec3, gmKm3S2: number): {
@@ -31,4 +34,31 @@ export function stateToConic(rKm: Vec3, vKmS: Vec3, gmKm3S2: number): {
     conic: { aKm, e: circular ? 0 : e, iRad: Math.atan2(sinI, normal[2]), nodeRad, argPeriRad },
     eccentricAnomalyRad,
   };
+}
+
+/** Osculating heliocentric ellipse at this date, using a quarter-day velocity difference. */
+export function tableOrbitConic(
+  orbit: TableOrbit, tables: ReadonlyMap<string, EphemerisTable>, bodyId: string, jdTdb: number,
+) {
+  const file = tables.get(bodyId);
+  if (!file) return null;
+  const range = tableRange(file);
+  const from = Math.max(range.fromJdTdb, orbit.table.validFromJdTdb);
+  const to = Math.min(range.toJdTdb, orbit.table.validToJdTdb);
+  if (!(jdTdb >= from && jdTdb <= to && from < to)) return null;
+  const position = (jd: number) => evaluateTable(file, jd)!;
+  const r = position(jdTdb);
+  const step = 0.25;
+  let v: Vec3;
+  if (jdTdb - step >= from && jdTdb + step <= to) {
+    v = scale(sub(position(jdTdb + step), position(jdTdb - step)), 1 / (2 * step * SECONDS_PER_DAY));
+  } else {
+    // Second-order one-sided difference, using the side with the longer baseline.
+    const remaining = to - jdTdb >= jdTdb - from ? to - jdTdb : from - jdTdb;
+    const h = Math.sign(remaining) * Math.min(step, Math.abs(remaining) / 2);
+    const d1 = sub(position(jdTdb + h), r);
+    const d2 = sub(position(jdTdb + 2 * h), r);
+    v = scale(sub(scale(d1, 4), d2), 1 / (2 * h * SECONDS_PER_DAY));
+  }
+  return stateToConic(r, v, Number(orbit.osculatingGm.value));
 }

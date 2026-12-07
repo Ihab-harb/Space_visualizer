@@ -1,5 +1,6 @@
-import type { Body, ChebyshevFile } from '../core/catalog/schema';
+import type { Body, EphemerisTable } from '../core/catalog/schema';
 import { systemState } from '../core/ephemeris/system';
+import { NO_MODEL, type BodyState } from '../core/ephemeris/types';
 import { bodyFixedToEcliptic } from '../core/frames/rotation';
 import { DEG } from '../core/math/angles';
 import type { Mat3 } from '../core/math/mat3';
@@ -17,6 +18,8 @@ export interface FrameState {
   bodyRenderRadiusKm: Map<string, number>;
   /** Satellites not drawn this frame (inside their parent's disc in readable scale); their label and orbit line follow. */
   bodyHidden: Set<string>;
+  /** Bodies without a position model at the frame date. */
+  bodyUnknown: Set<string>;
   viewportHeightPx: number;
   fovRad: number;
   /** Post-processing inputs written by the Sun effects (Task 6). */
@@ -39,6 +42,7 @@ export function createFrameState(): FrameState {
     bodyOrientation: new Map(),
     bodyRenderRadiusKm: new Map(),
     bodyHidden: new Set(),
+    bodyUnknown: new Set(),
     viewportHeightPx: 800,
     fovRad: 50 * DEG,
     fx: { exposure: 1, skyDim: 1 },
@@ -47,18 +51,22 @@ export function createFrameState(): FrameState {
   };
 }
 
+const states = new Map<string, BodyState>();
+
 export function updateBodies(
   frame: FrameState,
   bodies: readonly Body[],
-  tables: ReadonlyMap<string, ChebyshevFile>,
+  tables: ReadonlyMap<string, EphemerisTable>,
   jdTdb: number,
 ): void {
   frame.jdTdb = jdTdb;
-  const states = systemState(bodies, tables, jdTdb);
+  systemState(bodies, tables, jdTdb, states);
+  frame.bodyUnknown.clear();
   for (const body of bodies) {
     const state = states.get(body.id)!;
     frame.bodyPositionsKm.set(body.id, state.positionKm);
     frame.bodyInValidRange.set(body.id, state.inValidRange);
+    if (state.tableId === NO_MODEL) frame.bodyUnknown.add(body.id);
     if (body.rotation) frame.bodyOrientation.set(body.id, bodyFixedToEcliptic(body.rotation, jdTdb));
   }
 }

@@ -1,8 +1,9 @@
 import type { z } from 'zod';
 import { createCatalog, type Catalog } from '../core/catalog/catalog';
 import { findUnresolvedSources, formatIssues } from '../core/catalog/references';
-import { BodiesFileSchema, ChebyshevFileSchema, RegionsFileSchema, SourcesFileSchema, type BodiesFile, type ChebyshevFile } from '../core/catalog/schema';
-import { chebyshevRange } from '../core/ephemeris/chebyshev';
+import { BodiesFileSchema, EphemerisTableSchema, RegionsFileSchema, SourcesFileSchema,
+  type BodiesFile, type Body, type EphemerisTable, type SatelliteOrbit, type TableOrbit } from '../core/catalog/schema';
+import { tableRange, tableReferenceError } from '../core/ephemeris/tables';
 
 function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown, label: string): T {
   const result = schema.safeParse(data);
@@ -16,7 +17,8 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
     if (!res.ok) throw new Error(`Could not load data/${file} (HTTP ${res.status}).`);
     return res.json();
   };
-  const loadTable = async (bodyId: string, file: string, sourceId: string, from: number, to: number): Promise<ChebyshevFile> => {
+  const loadTable = async (body: Body, orbit: SatelliteOrbit | TableOrbit): Promise<EphemerisTable> => {
+    const { file, validFromJdTdb: from, validToJdTdb: to } = orbit.table;
     const label = `data/${file}`;
     const fail = (why: string): never => {
       throw new Error(`Could not load ${label} (${why}).`);
@@ -30,14 +32,14 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
       if (message.includes(label)) throw e;
       return fail(message);
     }
-    const parsed = ChebyshevFileSchema.safeParse(raw);
+    const parsed = EphemerisTableSchema.safeParse(raw);
     if (!parsed.success) {
       return fail(`invalid: ${formatIssues(file, parsed.error).slice(0, 3).join('; ')}`);
     }
     const table = parsed.data;
-    if (table.bodyId !== bodyId) fail(`bodyId is "${table.bodyId}", expected "${bodyId}"`);
-    if (table.sourceId !== sourceId) fail(`sourceId is "${table.sourceId}", expected "${sourceId}"`);
-    const range = chebyshevRange(table);
+    const why = tableReferenceError(body, orbit, table);
+    if (why) fail(why);
+    const range = tableRange(table);
     if (range.fromJdTdb > from || range.toJdTdb < to) {
       fail(`range ${range.fromJdTdb} to ${range.toJdTdb} does not cover ${from} to ${to}`);
     }
@@ -52,11 +54,14 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
   const known = new Set(sources.sources.map((s) => s.id));
   const unresolved = bodiesFiles.flatMap((file) => findUnresolvedSources(file, known));
   if (unresolved.length > 0) throw new Error(`Data references unknown sources:\n${unresolved.join('\n')}`);
-  const tables = new Map<string, ChebyshevFile>();
-  for (const body of bodiesFiles.flatMap((file) => file.bodies)) {
-    if (body.orbit.type !== 'satellite') continue;
-    const { file, sourceId, validFromJdTdb, validToJdTdb } = body.orbit.table;
-    tables.set(body.id, await loadTable(body.id, file, sourceId, validFromJdTdb, validToJdTdb));
+  const pending: Promise<readonly [string, EphemerisTable]>[] = [];
+  for (const { bodies } of bodiesFiles) {
+    for (const body of bodies) {
+      const orbit = body.orbit;
+      if (orbit.type === 'satellite' || orbit.type === 'table') {
+        pending.push(loadTable(body, orbit).then(table => [body.id, table] as const));
+      }
+    }
   }
-  return createCatalog(regions, sources, bodiesFiles, tables);
+  return createCatalog(regions, sources, bodiesFiles, new Map(await Promise.all(pending)));
 }
