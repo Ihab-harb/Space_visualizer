@@ -2,6 +2,7 @@ import type { Catalog } from '../core/catalog/catalog';
 import type { Body } from '../core/catalog/schema';
 import { moonPhase, type MoonPhase } from '../core/ephemeris/phase';
 import { systemState } from '../core/ephemeris/system';
+import { NO_MODEL } from '../core/ephemeris/types';
 import { distance } from '../core/math/vec3';
 import { SPEED_OF_LIGHT_KM_S } from '../core/units';
 import { citationModel } from './citations';
@@ -20,7 +21,11 @@ export interface LiveStats {
 
 export function liveStats(catalog: Catalog, body: Body, jdTdb: number): LiveStats {
   const states = systemState(catalog.bodies, catalog.ephemerisTables, jdTdb);
-  const position = states.get(body.id)!.positionKm;
+  const state = states.get(body.id)!;
+  if (state.tableId === NO_MODEL) {
+    return { fromSunKm: null, fromEarthKm: null, fromParentKm: null, lightTimeS: null, phase: null, sourceId: null };
+  }
+  const position = state.positionKm;
   const sun = catalog.bodies.find((b) => b.category === 'star');
   const earth = catalog.bodyById.get('earth');
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
@@ -29,7 +34,7 @@ export function liveStats(catalog: Catalog, body: Body, jdTdb: number): LiveStat
   const fromParentKm = parent && parent.category !== 'star' ? distance(position, states.get(parent.id)!.positionKm) : null;
   const phase = sun && parent?.id === 'earth' && body.orbit?.type === 'satellite' ? moonPhase(states.get(sun.id)!.positionKm, states.get(parent.id)!.positionKm, position) : null;
   // A satellite outside its table is on the mean elements; cite those, not the table's source.
-  const own = body.orbit?.type === 'satellite' && states.get(body.id)!.tableId === 'mean-elements' ? body.orbit.meanElements.sourceId : null;
+  const own = body.orbit?.type === 'satellite' && state.tableId === 'mean-elements' ? body.orbit.meanElements?.sourceId : null;
   const sourceId = own ?? citationModel(catalog, body).liveSource;
   return {
     fromSunKm,

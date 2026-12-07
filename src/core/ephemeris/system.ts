@@ -1,33 +1,34 @@
-import type { Body, ChebyshevFile, SatelliteOrbit } from '../catalog/schema';
-import { add, scale, sub, type Vec3 } from '../math/vec3';
+import type { Body, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalog/schema';
+import { add, scale, sub, ZERO, type Vec3 } from '../math/vec3';
 import { evaluateChebyshev } from './chebyshev';
 import { meanElementsGeocentricKm } from './meanElements';
 import { bodyState } from './state';
-import type { BodyState } from './types';
+import { evaluateTable, isEllipseSegments } from './tables';
+import { NO_MODEL, type BodyState } from './types';
 
 export interface SatelliteVector {
   /** Position relative to the parent's centre, ecliptic J2000, km. */
   r: Vec3;
-  tableId: 'horizons-chebyshev' | 'mean-elements';
+  tableId: 'horizons-chebyshev' | 'ellipse-segments' | 'mean-elements' | typeof NO_MODEL;
   inValidRange: boolean;
 }
 
-/** Chebyshev table when it is loaded and covers the date; otherwise the mean elements. */
+function tableVector(orbit: SatelliteOrbit | TableOrbit, file: EphemerisTable | undefined, jdTdb: number): SatelliteVector | null {
+  if (!file || jdTdb < orbit.table.validFromJdTdb || jdTdb > orbit.table.validToJdTdb) return null;
+  const r = evaluateTable(file, jdTdb);
+  return r && { r, tableId: isEllipseSegments(file) ? 'ellipse-segments' : 'horizons-chebyshev', inValidRange: true };
+}
+
 export function satelliteGeocentricKm(
   orbit: SatelliteOrbit,
-  tables: ReadonlyMap<string, ChebyshevFile>,
+  tables: ReadonlyMap<string, EphemerisTable>,
   bodyId: string,
   jdTdb: number,
 ): SatelliteVector {
-  const file = tables.get(bodyId);
-  const inTable = jdTdb >= orbit.table.validFromJdTdb && jdTdb <= orbit.table.validToJdTdb;
-  if (file && inTable) {
-    const r = evaluateChebyshev(file, jdTdb);
-    if (r) return { r, tableId: 'horizons-chebyshev', inValidRange: true };
-  }
-  // Fallback: outside the table, or if evaluateChebyshev returns null inside its nominal range.
-  // The jump to the mean elements at the table edge is expected (they are a coarser model).
+  const vector = tableVector(orbit, tables.get(bodyId), jdTdb);
+  if (vector) return vector;
   const m = orbit.meanElements;
+  if (!m) return { r: ZERO, tableId: NO_MODEL, inValidRange: false };
   return {
     r: meanElementsGeocentricKm(m, jdTdb),
     tableId: 'mean-elements',
@@ -42,58 +43,82 @@ export function satelliteGeocentricKm(
  */
 export function satelliteOrbitPathKm(
   orbit: SatelliteOrbit,
-  tables: ReadonlyMap<string, ChebyshevFile>,
+  tables: ReadonlyMap<string, EphemerisTable>,
   bodyId: string,
   jdTdb: number,
   points: number,
 ): Vec3[] {
-  const period = orbit.meanElements.siderealPeriodDays;
+  const m = orbit.meanElements;
+  if (!m) return [];
+  const period = m.siderealPeriodDays;
   const file = tables.get(bodyId);
   const from = orbit.table.validFromJdTdb;
   const to = orbit.table.validToJdTdb;
-  const useTable = !!file && jdTdb >= from && jdTdb <= to && evaluateChebyshev(file, jdTdb) !== null;
+  const useTable = file && !isEllipseSegments(file) && jdTdb >= from && jdTdb <= to && evaluateChebyshev(file, jdTdb) !== null;
   let start = jdTdb - period / 2;
   if (useTable) start = Math.max(from, Math.min(start, to - period));
   const out: Vec3[] = [];
   for (let i = 0; i < points; i++) {
     const jd = start + (period * i) / Math.max(points - 1, 1);
     const r = useTable ? evaluateChebyshev(file!, Math.min(Math.max(jd, from), to)) : null;
-    out.push(r ?? meanElementsGeocentricKm(orbit.meanElements, jd));
+    out.push(r ?? meanElementsGeocentricKm(m, jd));
   }
   return out;
 }
 
-/** Every body's position for one date. Satellites follow their parent; Earth is moved off the Earth-Moon barycentre. */
+/** Resolve barycentres first, then compose parent-relative vectors outward through each satellite system. */
 export function systemState(
   bodies: readonly Body[],
-  tables: ReadonlyMap<string, ChebyshevFile>,
+  tables: ReadonlyMap<string, EphemerisTable>,
   jdTdb: number,
+  out = new Map<string, BodyState>(),
 ): Map<string, BodyState> {
-  const byId = new Map(bodies.map((b) => [b.id, b]));
-  const out = new Map<string, BodyState>();
-  for (const body of bodies) {
-    if (body.orbit.type !== 'satellite') out.set(body.id, bodyState(body, jdTdb));
-  }
+  out.clear();
+  const satellites = new Map<string, { parentId: string | null; relative: SatelliteVector }>();
+  const offsets = new Map<string, Vec3>();
   for (const body of bodies) {
     const orbit = body.orbit;
-    if (orbit.type !== 'satellite') continue;
-    const parent = body.parentId === null ? undefined : byId.get(body.parentId);
-    const parentState = body.parentId === null ? undefined : out.get(body.parentId);
-    if (!parent || !parentState) {
-      throw new Error(`satellite "${body.id}" has no parent "${body.parentId}" in the catalogue`);
+    if (orbit.type === 'satellite') {
+      const relative = satelliteGeocentricKm(orbit, tables, body.id, jdTdb);
+      satellites.set(body.id, { parentId: body.parentId, relative });
+      if (body.parentId && orbit.barycentre && relative.tableId !== NO_MODEL) {
+        const share = scale(relative.r, Number(orbit.barycentre.massRatio.value));
+        offsets.set(body.parentId, add(offsets.get(body.parentId) ?? ZERO, share));
+      }
+    } else if (orbit.type === 'table') {
+      const v = tableVector(orbit, tables.get(body.id), jdTdb);
+      out.set(body.id, { positionKm: v?.r ?? ZERO, tableId: v?.tableId ?? NO_MODEL, inValidRange: !!v });
+    } else {
+      out.set(body.id, bodyState(body, jdTdb));
     }
-    const sat = satelliteGeocentricKm(orbit, tables, body.id, jdTdb);
-    let parentPos = parentState.positionKm;
-    if (
-      orbit.barycentre &&
-      parent.orbit.type === 'planet-approx' &&
-      parent.orbit.represents === 'earth-moon-barycenter'
-    ) {
-      const mu = Number(orbit.barycentre.massRatio.value);
-      parentPos = sub(parentPos, scale(sat.r, mu));
-      out.set(parent.id, { ...parentState, positionKm: parentPos });
-    }
-    out.set(body.id, { positionKm: add(parentPos, sat.r), inValidRange: sat.inValidRange, tableId: sat.tableId });
   }
+
+  for (const body of bodies) {
+    const orbit = body.orbit;
+    if (!('represents' in orbit) || (orbit.represents !== 'earth-moon-barycenter' && orbit.represents !== 'system-barycentre')) continue;
+    const shift = offsets.get(body.id);
+    const state = out.get(body.id)!;
+    if (shift && state.tableId !== NO_MODEL) out.set(body.id, { ...state, positionKm: sub(state.positionKm, shift) });
+  }
+
+  const visiting = new Set<string>();
+  function placeSatellite(id: string): BodyState {
+    const placed = out.get(id);
+    if (placed) return placed;
+    if (visiting.has(id)) throw Error(`satellite "${id}" is part of a parent cycle`);
+    const { parentId, relative } = satellites.get(id)!;
+    if (parentId === null || (!out.has(parentId) && !satellites.has(parentId))) {
+      throw Error(`satellite "${id}" has no parent "${parentId}" in the catalogue`);
+    }
+    visiting.add(id);
+    const parent = placeSatellite(parentId);
+    const state = parent.tableId === NO_MODEL || relative.tableId === NO_MODEL
+      ? { positionKm: parent.positionKm, tableId: NO_MODEL, inValidRange: false }
+      : { positionKm: add(parent.positionKm, relative.r), tableId: relative.tableId, inValidRange: relative.inValidRange };
+    out.set(id, state);
+    visiting.delete(id);
+    return state;
+  }
+  for (const id of satellites.keys()) placeSatellite(id);
   return out;
 }

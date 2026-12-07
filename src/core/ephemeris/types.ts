@@ -1,10 +1,12 @@
 import type { Vec3 } from '../math/vec3';
 
+export const NO_MODEL = 'none';
+
 export interface BodyState {
   /** Heliocentric ecliptic J2000 position, km. */
   positionKm: Vec3;
   /** False when the date is outside every validity range of the body's model. */
   inValidRange: boolean;
-  /** Which model table produced the position (planet-approx only). */
+  /** Planet table id, 'horizons-chebyshev', 'ellipse-segments', 'mean-elements', 'none', or null for a fixed body. */
   tableId: string | null;
 }

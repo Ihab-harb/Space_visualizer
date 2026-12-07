@@ -10,6 +10,8 @@ export function bodyState(body: Body, jdTdb: number): BodyState {
       return planetApproxState(body.orbit, jdTdb);
     case 'satellite':
       throw new Error('use systemState for satellite bodies');
+    case 'table':
+      throw new Error('use systemState for table bodies');
   }
 }
 
@@ -22,7 +24,7 @@ export type ValidityStatus = 'high' | 'extended' | 'out-of-range';
 export function validityStatus(bodies: readonly Body[], jdTdb: number): ValidityStatus {
   let status: ValidityStatus = 'high';
   for (const body of bodies) {
-    if (body.orbit.type === 'satellite') {
+    if (body.orbit.type === 'satellite' || body.orbit.type === 'table') {
       const o = body.orbit;
       if (jdTdb >= o.table.validFromJdTdb && jdTdb <= o.table.validToJdTdb) continue;
       // A satellite on its mean elements (outside its table) is far less accurate than 'extended' implies (spec §3.2).

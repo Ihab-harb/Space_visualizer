@@ -1,5 +1,6 @@
 import type { Catalog } from '../core/catalog/catalog';
 import type { Body } from '../core/catalog/schema';
+import { jdToCalendar } from '../core/time/julian';
 import { formatNumber } from './format';
 
 const TABLE_LABELS: Record<string, string> = {
@@ -21,15 +22,20 @@ function formatAngle(arcsec: number): string {
 export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
   const orbit = body.orbit;
   if (orbit.type === 'fixed') return [{ text: orbit.note, sourceIds: [] }];
-  if (orbit.type === 'satellite') {
+  if (orbit.type === 'satellite' || orbit.type === 'table') {
     const t = orbit.table;
-    const m = orbit.meanElements;
+    const centre = body.parentId && catalog.bodyById.get(body.parentId)?.name || 'Sun';
+    const fit = orbit.type === 'satellite' && orbit.table.kind === 'ellipse-segments'
+      ? 'fitted as precessing ellipses' : 'compressed to Chebyshev polynomials';
+    const span = body.id === 'moon' ? '1800–2050' : `${jdToCalendar(t.validFromJdTdb).year}–${jdToCalendar(t.validToJdTdb).year}`;
     const lines: AccuracyLine[] = [
       {
-        text: `1800–2050: JPL Horizons, compressed to Chebyshev polynomials. Measured against Horizons at ${t.horizonsCheck.sampleCount} times: up to ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km and ${formatAngle(t.horizonsCheck.maxAngularErrorArcsec)} as seen from Earth's centre.`,
+        text: `${span}: JPL Horizons, ${fit}. Measured against Horizons at ${t.horizonsCheck.sampleCount} times: up to ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km and ${formatAngle(t.horizonsCheck.maxAngularErrorArcsec)} as seen from ${centre}'s centre.`,
         sourceIds: [t.sourceId, t.horizonsCheck.sourceId].filter((id, i, a) => a.indexOf(id) === i),
       },
     ];
+    const m = orbit.type === 'satellite' && orbit.meanElements;
+    if (!m) return lines;
     const check = m.horizonsCheck;
     lines.push(
       check

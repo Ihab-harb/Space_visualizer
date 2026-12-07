@@ -1,4 +1,4 @@
-import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, RegionsFile, SatelliteOrbit, Source, SourcesFile } from '../core/catalog/schema';
+import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, MeanElements, RegionsFile, SatelliteOrbit, Source, SourcesFile, TableOrbit } from '../core/catalog/schema';
 import { meanElementsGeocentricKm } from '../core/ephemeris/meanElements';
 import { calendarToJd } from '../core/time/julian';
 import { APPROX_ORBITS } from './approxOrbits';
@@ -108,7 +108,7 @@ export function makeCatalogFiles(): { regions: RegionsFile; sources: SourcesFile
 // ---- Moon fixture (not part of makeCatalogFiles, so unrelated catalogue tests keep their body counts) ----
 
 /** Real JPL satellite mean elements for the Moon (https://ssd.jpl.nasa.gov/sats/elem/). */
-export const MOON_MEAN_ELEMENTS: SatelliteOrbit['meanElements'] = {
+export const MOON_MEAN_ELEMENTS: MeanElements = {
   sourceId: 'jpl-sats-elem',
   epochJdTdb: 2451545,
   aKm: 384400,
@@ -164,7 +164,7 @@ export function makeEllipseTable(count = 1): EllipseSegmentsFile {
   };
 }
 
-export function makeMoon(): Body {
+export function makeMoon(): Body & { orbit: SatelliteOrbit & { meanElements: MeanElements } } {
   return {
     id: 'moon', name: 'Moon', category: 'moon', parentId: 'earth', regionId: 'solar-system', naifId: 301,
     facts: {
@@ -175,6 +175,7 @@ export function makeMoon(): Body {
     orbit: {
       type: 'satellite',
       table: {
+        kind: 'chebyshev',
         file: 'solar-system/ephemeris/moon.json', sourceId: 'jpl-horizons',
         validFromJdTdb: MOON_TABLE_RANGE.from, validToJdTdb: MOON_TABLE_RANGE.to,
         horizonsCheck: { sampleCount: 6, maxAngularErrorArcsec: 0.1, maxDistanceErrorKm: 0.5, sourceId: 'jpl-horizons' },
@@ -189,5 +190,32 @@ export function makeMoon(): Body {
     imagery: null,
     render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 1, normalStrength: 1, bandFlow: false },
     display: { color: '#b5b5b5', note: 'illustrative' },
+  };
+}
+
+/** Synthetic M3 satellite with a table centred on the specified parent and no fallback. */
+export function makeEllipseMoon(id = 'io', parentId = 'jupiter', massRatio = 4.7e-5): Body & { orbit: SatelliteOrbit } {
+  const moon = makeMoon();
+  return {
+    ...moon, id, name: id, parentId,
+    orbit: {
+      type: 'satellite',
+      table: { ...moon.orbit.table, kind: 'ellipse-segments', file: `solar-system/ephemeris/${id}.json`,
+        validFromJdTdb: MOON_TABLE_RANGE.from, validToJdTdb: MOON_TABLE_RANGE.from + 32 },
+      meanElements: null,
+      barycentre: { massRatio: { value: massRatio, sourceId: 'naif-gm-de440' } },
+    },
+  };
+}
+
+export function makeTableBody(): Body & { orbit: TableOrbit } {
+  const { kind: _kind, ...table } = makeMoon().orbit.table;
+  return {
+    ...makeEarth(), id: 'pluto', name: 'Pluto', naifId: 999, category: 'dwarf-planet',
+    orbit: {
+      type: 'table', represents: 'system-barycentre',
+      table: { ...table, file: 'solar-system/ephemeris/pluto.json' },
+      osculatingGm: { value: 1.32712440041e11, unit: 'km³/s²', sourceId: 'naif-gm-de440' },
+    },
   };
 }

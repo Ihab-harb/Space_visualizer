@@ -19,11 +19,11 @@ describe('accuracyLines for the Moon', () => {
     expect(lines[1]!.sourceIds).toEqual(['jpl-sats-elem']);
   });
   it('ends with the mean-elements note', () => {
-    expect(lines[2]!.text).toBe(moon.orbit.type === 'satellite' ? moon.orbit.meanElements.note : '');
+    expect(lines[2]!.text).toBe(moon.orbit.type === 'satellite' ? moon.orbit.meanElements?.note : '');
   });
   it('states a large mean-elements error in degrees', () => {
     const m = structuredClone(moon);
-    if (m.orbit.type !== 'satellite') throw new Error('fixture');
+    if (m.orbit.type !== 'satellite' || !m.orbit.meanElements) throw new Error('fixture');
     m.orbit.meanElements.horizonsCheck = { sampleCount: 3, maxAngularErrorArcsec: 631297, maxDistanceErrorKm: 784535, sourceId: 'jpl-horizons' };
     const l = accuracyLines(m, catalog)[1]!;
     expect(l.text).toContain('up to 175°');

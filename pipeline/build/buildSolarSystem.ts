@@ -1,6 +1,6 @@
 import type { FactKey } from '../../src/core/catalog/facts';
 import type { ExhibitIndex } from '../../src/core/exhibit/schema';
-import type { ApproxTable, Body, BodiesFile, ChebyshevFile, HorizonsCheck, ImageryFile, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
+import type { ApproxTable, Body, BodiesFile, ChebyshevFile, HorizonsCheck, ImageryFile, MeanElements, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
 import { chebyshevRange, evaluateChebyshev } from '../../src/core/ephemeris/chebyshev';
 import { meanElementsGeocentricKm } from '../../src/core/ephemeris/meanElements';
 import { planetApproxState, selectTable } from '../../src/core/ephemeris/planetApprox';
@@ -268,7 +268,7 @@ function checkHeldOutAgainstTable(table: ChebyshevFile, check: HorizonsMoonCheck
 }
 
 /** Mean-elements error against the Horizons Moon positions that fall outside the table (1800-2050) but inside the elements' range. */
-function meanElementsCheck(m: SatelliteOrbit['meanElements'], check: HorizonsMoonCheck): HorizonsCheck | undefined {
+function meanElementsCheck(m: MeanElements, check: HorizonsMoonCheck): HorizonsCheck | undefined {
   let count = 0;
   let maxAngle = 0;
   let maxDistance = 0;
@@ -293,7 +293,7 @@ function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOr
   if (row.epoch !== '2000-01-01.5') throw new Error(`JPL satellite elements: expected epoch 2000-01-01.5, got ${row.epoch}`);
   if (!row.hasEphemerisWarning) throw new Error('JPL satellite elements: the "not intended for ephemeris computation" warning is no longer on the page');
   const range = chebyshevRange(inputs.moonTable);
-  const meanElements: SatelliteOrbit['meanElements'] = {
+  const meanElements: MeanElements = {
     sourceId: SOURCE_SPECS.jplSatElem.id,
     epochJdTdb: 2451545.0, // 2000-01-01.5 TDB
     aKm: row.aKm,
@@ -313,6 +313,7 @@ function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOr
   return {
     type: 'satellite',
     table: {
+      kind: 'chebyshev',
       file: 'solar-system/ephemeris/moon.json',
       sourceId: inputs.moonTable.sourceId,
       validFromJdTdb: range.fromJdTdb,

@@ -18,10 +18,14 @@ export function citationOrder(body: Body): string[] {
   }
   if (body.orbit.type === 'satellite') {
     add(body.orbit.table.sourceId);
-    add(body.orbit.meanElements.sourceId);
+    add(body.orbit.meanElements?.sourceId);
     add(body.orbit.table.horizonsCheck.sourceId);
-    add(body.orbit.meanElements.horizonsCheck?.sourceId);
+    add(body.orbit.meanElements?.horizonsCheck?.sourceId);
     add(body.orbit.barycentre?.massRatio.sourceId);
+  } else if (body.orbit.type === 'table') {
+    add(body.orbit.table.sourceId);
+    add(body.orbit.table.horizonsCheck.sourceId);
+    add(body.orbit.osculatingGm.sourceId);
   }
   add(body.rotation?.sourceId);
   add(body.shape.sourceId);
@@ -103,7 +107,7 @@ export function citationModel(
   const order = citationOrder(body);
   const earth = catalog.bodyById.get('earth');
   const liveSource =
-    body.orbit.type === 'satellite' ? body.orbit.table.sourceId : body.orbit.type === 'planet-approx' ? body.orbit.sourceId : earth?.orbit.type === 'planet-approx' ? earth.orbit.sourceId : null;
+    body.orbit.type === 'satellite' || body.orbit.type === 'table' ? body.orbit.table.sourceId : body.orbit.type === 'planet-approx' ? body.orbit.sourceId : earth?.orbit.type === 'planet-approx' ? earth.orbit.sourceId : null;
   if (liveSource && !order.includes(liveSource)) order.push(liveSource);
   if (body.orbit.type === 'planet-approx' && body.orbit.represents === 'earth-moon-barycenter') {
     const moon = catalog.bodies.find((b) => b.parentId === body.id && b.orbit.type === 'satellite');

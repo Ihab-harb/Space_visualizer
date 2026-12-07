@@ -147,7 +147,7 @@ describe('buildSolarSystem', () => {
     expect(orbit.table.horizonsCheck).toEqual({ ...moonCheck.heldOutSummary, sourceId: 'jpl-horizons' });
     expect(orbit.table.horizonsCheck.maxDistanceErrorKm).toBeLessThanOrEqual(1);
     expect(orbit.meanElements).toMatchObject({ aKm: 384400, e: 0.0554, sourceId: 'jpl-sats-elem', validFromJdTdb: 625673.5, validToJdTdb: 2817152.5 });
-    expect(orbit.meanElements.note).toContain('not intended for ephemeris computation');
+    expect(orbit.meanElements?.note).toContain('not intended for ephemeris computation');
   });
 
   it('counts only the held-out samples inside the table (odd 3-hour samples, one every 6 hours)', () => {
@@ -158,7 +158,7 @@ describe('buildSolarSystem', () => {
   it('measures the mean elements against Horizons outside 1800-2050 only', () => {
     const orbit = body('moon').orbit;
     if (orbit.type !== 'satellite') throw new Error('expected satellite');
-    const check = orbit.meanElements.horizonsCheck!;
+    const check = orbit.meanElements?.horizonsCheck!;
     expect(check.sampleCount).toBe(3);
     expect(check.maxAngularErrorArcsec).toBeGreaterThan(0);
     expect(check.sourceId).toBe('jpl-horizons');

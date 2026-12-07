@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Body, SatelliteOrbit } from '../catalog/schema';
-import type { Vec3 } from '../math/vec3';
+import type { Body, EphemerisTable, SatelliteOrbit } from '../catalog/schema';
+import { add, scale, sub, type Vec3 } from '../math/vec3';
 import { calendarToJd } from '../time/julian';
-import { makeEarth, makeMoon, makeMoonTable, makeSun, MOON_TABLE_RANGE } from '../../test/fixtures';
+import { makeEarth, makeEllipseMoon, makeEllipseTable, makeJupiter, makeMoon, makeMoonTable, makeSun, makeTableBody, MOON_TABLE_RANGE } from '../../test/fixtures';
 import { evaluateChebyshev } from './chebyshev';
 import { planetApproxState } from './planetApprox';
 import { meanElementsGeocentricKm } from './meanElements';
 import { satelliteGeocentricKm, satelliteOrbitPathKm, systemState } from './system';
+import { bodyState } from './state';
+import { evaluateTable } from './tables';
 
 const bodies = [makeSun(), makeEarth(), makeMoon()];
 const tables = new Map([['moon', makeMoonTable()]]);
@@ -88,7 +90,7 @@ describe('systemState', () => {
 });
 
 describe('satelliteOrbitPathKm', () => {
-  const orbit = makeMoon().orbit as SatelliteOrbit;
+  const orbit = makeMoon().orbit;
   const norm = (v: Vec3) => Math.hypot(v[0], v[1], v[2]);
   // A table whose positions are doubled, so a point from the table cannot be mistaken for a mean-elements point.
   const doubled = (() => {
@@ -115,5 +117,83 @@ describe('satelliteOrbitPathKm', () => {
   it('uses only the mean elements when the table is not loaded', () => {
     const path = satelliteOrbitPathKm(orbit, new Map(), 'moon', mid, 10);
     for (const p of path) expect(norm(p)).toBeLessThan(420000);
+  });
+});
+
+describe('systems with table bodies and several moons', () => {
+  const jupiter = makeJupiter();
+  if (jupiter.orbit.type !== 'planet-approx') throw Error('fixture');
+  jupiter.orbit = { ...jupiter.orbit, represents: 'system-barycentre' };
+  const io = makeEllipseMoon();
+  const europa = makeEllipseMoon('europa', 'jupiter', 7.8e-5);
+  const ioFile = { ...makeEllipseTable(), startJdTdb: MOON_TABLE_RANGE.from };
+  const europaFile = { ...structuredClone(ioFile), bodyId: 'europa' };
+  europaFile.segments[0][7] = 90;
+  const moonTables = new Map<string, EphemerisTable>([['io', ioFile], ['europa', europaFile]]);
+
+  it('applies the summed moon shares once and places both moons relative to that centre', () => {
+    const states = systemState([europa, jupiter, io], moonTables, mid);
+    const parent = states.get('jupiter')!.positionKm;
+    const r1 = evaluateTable(ioFile, mid)!;
+    const r2 = evaluateTable(europaFile, mid)!;
+    const bary = bodyState(jupiter, mid).positionKm;
+    expect(dist(parent, sub(bary, add(scale(r1, 4.7e-5), scale(r2, 7.8e-5))))).toBeLessThan(1e-6);
+    const mixed = add(scale(parent, 1 - 4.7e-5 - 7.8e-5),
+      add(scale(states.get('io')!.positionKm, 4.7e-5), scale(states.get('europa')!.positionKm, 7.8e-5)));
+    expect(dist(mixed, bary)).toBeLessThan(1e-6);
+    expect(dist(states.get('io')!.positionKm, add(parent, r1))).toBeLessThan(1e-6);
+    expect(dist(states.get('europa')!.positionKm, add(parent, r2))).toBeLessThan(1e-6);
+    expect(states.get('europa')!.tableId).toBe('ellipse-segments');
+  });
+
+  it('omits a moon outside its range from the parent correction', () => {
+    const later = structuredClone(europa);
+    later.orbit.table.validFromJdTdb = mid + 1;
+    const states = systemState([later, jupiter, io], moonTables, mid);
+    const parent = states.get('jupiter')!.positionKm;
+    expect(dist(parent, sub(bodyState(jupiter, mid).positionKm, scale(evaluateTable(ioFile, mid)!, 4.7e-5)))).toBeLessThan(1e-6);
+    expect(states.get('europa')).toEqual({ tableId: 'none', inValidRange: false, positionKm: parent });
+  });
+
+  it('keeps every body finite with empty tables and clears the supplied result map', () => {
+    const all = [...bodies, jupiter, io];
+    const out = new Map([['stale', bodyState(jupiter, mid)]]);
+    expect(systemState(all, new Map(), mid, out)).toBe(out);
+    expect(new Set(out.keys())).toEqual(new Set(all.map(b => b.id)));
+    for (const state of out.values()) expect(state.positionKm.every(Number.isFinite)).toBe(true);
+    expect(out.get('moon')!.tableId).toBe('mean-elements');
+    expect(out.get('io')!.tableId).toBe('none');
+  });
+
+  it('evaluates a Sun-centred table, applies a satellite correction and marks missing dates', () => {
+    const pluto = makeTableBody();
+    const charon = makeEllipseMoon('charon', 'pluto', 0.1085);
+    const file = { ...makeMoonTable(), bodyId: 'pluto', centreId: 'sun' };
+    const tables = new Map<string, EphemerisTable>([['pluto', file], ['charon', { ...ioFile, bodyId: 'charon', centreId: 'pluto' }]]);
+    const bary = evaluateTable(file, mid)!;
+    expect(systemState([pluto], tables, mid).get('pluto')!.positionKm).toEqual(bary);
+    const corrected = systemState([charon, pluto], tables, mid).get('pluto')!;
+    expect(corrected.tableId).toBe('horizons-chebyshev');
+    expect(dist(corrected.positionKm, sub(bary, scale(evaluateTable(ioFile, mid)!, 0.1085)))).toBeLessThan(1e-6);
+    const past = systemState([pluto, charon], tables, MOON_TABLE_RANGE.to + 1);
+    expect(past.get('pluto')).toEqual({ positionKm: [0, 0, 0], tableId: 'none', inValidRange: false });
+    expect(past.get('charon')).toEqual(past.get('pluto'));
+  });
+
+  it('places nested satellites in parent order and reports a parent cycle', () => {
+    const child = { ...europa, parentId: 'io' };
+    const states = systemState([child, io, jupiter], moonTables, mid);
+    expect(dist(states.get('europa')!.positionKm, add(states.get('io')!.positionKm, evaluateTable(europaFile, mid)!))).toBeLessThan(1e-6);
+    expect(() => systemState([child, { ...io, parentId: 'europa' }], moonTables, mid)).toThrow(/satellite "(io|europa)" is part of a parent cycle/);
+  });
+
+  it('evaluates the legacy Moon table at its last instant using every final coefficient', () => {
+    const table = makeMoonTable();
+    const row = table.segments.at(-1)!;
+    const width = table.degree + 1;
+    const expected = [0, 1, 2].map(i => row.slice(i * width, (i + 1) * width).reduce((a, c) => a + c, 0));
+    const actual = satelliteGeocentricKm(makeMoon().orbit, tables, 'moon', MOON_TABLE_RANGE.to);
+    expect(actual.tableId).toBe('horizons-chebyshev');
+    expected.forEach((coordinate, i) => expect(actual.r[i]).toBeCloseTo(coordinate, 6));
   });
 });

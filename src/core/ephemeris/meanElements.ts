@@ -1,4 +1,4 @@
-import type { SatelliteOrbit } from '../catalog/schema';
+import type { MeanElements } from '../catalog/schema';
 import { DEG, normalizeDeg180 } from '../math/angles';
 import type { Vec3 } from '../math/vec3';
 import { positionAtEccentricAnomaly } from './conic';
@@ -23,7 +23,7 @@ export interface MeanElementAngles {
  * The angles at a date. The node regresses and the apsis advances linearly with their stated
  * periods; the mean longitude moves at the sidereal rate.
  */
-export function meanElementAnglesAt(m: SatelliteOrbit['meanElements'], jdTdb: number): MeanElementAngles {
+export function meanElementAnglesAt(m: MeanElements, jdTdb: number): MeanElementAngles {
   const dt = jdTdb - m.epochJdTdb;
   const nodeDeg = m.nodeDeg - (360 * dt) / (m.nodePeriodYears * DAYS_PER_YEAR);
   const varpiDeg = m.nodeDeg + m.argPeriDeg + (360 * dt) / (m.apsisPeriodYears * DAYS_PER_YEAR);
@@ -38,7 +38,7 @@ export function meanElementAnglesAt(m: SatelliteOrbit['meanElements'], jdTdb: nu
 }
 
 /** Geocentric (parent-centred) ecliptic J2000 position from JPL satellite mean elements. */
-export function meanElementsGeocentricKm(m: SatelliteOrbit['meanElements'], jdTdb: number): Vec3 {
+export function meanElementsGeocentricKm(m: MeanElements, jdTdb: number): Vec3 {
   const a = meanElementAnglesAt(m, jdTdb);
   const E = solveKeplerElliptic(a.meanAnomalyDeg * DEG, m.e);
   return positionAtEccentricAnomaly(

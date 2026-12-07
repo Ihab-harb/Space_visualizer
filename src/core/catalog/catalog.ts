@@ -1,19 +1,19 @@
-import type { BodiesFile, Body, ChebyshevFile, Region, RegionsFile, Source, SourcesFile } from './schema';
+import type { BodiesFile, Body, EphemerisTable, Region, RegionsFile, Source, SourcesFile } from './schema';
 
 export interface Catalog {
   regions: readonly Region[];
   sources: ReadonlyMap<string, Source>;
   bodies: readonly Body[];
   bodyById: ReadonlyMap<string, Body>;
-  /** Chebyshev ephemeris tables, keyed by body id (satellites only). */
-  ephemerisTables: ReadonlyMap<string, ChebyshevFile>;
+  /** Parent- or Sun-centred ephemeris tables keyed by the owning body's id. */
+  ephemerisTables: ReadonlyMap<string, EphemerisTable>;
 }
 
 export function createCatalog(
   regions: RegionsFile,
   sources: SourcesFile,
   bodiesFiles: readonly BodiesFile[],
-  tables: ReadonlyMap<string, ChebyshevFile> = new Map(),
+  tables: ReadonlyMap<string, EphemerisTable> = new Map(),
 ): Catalog {
   const bodies = bodiesFiles.flatMap((file) => file.bodies);
   const bodyById = new Map<string, Body>();

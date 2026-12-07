@@ -121,7 +121,14 @@ try {
   }
   await writeJson(path.join(OUT_DIR, 'regions.json'), output.regions);
   await writeJson(path.join(OUT_DIR, 'sources.json'), output.sources);
-  await writeJson(path.join(OUT_DIR, 'solar-system/bodies.json'), output.bodies);
+  // The original satellite format omits the default Chebyshev kind.
+  const bodies = output.bodies.bodies.map(body => {
+    const orbit = body.orbit;
+    if (orbit.type !== 'satellite' || orbit.table.kind !== 'chebyshev') return body;
+    const { kind: _kind, ...table } = orbit.table;
+    return { ...body, orbit: { ...orbit, table } };
+  });
+  await writeJson(path.join(OUT_DIR, 'solar-system/bodies.json'), { ...output.bodies, bodies });
   for (const d of built.details) await writeJson(path.join(OUT_DIR, `solar-system/details/${d.bodyId}.json`), d);
   for (const id of await pruneDetailsFiles(path.join(OUT_DIR, 'solar-system/details'), new Set(built.details.map((d) => d.bodyId)))) console.warn(`Removed stale details file ${id}.json`);
   console.log(`Wrote ${output.bodies.bodies.length} bodies and ${output.sources.sources.length} sources and ${built.details.length} details files to ${OUT_DIR}`);

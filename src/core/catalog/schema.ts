@@ -64,40 +64,46 @@ export const ApproxTableSchema = z
 export const PlanetApproxOrbitSchema = z.object({
   type: z.literal('planet-approx'),
   sourceId: SourceIdSchema,
-  represents: z.enum(['planet', 'earth-moon-barycenter']),
+  represents: z.enum(['planet', 'earth-moon-barycenter', 'system-barycentre']),
   tables: z.array(ApproxTableSchema).min(1),
   /** Earth only: the composed Earth position checked against Horizons body 399. */
   centreCheck: HorizonsCheckSchema.optional(),
 });
 
+const OrbitTableRefSchema = z.object({
+  /** Path under data/, e.g. 'solar-system/ephemeris/moon.json'. */
+  file: z.string().min(1),
+  sourceId: SourceIdSchema,
+  validFromJdTdb: z.number(),
+  validToJdTdb: z.number(),
+  horizonsCheck: HorizonsCheckSchema,
+});
+
+export const MeanElementsSchema = z.object({
+  sourceId: SourceIdSchema,
+  epochJdTdb: z.number(),
+  aKm: z.number().positive(),
+  e: z.number().min(0).lt(1),
+  argPeriDeg: z.number(),
+  meanAnomalyDeg: z.number(),
+  iDeg: z.number(),
+  nodeDeg: z.number(),
+  siderealPeriodDays: z.number().positive(),
+  apsisPeriodYears: z.number().positive(),
+  nodePeriodYears: z.number().positive(),
+  validFromJdTdb: z.number(),
+  validToJdTdb: z.number(),
+  horizonsCheck: HorizonsCheckSchema.optional(),
+  note: z.string().min(1),
+});
+
 export const SatelliteOrbitSchema = z.object({
   type: z.literal('satellite'),
-  table: z.object({
-    /** Path under data/, e.g. 'solar-system/ephemeris/moon.json'. */
-    file: z.string().min(1),
-    sourceId: SourceIdSchema,
-    validFromJdTdb: z.number(),
-    validToJdTdb: z.number(),
-    horizonsCheck: HorizonsCheckSchema,
+  table: OrbitTableRefSchema.extend({
+    kind: z.enum(['chebyshev', 'ellipse-segments']).default('chebyshev'),
   }),
-  meanElements: z.object({
-    sourceId: SourceIdSchema,
-    epochJdTdb: z.number(),
-    aKm: z.number().positive(),
-    e: z.number().min(0).lt(1),
-    argPeriDeg: z.number(),
-    meanAnomalyDeg: z.number(),
-    iDeg: z.number(),
-    nodeDeg: z.number(),
-    siderealPeriodDays: z.number().positive(),
-    apsisPeriodYears: z.number().positive(),
-    nodePeriodYears: z.number().positive(),
-    validFromJdTdb: z.number(),
-    validToJdTdb: z.number(),
-    horizonsCheck: HorizonsCheckSchema.optional(),
-    note: z.string().min(1),
-  }),
-  /** massRatio.value is mu = GM_satellite / (GM_parent + GM_satellite). */
+  meanElements: MeanElementsSchema.nullable(),
+  /** μ = GM_satellite / GM_system, the system its parent's position represents (for Earth, GM_Earth + GM_Moon). */
   barycentre: z
     .object({
       massRatio: SourcedValueSchema.refine((v) => typeof v.value === 'number' && v.value > 0 && v.value < 1, {
@@ -107,13 +113,23 @@ export const SatelliteOrbitSchema = z.object({
     .nullable(),
 });
 
+export const TableOrbitSchema = z.object({
+  type: z.literal('table'),
+  represents: z.enum(['body', 'system-barycentre']),
+  table: OrbitTableRefSchema,
+  /** Gravitational parameter of the central body, km³/s². */
+  osculatingGm: SourcedValueSchema.refine(v => typeof v.value === 'number' && v.value > 0, {
+    message: 'osculatingGm must be a positive number',
+  }),
+});
+
 export const FixedOrbitSchema = z.object({
   type: z.literal('fixed'),
   positionKm: Vec3Schema,
   note: z.string().min(1),
 });
 
-export const OrbitSchema = z.discriminatedUnion('type', [PlanetApproxOrbitSchema, FixedOrbitSchema, SatelliteOrbitSchema]);
+export const OrbitSchema = z.discriminatedUnion('type', [PlanetApproxOrbitSchema, FixedOrbitSchema, SatelliteOrbitSchema, TableOrbitSchema]);
 
 export const RotationModelSchema = z.object({
   sourceId: SourceIdSchema,
@@ -190,6 +206,7 @@ export const BodySchema = z
   shape: z.object({
     equatorialRadiusKm: z.number().positive(),
     polarRadiusKm: z.number().positive(),
+    triaxialRadiiKm: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).optional(),
     sourceId: SourceIdSchema,
   }),
   description: z.object({ text: z.string().min(1), sourceId: SourceIdSchema }).nullable(),
@@ -232,6 +249,8 @@ export type SourcedValue = z.infer<typeof SourcedValueSchema>;
 export type ApproxTable = z.infer<typeof ApproxTableSchema>;
 export type PlanetApproxOrbit = z.infer<typeof PlanetApproxOrbitSchema>;
 export type SatelliteOrbit = z.infer<typeof SatelliteOrbitSchema>;
+export type MeanElements = z.infer<typeof MeanElementsSchema>;
+export type TableOrbit = z.infer<typeof TableOrbitSchema>;
 export type HorizonsCheck = z.infer<typeof HorizonsCheckSchema>;
 export type FixedOrbit = z.infer<typeof FixedOrbitSchema>;
 export type Orbit = z.infer<typeof OrbitSchema>;
