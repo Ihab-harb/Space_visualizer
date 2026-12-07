@@ -1,8 +1,6 @@
-import { createHash } from 'node:crypto';
-import { lstat, mkdir, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { withOutputLock } from '../lib/outputLock';
 
 async function exists(file: string): Promise<boolean> {
   return lstat(file).then(() => true, (error: NodeJS.ErrnoException) => {
@@ -18,10 +16,6 @@ type Publish = (files: ReadonlyMap<string, string>) => Promise<void>;
  * The model files themselves stay on one volume for directory renames.
  */
 export async function withExhibitPublication<T>(outDir: string, build: (publish: Publish) => Promise<T>, log: (message: string) => void): Promise<T> {
-  await mkdir(path.dirname(outDir), { recursive: true });
-  const canonical = path.join(await realpath(path.dirname(outDir)), path.basename(outDir));
-  const key = createHash('sha256').update(process.platform === 'win32' ? canonical.toLowerCase() : canonical).digest('hex');
-  const lock = new DatabaseSync(path.join(tmpdir(), 'space-visualizer-exhibit-' + key + '.lock'));
   const work = outDir + '.tmp';
   const staged = path.join(work, 'new');
   const previous = path.join(work, 'previous');
@@ -39,8 +33,7 @@ export async function withExhibitPublication<T>(outDir: string, build: (publish:
     await rm(work, { recursive: true, force: true });
   }
 
-  try {
-    lock.exec('BEGIN EXCLUSIVE');
+  return withOutputLock(outDir, 'exhibit', async () => {
     // Repair a previous run even when the incoming build subsequently fails during input validation.
     await recover();
     return await build(async files => {
@@ -63,7 +56,5 @@ export async function withExhibitPublication<T>(outDir: string, build: (publish:
         }
       }
     });
-  } finally {
-    lock.close();
-  }
+  });
 }
