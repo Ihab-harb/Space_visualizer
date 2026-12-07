@@ -14,3 +14,8 @@ describe('parseMoonMeanElements', () => {
     expect(() => parseMoonMeanElements('<table><tr><td>Phobos</td><td>401</td></tr></table>')).toThrow(/no Moon row/);
   });
 });
+
+it('rejects an empty numeric cell in the Moon row', () => {
+  const page = readFileSync('pipeline/fixtures/jpl-sat-elem-moon.html', 'utf8');
+  expect(() => parseMoonMeanElements(page.replace('>125.08<', '> <'))).toThrow('JPL satellite elements: the Moon row has an empty cell');
+});

@@ -24,7 +24,9 @@ export function parseMoonMeanElements(html: string): MoonMeanElementsRow {
     if (i < 0 || cells[i + 1] !== '301') continue;
     // Columns after the id: reference, frame, epoch, a, e, w, M, i, node, P, Pw, Pnode.
     const rest = cells.slice(i + 2);
-    const nums = rest.slice(3, 12).map(Number);
+    const numericCells = rest.slice(3, 12);
+    if (numericCells.some(cell => !cell.trim())) throw new Error('JPL satellite elements: the Moon row has an empty cell');
+    const nums = numericCells.map(Number);
     if (rest.length < 12 || nums.some((n) => !Number.isFinite(n))) throw new Error('JPL satellite elements: the Moon row is incomplete');
     const [aKm, e, argPeriDeg, meanAnomalyDeg, iDeg, nodeDeg, siderealPeriodDays, apsisPeriodYears, nodePeriodYears] = nums as [number, number, number, number, number, number, number, number, number];
     return {

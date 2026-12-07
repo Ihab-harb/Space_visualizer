@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
+import { HorizonsCheckSchema } from '../../src/core/catalog/schema';
 import { makeMoonTable } from '../../src/test/fixtures';
-import { chooseSetting, fitSamplesPerSegment, gridSamples, measureTable } from './tableCheck';
+import { chooseSetting, fitSamplesPerSegment, gridSamples, horizonsCheckFrom, measureTable } from './tableCheck';
 
 const sample = (jdTdb: number) => ({ jdTdb, positionKm: [1, 0, 0] as const });
 
@@ -31,4 +32,12 @@ it('chooses the smallest passing file, or the most accurate miss for the ladder'
   expect(chooseSetting(trials, 5)).toEqual({ index: 2, met: true });
   expect(chooseSetting([{ maxKm: Infinity, bytes: 10 }], 5)).toEqual({ index: 0, met: false });
   expect(chooseSetting(trials, 1)).toEqual({ index: 3, met: false });
+});
+
+it('combines both samples while preserving each independent maximum', () => {
+  const result = horizonsCheckFrom({
+    heldOutSummary: { sampleCount: 30570, maxDistanceErrorKm: 0.9, maxAngularErrorArcsec: 0.5, outside: 0 },
+    denseSummary: { sampleCount: 600, maxDistanceErrorKm: 1.2, maxAngularErrorArcsec: 0.4, outside: 0 },
+  }, 'jpl-horizons');
+  expect(HorizonsCheckSchema.parse(result)).toEqual({ sampleCount: 31170, maxDistanceErrorKm: 1.2, maxAngularErrorArcsec: 0.5, sourceId: 'jpl-horizons' });
 });

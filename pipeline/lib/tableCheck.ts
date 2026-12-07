@@ -1,4 +1,4 @@
-import type { EphemerisTable } from '../../src/core/catalog/schema';
+import type { EphemerisTable, HorizonsCheck } from '../../src/core/catalog/schema';
 import { evaluateTable } from '../../src/core/ephemeris/tables';
 import { ARCSEC } from '../../src/core/math/angles';
 import { angleBetween, distance, type Vec3 } from '../../src/core/math/vec3';
@@ -11,6 +11,25 @@ export interface TableSummary {
   maxDistanceErrorKm: number;
   maxAngularErrorArcsec: number;
   outside: number;
+}
+
+export interface EphemerisCheck {
+  retrievedAt: string;
+  query: Record<string, string>;
+  bodyId: string;
+  kind: 'chebyshev' | 'ellipse-segments';
+  targetKm: number;
+  met: boolean;
+  rung: 'trials' | 'ladder-ellipse' | 'ladder-chebyshev';
+  chosen: { segmentDays: number; degree?: number };
+  heldOutSummary: TableSummary;
+  denseSummary: TableSummary;
+  heldOutWorst: WorstSample;
+  denseWorst: WorstSample;
+  // JSON represents a trial without a measured maximum by null and its failed segment index.
+  trials: Array<{ segmentDays: number; degree?: number; maxKm: number | null; bytes: number; failedSegment?: number }>;
+  heldOut: PositionSample[];
+  dense: PositionSample[];
 }
 
 export function gridSamples<T extends PositionSample>(rows: readonly T[], startJdTdb: number, stepDays: number, count: number, label: string): T[] {
@@ -69,4 +88,13 @@ export function chooseSetting(trials: readonly { maxKm: number; bytes: number }[
     }
   }
   return { index, met: Number.isFinite(trials[index]!.maxKm) && trials[index]!.maxKm <= targetKm };
+}
+
+export function horizonsCheckFrom(check: Pick<EphemerisCheck, 'heldOutSummary' | 'denseSummary'>, sourceId: string): HorizonsCheck {
+  const { heldOutSummary: held, denseSummary: dense } = check;
+  return {
+    sourceId, sampleCount: held.sampleCount + dense.sampleCount,
+    maxDistanceErrorKm: Math.max(held.maxDistanceErrorKm, dense.maxDistanceErrorKm),
+    maxAngularErrorArcsec: Math.max(held.maxAngularErrorArcsec, dense.maxAngularErrorArcsec),
+  };
 }
