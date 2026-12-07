@@ -4,14 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import type { FrameCostSummary } from '../src/render/frameCost';
 import { frameStats, type FrameStats } from '../src/render/frameStats';
-import { autoRecordedOnly, disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, removeEffects, t4Applies, type PerfViewId } from './perfViews';
+import { autoRecordedOnly, disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, recordSceneFrames, removeEffects, t4Applies, type PerfViewId } from './perfViews';
 
 const VIEW = PERF_VIEWS[0]!.url;
 interface PerfResults {
   gpu?: string;
   software: boolean;
   hitch?: unknown;
-  views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary }>>>;
+  views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary; maxSubmissionGapMs?: number }>>>;
   perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>>;
   auto: Partial<Record<PerfViewId, unknown>>;
   breakdown: Record<string, Record<string, FrameStats>>;
@@ -51,16 +51,22 @@ for (const view of PERF_VIEWS) {
       requireRealGpu(gpu);
       results.gpu = gpu;
       await page.evaluate(() => window.__svFrameCost!({ reset: true }));
-      const stats = frameStats(await recordFrameTimes(page, 6000));
+      const checkSubmissions = t4Applies(view.id) && q !== 'low';
+      const sample = checkSubmissions ? await recordSceneFrames(page, 6000) : null;
+      const stats = frameStats(sample?.callbacks ?? await recordFrameTimes(page, 6000));
+      const maxSubmissionGapMs = sample ? Math.max(...sample.submissionGaps) : undefined;
       const cost = await page.evaluate(() => window.__svFrameCost?.());
-      (results.views[view.id] ??= {})[q] = { ...stats, cost };
+      (results.views[view.id] ??= {})[q] = { ...stats, cost, maxSubmissionGapMs };
       console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
       console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
       test.info().annotations.push({ type: 'gpu', description: gpu });
       expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
       expect(cost!.source, 'the real GPU must report through the GPU timer').toBe('gpu-timer');
       // T4: no frame over 250 ms in the 6 s window (Explore views and chapters, at the two presets Auto settles on).
-      if (t4Applies(view.id) && q !== 'low') {
+      if (sample) {
+        console.log(`perf submissions ${view.id} ${q}: ${sample.rendered} frames, max gap ${maxSubmissionGapMs} ms`);
+        expect(sample.rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
+        expect(maxSubmissionGapMs, 'longest gap between scene submissions').toBeLessThanOrEqual(250);
         expect(stats.over250, `T4: ${stats.over250} frames over 250 ms in ${view.id} at ${q}`).toBe(0);
       }
     });
@@ -75,41 +81,7 @@ for (const view of PERF_VIEWS.filter(({ id }) => t4Applies(id))) {
       const gpu = await gpuName(page);
       requireRealGpu(gpu);
       results.gpu = gpu;
-      const sample = await page.evaluate(async () => {
-        window.__svFrameCost!({ reset: true });
-        const composer = window.__svComposer!() as { passes: { render(...args: unknown[]): void }[] };
-        const scenePass = composer.passes[0]!;
-        const original = scenePass.render;
-        const start = performance.now();
-        let lastCallback = start;
-        let lastSubmission = start;
-        const callbacks: number[] = [];
-        const submissionGaps: number[] = [];
-        scenePass.render = function (...args) {
-          original.apply(this, args);
-          const now = performance.now();
-          submissionGaps.push(now - lastSubmission);
-          lastSubmission = now;
-        };
-        try {
-          await new Promise<void>((resolve) => {
-            const tick = () => {
-              const now = performance.now();
-              callbacks.push(now - lastCallback);
-              lastCallback = now;
-              if (now - start < 6000) requestAnimationFrame(tick);
-              else resolve();
-            };
-            requestAnimationFrame(tick);
-          });
-          const rendered = submissionGaps.length;
-          // Include time from the final submission to the end, even if the GPU stopped making progress.
-          submissionGaps.push(performance.now() - lastSubmission);
-          return { rendered, callbacks, submissionGaps };
-        } finally {
-          scenePass.render = original;
-        }
-      });
+      const sample = await recordSceneFrames(page, 6000);
       const stats = frameStats(sample.callbacks);
       const submissions = frameStats(sample.submissionGaps);
       const maxSubmissionGapMs = Math.max(...sample.submissionGaps);

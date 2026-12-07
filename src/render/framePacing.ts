@@ -8,16 +8,22 @@ export interface FramePacer {
   dispose(): void;
 }
 
-export function pacingWanted(availability: TimerAvailability): boolean {
-  return availability === 'missing';
+export function pacingWanted(availability: TimerAvailability, highStage = false): boolean {
+  return availability === 'missing' || (availability === 'present' && highStage);
 }
 
 interface RenderCadence {
+  submitted: boolean;
   lastSubmissionMs: number | null;
   pendingIntervalMs: number | null;
 }
 
 const pacedCanvases = new WeakMap<EventTarget, RenderCadence>();
+
+/** A skipped composer call has no GPU work to time. Unpaced composers render on each call. */
+export function composerFrameSubmitted(canvas: EventTarget): boolean {
+  return pacedCanvases.get(canvas)?.submitted ?? true;
+}
 
 /** Auto consumes each measured interval once. A skipped composer frame supplies no timing evidence. */
 export function takeAutoFrameMs(canvas: EventTarget, rafMs: number): number | null {
@@ -55,10 +61,11 @@ export function createFramePacer(gl: WebGL2RenderingContext, opts: { maxInFlight
 /** Leave the latest image on screen while the GPU catches up. */
 export function installPacing(composer: { render(dt?: number): void }, pacer: FramePacer, canvas: EventTarget & { ownerDocument?: Document | null }): () => void {
   const original = composer.render;
-  const cadence: RenderCadence = { lastSubmissionMs: null, pendingIntervalMs: null };
+  const cadence: RenderCadence = { submitted: false, lastSubmissionMs: null, pendingIntervalMs: null };
   let skippedSeconds = 0;
   const resetCadence = () => {
     skippedSeconds = 0;
+    cadence.submitted = false;
     cadence.lastSubmissionMs = null;
     cadence.pendingIntervalMs = null;
   };
@@ -66,6 +73,7 @@ export function installPacing(composer: { render(dt?: number): void }, pacer: Fr
   canvas.addEventListener('webglcontextlost', resetCadence);
   canvas.ownerDocument?.addEventListener('visibilitychange', resetCadence);
   composer.render = function (dt) {
+    cadence.submitted = false;
     if (!pacer.shouldRender()) {
       skippedSeconds += dt ?? 0;
       return;
@@ -73,6 +81,7 @@ export function installPacing(composer: { render(dt?: number): void }, pacer: Fr
     // With no explicit delta the composer reads elapsed time from its own clock.
     original.call(this, dt === undefined ? undefined : dt + skippedSeconds);
     skippedSeconds = 0;
+    cadence.submitted = true;
     pacer.afterRender();
     const submittedAt = performance.now();
     cadence.pendingIntervalMs = cadence.lastSubmissionMs === null ? null : submittedAt - cadence.lastSubmissionMs;

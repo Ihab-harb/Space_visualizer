@@ -88,6 +88,45 @@ export async function openView(
   await page.waitForTimeout(settleMs);
 }
 
+/** Measure animation callbacks and submitted scene frames over the same interval, including its edges. */
+export function recordSceneFrames(page: Page, ms: number) {
+  return page.evaluate(async duration => {
+    window.__svFrameCost!({ reset: true });
+    const composer = window.__svComposer!() as { passes: { render(...args: unknown[]): void }[] };
+    const scenePass = composer.passes[0]!;
+    const original = scenePass.render;
+    const start = performance.now();
+    let lastCallback = start;
+    let lastSubmission = start;
+    const callbacks: number[] = [];
+    const submissionGaps: number[] = [];
+    scenePass.render = function (...args) {
+      original.apply(this, args);
+      const now = performance.now();
+      submissionGaps.push(now - lastSubmission);
+      lastSubmission = now;
+    };
+    try {
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          const now = performance.now();
+          callbacks.push(now - lastCallback);
+          lastCallback = now;
+          if (now - start < duration) requestAnimationFrame(tick);
+          else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+      const rendered = submissionGaps.length;
+      // Include time from the final submission to the end, even if the GPU stopped making progress.
+      submissionGaps.push(performance.now() - lastSubmission);
+      return { rendered, callbacks, submissionGaps };
+    } finally {
+      scenePass.render = original;
+    }
+  }, ms);
+}
+
 /** Raw `requestAnimationFrame` deltas over `ms`, in ms, in time order. */
 export async function recordFrameTimes(page: Page, ms: number): Promise<number[]> {
   return page.evaluate(async (duration) => {

@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
+import { composerFrameSubmitted } from './framePacing';
 import { frameCostLog } from './frameCost';
 import { manageGpuTimer, type GpuTimer } from './gpuTimer';
 import { setTimerAvailability } from './timerAvailability';
@@ -124,7 +125,10 @@ export function FrameCostProbe() {
   }, 0.9);
 
   useFrame(() => {
-    if (frameQueryOpen.current) timer.current?.end();
+    if (frameQueryOpen.current) {
+      if (composerFrameSubmitted(gl.domElement)) timer.current?.end();
+      else timer.current?.abandon();
+    }
     frameQueryOpen.current = false;
   }, 1.1);
 

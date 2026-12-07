@@ -171,8 +171,9 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
   const gl = useThree((s) => s.gl);
   const [composer, setComposer] = useState<EffectComposerImpl | null>(null);
   const timerAvailability = useSyncExternalStore(subscribeTimerAvailability, getTimerAvailability);
+  const paceComposer = pacingWanted(timerAvailability, stage !== null && level === 'high');
   useEffect(() => {
-    if (!composer || !pacingWanted(timerAvailability)) return;
+    if (!composer || !paceComposer) return;
     const pacer = createFramePacer(gl.getContext() as WebGL2RenderingContext, PACING);
     const restore = installPacing(composer, pacer, gl.domElement);
     // Discard every fence synchronously on loss, even if React batches loss and restoration.
@@ -182,7 +183,7 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
       restore();
       pacer.dispose();
     };
-  }, [composer, gl, timerAvailability]);
+  }, [composer, gl, paceComposer]);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     // EffectPass.effects is private in the typings only; read it for e2e assembly checks.

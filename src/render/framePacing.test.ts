@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createFramePacer, installPacing, pacingWanted, takeAutoFrameMs } from './framePacing';
+import { composerFrameSubmitted, createFramePacer, installPacing, pacingWanted, takeAutoFrameMs } from './framePacing';
 import { createAutoQuality } from './autoQuality';
 
 describe('frame pacing', () => {
-  it('runs only when the timer is known to be missing', () => {
+  it('paces every view without a timer and High staging with a timer', () => {
     expect(pacingWanted('unknown')).toBe(false);
+    expect(pacingWanted('unknown', true)).toBe(false);
+    expect(pacingWanted('present', true)).toBe(true);
     expect(pacingWanted('present')).toBe(false);
     expect(pacingWanted('missing')).toBe(true);
   });
@@ -89,6 +91,7 @@ describe('frame pacing', () => {
       for (; tick < 300; tick++) {
         at = tick * 16;
         composer.render();
+        expect(composerFrameSubmitted(canvas)).toBe(tick % 4 === 0);
         const ms = takeAutoFrameMs(canvas, 16);
         if (tick === 0 || tick % 4 !== 0) expect(ms).toBeNull();
         else {
