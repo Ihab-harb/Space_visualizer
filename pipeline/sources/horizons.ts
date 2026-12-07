@@ -1,6 +1,8 @@
 import type { Vec3 } from '../../src/core/math/vec3';
 
 export const HORIZONS_API = 'https://ssd.jpl.nasa.gov/api/horizons.api';
+export const HORIZONS_RETRY_DELAYS_MS = [5000, 10000, 20000, 40000, 80000, 160000] as const;
+export const HORIZONS_GAP_MS = 400;
 
 /** System barycentres; JPL's approximate elements are compared against these. '3' = Earth-Moon barycentre. */
 export const REFERENCE_BODIES = [
@@ -37,74 +39,113 @@ export const REFERENCE_QUERY: Record<string, string> = {
 };
 
 export function horizonsVectorUrl(command: string, jdTdb: number): string {
-  const params = new URLSearchParams({
-    format: 'json',
-    COMMAND: `'${command}'`,
-    OBJ_DATA: "'NO'",
-    MAKE_EPHEM: "'YES'",
-    TLIST: `'${jdTdb}'`,
-    TLIST_TYPE: "'JD'",
-    ...REFERENCE_QUERY,
-  });
-  return `${HORIZONS_API}?${params.toString()}`;
+  return horizonsListUrl({ command, centre: 'sun', jdsTdb: [jdTdb], vectors: 'position' });
 }
 
 /** Extract X, Y, Z (km) from the first line between $$SOE and $$EOE of a CSV vector table. */
 export function parseHorizonsVector(result: string): Vec3 {
-  const block = result.split('$$SOE')[1]?.split('$$EOE')[0];
-  if (!block) throw new Error('Horizons result has no $$SOE/$$EOE block');
-  const parts = block.trim().split('\n')[0]!.split(',').map((s) => s.trim());
-  const xyz = [Number(parts[2]), Number(parts[3]), Number(parts[4])] as const;
-  if (xyz.some((n) => !Number.isFinite(n))) throw new Error(`Horizons vector line not numeric: ${block.trim()}`);
-  return xyz;
+  const first = tableLines(result)[0];
+  if (!first) throw new Error('Horizons result contains no vector rows');
+  return vectorAt(first.split(','), 2);
 }
 
-const MOON_QUERY = { ...REFERENCE_QUERY, CENTER: "'500@399'" };
+interface VectorQuery {
+  command: string;
+  centre: string;
+  vectors: 'position' | 'state';
+}
+
+function vectorQueryUrl(q: VectorQuery, times: Record<string, string>): string {
+  const params = new URLSearchParams({
+    format: 'json',
+    COMMAND: `'${q.command}'`,
+    OBJ_DATA: "'NO'",
+    MAKE_EPHEM: "'YES'",
+    ...times,
+    ...REFERENCE_QUERY,
+    CENTER: `'500@${q.centre === 'sun' ? '10' : q.centre}'`,
+    VEC_TABLE: q.vectors === 'state' ? "'2'" : "'1'",
+  });
+  return `${HORIZONS_API}?${params.toString()}`;
+}
+
+export function horizonsChunkUrl(q: VectorQuery & { startJdTdb: number; stopJdTdb: number; stepMinutes: number }): string {
+  return vectorQueryUrl(q, {
+    START_TIME: `'JD ${q.startJdTdb}'`,
+    STOP_TIME: `'JD ${q.stopJdTdb}'`,
+    STEP_SIZE: `'${q.stepMinutes} m'`,
+  });
+}
+
+export function horizonsListUrl(q: VectorQuery & { jdsTdb: readonly number[] }): string {
+  return vectorQueryUrl(q, { TLIST: `'${q.jdsTdb.join(' ')}'`, TLIST_TYPE: "'JD'" });
+}
+
+const MOON_QUERY = { command: '301', centre: '399', vectors: 'position' } as const;
 
 /** Geocentric Moon vectors (ecliptic J2000, TDB) for [start, stop] at a fixed step. */
 export function moonChunkUrl(startJdTdb: number, stopJdTdb: number, stepMinutes: number): string {
-  const params = new URLSearchParams({
-    format: 'json',
-    COMMAND: "'301'",
-    OBJ_DATA: "'NO'",
-    MAKE_EPHEM: "'YES'",
-    START_TIME: `'JD ${startJdTdb}'`,
-    STOP_TIME: `'JD ${stopJdTdb}'`,
-    STEP_SIZE: `'${stepMinutes} m'`,
-    ...MOON_QUERY,
-  });
-  return `${HORIZONS_API}?${params.toString()}`;
+  return horizonsChunkUrl({ ...MOON_QUERY, startJdTdb, stopJdTdb, stepMinutes });
 }
 
 /** Geocentric Moon vectors at a list of Julian dates (TDB). */
 export function moonListUrl(jdsTdb: readonly number[]): string {
-  const params = new URLSearchParams({
-    format: 'json',
-    COMMAND: "'301'",
-    OBJ_DATA: "'NO'",
-    MAKE_EPHEM: "'YES'",
-    TLIST: `'${jdsTdb.join(' ')}'`,
-    TLIST_TYPE: "'JD'",
-    ...MOON_QUERY,
-  });
-  return `${HORIZONS_API}?${params.toString()}`;
+  return horizonsListUrl({ ...MOON_QUERY, jdsTdb });
+}
+
+function tableLines(result: string): string[] {
+  const start = result.indexOf('$$SOE');
+  const end = result.indexOf('$$EOE', start + 5);
+  if (start < 0 || end < 0) throw new Error('Horizons result has no complete $$SOE/$$EOE block');
+  return result.slice(start + 5, end).split('\n').filter(line => line.trim() !== '');
+}
+
+function numberAt(parts: string[], column: number): number {
+  const field = parts[column]?.trim();
+  const value = field ? Number(field) : NaN;
+  if (!Number.isFinite(value)) throw new Error(`Horizons vector line not numeric: ${parts.join(',')}`);
+  return value;
+}
+
+function vectorAt(parts: string[], column: number): Vec3 {
+  return [numberAt(parts, column), numberAt(parts, column + 1), numberAt(parts, column + 2)];
 }
 
 /** Every row between $$SOE and $$EOE of a CSV vector table: JD (TDB) and X, Y, Z in km. */
 export function parseHorizonsVectorTable(result: string): Array<{ jdTdb: number; positionKm: Vec3 }> {
-  const block = result.split('$$SOE')[1]?.split('$$EOE')[0];
-  if (!block) throw new Error('Horizons result has no $$SOE/$$EOE block');
-  return block
-    .trim()
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line) => {
-      const parts = line.split(',').map((x) => x.trim());
-      const fields = [parts[0], parts[2], parts[3], parts[4]];
-      const nums = fields.map((f) => (f === undefined || f === '' ? NaN : Number(f)));
-      if (nums.some((n) => !Number.isFinite(n))) throw new Error(`Horizons vector line not numeric: ${line}`);
-      return { jdTdb: nums[0]!, positionKm: [nums[1]!, nums[2]!, nums[3]!] as Vec3 };
-    });
+  return tableLines(result).map(line => {
+    const parts = line.split(',');
+    return { jdTdb: numberAt(parts, 0), positionKm: vectorAt(parts, 2) };
+  });
+}
+
+export function parseHorizonsStateTable(result: string): Array<{ jdTdb: number; positionKm: Vec3; velocityKmS: Vec3 }> {
+  return tableLines(result).map(line => {
+    const parts = line.split(',');
+    return { jdTdb: numberAt(parts, 0), positionKm: vectorAt(parts, 2), velocityKmS: vectorAt(parts, 5) };
+  });
+}
+
+export function horizonsError(result: string): string | null {
+  return result.match(/^[^\S\r\n]*No ephemeris for target[^\r\n]*/im)?.[0].trim() ?? null;
+}
+
+/** Validate the JSON envelope and the complete vector table before publishing a chunk. */
+export function acceptHorizons(expectedRows: number): (text: string) => string | null {
+  return text => {
+    try {
+      const data = JSON.parse(text);
+      if (!data || typeof data !== 'object') return 'Missing Horizons response';
+      if ('error' in data) return String(data.error) || 'Horizons reported an error';
+      if (typeof data.result !== 'string') return 'Missing Horizons result';
+      const error = horizonsError(data.result);
+      if (error) return error;
+      const rows = tableLines(data.result).length;
+      return rows < expectedRows ? `Horizons returned ${rows} rows, expected ${expectedRows}` : null;
+    } catch (error) {
+      return String(error);
+    }
+  };
 }
 
 /** Shape of pipeline/reference/horizons-moon-check.json. `heldOut` is a 1-in-12 subset (one per 3 days) of the odd samples; `heldOutSummary` covers every odd sample inside the table. */

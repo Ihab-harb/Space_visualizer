@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -69,6 +69,79 @@ describe('fetchCached', () => {
 
   it('offline mode reads only the cache', async () => {
     await expect(fetchCached('https://example.org/d', 'd.html', { offline: true, rawDir: await tempDir() })).rejects.toThrow(/Offline mode/);
+  });
+
+  it('resumes a three-chunk download with exactly one request per missing chunk', async () => {
+    const rawDir = await tempDir();
+    const fetchImpl = vi.fn(okFetch('chunk'));
+    const run = async () => {
+      for (const name of ['first', 'second', 'third']) {
+        await fetchCached(`https://example.org/${name}`, name, { offline: false, rawDir, fetchImpl, cacheFirst: true });
+      }
+    };
+    await run();
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    fetchImpl.mockClear();
+    await run();
+    expect(fetchImpl).toHaveBeenCalledTimes(0);
+    await unlink(path.join(rawDir, 'second.current.json'));
+    await run();
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(['https://example.org/second']);
+  });
+
+  it('refetches and replaces a chunk from a different URL', async () => {
+    const rawDir = await tempDir();
+    const fetchImpl = vi.fn(okFetch('new data'));
+    const options = { offline: false, cacheFirst: true, rawDir, fetchImpl };
+    await fetchCached('https://example.org/old', 'chunk', { ...options, fetchImpl: okFetch('old data') });
+    expect((await fetchCached('https://example.org/new', 'chunk', options)).fromCache).toBe(false);
+    expect(await fetchCached('https://example.org/new', 'chunk', options)).toMatchObject({ text: 'new data', fromCache: true });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('validates both new and cached answers before use', async () => {
+    const rawDir = await tempDir();
+    const url = 'https://example.org/validate';
+    const fetchImpl = vi.fn(okFetch('complete')).mockResolvedValueOnce(new Response('short'));
+    const options = { rawDir, offline: false, cacheFirst: true, fetchImpl, accept: (text: string) => text === 'complete' ? null : 'short answer' };
+    await expect(fetchCached(url, 'chunk', options)).rejects.toThrow(/short answer/);
+    expect(await readdir(rawDir)).toEqual([]);
+    await fetchCached(url, 'chunk', { ...options, fetchImpl: okFetch('previously cached error'), accept: undefined });
+    await expect(fetchCached(url, 'chunk', { ...options, offline: true })).rejects.toThrow(/short answer/);
+    expect((await fetchCached(url, 'chunk', options)).text).toBe('complete');
+    expect((await fetchCached(url, 'chunk', options)).fromCache).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits as requested by the server and then follows the retry schedule', async () => {
+    const fetchImpl = vi.fn(okFetch('complete'))
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '2' } }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const sleep = vi.fn(async (_ms: number) => {});
+    const options = { offline: false, rawDir: await tempDir(), fetchImpl, retry: { delaysMs: [5000, 10000], sleep } };
+    expect((await fetchCached('https://example.org/retry', 'chunk', options)).text).toBe('complete');
+    expect(sleep.mock.calls).toEqual([[2000], [10000]]);
+  });
+
+  it('caps Retry-After and stops on the final 503', async () => {
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 503, headers: { 'Retry-After': '999' } }));
+    const sleep = vi.fn(async (_ms: number) => {});
+    const url = 'https://example.org/retry';
+    const options = { offline: false, rawDir: await tempDir(), fetchImpl, retry: { delaysMs: [5, 10, 20, 40, 80, 160], sleep } };
+    await expect(fetchCached(url, 'chunk', options)).rejects.toThrow(`HTTP 503 for ${url} after 6 retries`);
+    expect(sleep.mock.calls).toEqual(Array.from({ length: 6 }, () => [300000]));
+    expect(fetchImpl).toHaveBeenCalledTimes(7);
+  });
+
+  it('retries a network failure and a timed-out body, then stops on a permanent HTTP error', async () => {
+    const fetchImpl = vi.fn(okFetch('unused'))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.error(new DOMException('timeout', 'TimeoutError')); } })))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const sleep = vi.fn(async (_ms: number) => {});
+    const options = { offline: false, rawDir: await tempDir(), fetchImpl, retry: { delaysMs: [5, 10, 20], sleep } };
+    await expect(fetchCached('https://example.org/retry', 'chunk', options)).rejects.toThrow(/HTTP 404/);
+    expect(sleep.mock.calls).toEqual([[5], [10]]);
   });
 
   describe('cache URL check', () => {
