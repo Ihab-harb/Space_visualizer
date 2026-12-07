@@ -1,13 +1,14 @@
 import type { FactKey } from '../../src/core/catalog/facts';
 import type { ExhibitIndex } from '../../src/core/exhibit/schema';
 import type { ApproxTable, Body, BodiesFile, ChebyshevFile, HorizonsCheck, ImageryFile, MeanElements, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
-import { chebyshevRange, evaluateChebyshev } from '../../src/core/ephemeris/chebyshev';
+import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import { meanElementsGeocentricKm } from '../../src/core/ephemeris/meanElements';
 import { planetApproxState, selectTable } from '../../src/core/ephemeris/planetApprox';
 import { systemState } from '../../src/core/ephemeris/system';
 import { ARCSEC } from '../../src/core/math/angles';
 import { angleBetween, length, sub as vsub, type Vec3 } from '../../src/core/math/vec3';
 import { calendarToJd } from '../../src/core/time/julian';
+import { measureTable } from '../lib/tableCheck';
 import type { FetchedText } from '../lib/fetchCached';
 import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
 import { parseApproxPos, type ApproxPosData, type ApproxRow } from '../sources/jplApproxPos';
@@ -240,6 +241,8 @@ function withHorizonsCheck(orbit: PlanetApproxOrbit, bodyId: string, horizons: H
   return { ...orbit, tables };
 }
 
+export const MOON_TABLE_FILE = 'solar-system/ephemeris/moon.json';
+
 const GM_EARTH_ID = 399;
 const GM_MOON_ID = 301;
 const HELD_OUT_KM_TOLERANCE = 1e-6;
@@ -247,18 +250,9 @@ const HELD_OUT_ARCSEC_TOLERANCE = 1e-4;
 
 /** Fail unless the committed table reproduces its held-out summary on the committed held-out subset. */
 function checkHeldOutAgainstTable(table: ChebyshevFile, check: HorizonsMoonCheck): void {
-  let maxKm = 0;
-  let maxArcsec = 0;
-  let used = 0;
-  for (const sample of check.heldOut) {
-    // The Horizons fetch ran a few days past the table's last segment; those samples say nothing about the table.
-    const p = evaluateChebyshev(table, sample.jdTdb);
-    if (!p) continue;
-    used += 1;
-    maxKm = Math.max(maxKm, length(vsub(p, sample.positionKm)));
-    maxArcsec = Math.max(maxArcsec, angleBetween(p, sample.positionKm) / ARCSEC);
-  }
-  if (used < check.heldOut.length * 0.99) throw new Error(`Moon held-out check: only ${used} of ${check.heldOut.length} samples fall inside the committed table`);
+  const measured = measureTable(table, check.heldOut);
+  if (!measured.sampleCount) throw new Error('Moon held-out check: no samples fall inside the committed table');
+  const { maxDistanceErrorKm: maxKm, maxAngularErrorArcsec: maxArcsec } = measured;
   const { maxDistanceErrorKm, maxAngularErrorArcsec } = check.heldOutSummary;
   if (maxKm > maxDistanceErrorKm + HELD_OUT_KM_TOLERANCE || maxArcsec > maxAngularErrorArcsec + HELD_OUT_ARCSEC_TOLERANCE) {
     throw new Error(
@@ -314,7 +308,7 @@ function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOr
     type: 'satellite',
     table: {
       kind: 'chebyshev',
-      file: 'solar-system/ephemeris/moon.json',
+      file: MOON_TABLE_FILE,
       sourceId: inputs.moonTable.sourceId,
       validFromJdTdb: range.fromJdTdb,
       validToJdTdb: range.toJdTdb,

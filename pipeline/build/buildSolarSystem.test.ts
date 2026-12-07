@@ -181,6 +181,13 @@ describe('buildSolarSystem', () => {
     expect(() => buildSolarSystem({ ...input, moonTable: bad, moonCheck: check }, '2026-10-04T12:00:00.000Z')).toThrow(/held-out/);
   });
 
+  it('checks every held-out lunar position inside the table and skips dates past its end', () => {
+    const outside = { ...moonCheck.heldOut[0]!, jdTdb: moonTable.startJdTdb - 1 };
+    const check = { ...moonCheck, heldOut: [outside, ...moonCheck.heldOut.slice(0, 3)] };
+    expect(() => buildSolarSystem({ ...inputs, moonCheck: check }, out.bodies.generatedAt)).not.toThrow();
+    expect(() => buildSolarSystem({ ...inputs, moonCheck: { ...check, heldOut: [outside] } }, out.bodies.generatedAt)).toThrow(/no samples/);
+  });
+
   it('fails validation when the ephemeris file is missing, covers another range or cites an unknown source', () => {
     expect(validateOutput(out, new Map()).some((e) => e.includes('ephemeris file solar-system/ephemeris/moon.json not found'))).toBe(true);
     const shorter = structuredClone(moonTable);

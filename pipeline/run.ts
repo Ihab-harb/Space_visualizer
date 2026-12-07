@@ -3,7 +3,7 @@ import path from 'node:path';
 import { ChebyshevFileSchema, ImageryFileSchema } from '../src/core/catalog/schema';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
-import { buildSolarSystem } from './build/buildSolarSystem';
+import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
 import { pruneDetailsFiles } from './build/pruneDetails';
 import { validateDetails, validateExhibit, validateOutput } from './build/validate';
 import { fetchCached, type FetchedText, type FetchOptions } from './lib/fetchCached';
@@ -46,7 +46,7 @@ try {
   }
   const horizons = JSON.parse(await readFile('pipeline/reference/horizons-heliocentric.json', 'utf8')) as HorizonsReference;
 
-  const moonTable = ChebyshevFileSchema.parse(JSON.parse(await readFile('public/data/solar-system/ephemeris/moon.json', 'utf8')));
+  const moonTable = ChebyshevFileSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, MOON_TABLE_FILE), 'utf8')));
   const moonCheck = JSON.parse(await readFile('pipeline/reference/horizons-moon-check.json', 'utf8')) as HorizonsMoonCheck;
 
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
@@ -113,7 +113,20 @@ try {
   );
   output.sources.sources.push(...built.sources);
 
-  const errors = [...validateOutput(output, new Map([['solar-system/ephemeris/moon.json', moonTable]])),
+  const ephemeris = new Map<string, unknown>([[MOON_TABLE_FILE, moonTable]]);
+  for (const { orbit } of output.bodies.bodies) {
+    if (orbit.type !== 'satellite' && orbit.type !== 'table') continue;
+    const { file } = orbit.table;
+    if (!ephemeris.has(file)) {
+      const text = await readFile(path.join(OUT_DIR, file), 'utf8');
+      try {
+        ephemeris.set(file, JSON.parse(text));
+      } catch (error) {
+        throw new Error(`Invalid ephemeris JSON in ${file}: ${error}`);
+      }
+    }
+  }
+  const errors = [...validateOutput(output, ephemeris),
     ...validateExhibit(output, files), ...built.errors, ...validateDetails(built.details, output)];
   if (errors.length > 0) {
     console.error(`Validation failed; public/data was NOT changed:\n${errors.join('\n')}`);
