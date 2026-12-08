@@ -294,7 +294,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - [x] **Step 3: Implement** the list, `tableCheck.ts` and the script.
 - [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
 - [x] **Step 5: The pilot, on hard cases.** `npm run ephemerides -- --only=titan` (about 35,000 rows; Titan is the eccentric case that failed the 2026-11-28 trial), then `-- --only=mimas` (about 584,000 rows in 30 chunks of 20,000 rows, about 10 minutes; fast node precession and the 20,000-row chunk limit). Expected: each line ends in `met`. Then stop the Mimas run part-way once (Ctrl+C in its own window, the only process this task started) and rerun it: the log shows only the missing chunks fetched. Keep the outputs and the cache; Task 7 reruns them from the cache. If a pilot misses, stop here and record it as a ruling before Task 7.
-- [x] **Step 6: Commit** the code and the passing pilot output (Titan, commit `37febd1`). Mimas is held at the decision gate. Original planned deliverable: the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
+- [x] **Step 6: Commit** the code and the passing pilot output (Titan, commit `917cb31`). Mimas is held at the decision gate. Original planned deliverable: the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
 
 ### Task 7: Fetch, fit and commit the eighteen tables
 
@@ -383,23 +383,23 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 
 ### December 7, 2026
 
-The worktree starts at Exhibit commit `3bcf1cd`. JPL Horizons returned start and end vectors for all eighteen targets. The Iapetus trials need coverage through JD 2474965.9979. No trial was dropped for lack of coverage. The offline baseline rebuilt 10 bodies, 223 sources and 10 details files. Its JSON matched the committed data after excluding generation timestamps. The M2c.3 branch supplies the baseline unit and typecheck results.
+Development began at Exhibit commit `3bcf1cd`. The foundations commits were then restacked on the verified Exhibit closeout `ad87707`. The main checkout is on `m3-0-foundations`. JPL Horizons returned start and end vectors for all eighteen targets. The Iapetus trials need coverage through JD 2474965.9979. No trial was dropped for lack of coverage. The offline baseline rebuilt 10 bodies, 223 sources and 10 details files. Its JSON matched the committed data after excluding generation timestamps. The M2c.3 branch supplies the baseline unit and typecheck results.
 
 | Implemented | Verification |
 |---|---|
-| Ellipse table schema, evaluator and format dispatch (`ae2d781`) | 31 tests passed across the schema, both table formats and dispatch. Includes the shared boundary and the final instant. |
-| Osculating elements from a state vector (`d1cdc56`) | Eight cases passed, including circular and retrograde states. |
-| Cache-first Horizons queries (`4d237c1`) | 30 focused tests passed. The existing lunar query URLs were preserved. |
-| Body list, trial selection and error measurement (`7820fb1`) | Seven tests passed. All eighteen bodies have enough fitted samples per trial. |
-| Ellipse fitter (`6482623`) | Ten synthetic tests passed, including the restart path. |
+| Ellipse table schema, evaluator and format dispatch (`e799055`) | 31 tests passed across the schema, both table formats and dispatch. Includes the shared boundary and the final instant. |
+| Osculating elements from a state vector (`6eebb93`) | Eight cases passed, including circular and retrograde states. |
+| Cache-first Horizons queries (`fb5667f`) | 30 focused tests passed. The existing lunar query URLs were preserved. |
+| Body list, trial selection and error measurement (`1a92b74`) | Seven tests passed. All eighteen bodies have enough fitted samples per trial. |
+| Ellipse fitter (`36b3b5d`) | Ten synthetic tests passed, including the restart path. |
 
 Task 2 system composition, Task 3 integration and the live Task 6 pilot are in progress. The synthetic fits supply no measured accuracy claim for the eighteen real bodies.
 
 ### December 8, 2026
 
-Task 2 (`4a7baa0`) composes multiple satellite mass shares. Task 3 (`40aed33`) loads both table formats in parallel, reports unknown positions in the frame state and samples satellite orbit lines. The integration run passed 1,923 tests across 184 files and typecheck. All nine app browser tests passed in 59.4 seconds.
+Task 2 (`d641809`) composes multiple satellite mass shares. Task 3 (`d964249`) loads both table formats in parallel, reports unknown positions in the frame state and samples satellite orbit lines. The integration run passed 1,923 tests across 184 files and typecheck. All nine app browser tests passed in 59.4 seconds.
 
-The Task 8 validation fixes are in `f5044b5` and `e37339c`. The offline build again wrote 10 bodies, 223 sources and 10 details files. Baseline JSON matched after excluding generation timestamps. M2c.3’s final baseline had 1,847 unit tests, clean typecheck and a successful production build.
+The Task 8 validation fixes are in `7680d08` and `45b8d06`. The offline build again wrote 10 bodies, 223 sources and 10 details files. Baseline JSON matched after excluding generation timestamps. M2c.3’s final baseline had 1,847 unit tests, clean typecheck and a successful production build.
 
 | Pilot | Target (km) | Held-out maximum (km) | Dense maximum (km) | Result |
 |---|---:|---:|---:|---|
@@ -416,3 +416,5 @@ The shorter Mimas trials ran offline after the request to continue. They used th
 | 2 periods (1.8848 days) | 90.754278 across 292,061 positions | 78.428591 | 48,639 | 6,695,402 |
 
 Both exceed the fixed 54.1 km target and the 1,500,000-byte per-file budget. The subset of the two-period table examined around 2000–2051 covers whole fitted segments, takes 1,364,404 bytes and still contains the 90.754278 km worst sample. It requires a revised accuracy target and fresh dense checks if selected. A short run of segments covering December 8, 2026, extends from November 7, 2026, to February 20, 2027. Its held-out maximum is 53.624285 km, but it contains none of the dense validation windows. Mimas remains unpublished pending a decision on model, span or accuracy. The aggregate budget for the eighteen tables is still 8 MB.
+
+The final integration run on `m3-0-foundations` passed the production build (including typecheck), all 1,929 unit tests and all 18 app and staging browser cases.
