@@ -46,3 +46,7 @@ Files: `src/camera/explore.ts` and the Explore path in `CameraSystem.tsx`. The c
 
 ## Chapter drift (M2b.5)
 Built in [[2026-11-26-m2b5-chapters]] (Task 7). `chapterDriftRad(deltaS, { playing, turning, input, reducedMotion })` in `src/camera/explore.ts` is 0 unless the chapters play, no turn is running, there is no user input and motion is not reduced. Otherwise it is `CHAPTER_DRIFT_RAD_PER_S` (1.5 degrees a second) times the frame time, clamped to 0.1 s. `CameraSystem` adds it to the orbit azimuth right after `advanceTurn`, so the body turns slowly under the caption. A beat's own turns (a feature, the Fields side-on turn) win while they run. The visible chapter bar reports its height to the camera. The camera eases that inset independently of the phone Fields sheet and uses the larger occupied height when fitting and centering the body. A hidden bar releases its space. Reduced motion applies the fit immediately. See [[2026-11-28-session-h2-carry-over]] for the desktop and phone comparison.
+
+## Exhibit staging
+
+Lab and the interior views fit the model and stand in the space above the chapter bar. Studio opens 35° around the body and 18° above the captured floor plane. The camera then turns 6° per second. Pointer input pauses the turn. Reduced motion cuts to the pose and holds it. On narrow screens the framing checks the enclosing glass or the outer ring against the horizontal field of view. The underlying orbit distance preserves the reader’s zoom when leaving Studio. [[2026-11-28-m2c3-exhibit-staging]]

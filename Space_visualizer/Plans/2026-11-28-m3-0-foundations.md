@@ -1,7 +1,7 @@
 ---
 title: M3.0 Foundations — Implementation Plan
 date: 2026-11-28
-status: written ahead (the user, 2026-11-28: the next ten steps "should have a plan of implementation ready"); revised 2026-11-29 after the plan check; not started
+status: Mimas pilot exhausted the ellipse trials; accuracy and file-size decision pending
 milestone: M3.0
 spec: "[[2026-11-28-m3-moons-and-dwarf-planets-design]]"
 tags: [plan, m3, ephemeris, pipeline]
@@ -56,12 +56,12 @@ All Blocking and Should-fix findings of `.superpowers/sdd/check-m3.md` are folde
 
 ## Refresh check (before Task 1)
 This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and revised on 2026-11-29 (the branch had moved on to `0096dfd`). H2 and M2c.1 to M2c.3 run first.
-- [ ] `git log --oneline 0096dfd..m2c3-exhibit-staging -- src/core/catalog/schema.ts src/core/ephemeris src/scene/frameState.ts src/scene/SatelliteOrbitLine.tsx src/scene/SceneRoot.tsx src/state/loadCatalog.ts pipeline/build pipeline/run.ts pipeline/lib/fetchCached.ts pipeline/sources/horizons.ts pipeline/sources/jplSatElem.ts`. M2c.1 adds `BodySchema.exhibit` and touches `validate.ts` and `run.ts`; M2c.3 changes `SatelliteOrbitLine.tsx` and `SceneRoot.tsx` (staging hides lines). Adjust the file lists and signatures below to what is there.
-- [ ] Carry-over rows 150, 153, 155 and 156 (H2 table in [[2026-10-05-m2a1-carry-over]]) are still labelled M3 and open; if H2's table is not there, check the code evidence in the notes above. Drop any H2 closed.
-- [ ] Record the baseline: `npm test` count, `npm run typecheck`, and the `npm run data:offline` line ("Wrote … bodies and … sources and … details files").
-- [ ] Horizons spans, one list query per body (`TLIST` at 2378499.5 and at `start + n × L` of the body's longest trial; Iapetus's longest reaches about JD 2475250, in 2065): each answers. Where an end does not, drop the trials whose last segment it cannot cover and record it. If a start changed, move `startJdTdb` and say so in the spec's §18.
-- [ ] Free disk ≥ 1 GB for `pipeline/raw/` (about 400 MB of Horizons rows).
-- [ ] [[0013-moon-and-dwarf-planet-positions]] still has number 0013; fix links if not.
+- [x] `git log --oneline 0096dfd..m2c3-exhibit-staging -- src/core/catalog/schema.ts src/core/ephemeris src/scene/frameState.ts src/scene/SatelliteOrbitLine.tsx src/scene/SceneRoot.tsx src/state/loadCatalog.ts pipeline/build pipeline/run.ts pipeline/lib/fetchCached.ts pipeline/sources/horizons.ts pipeline/sources/jplSatElem.ts`. M2c.1 adds `BodySchema.exhibit` and touches `validate.ts` and `run.ts`; M2c.3 changes `SatelliteOrbitLine.tsx` and `SceneRoot.tsx` (staging hides lines). Adjust the file lists and signatures below to what is there.
+- [x] Carry-over rows 150, 153, 155 and 156 (H2 table in [[2026-10-05-m2a1-carry-over]]) are still labelled M3 and open; if H2's table is not there, check the code evidence in the notes above. Drop any H2 closed.
+- [x] Record the baseline: `npm test` count, `npm run typecheck`, and the `npm run data:offline` line ("Wrote … bodies and … sources and … details files").
+- [x] Horizons spans, one list query per body (`TLIST` at 2378499.5 and at `start + n × L` of the body's longest trial; Iapetus's longest reaches about JD 2475250, in 2065): each answers. Where an end does not, drop the trials whose last segment it cannot cover and record it. If a start changed, move `startJdTdb` and say so in the spec's §18.
+- [x] Free disk ≥ 1 GB for `pipeline/raw/` (about 400 MB of Horizons rows).
+- [x] [[0013-moon-and-dwarf-planet-positions]] still has number 0013; fix links if not.
 
 ## File Structure
 | File | Responsibility | Task |
@@ -102,17 +102,17 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `evaluateEllipseSegments(file, jdTdb): Vec3 | null`.
   - In `tables.ts`: `isEllipseSegments(t): t is EllipseSegmentsFile` (`'kind' in t && t.kind === 'ellipse-segments'`), `tableRange(t)`, `evaluateTable(t, jdTdb): Vec3 | null`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `ellipseSegments.test.ts`: a one-segment table, `a 421700, e 0, i 0, node 0, ϖ 0, λ 0, λ̇ 203.4889538`, rates and acceleration 0. At the middle the position is `[421700, 0, 0]` (1e-6 km); a quarter period later (`90 / 203.4889538` d) it is `[0, 421700, 0]` (1e-6 km).
   - Eccentric: `e 0.1`, M = 0 at the middle → distance `a(1 − e)` (1e-6 km).
   - Rates: with `nodeRate 1` and `i 10`, the orbit normal at `dt = 5` points to node longitude 5° (normal `[sin i sin Ω, −sin i cos Ω, cos i]`, 1e-12). With `lambdaAccel 2e-6`, the mean longitude at `dt = 10` is `λ̇·10 + 1e-4` degrees (1e-9).
   - Review Focus 1: a three-segment table; at `start + L − 1e-9` segment 0 is used and at `start + L` segment 1; `jd === to` is finite and equals the last segment's ellipse at `dt = L/2`; `to + 1/86400` and `start − 1/86400` give null.
   - Schema: a 9-number segment, `e = 1` and `aKm = 0` each fail `safeParse`.
   - `tables.test.ts`: `evaluateTable` on the existing Moon fixture table equals `evaluateChebyshev`; on the ellipse fixture equals `evaluateEllipseSegments`; `tableRange` matches each format's range.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/core/ephemeris/ellipseSegments.test.ts src/core/ephemeris/tables.test.ts src/core/catalog/schema.test.ts` → FAIL (module not found).
-- [ ] **Step 3: Implement** the schema, `ellipseSegments.ts` and `tables.ts`.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS. Then `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(core): ellipse-segment ephemeris tables`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/core/ephemeris/ellipseSegments.test.ts src/core/ephemeris/tables.test.ts src/core/catalog/schema.test.ts` → FAIL (module not found).
+- [x] **Step 3: Implement** the schema, `ellipseSegments.ts` and `tables.ts`.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS. Then `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `feat(core): ellipse-segment ephemeris tables`.
 
 ### Task 2: Orbits and the system state
 
@@ -138,7 +138,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `bodyState` throws `use systemState for table bodies` for a table orbit.
   - `validityStatus`: a table body outside its range gives `'out-of-range'` (as satellites do).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - Review Focus 2 (`system.test.ts`): a parent on `system-barycentre` with two ellipse-table moons (μ 4.7e-5 and 7.8e-5). `(1 − μ₁ − μ₂)·parent + μ₁·m₁ + μ₂·m₂` equals the parent's barycentre position (from `bodyState`) within 1e-6 km, and the parent moved by exactly `μ₁r₁ + μ₂r₂`. With moon 2 outside its table: moon 2 is `'none'` at the parent's position, and the parent moved by `μ₁r₁` only.
   - Earth and the Moon: the existing tests pass unchanged.
   - Review Focus 5: `systemState(bodies, new Map(), jd)` returns every body id, every position finite; the Moon is on `'mean-elements'`, an ellipse moon with `meanElements: null` is `'none'`.
@@ -147,10 +147,10 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - Carry-over row 150: the Moon fixture at its table's last instant gives `r` equal to the sum of each axis's coefficients of the last segment (Chebyshev at τ = 1), not only a finite value.
   - `state.test.ts`: `validityStatus` is `'out-of-range'` for a table body outside its range and `'high'` inside.
   - `schema.test.ts`: the Moon fixture without `kind` parses with `kind 'chebyshev'`; `meanElements: null` parses; a table orbit parses; `triaxialRadiiKm [13, 11.4, 9.1]` parses and `[13, -1, 9]` fails.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/core` → FAIL.
-- [ ] **Step 3: Implement** the schema, `systemState`, `bodyState`, `validityStatus` and the null guards the typecheck asks for (UI readers skip the mean-elements lines when `meanElements` is null).
-- [ ] **Step 4: Run them to see them pass.** `npm test` → all pass; `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(core): table orbits, a general barycentre rule and no position outside a table`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/core` → FAIL.
+- [x] **Step 3: Implement** the schema, `systemState`, `bodyState`, `validityStatus` and the null guards the typecheck asks for (UI readers skip the mean-elements lines when `meanElements` is null).
+- [x] **Step 4: Run them to see them pass.** `npm test` → all pass; `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `feat(core): table orbits, a general barycentre rule and no position outside a table`.
 
 ### Task 3: Orbit paths and loading both formats
 
@@ -167,7 +167,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `loadCatalog` loads the table of every satellite and table orbit **in parallel** (`Promise.all`), parses with `EphemerisTableSchema`, and checks: `bodyId` equals the body's id; `sourceId`; the range covers the orbit's; the format (`kind` for satellites; a table orbit's file must be Chebyshev with `centreId 'sun'`). Each failure throws `Could not load data/<file> (<why>).`
   - `FrameState.bodyUnknown: Set<string>`, filled by `updateBodies` with the ids whose `tableId` is `'none'` (read by the scene from M3.2). `updateBodies` reuses one module-level `Map` for `systemState`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - Paths: the ellipse path's first point equals `evaluateEllipseSegments` at the date (1e-6 km) and its last point equals its first (1e-6 km); a `'none'` satellite gives `[]`.
   - `stateToConic` on a constructed Ceres-like orbit (`a 4.14e8 km, e 0.0785, i 10.59°, Ω 80.3°, ω 73.6°`, GM 1.32712440041e11): every element within 1e-9 relative (angles 1e-9 rad), and `positionAtEccentricAnomaly(conic, E)` gives back `r` (1e-3 km). A retrograde input (i 157.3°) is recovered.
   - `tableOrbitConic` on a synthetic Chebyshev table fitted to that Kepler orbit (64-day segments, degree 12, built in the test with `fitTable` from `pipeline/lib/chebyshevFit.ts`, as `planetApprox.test.ts` already imports pipeline code): `a` within 1e-6 relative.
@@ -175,10 +175,10 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - Review Focus 5: a 404 for one table → the message contains `data/solar-system/ephemeris/<file>`; a satellite whose orbit says `ellipse-segments` but whose file is Chebyshev → names the file and `kind`; a table orbit whose file has `centreId 'jupiter'` → names the file.
   - Parallel: with two table bodies, both fetches are pending before either resolves (the mock counts open requests; the peak is 2).
   - `updateBodies` with a body outside its table puts its id in `bodyUnknown`, and a later date inside removes it.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/core/ephemeris src/state/loadCatalog.test.ts src/scene` → FAIL.
-- [ ] **Step 3: Implement** `osculating.ts`, the path branch and the line's empty case, the loader and the frame state.
-- [ ] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Then `npx playwright test e2e/app.spec.ts` → pass (the app still loads with the Moon's table).
-- [ ] **Step 5: Commit** `feat(app): orbit lines for both formats; load ellipse and Sun-centred tables in parallel`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/core/ephemeris src/state/loadCatalog.test.ts src/scene` → FAIL.
+- [x] **Step 3: Implement** `osculating.ts`, the path branch and the line's empty case, the loader and the frame state.
+- [x] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Then `npx playwright test e2e/app.spec.ts` → pass (the app still loads with the Moon's table).
+- [x] **Step 5: Commit** `feat(app): orbit lines for both formats; load ellipse and Sun-centred tables in parallel`.
 
 ### Task 4: Resumable, polite Horizons access
 
@@ -199,7 +199,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `horizonsError(result: string): string | null`: the "No ephemeris for target …" line, or null.
   - `acceptHorizons(expectedRows: number): (text: string) => string | null`: rejects a JSON `error` field, a `horizonsError` line, or fewer rows between `$$SOE` and `$$EOE` than expected.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `fetchCached.test.ts` (mocked fetch that counts requests, temp `rawDir`, fake `sleep`), Review Focus 4:
     - Cache-first: a first run over three chunk URLs makes 3 requests; a second run makes 0. With the second chunk's cache file deleted, a third run makes exactly 1.
     - A cached file whose meta URL differs is fetched again (1 request) and replaced.
@@ -211,10 +211,10 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
     - `horizonsError` returns the line for a result containing `No ephemeris for target "Charon" prior to A.D. 1800-JAN-03 00:00:00.0000 TDB`, and null for a normal table. `acceptHorizons(3)` rejects a two-row table and a JSON `{ "error": "…" }`.
     - `horizonsChunkUrl({ command: '501', centre: '599', …, vectors: 'position' })` has `COMMAND='501'`, `CENTER='500@599'`, `VEC_TABLE='1'`; with `centre: 'sun'` it has `CENTER='500@10'`.
     - `moonChunkUrl(2378496.5, 2380322.5, 180)` equals the string it gave before this task (record it in the test first).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib/fetchCached.test.ts pipeline/sources/horizons.test.ts` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npx vitest run pipeline` → all pass; `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(pipeline): cache-first, polite Horizons access for any body and centre`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib/fetchCached.test.ts pipeline/sources/horizons.test.ts` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npx vitest run pipeline` → all pass; `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `feat(pipeline): cache-first, polite Horizons access for any body and centre`.
 
 ### Task 5: The ellipse fitter
 
@@ -231,16 +231,16 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `seedEllipse(fit: ReadonlyArray<{ jdTdb; positionKm }>, firstState, gmKm3S2, periodDays: number, middleJdTdb: number): EllipseParams`: a staged start for segment 0 (and a restart for a segment that fails). Stage 1 fits the samples within one period of the state's time with the node rate, the periapsis rate and the acceleration held at 0; stage 2 fits those within two periods with only the acceleration held; the result is propagated to `middleJdTdb`. This gives Mimas its node rate (about −1 °/d) and Titan its eccentricity before a 64-period segment is tried.
   - `fitEllipseTable(fit, opts: { startJdTdb; segmentDays; segmentCount; firstState; gmKm3S2; periodDays; failMaxKm }): { segments: number[][]; maxFitKm: number; failedSegment: number | null }`: segment 0 starts from `seedEllipse`; each later one from `propagateStart` of the one before, and on a non-converged fit or a `maxKm` over `failMaxKm` it is retried once from `seedEllipse` around its own first samples. A segment that still fails ends the trial with `failedSegment` set (the script records the trial as a miss with `maxKm: Infinity`; it does not throw). Rounds with the Global Constraints steps.
 
-- [ ] **Step 1: Write the failing tests** (`ellipseFit.test.ts`, synthetic data made with `evaluateEllipseSegments`).
+- [x] **Step 1: Write the failing tests** (`ellipseFit.test.ts`, synthetic data made with `evaluateEllipseSegments`).
   - Io-like (`a 421700, e 0.0041, i 2.2, Ω 337, Ω̇ −0.0136, ϖ 100, ϖ̇ 0.7394, λ 10, λ̇ 203.4889538, λ̈ 0`), 64 samples over 30 d, started from its own osculating state: `rmsKm < 1e-4`, each parameter within 1e-6 relative (angles 1e-7°).
   - Review Focus 3: circular Deimos-like (`a 23458, e 0, λ̇ 285.16`): `rmsKm < 1e-3`, no NaN. Retrograde Triton-like (`a 354759, i 157.3, λ̇ 61.2573`): `rmsKm < 1e-3`. Mimas-like (`a 185539, e 0.0196, i 1.57, Ω̇ −1.0, ϖ̇ 2.0, λ̇ 381.9945`) over 64 periods from `seedEllipse` (rates start at 0): converges, `rmsKm < 1e-3`. Titan-like (`a 1221870, e 0.0288, λ̇ 22.5770`) over 64 periods from `seedEllipse`: converges.
   - `λ̈ = 1e-9` on a Phobos-like orbit (`a 9376, λ̇ 1128.8445`) over 10 d is recovered within 1e-11.
   - `fitEllipseTable` over three segments of the Io-like orbit: positions at each inner boundary from the two neighbouring segments differ by under 1e-3 km; rounding adds at most 0.01 km. A trial on random-noise positions returns `failedSegment` not null and does not throw.
   - Five samples throw `need at least 6 samples`.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib/ellipseFit.test.ts` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `feat(pipeline): a precessing-ellipse fitter with a staged start`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/lib/ellipseFit.test.ts` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `feat(pipeline): a precessing-ellipse fitter with a staged start`.
 
 ### Task 6: The body list, `npm run ephemerides` and the pilot
 
@@ -286,15 +286,15 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
     - `interface EphemerisCheck { retrievedAt; query; bodyId; kind; targetKm; met; rung: 'trials' | 'ladder-ellipse' | 'ladder-chebyshev'; chosen: { segmentDays; degree?: number }; heldOutSummary; denseSummary; heldOutWorst; denseWorst; trials: Array<{ segmentDays; degree?; maxKm; bytes; failedSegment?: number }>; heldOut: Array<{ jdTdb; positionKm }>; dense: Array<{ jdTdb; positionKm }> }`.
   - Script `fetchEphemerides.ts` with `--only=<id>[,<id>]` and `--offline`. Per body: fetch the fit and held-out rows to the body's fetch end in chunks of at most 20,000 rows (cache name `horizons-eph-<id>-<stepMinutes>m-<chunkStartJd>.txt`), the dense windows (`horizons-eph-<id>-dense-<jd>.txt`) and, for moons, the state at `startJdTdb` (`horizons-eph-<id>-state.txt`), all through `fetchCached` with `cacheFirst`, `acceptHorizons(expected rows)` and `retry: { delaysMs: HORIZONS_RETRY_DELAYS_MS }`, one request at a time with `HORIZONS_GAP_MS` after each network request. Then it fits each trial (`failMaxKm` = 10 × target), measures held-out and dense samples, and picks with `chooseSetting`. On a miss it runs the body's ladder; a miss over 3 × target, or a miss after the ladder, stops the run with the numbers for the user (last resort) and writes nothing for that body. It writes `public/data/solar-system/ephemeris/<id>.json` (no pretty print) and `pipeline/reference/ephemeris-checks/<id>.json` (held-out thinned evenly to at most 1,000, plus both worst samples). It prints one line per body: `<id>: <kind>, <n> segments of <L> d[, degree <d>], held-out max <x> km (<y>″) over <n>, dense max <x> km, target <t> km, <size> MB, met` (or `MISSED`, with the rung), then the total size.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `ephemerisBodies.test.ts`: 18 unique ids; each command and centre matches spec §3; each moon's `stepMinutes` equals `moonStepMinutes(periodDays)`; each moon's `targetKm` equals `moonTargetKm(meanAKm)` and the Global Constraints list; `moonTargetKm(421800)` is 122.7 and `moonTargetKm(9375)` is 5.0.
   - B1 and B2: for every body and every trial and ladder rung, `floor(L / (2 × step))` is at least the minimum fit samples (6, or `degree + 1`), and the body's fetch end is at least `fetchEndJd` of every trial. A rung that fails this is not in the list (Phobos has no 2P).
   - `tableCheck.test.ts`: Review Focus 4: `gridSamples` with one row missing throws `missing Horizons sample for io at JD …`. `fitSamplesPerSegment` on a grid that stops short of the last segment reports a low last count. `measureTable` on a fixture with two samples past the end measures the rest, reports `outside: 2`, and returns the worst sample. `chooseSetting([{ maxKm: 3, bytes: 900 }, { maxKm: 4, bytes: 500 }, { maxKm: 9, bytes: 100 }], 5)` is `{ index: 1, met: true }`; with target 1 it is `{ index: 0, met: false }`; `[{ maxKm: Infinity, bytes: 10 }]` with target 5 is `{ index: 0, met: false }`.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/ephemerisBodies.test.ts pipeline/lib/tableCheck.test.ts` → FAIL.
-- [ ] **Step 3: Implement** the list, `tableCheck.ts` and the script.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
-- [ ] **Step 5: The pilot, on hard cases.** `npm run ephemerides -- --only=titan` (about 35,000 rows; Titan is the eccentric case that failed the 2026-11-28 trial), then `-- --only=mimas` (about 584,000 rows in 30 chunks of 20,000 rows, about 10 minutes; fast node precession and the 20,000-row chunk limit). Expected: each line ends in `met`. Then stop the Mimas run part-way once (Ctrl+C in its own window, the only process this task started) and rerun it: the log shows only the missing chunks fetched. Keep the outputs and the cache; Task 7 reruns them from the cache. If a pilot misses, stop here and record it as a ruling before Task 7.
-- [ ] **Step 6: Commit** the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/ephemerisBodies.test.ts pipeline/lib/tableCheck.test.ts` → FAIL.
+- [x] **Step 3: Implement** the list, `tableCheck.ts` and the script.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
+- [x] **Step 5: The pilot, on hard cases.** `npm run ephemerides -- --only=titan` (about 35,000 rows; Titan is the eccentric case that failed the 2026-11-28 trial), then `-- --only=mimas` (about 584,000 rows in 30 chunks of 20,000 rows, about 10 minutes; fast node precession and the 20,000-row chunk limit). Expected: each line ends in `met`. Then stop the Mimas run part-way once (Ctrl+C in its own window, the only process this task started) and rerun it: the log shows only the missing chunks fetched. Keep the outputs and the cache; Task 7 reruns them from the cache. If a pilot misses, stop here and record it as a ruling before Task 7.
+- [x] **Step 6: Commit** the code and the passing pilot output (Titan, commit `37febd1`). Mimas is held at the decision gate. Original planned deliverable: the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
 
 ### Task 7: Fetch, fit and commit the eighteen tables
 
@@ -332,16 +332,16 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - The Moon's held-out check uses `measureTable` and filters by the table's range, with no 1 % tolerance (carry-over row 153).
   - `parseMoonMeanElements` throws `JPL satellite elements: the Moon row has an empty cell` for an empty numeric cell (carry-over row 155).
   - `systemMassRatio(gm: Map<number, number>, bodyNaifId: number, systemNaifId: number): number` (`GM_body / GM_system`; throws `GM kernel: BODY<id>_GM missing`), for M3.2 and M3.3.
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `tableCheck.test.ts`: `horizonsCheckFrom` on a check with held-out `{ 30570, 0.9 km, 0.5″ }` and dense `{ 600, 1.2 km, 0.4″ }` gives `{ sampleCount: 31170, maxDistanceErrorKm: 1.2, maxAngularErrorArcsec: 0.5, sourceId }`, and the result parses with `HorizonsCheckSchema`.
   - `validate.test.ts`: a satellite whose orbit says `ellipse-segments` with a Chebyshev file → one error naming the body and `kind`; a table orbit whose file has `centreId 'jupiter'` → one error; the body `pluto` with a file of `bodyId 'pluto'` → no error, with `bodyId 'pluto-barycentre'` → one error; a range mismatch → one error; a valid fixture of each → none.
   - `jplSatElem.test.ts`: the fixture with the Moon's `node` cell emptied throws the message above.
   - `naifGm.test.ts`: on the fixture extended with `BODY901_GM` and `BODY9_GM`, `systemMassRatio(gm, 901, 9)` is 105.8799888601881 / 975.5 (1e-12); a missing id throws.
   - `buildSolarSystem.test.ts`: the Moon check throws when a held-out sample inside the table is off by more than the summary, and does not throw for samples past the table's end.
 - [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** `npx vitest run pipeline` → PASS. Then `npm run data:offline`: the same "Wrote …" line as the baseline, and `git diff --stat public/data` shows no change apart from `generatedAt` (revert that). `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `fix(pipeline): validate both table formats; horizonsCheck from the check files; no hard-coded Moon path or silent tolerance`.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** `npx vitest run pipeline` → PASS. Then `npm run data:offline`: the same "Wrote …" line as the baseline, and `git diff --stat public/data` shows no change apart from `generatedAt` (revert that). `npm test`, `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `fix(pipeline): validate both table formats; horizonsCheck from the check files; no hard-coded Moon path or silent tolerance`.
 
 ### Task 9: Floating-origin and depth checks, and the perf check
 
@@ -380,3 +380,39 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 ---
 
 ## Execution record
+
+### December 7, 2026
+
+The worktree starts at Exhibit commit `3bcf1cd`. JPL Horizons returned start and end vectors for all eighteen targets. The Iapetus trials need coverage through JD 2474965.9979. No trial was dropped for lack of coverage. The offline baseline rebuilt 10 bodies, 223 sources and 10 details files. Its JSON matched the committed data after excluding generation timestamps. The M2c.3 branch supplies the baseline unit and typecheck results.
+
+| Implemented | Verification |
+|---|---|
+| Ellipse table schema, evaluator and format dispatch (`ae2d781`) | 31 tests passed across the schema, both table formats and dispatch. Includes the shared boundary and the final instant. |
+| Osculating elements from a state vector (`d1cdc56`) | Eight cases passed, including circular and retrograde states. |
+| Cache-first Horizons queries (`4d237c1`) | 30 focused tests passed. The existing lunar query URLs were preserved. |
+| Body list, trial selection and error measurement (`7820fb1`) | Seven tests passed. All eighteen bodies have enough fitted samples per trial. |
+| Ellipse fitter (`6482623`) | Ten synthetic tests passed, including the restart path. |
+
+Task 2 system composition, Task 3 integration and the live Task 6 pilot are in progress. The synthetic fits supply no measured accuracy claim for the eighteen real bodies.
+
+### December 8, 2026
+
+Task 2 (`4a7baa0`) composes multiple satellite mass shares. Task 3 (`40aed33`) loads both table formats in parallel, reports unknown positions in the frame state and samples satellite orbit lines. The integration run passed 1,923 tests across 184 files and typecheck. All nine app browser tests passed in 59.4 seconds.
+
+The Task 8 validation fixes are in `f5044b5` and `e37339c`. The offline build again wrote 10 bodies, 223 sources and 10 details files. Baseline JSON matched after excluding generation timestamps. M2c.3’s final baseline had 1,847 unit tests, clean typecheck and a successful production build.
+
+| Pilot | Target (km) | Held-out maximum (km) | Dense maximum (km) | Result |
+|---|---:|---:|---:|---|
+| Titan | 355.4 | 260.872234 (17,284 samples) | 153.325843 (603 samples) | All four trials passed. Selected 90 × 1,020.5087 days, 12,129 bytes. Offline replay reproduced both files. |
+| Mimas | 54.1 | 343.684940 (292,075 samples) | 284.225122 (627 samples) | Stopped. The eight-period trial exceeded the 162.3 km decision threshold. Longer trials failed at segment 8, 0 and 0. |
+
+Mimas resumed from its first 20,000 cached rows, then fetched the remaining 29 grid chunks. Independent recomputation confirmed the recorded maximum at JD 2389816.293055556. The Mimas table and the eighteen-body sweep await the user's decision. [[2026-12-08-session-m3-pilot]]
+
+The shorter Mimas trials ran offline after the request to continue. They used the same cached grid, the same 627 independent dense positions and the same serialized-table error metric. No acceptance limit changed.
+
+| Segment length | Held-out maximum (km) | Dense maximum (km) | Segments | File size (bytes) |
+|---|---:|---:|---:|---:|
+| 4 periods (3.7697 days) | 173.306976 across 292,063 positions | 118.635788 | 24,319 | 3,363,919 |
+| 2 periods (1.8848 days) | 90.754278 across 292,061 positions | 78.428591 | 48,639 | 6,695,402 |
+
+Both exceed the fixed 54.1 km target and the 1,500,000-byte per-file budget. The subset of the two-period table examined around 2000–2051 covers whole fitted segments, takes 1,364,404 bytes and still contains the 90.754278 km worst sample. It requires a revised accuracy target and fresh dense checks if selected. A short run of segments covering December 8, 2026, extends from November 7, 2026, to February 20, 2027. Its held-out maximum is 53.624285 km, but it contains none of the dense validation windows. Mimas remains unpublished pending a decision on model, span or accuracy. The aggregate budget for the eighteen tables is still 8 MB.

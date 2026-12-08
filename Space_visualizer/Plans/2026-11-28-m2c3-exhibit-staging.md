@@ -1,7 +1,7 @@
 ---
 title: M2c.3 Exhibit staging (Lab, Exploded, Studio) — Implementation Plan
 date: 2026-11-28
-status: implementation and verification in progress (program Step 5)
+status: complete locally (program Step 5)
 milestone: M2c.3 (program Step 5)
 tags: [plan, m2c, exhibit, render, explore]
 ---
@@ -65,11 +65,11 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 ---
 
 ## Refresh check (before Task 1)
-- [ ] M2c.2's Execution record: the final `EXHIBIT_LOOK` values, the names `StylizedMaterial`, `createStylizedMaterial`, `useExhibitModel`, `StylizedTag`, `BodyStyle`, and any look ruling. Adjust the Interfaces below if they differ.
+- [x] M2c.2's Execution record: the final `EXHIBIT_LOOK` values, the names `StylizedMaterial`, `createStylizedMaterial`, `useExhibitModel`, `StylizedTag`, `BodyStyle`, and any look ruling. Adjust the Interfaces below if they differ.
 - [x] M2c.2's perf numbers (the E1, E2 and E5 results) and H2's Medium numbers: the baseline for E3 and E5.
-- [ ] The chapter-bar camera inset from H2 (program Step 2 item 4): `stageFraming` must compose with it, not replace it.
-- [ ] `ExploreView` comparisons today: run `grep -rn "'whole'\|'exploded'\|'section'\|'fields'" src --include=*.ts --include=*.tsx | grep -v "\.test\."` and check every hit against Task 1's rule table (drafted on 2026-11-28 from the same grep). A new site gets a row in the table before Task 1 starts; record it in the Execution record.
-- [ ] The carry-over after H2's triage: items labelled "move to M2c" that touch staging, chapters in Exhibit (the M2b.5 out-of-scope line) or the look (for example the Jupiter Half-section tones). Fold each into the owning task or record why not.
+- [x] The chapter-bar camera inset from H2 (program Step 2 item 4): `stageFraming` must compose with it, not replace it.
+- [x] `ExploreView` comparisons today: run `grep -rn "'whole'\|'exploded'\|'section'\|'fields'" src --include=*.ts --include=*.tsx | grep -v "\.test\."` and check every hit against Task 1's rule table (drafted on 2026-11-28 from the same grep). A new site gets a row in the table before Task 1 starts; record it in the Execution record.
+- [x] The carry-over after H2's triage: items labelled "move to M2c" that touch staging, chapters in Exhibit (the M2b.5 out-of-scope line) or the look (for example the Jupiter Half-section tones). Fold each into the owning task or record why not.
 - [x] Record `npm test` and the focused end-to-end count at the start.
 
 ### Task 1: The Studio view, the stage and the links
@@ -114,7 +114,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - Venus in Explore on `'studio'`: `useRadarShown` is false (a store test reading the selector's logic); `pinLayerShown` with store view `'studio'` is false; the feature-light helper at `useBodyUniforms.ts:38` returns null on `'studio'`.
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/state src/ui/hotkeys.test.ts src/scene/interior src/core/interior src/scene/surface` → FAIL.
 - [x] **Step 3: Implement** the view, `geometryView`, the stage, the subscription, the URL and the key, and apply the rule table site by site.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(explore): the Studio view and the Exhibit stage`.
 
 ### Task 2: The studio: backdrop, lights, environment and what hides
@@ -143,7 +143,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `createStylizedMaterial('lit')` has `uStudio` and the three direction uniforms, and its fragment guards `eclipseLight` with `uStudio`.
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene src/render/sunFx.test.ts` → FAIL.
 - [x] **Step 3: Implement** the studio parts and the hide rules.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(scene): the Exhibit studio: backdrop, studio light and the hidden scene`.
 
 ### Task 3: The stand, the dials and the plaque
@@ -171,7 +171,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - Overlay in Exhibit: the tab names are Lab, Interior, Fields, Studio; in Realistic they are Surface, Interior, Fields (unchanged).
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/exhibit src/ui/explore` → FAIL.
 - [x] **Step 3: Implement** the stand, the dials, the plaque, the tabs and the framing.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(exhibit): the stand with date and relief dials, and the plaque`.
 
 ### Task 4: Shadow maps and the Exhibit presets
@@ -196,7 +196,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - No `PCFSoftShadowMap` anywhere in `src/` (a grep test, as other string guards do).
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/render/quality.test.ts src/scene/exhibit` → FAIL.
 - [x] **Step 3: Implement** the presets, the frustum, the shadow wiring, the floor and the blob.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(exhibit): shadow maps at local scale, the Studio floor and the Exhibit presets`.
 
 ### Task 5: The glass globe
@@ -244,7 +244,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - `studioEntryView({ azimuthRad: 0.2, elevationRad: 0.5 })` is `{ azimuthRad: 0.2 + 35°, elevationRad: 18° }` in radians (1e-12). `advanceTurn` with the reduced-motion flag reaches the Studio pose on the first frame (the existing behaviour, asserted for this pose).
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/render/dof.test.ts src/camera/explore.test.ts` → FAIL.
 - [x] **Step 3: Implement** the settings, the turn and the wiring.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(exhibit): strong depth of field at High and the Studio turn`.
 
 ### Task 7: Chapters in Exhibit
@@ -265,7 +265,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   - Every caption of every committed details file is the same in both styles (the caption rule test runs once per style).
 - [x] **Step 2: Run them to see them fail.** `npx vitest run src/ui/chapters` → FAIL.
 - [x] **Step 3: Implement** the mapping and the player change.
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test` and `npm run typecheck` → clean.
 - [x] **Step 5: Commit** `feat(chapters): chapters play staged in Exhibit, the Overview in Studio`.
 
 ### Task 8: End-to-end tests, goldens and the look (opus)
@@ -287,11 +287,11 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
   6. Reduced motion (`page.emulateMedia({ reducedMotion: 'reduce' })`) in Studio: two canvas screenshots 1 s apart have the same body silhouette (no turn; compare the body's bounding box within 1 px).
   7. Leave with Esc from the Lab: the star sky and the other bodies' labels return.
 - [x] **Step 2: The leak test and the level change.** In `quality.spec.ts`, extend the leak loop: enter and leave `?target=earth&explore=1&style=exhibit` at High five times; geometry and texture counts return to the start (Review Focus 1). Add: in the Lab at High press Q three times; no page error; `data-fx` matches the mounted passes (Review Focus 3).
-- [ ] **Step 3: Run them.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/quality.spec.ts` → all pass. Fix the code, not the assertion, unless it contradicts the spec.
+- [x] **Step 3: Run them.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/quality.spec.ts` → all pass. Fix the code, not the assertion, unless it contradicts the spec.
 - [x] **Step 4: Goldens.** Add `STAGING_VIEWS` to `golden.spec.ts` (`quality=high&fx=1`, `style=exhibit`, reduced motion): `12-lab-earth`, `12b-lab-mars-pins` (with its pin count), `12c-exploded-earth` (4 labels), `12d-section-jupiter`, `12e-studio-saturn`, `12f-studio-sun`, `12g-fields-earth`, `12h-chapter-earth-overview` (Studio, with the bar), `12i-phone-lab-mars` (390x844). In `layout.spec.ts`, at 390x844: the plaque line, the switch with four tabs and the chapter bar do not overlap each other or the title; at 1280x720 the plaque does not overlap the card. Extend the existing test "three tabs would fit on a phone" to the four Exhibit tabs.
-- [ ] **Step 5: Screenshot-and-refine loop.** `npx playwright test e2e/golden.spec.ts -g "12"`. Look at each image against the Exhibit look checklist (spec §9, items 1 to 8) and the sael.net bar: the stand as a physical object, the shadow on it, legible dials, the glass rim, the backdrop gradient, the Studio hero framing. Tune the sizes, light intensities, glass and backdrop colours, and repeat. Record each round in the Execution record. Copy the reviewed images to `Assets/m2c3/`.
-- [ ] **Step 6: A real-GPU look.** Shoot `12-lab-earth`, `12e-studio-saturn` and `12h-chapter-earth-overview` on the dev machine's GPU at High (strong depth of field and refraction are on) with `e2e-perf/look.spec.ts`; copy them to `Assets/m2c3/` with a `-gpu` suffix and check them against items 5 and 6 of the checklist.
-- [ ] **Step 7: The focused set, in one run.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/exhibit.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/quality.spec.ts --workers=3` → all pass. Record the count and the time.
+- [x] **Step 5: Screenshot-and-refine loop.** `npx playwright test e2e/golden.spec.ts -g "12"`. Look at each image against the Exhibit look checklist (spec §9, items 1 to 8) and the sael.net bar: the stand as a physical object, the shadow on it, legible dials, the glass rim, the backdrop gradient, the Studio hero framing. Tune the sizes, light intensities, glass and backdrop colours, and repeat. Record each round in the Execution record. Copy the reviewed images to `Assets/m2c3/`.
+- [x] **Step 6: A real-GPU look.** Shoot `12-lab-earth`, `12e-studio-saturn` and `12h-chapter-earth-overview` on the dev machine's GPU at High (strong depth of field and refraction are on) with `e2e-perf/look.spec.ts`; copy them to `Assets/m2c3/` with a `-gpu` suffix and check them against items 5 and 6 of the checklist.
+- [x] **Step 7: The focused set, in one run.** `npx playwright test e2e/exhibit-staging.spec.ts e2e/exhibit.spec.ts e2e/golden.spec.ts e2e/layout.spec.ts e2e/explore.spec.ts e2e/fields.spec.ts e2e/chapters.spec.ts e2e/quality.spec.ts --workers=3` → all pass. Record the count and the time.
 - [x] **Step 8: Commit** `test(e2e): Exhibit staging, nine goldens, layout and the leak test`.
 
 ### Task 9: The perf check and the Medium ladder
@@ -302,12 +302,12 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 **Interfaces:**
 - Produces: `PerfViewId` gains `'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio'` (`target=earth&explore=1&style=exhibit` with `view=surface`, `view=exploded`, `view=studio`). `t4Applies` (M2c.2, `e2e-perf/perfViews.ts`) becomes `/^(exhibit-)?(explore|chapters)|^exhibit-(lab|exploded|studio)$/`, so T4's 250 ms check in `perf.spec.ts` covers them at High and Medium. `EXHIBIT_MEDIUM_STEP` holds the measured ladder step.
 
-- [ ] **Step 0: The T4 rule.** In `e2e-perf/perfViews.test.ts`, add: `t4Applies` is true for `exhibit-lab`, `exhibit-exploded`, `exhibit-studio`, and still false for `exhibit-earth` and `overview`. `npx vitest run e2e-perf` → FAIL, then extend the pattern → PASS.
-- [ ] **Step 1: Measure.** `npm run perf -- -g "exhibit-lab|exhibit-exploded|exhibit-studio"` on the dev machine (real GPU; nothing else using the browser). Record the frame median and p95, the GPU median, the per-pass medians (and the shadow pass: the `RenderPass` grows by its cost), and the Auto trace.
-- [ ] **Step 2: E3.** If any view misses E3 at Medium, set `EXHIBIT_MEDIUM_STEP` to 1, measure again, and so on up to 3 (spec §7.3). Keep the first step that meets E3 in all three views. If step 3 still misses, keep 3, record the per-pass numbers and the reason in spec §13, and note that Auto may settle at Low in the Lab.
-- [ ] **Step 3: E4 and E5.** E4: no frame over 250 ms in the window at High and Medium in the three views. E5: `npm run perf -- -g "earth at medium|explore-surface at medium|chapters at medium|exhibit-earth at medium"`, GPU within 1 ms of the baseline (Refresh check).
-- [ ] **Step 4: Record** every number in the Execution record and the result in spec §13.
-- [ ] **Step 5: Commit** `test(perf): Exhibit staging views; Medium keeps ladder step <n>`.
+- [x] **Step 0: The T4 rule.** In `e2e-perf/perfViews.test.ts`, add: `t4Applies` is true for `exhibit-lab`, `exhibit-exploded`, `exhibit-studio`, and still false for `exhibit-earth` and `overview`. `npx vitest run e2e-perf` → FAIL, then extend the pattern → PASS.
+- [x] **Step 1: Measure.** `npm run perf -- -g "exhibit-lab|exhibit-exploded|exhibit-studio"` on the dev machine (real GPU; nothing else using the browser). Record the frame median and p95, the GPU median, the per-pass medians (and the shadow pass: the `RenderPass` grows by its cost), and the Auto trace.
+- [x] **Step 2: E3.** If any view misses E3 at Medium, set `EXHIBIT_MEDIUM_STEP` to 1, measure again, and so on up to 3 (spec §7.3). Keep the first step that meets E3 in all three views. If step 3 still misses, keep 3, record the per-pass numbers and the reason in spec §13, and note that Auto may settle at Low in the Lab.
+- [x] **Step 3: E4 and E5.** E4: no frame over 250 ms in the window at High and Medium in the three views. E5: `npm run perf -- -g "earth at medium|explore-surface at medium|chapters at medium|exhibit-earth at medium"`, GPU within 1 ms of the baseline (Refresh check).
+- [x] **Step 4: Record** every number in the Execution record and the result in spec §13.
+- [x] **Step 5: Commit** `test(perf): Exhibit staging views; Medium keeps ladder step <n>`.
 
 ### Task 10: Docs and the vault (M2 closed)
 
@@ -315,10 +315,10 @@ Back to [[Home]] · Spec: [[2026-11-28-m2c-exhibit-design]] (§6, §7, §9) · P
 - Modify: `README.md` (keys 5 and S in Explore; `view=studio`; what Lab, Exploded and Studio are)
 - Vault: `Architecture/scene.md` (the studio parts, shadows at local scale, the glass), `Architecture/render.md` (`EXHIBIT_PRESETS`, the ladder, the perf numbers), `Architecture/camera.md` (the Studio turn, the stage framing), `Architecture/ui.md` (tabs, kickers, the plaque), `Architecture/state.md` (`'studio'`, `stageOf`), `Handbook/Decision register.md` (0012), [[Changelog]], [[Home]] (spec, plans, assets), [[Start here]] §6 (M2 complete), [[Code quality and requirements]] (the goldens row "Golden views pass the look checklist in both styles" is met; close the M2 line; the "Next" line points to Step 6, the M3 design), [[2026-10-05-m2a1-carry-over]] ("From M2c.3"; mark "chapters in Exhibit mode" done), the program plan's Execution record is left to the controller, and a session note `Sessions/<start date>-session-m2c3.md`.
 
-- [ ] **Step 1: Write the notes** in plain, short sentences, with the numbers from Tasks 8 and 9.
-- [ ] **Step 2: Check the vault links.** Every `[[...]]` added resolves (grep for each name in `Space_visualizer/`).
-- [ ] **Step 3: Final checks.** `npm test`, `npm run typecheck` → clean. Record the totals.
-- [ ] **Step 4: Commit** `docs(vault): M2c.3 Exhibit staging; M2 complete`.
+- [x] **Step 1: Write the notes** in plain, short sentences, with the numbers from Tasks 8 and 9.
+- [x] **Step 2: Check the vault links.** Every `[[...]]` added resolves (grep for each name in `Space_visualizer/`).
+- [x] **Step 3: Final checks.** `npm test`, `npm run typecheck` → clean. Record the totals.
+- [x] **Step 4: Commit** `docs(vault): M2c.3 Exhibit staging; M2 complete`.
 
 ---
 
@@ -338,3 +338,43 @@ The first seven browser cases passed in 37.8 seconds. Vite excluded fonts in the
 The main checkout passed 42 selected browser cases in 8.6 minutes, including all nine staging captures, Lab quality switching and five-visit resource cleanup. The first Intel UHD run passed six cases. At fixed Medium, Lab, Exploded and Studio measured 11.12, 12.13 and 11.26 ms median GPU time. The 16.7 ms frame medians met the target in all three views. Auto and the full High/Medium sweep remain open. Full-suite checkboxes remain open where the task also requires the final staging unit run.
 
 Continue Task 8 with the High glass glare, cutaway shadow geometry and Saturn ring lighting. Review the separate phone camera changes before recording final images. [[2026-12-06-session-m2c3]]
+
+### December 7 visual review
+
+Reviewed the nine Chromium captures and three Intel UHD captures in `Assets/m2c3/`. The staged captures and the phone Saturn framing test passed together (10 cases in 4.1 minutes). The stand and dials are visible in Lab, the exploded layers and Jupiter section clear the stand, and the Studio chapter bar clears Earth. Saturn’s ring fits the frame on both renderers. The Earth Lab view faces the dark Pacific hemisphere, where most land contrast is near the top of the globe. The Americas are visible in the Studio chapter.
+
+### December 8 verification
+
+Before the context-restoration fix, the branch passed 1,846 unit tests in 37.59 seconds, typecheck and the production build. The eight-file Chromium run passed all 185 cases in 32.0 minutes. It covers staged views, layout, camera framing, resource cleanup, chapters, fields and the earlier goldens.
+
+**Intel UHD, Direct3D 11.** Each fixed-quality sample covers six seconds after a six-second warm-up. All three Medium views met E3 at ladder step 0, with the 1,024-pixel shadow map and Fresnel glass. The table reports actual scene submissions as well as animation callbacks. On High, GPU work takes several refresh intervals per scene frame.
+
+| View | Level | GPU median (ms) | Callback median / p95 (ms) | Longest scene submission gap (ms) | Timer disabled, longest gap (ms) |
+|---|---|---:|---:|---:|---:|
+| Lab | High | 72.94 | 16.7 / 57.2 | 120.0 | 99.6 |
+| Lab | Medium | 11.92 | 16.7 / 18.0 | 22.3 | 19.0 |
+| Exploded | High | 81.40 | 16.7 / 71.1 | 133.4 | 85.0 |
+| Exploded | Medium | 13.79 | 16.6 / 18.0 | 18.8 | 21.3 |
+| Studio | High | 70.32 | 16.6 / 58.6 | 148.5 | 85.0 |
+| Studio | Medium | 12.63 | 16.7 / 18.0 | 18.8 | 18.5 |
+
+Before pacing, Lab and Studio High had eight and nine animation callbacks above 250 ms. The GPU timer recorded median work of 68.54 and 66.56 ms. High staging now fences submitted work when the timer is available as well as when it is missing. Skipped draws contribute no GPU sample. The repeat had zero callbacks and zero submission gaps above 250 ms in all six High and Medium cases (E4). Low GPU medians were 7.90, 8.39 and 8.57 ms for Lab, Exploded and Studio.
+
+**Median GPU time by pass, in milliseconds.** Scene time includes shadows. Medium combines the rays, flare, exposure and tone mapping into one pass.
+
+| View | Level | Scene | Bloom | Rays and flare | Streak | DOF, exposure and tone mapping | Colour and grain | Copy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Lab | High | 12.83 | 9.47 | 6.95 | 17.10 | 23.16 | 7.46 | 0.95 |
+| Lab | Medium | 4.62 | 2.47 | 1.31 | — | — | 1.15 | 0.62 |
+| Exploded | High | 21.08 | 7.81 | 5.80 | 14.88 | 20.11 | 6.30 | 0.87 |
+| Exploded | Medium | 6.44 | 2.51 | 1.27 | — | — | 1.12 | 0.59 |
+| Studio | High | 11.53 | 7.55 | 5.64 | 14.75 | 19.18 | 6.01 | 0.87 |
+| Studio | Medium | 4.90 | 2.53 | 1.30 | — | — | 1.17 | 0.60 |
+
+Auto finished at Medium in every 45-second trace (samples every 0.5 s). Lab held High for 5 samples, Medium for 29, High for 10 and Medium for 46. Exploded held High for 5 and Medium for 85. Studio held High for 5, Medium for 45, High for 10 and Medium for 30.
+
+E5 controls at Medium measured 13.88 ms GPU for Realistic Earth, 12.89 ms for Explore Surface and 12.21 ms for Chapters. The differences from H2 were −0.18, +0.28 and +0.24 ms, within the 1 ms tolerance. Exhibit Earth measured 13.69 ms, compared with 14.21 ms in the M2c.2 repeat.
+
+The final resource review found that a WebGL context restore discarded the room environment pixels. Staging now regenerates the reflection map and disposes the old target. A real context-loss/restore test passed in Chromium (7.2 seconds). The final unit run passed 1,847 tests across 176 files in 29.34 seconds. The production build and typecheck passed.
+
+The final refresh audit confirmed the M2c.2 material and model-loading interfaces, the chapter inset in stage framing, and the style-specific view routing. Exhibit chapters are closed in the carry-over register. Browser coverage includes entering and leaving the stage, switching styles, cutaways, field routing and mobile chapter framing.

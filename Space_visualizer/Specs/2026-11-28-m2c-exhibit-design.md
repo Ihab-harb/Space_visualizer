@@ -269,3 +269,7 @@ The 2024 OPAL Jupiter product also has gaps at both poles. Its 135 unmapped face
 The label and drawer now distinguish a ready model from a one-colour placeholder during loading or failure. Descriptions of relief, map gaps and hidden effects follow what is drawn. E1 passed on Intel UHD. E2 varied for Exhibit Earth across samples, and the full sweep missed E5 for Realistic Chapters. The ten new goldens, comparison of 40 Realistic views and measured results are recorded in [[2026-11-28-m2c2-exhibit-style]].
 
 December 6 repeat, same Intel UHD and Medium preset. chapters 12.41 ms GPU, 16.7 ms frame median and 16.7 ms frame p95. exhibit-earth 14.21 ms GPU, 16.7 ms frame median and 33.3 ms frame p95.
+
+### December 8, 2026 · Staging verification
+
+The Medium ladder stays at step 0. Lab, Exploded and Studio measured 11.92, 13.79 and 12.63 ms median GPU time on Intel UHD. Auto settled at Medium in all three. High stage views use the frame pacer with GPU timing enabled after Lab and Studio exceeded the 250 ms animation callback budget in the first sweep. The final maximum High submission gaps were 120.0, 133.4 and 148.5 ms. The three Realistic controls stayed within 0.3 ms of their H2 baselines. [[2026-11-28-m2c3-exhibit-staging]]

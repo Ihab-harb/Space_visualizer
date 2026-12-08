@@ -116,3 +116,7 @@ Built in [[2026-11-26-m2b5-chapters]] from spec [[2026-11-26-m2b5-chapters-desig
 The Style group offers **Realistic** and **Exhibit**. Both buttons support keyboard activation and expose the selected style with `aria-pressed`. The **Stylized** label appears in the overview, selected-body header, Explore and chapter bar. Its title explains the simplified shapes and colours and gives the relief factor when available.
 
 The facts drawer lists **Stylized relief** and **Stylized colours** under **Exhibit model (stylized)**. Each sourced line links to its catalogue citation. The Sun’s palette carries an illustrative label. A missing or failed model displays **No stylized model** in Exhibit. Coverage notes explain the grey faces on partially mapped bodies. Exhibit suppresses the Venus radar controls and radar-view label. The citation order includes the model sources after rings in both styles, so switching style preserves citation numbers. [[2026-11-28-m2c2-exhibit-style]]
+
+## Exhibit Explore
+
+The four tabs are Lab, Interior, Fields and Studio. In Lab and Studio the plaque shows the equatorial radius with its catalogue citation. It adds a relief factor and elevation citation once a model with relief has loaded. On phones the plaque becomes a single line. During chapter playback the Overview beats open in Studio, and S switches styles within the current beat. [[2026-12-06-session-m2c3]]

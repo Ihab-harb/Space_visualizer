@@ -229,4 +229,6 @@ All four Exhibit Auto views settled at Medium. Explore Surface measured 11.94 ms
 
 ## Exhibit staging measurements
 
-On December 6, Intel UHD measured 11.12 ms median GPU time in Earth Lab, 12.13 ms in Exploded and 11.26 ms in Studio at Medium. All three frame medians were 16.7 ms. The measurements used the initial 1,024-pixel shadow map and Fresnel glass. Auto settling and the final High measurements remain open. [[2026-12-06-session-m2c3]]
+On December 6, Intel UHD measured 11.12 ms median GPU time in Earth Lab, 12.13 ms in Exploded and 11.26 ms in Studio at Medium. All three frame medians were 16.7 ms. The measurements used the initial 1,024-pixel shadow map and Fresnel glass. The final sweep is recorded below. [[2026-12-06-session-m2c3]]
+
+The final fixed Medium medians on Intel UHD were 11.92 ms GPU for Lab, 13.79 ms for Exploded and 12.63 ms for Studio. All three settled at Medium in Auto. In High staging a WebGL fence limits work submitted ahead of the GPU, including when the GPU timer is available. Timing discards skipped draws. The longest measured gap between High scene submissions was 148.5 ms. See the per-pass table in [[2026-11-28-m2c3-exhibit-staging]].

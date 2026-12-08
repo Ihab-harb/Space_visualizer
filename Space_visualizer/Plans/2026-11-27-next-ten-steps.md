@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: active; Steps 1 to 4 reviewed locally; Step 5 in progress
+status: Steps 1 to 5 complete locally; Step 6 at the Mimas pilot decision
 tags: [plan, roadmap, program]
 ---
 
@@ -149,8 +149,8 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | 2 | `h2-carry-over` | [[2026-11-28-h2-carry-over-design]] | [[2026-11-28-h2-carry-over]] | Implemented and reviewed locally. Five hardware and browser targets passed. S4 High GPU time exceeded the 1 ms tolerance. See [[2026-11-28-session-h2-carry-over]]. |
 | 3 | `m2c1-stylized-data` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c1-stylized-data]] | Complete locally. Ten calibrated models and 1,750 passing unit tests. [[2026-12-02-session-m2c1]] |
 | 4 | `m2c2-exhibit-style` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c2-exhibit-style]] | Implemented locally. 170 browser cases passed. Performance variations are in [[2026-12-03-session-m2c2]]. |
-| 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | Tasks 1–7 implemented. The 42-case browser run passed. Visual corrections and final hardware checks remain. [[2026-12-06-session-m2c3]] |
-| 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | plan ready, not started (10 tasks) |
+| 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | Complete locally. The 185-case browser run passed, followed by a context-restoration check. Medium met its budgets in all three staged views. [[2026-12-06-session-m2c3]] |
+| 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | In progress. Titan passed. Mimas exceeded the pilot stop threshold. [[2026-12-08-session-m3-pilot]] |
 | 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
 | 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
 | 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |

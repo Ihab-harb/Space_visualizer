@@ -19,7 +19,7 @@ What the app must do, how well, and the standards the code is held to.
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
 | Accuracy, information and visuals equally weighted | Design reviews and golden views | Ongoing |
 | 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | On the Intel UHD all eight views settled at Medium with 16.7 ms frame medians. High took 63.85–93.10 ms GPU. Discrete GPU measurement remains open ([[render]]). |
-| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | 40 Realistic and 10 Exhibit style screenshots reviewed. Staging review is in Step 5. |
+| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | 40 Realistic, 10 Exhibit style and 12 Exhibit staging screenshots reviewed. [[2026-11-28-m2c3-exhibit-staging]] |
 | No regressions in accuracy tests or the citation rule | `npm test` | Met |
 
 ### 1.2 Functional requirements, by section (each spec has the full list)
@@ -33,7 +33,8 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4a Feature pins:** Surface and Interior tabs; landmark pins with cited cards; an All features list with search; turn-to-feature; Earth landmarks worldwide; size note; feature light. [[2026-11-15-m2b4a-feature-pins-design]]
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
-- **Next.** Step 5 stages the Exhibit models in Lab, Exploded and Studio. [[2026-11-28-m2c3-exhibit-staging]]
+- **M2c.3.** Lab, the staged interiors and Studio are complete. [[2026-11-28-m2c3-exhibit-staging]]
+- **Next.** Step 6 fits and verifies the M3 ephemerides. [[2026-12-08-session-m3-pilot]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -78,7 +79,7 @@ What the app must do, how well, and the standards the code is held to.
 
 | Layer | Tool | What it covers | Size (2026-11-20) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,573 tests in 144 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,847 tests in 176 files at M2c.3 |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
 | Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |

@@ -388,3 +388,7 @@ Ledger item 14 concerned publisher checksums. The Exhibit index records a locall
 ## From M2c.2
 
 Rows 32, 33 and 79 are complete. The ledger has 26 items left for M2c. [[2026-12-03-session-m2c2]]
+
+## From M2c.3
+
+Chapters now support Exhibit staging. Overview plays in Studio, with the same cited captions and the same beat timing on a style change. The phone camera frames the rings above the chapter bar. [[2026-11-28-m2c3-exhibit-staging]]

@@ -201,3 +201,7 @@ Kept current in the latest session notes, [[2026-11-15-session-m2b4-pins]] and [
 ## Exhibit data
 
 The builder derives rocky relief and palettes from official rasters. Giants use measured latitude bands, and the Sun uses explicitly illustrative granules. The shared icosphere lets both styles use the same planetographic coordinates. [[0011-exhibit-stylized-models]]
+
+## Exhibit staging
+
+Lab, Exploded and Studio share a single-body showroom. Staging changes the lighting and presentation while preserving the body’s orientation for the date. The plaque carries the scientific citations. The camera fit includes the glass, the stand and the outer rings when visible. [[0012-exhibit-staging-showroom]] · [[2026-11-28-m2c3-exhibit-staging]]

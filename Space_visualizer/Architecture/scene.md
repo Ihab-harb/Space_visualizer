@@ -91,3 +91,11 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 4, 5 and 7) from spec [[2
 `StylizedMaterial` derives a flat normal for each triangle, shades it with sunlight, and applies eclipse and ring shadows, cinematic fill and a soft sunlit rim. The Sun uses an emissive material. Both materials support logarithmic depth and the Explore cut plane. Earth’s cloud shell and Venus’s atmosphere are hidden in Exhibit so their surfaces remain visible. The rings, solar corona and atmospheres of Earth and Mars retain their usual rendering paths.
 
 Explore projects each surface pin at the radius interpolated from the three model vertex heights around its coordinates. The ellipsoid normal determines how the dot fades near the limb. [[2026-11-28-m2c-exhibit-design]] · [[2026-12-03-session-m2c2]]
+
+## The Exhibit showroom
+
+`ExhibitStage` mounts while an explored body uses Exhibit style. Its backdrop, lights and room environment follow the floating origin. The lights track the camera while the model retains its orientation for the displayed date. Lab and the interior views show a stand. Lab and Studio show the glass globe. Studio adds a floor. The sky stays loaded while hidden so it can reappear immediately on exit.
+
+The stand and floor receive shadows from the key light. The outer mesh, cut faces and shells use the same body-frame clipping and layer bounds in the colour and shadow passes. Saturn’s rings retain their official map and use the showroom’s key, fill and rim directions. See [[2026-11-28-m2c3-exhibit-staging]].
+
+While staging is mounted, a WebGL context restoration regenerates the room reflection texture. Leaving staging removes the canvas listener, restores the original environment and disposes the last render target. [[2026-11-28-m2c3-exhibit-staging]]
