@@ -34,10 +34,28 @@ it('restores the previous environment and disposes the generated texture once', 
   const initial = new Texture();
   const resource = { texture: new Texture(), dispose: vi.fn() };
   const scene = { environment: initial };
-  const restore = applyStageEnvironment(scene, () => resource);
+  const restore = applyStageEnvironment(scene, new EventTarget(), () => resource);
   expect(scene.environment).toBe(resource.texture);
   restore();
   restore();
   expect(scene.environment).toBe(initial);
   expect(resource.dispose).toHaveBeenCalledTimes(1);
+});
+
+it('regenerates the room reflection after each context restore while the stage is mounted', () => {
+  const canvas = new EventTarget();
+  const initial = new Texture();
+  const scene = { environment: initial };
+  const make = vi.fn(() => ({ texture: new Texture(), dispose: vi.fn() }));
+  const cleanup = applyStageEnvironment(scene, canvas, make);
+  for (let i = 0; i < 2; i++) {
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(make.mock.results[i]!.value.dispose).toHaveBeenCalledTimes(1);
+    expect(scene.environment).toBe(make.mock.results[i + 1]!.value.texture);
+  }
+  cleanup();
+  canvas.dispatchEvent(new Event('webglcontextrestored'));
+  expect(make).toHaveBeenCalledTimes(3);
+  expect(make.mock.results[2]!.value.dispose).toHaveBeenCalledTimes(1);
+  expect(scene.environment).toBe(initial);
 });

@@ -51,14 +51,23 @@ export function placeStudioRig(rig: ReturnType<typeof createStudioRig>, bodyRelK
   }
 }
 
-export function applyStageEnvironment(scene: { environment: Texture | null }, make: () => { texture: Texture; dispose(): void }) {
+export function applyStageEnvironment(scene: { environment: Texture | null }, canvas: EventTarget,
+  make: () => { texture: Texture; dispose(): void }) {
   const previous = scene.environment;
-  const resource = make();
+  let resource = make();
   scene.environment = resource.texture;
+  const regenerate = () => {
+    const next = make();
+    scene.environment = next.texture;
+    resource.dispose();
+    resource = next;
+  };
+  canvas.addEventListener('webglcontextrestored', regenerate);
   let active = true;
   return () => {
     if (!active) return;
     active = false;
+    canvas.removeEventListener('webglcontextrestored', regenerate);
     scene.environment = previous;
     resource.dispose();
   };

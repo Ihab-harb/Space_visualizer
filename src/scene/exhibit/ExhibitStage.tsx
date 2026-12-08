@@ -47,7 +47,7 @@ function GlobeAndFloor({ bodyId, stage, preset }: {
 function StudioEnvironment() {
   const scene = useThree(s => s.scene);
   const gl = useThree(s => s.gl);
-  useEffect(() => applyStageEnvironment(scene, () => {
+  useEffect(() => applyStageEnvironment(scene, gl.domElement, () => {
     const room = new RoomEnvironment();
     const pmrem = new PMREMGenerator(gl);
     try {

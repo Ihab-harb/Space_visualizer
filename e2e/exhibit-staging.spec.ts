@@ -136,3 +136,30 @@ test('leaving Lab restores the star sky and body labels', async ({ page }) => {
   await expect.poll(skyVisible, { timeout: 30_000 }).toBe(true);
   await expect.poll(() => page.locator('.body-label:visible').count()).toBeGreaterThan(0);
 });
+
+test('Lab rebuilds its reflection map when the WebGL context returns', async ({ page }) => {
+  await open(page, 'target=mars&explore=1&style=exhibit');
+  await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true');
+  const keys = await page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>('.scene canvas')!;
+    const context = canvas.getContext('webgl2')!;
+    const loss = context.getExtension('WEBGL_lose_context');
+    if (!loss) throw new Error('WEBGL_lose_context unavailable');
+    const environmentId = () => {
+      const composer = window.__svComposer?.() as { passes: { scene: { environment: { uuid: string } | null } }[] };
+      return composer.passes[0]!.scene.environment?.uuid;
+    };
+    const before = environmentId();
+    const lost = new Promise<void>(resolve => canvas.addEventListener('webglcontextlost', () => resolve(), { once: true }));
+    const restored = new Promise<void>(resolve => canvas.addEventListener('webglcontextrestored', () => resolve(), { once: true }));
+    loss.loseContext();
+    await lost;
+    await new Promise(resolve => setTimeout(resolve, 200));
+    loss.restoreContext();
+    await restored;
+    return { before, after: environmentId() };
+  });
+  expect(keys.before).toBeTruthy();
+  expect(keys.after).toBeTruthy();
+  expect(keys.after).not.toBe(keys.before);
+});
