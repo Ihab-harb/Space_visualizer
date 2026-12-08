@@ -146,6 +146,14 @@ describe('EllipseSegmentsFileSchema', () => {
     expect(EllipseSegmentsFileSchema.parse(table)).toEqual(table);
   });
 
+  it('preserves an optional ecliptic unit normal and rejects malformed fit poles', () => {
+    const file = { ...makeEllipseTable(), fitPole: [0, 0.6, 0.8] };
+    expect(EllipseSegmentsFileSchema.parse(file)).toEqual(file);
+    for (const fitPole of [[0, 0], [0, 1, 0, 0], [0, 0, 0], [0, 0, 0.99], [NaN, 0, 1], [Infinity, 0, 0]]) {
+      expect(EllipseSegmentsFileSchema.safeParse({ ...file, fitPole }).success).toBe(false);
+    }
+  });
+
   it.each([
     ['nine values', [1, 0, 0, 0, 0, 0, 0, 0, 1]],
     ['parabolic orbit', [1, 1, 0, 0, 0, 0, 0, 0, 1, 0]],

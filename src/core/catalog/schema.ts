@@ -305,6 +305,9 @@ const EllipseSegmentSchema = z.array(z.number().finite()).length(ELLIPSE_FIELDS.
 
 export const EllipseSegmentsFileSchema = TableHeaderSchema.extend({
   kind: z.literal('ellipse-segments'),
+  // Ecliptic J2000 unit normal of the fixed plane in which the elements were fitted.
+  fitPole: Vec3Schema.refine(pole => Math.abs(Math.hypot(...pole) - 1) < 1e-9, 'fitPole must have unit length')
+    .readonly().optional(),
   segments: z.array(EllipseSegmentSchema).min(1),
 });
 export type EllipseSegmentsFile = z.infer<typeof EllipseSegmentsFileSchema>;
