@@ -16,7 +16,10 @@ const published = idsIn(tableDir).filter(id => id !== 'moon');
 
 it('pairs every published M3 table with its check file and fits the shared budget', () => {
   expect(published).toEqual(idsIn(checkDir));
-  expect(published).toEqual(expect.arrayContaining(['mimas', 'titan']));
+  // These four bodies are awaiting a size or accuracy ruling after the full sweep.
+  const pending = new Set(['phobos', 'deimos', 'europa', 'ganymede']);
+  const required = EPHEMERIS_BODIES.map(body => body.id).filter(id => !pending.has(id));
+  expect(published).toEqual(expect.arrayContaining(required));
   expect(published.every(id => EPHEMERIS_BODIES.some(body => body.id === id))).toBe(true);
   expect(published.reduce((sum, id) => sum + statSync(`${tableDir}/${id}.json`).size, 0)).toBeLessThanOrEqual(8_000_000);
 });

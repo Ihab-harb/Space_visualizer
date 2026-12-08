@@ -154,7 +154,10 @@ async function build(body: EphemerisBodySpec, previousBytes: number) {
       const trial = fitTrial(body, setting, grid, data);
       const { segmentDays, degree, failedSegment, bytes, maxKm } = trial;
       trials.push({ segmentDays, degree, bytes, maxKm: Number.isFinite(maxKm) ? maxKm : null, failedSegment });
-      console.log(`${body.id} ${rung}, ${segmentDays} d${degree ? `, degree ${degree}` : ''}: ${failedSegment === undefined ? maxKm.toFixed(6) + ' km' : 'failed segment ' + failedSegment}`);
+      const detail = trial.result
+        ? `${maxKm.toFixed(6)} km, ${bytes} bytes, held-out ${trial.result.heldOut.maxDistanceErrorKm.toFixed(6)} km, dense ${trial.result.dense.maxDistanceErrorKm.toFixed(6)} km`
+        : `failed segment ${failedSegment}`;
+      console.log(`${body.id} ${rung}, ${segmentDays} d${degree ? `, degree ${degree}` : ''}: ${detail}`);
       return trial;
     });
     const { index, met } = chooseSetting(results, body.targetKm);
