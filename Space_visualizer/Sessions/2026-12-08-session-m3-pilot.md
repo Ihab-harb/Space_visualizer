@@ -8,6 +8,25 @@ tags: [session, m3, ephemeris]
 
 The main checkout is on `m3-0-foundations`, stacked on the completed M2 Exhibit branch. The app can evaluate the new ellipse tables and existing Chebyshev tables. The system state handles multiple moons and dates outside the table range. The pipeline fits official JPL Horizons vectors in ecliptic J2000 coordinates and measures the rounded file against independent positions. [[2026-11-28-m3-0-foundations]] · [[0013-moon-and-dwarf-planet-positions]]
 
+## Current findings
+
+All three candidates cover the planned 1800–2051 span. Errors below are maximum differences from the independent JPL Horizons positions.
+
+| Body | Accuracy target | Held-out maximum | Dense-window maximum | Table size | Outcome |
+|---|---:|---:|---:|---:|---|
+| Titan | 355.4 km | 260.872 km | 153.326 km | 12,129 bytes | Published |
+| Mimas | 54.1 km | 38.894 km | 19.455 km | 418,871 bytes | Published with the mean-plane fit |
+| Phobos | 5 km | 4.667 km | 1.738 km | 2,438,099 bytes | Accuracy and continuity passed. Publication awaits a size decision. |
+
+## Open Phobos decision
+
+**Should we keep the 1,500,000-byte limit and test a more compact Phobos model, or approve the measured 2,438,099-byte table as a Phobos-only exception under the existing 8,000,000-byte catalogue budget?**
+
+- **Keep the per-body limit.** Use the cached Horizons positions to test a smaller representation. It must still cover 1800–2051 and pass the 5 km accuracy and 10 km continuity limits.
+- **Approve the exception.** The measured candidate exceeds the per-body limit by 938,099 bytes. Publishing it alongside Titan and Mimas would leave 5,130,901 bytes for the other 15 bodies.
+
+**Decision pending.** Deimos is next in the sweep. The four Phobos trials and boundary measurements appear below. [[#Task 7 · Phobos file-size decision|Phobos trial results]]
+
 ## Initial ecliptic-plane trials
 
 | Body | Target | Maximum on held-out samples | Maximum in dense windows | Result |
@@ -62,4 +81,4 @@ The catalogue sweep fetched 1,100,193 grid positions for Phobos in 56 resumable 
 
 The offline check of the 16-period candidate reproduced 4.667469 km maximum error over 550,040 in-range held-out positions and 1.738204 km over 690 dense positions. Both meet the 5 km target. Its 17,966 segments of 5.1026 days have a largest boundary jump of 7.541152 km against a 10 km limit.
 
-The serialized table needs 2,438,099 bytes against the 1,500,000-byte per-body limit. With Titan and Mimas the subtotal would be 2,869,099 bytes, leaving 5,130,901 bytes for the other 15 bodies. The decision is whether to keep the limit and investigate a more compact representation, accept a Phobos-specific size exception under the 8 MB total, or defer Phobos. The current catalogue validation suite passed all 1,941 unit tests.
+The serialized table needs 2,438,099 bytes against the 1,500,000-byte per-body limit. With Titan and Mimas the subtotal would be 2,869,099 bytes, leaving 5,130,901 bytes for the other 15 bodies. Deferring Phobos would let the sweep proceed to Deimos while the file remains unpublished. The current catalogue validation suite passed all 1,941 unit tests.

@@ -44,7 +44,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-m2c1-stylized-data|M2c.1 Stylized meshes and palettes]] — all ten models verified on `m2c1-stylized-data`. [[2026-12-02-session-m2c1]]
 - [[2026-11-28-m2c2-exhibit-style|M2c.2 Exhibit style in the app]] — implemented and reviewed locally. Ten screenshots are in `Assets/m2c2/`. [[2026-12-03-session-m2c2]]
 - [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — Lab, interior views and Studio are implemented. Final measurements and all twelve reviewed images are in [[2026-11-28-m2c3-exhibit-staging]] and `Assets/m2c3/`.
-- [[2026-11-28-m3-0-foundations|M3.0 Foundations: positions, catalogue and far-body checks]] — active on `m3-0-foundations`. Titan and Mimas both passed the full-span pilot. [[2026-12-08-session-m3-pilot]]
+- [[2026-11-28-m3-0-foundations|M3.0 Foundations: positions, catalogue and far-body checks]] — active on `m3-0-foundations`. Titan and Mimas both passed the full-span pilot. [[2026-12-08-session-m3-pilot#Open Phobos decision|Open Phobos decision]]
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
