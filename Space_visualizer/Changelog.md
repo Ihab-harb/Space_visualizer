@@ -279,3 +279,7 @@ Lab, the staged interior views, Studio and chapter staging are in the main check
 ## December 8, 2026 — Exhibit staging verified and ephemeris pilot measured
 
 M2 staging passed its visual, browser and hardware checks. High staging paces scene submissions and rebuilds room reflections after context restoration. Twelve reviewed captures are in `Assets/m2c3/`. The M3 foundations branch now loads both table formats. Titan met its target. The Mimas pilot reached the accuracy decision in the plan. [[2026-11-28-m2c3-exhibit-staging]] · [[2026-12-08-session-m3-pilot]]
+
+### Mimas pilot resolved
+
+Mimas now has a full-span Horizons table. A 32-orbit ellipse fit in its mean orbital plane has a 38.894 km maximum held-out error and uses 418,871 bytes. Both the 54.1 km target and 1.5 MB budget are met. Titan and Mimas are ready for later catalogue integration. [[2026-12-08-session-m3-pilot]]

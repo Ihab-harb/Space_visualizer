@@ -1,7 +1,7 @@
 ---
 title: M3.0 Foundations — Implementation Plan
 date: 2026-11-28
-status: Mimas pilot exhausted the ellipse trials; accuracy and file-size decision pending
+status: Titan and Mimas pilots passed; Task 7 table generation
 milestone: M3.0
 spec: "[[2026-11-28-m3-moons-and-dwarf-planets-design]]"
 tags: [plan, m3, ephemeris, pipeline]
@@ -294,7 +294,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - [x] **Step 3: Implement** the list, `tableCheck.ts` and the script.
 - [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
 - [x] **Step 5: The pilot, on hard cases.** `npm run ephemerides -- --only=titan` (about 35,000 rows; Titan is the eccentric case that failed the 2026-11-28 trial), then `-- --only=mimas` (about 584,000 rows in 30 chunks of 20,000 rows, about 10 minutes; fast node precession and the 20,000-row chunk limit). Expected: each line ends in `met`. Then stop the Mimas run part-way once (Ctrl+C in its own window, the only process this task started) and rerun it: the log shows only the missing chunks fetched. Keep the outputs and the cache; Task 7 reruns them from the cache. If a pilot misses, stop here and record it as a ruling before Task 7.
-- [x] **Step 6: Commit** the code and the passing pilot output (Titan, commit `917cb31`). Mimas is held at the decision gate. Original planned deliverable: the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
+- [x] **Step 6: Commit** the code and the passing pilot output (Titan, commit `917cb31`). The accepted Mimas table and check file follow the fit-plane amendment in [[2026-12-08-session-m3-pilot]]. Original planned deliverable: the code and the two pilot outputs, `feat(pipeline): npm run ephemerides fits and measures the M3 tables`.
 
 ### Task 7: Fetch, fit and commit the eighteen tables
 
@@ -306,7 +306,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - Consumes: Tasks 1, 5 and 6.
 - Produces: the committed tables; `ACCEPTED_MISSES: Readonly<Record<string, { acceptedKm: number; decision: string }>>` (empty unless the user decides); the figures in this plan's Execution record and in [[0013-moon-and-dwarf-planet-positions]] (a "Measured" table, added in Task 10).
 
-- [ ] **Step 1: Write the data test** `ephemerisData.test.ts`. For every id in `EPHEMERIS_BODIES`:
+- [ ] **Step 1: Write the data test** `ephemerisData.test.ts`. It currently checks all published pairs, explicitly requires the two pilots, and checks the shared budget. Require all eighteen body IDs once the catalogue sweep completes. For every id in `EPHEMERIS_BODIES`:
   - The file parses with `EphemerisTableSchema`; `bodyId` is the id, and `centreId` and `kind` match the row; the range starts at 2378499.5 and covers 2470172.5.
   - **The target comes from the body list, not the check file:** the held-out and dense summaries are within `targetKm` from `EPHEMERIS_BODIES` (or `ACCEPTED_MISSES[id].acceptedKm`); otherwise the test fails. The check file's own `targetKm` equals the list's.
   - `measureTable` over the committed held-out and dense samples is no worse than the summaries and reports `outside: 0`. The table is measured again at `heldOutWorst` and `denseWorst`: each error equals its summary maximum within 1e-6 km, so a changed table cannot hide behind the thinned subset.
@@ -406,7 +406,7 @@ The Task 8 validation fixes are in `7680d08` and `45b8d06`. The offline build ag
 | Titan | 355.4 | 260.872234 (17,284 samples) | 153.325843 (603 samples) | All four trials passed. Selected 90 × 1,020.5087 days, 12,129 bytes. Offline replay reproduced both files. |
 | Mimas | 54.1 | 343.684940 (292,075 samples) | 284.225122 (627 samples) | Stopped. The eight-period trial exceeded the 162.3 km decision threshold. Longer trials failed at segment 8, 0 and 0. |
 
-Mimas resumed from its first 20,000 cached rows, then fetched the remaining 29 grid chunks. Independent recomputation confirmed the recorded maximum at JD 2389816.293055556. The Mimas table and the eighteen-body sweep await the user's decision. [[2026-12-08-session-m3-pilot]]
+Mimas resumed from its first 20,000 cached rows, then fetched the remaining 29 grid chunks. Independent recomputation confirmed the recorded maximum at JD 2389816.293055556. The pilot paused here for the user's decision. [[2026-12-08-session-m3-pilot]]
 
 The shorter Mimas trials ran offline after the request to continue. They used the same cached grid, the same 627 independent dense positions and the same serialized-table error metric. No acceptance limit changed.
 
@@ -415,6 +415,8 @@ The shorter Mimas trials ran offline after the request to continue. They used th
 | 4 periods (3.7697 days) | 173.306976 across 292,063 positions | 118.635788 | 24,319 | 3,363,919 |
 | 2 periods (1.8848 days) | 90.754278 across 292,061 positions | 78.428591 | 48,639 | 6,695,402 |
 
-Both exceed the fixed 54.1 km target and the 1,500,000-byte per-file budget. The subset of the two-period table examined around 2000–2051 covers whole fitted segments, takes 1,364,404 bytes and still contains the 90.754278 km worst sample. It requires a revised accuracy target and fresh dense checks if selected. A short run of segments covering December 8, 2026, extends from November 7, 2026, to February 20, 2027. Its held-out maximum is 53.624285 km, but it contains none of the dense validation windows. Mimas remains unpublished pending a decision on model, span or accuracy. The aggregate budget for the eighteen tables is still 8 MB.
+Both exceed the fixed 54.1 km target and the 1,500,000-byte per-file budget. The subset of the two-period table examined around 2000–2051 covers whole fitted segments, takes 1,364,404 bytes and still contains the 90.754278 km worst sample. It requires a revised accuracy target and fresh dense checks if selected. A short run of segments covering December 8, 2026, extends from November 7, 2026, to February 20, 2027. Its held-out maximum is 53.624285 km, but it contains none of the dense validation windows. At that point the Mimas table was held for a decision. The aggregate budget for the eighteen tables is still 8 MB.
 
 The final integration run on `m3-0-foundations` passed the production build (including typecheck), all 1,929 unit tests and all 18 app and staging browser cases.
+
+The user chose a revised Mimas model with the original accuracy, span and size limits. A fixed mean-plane fit passed the 54.1 km target across the full requested span. The selected file is 418,871 bytes. The maximum errors were 38.8942 km on held-out samples and 19.4551 km in dense windows. Both pilot bodies now have tables and check files. [[2026-12-08-session-m3-pilot]]

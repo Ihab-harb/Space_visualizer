@@ -65,3 +65,7 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 1 and 2) from spec [[2026
 ## Exhibit geometry
 
 `src/core/exhibit/` defines the shared level-5 icosphere, point-to-face lookup and strict model and index schemas. The builder and the app use the same order for the 10,242 vertices and 20,480 faces. Heights use little-endian signed 16-bit integers, and each face uses one unsigned palette index. The geometry checksum is `0xbd8c4f05`. [[2026-11-28-m2c-exhibit-design]]
+
+### M3 ellipse reference planes
+
+The optional `fitPole` on an ellipse table gives its fitted plane’s normal in ecliptic J2000. Mimas stores one pole for all segments. The evaluator rotates its local position into the ecliptic. The satellite orbit line uses the same rotation for its normal and periapsis direction. An ellipse table without `fitPole`, including Titan’s, already uses ecliptic coordinates. [[0013-moon-and-dwarf-planet-positions]]

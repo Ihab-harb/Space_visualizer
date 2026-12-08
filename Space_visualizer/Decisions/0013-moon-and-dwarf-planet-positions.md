@@ -68,3 +68,7 @@ The trial fitter started from a circular guess. It failed to converge for Titan 
 - About 6 to 7.5 MB of new tables (budget 8 MB; Phobos alone about 2.3 MB) load at startup. M3.2 measures the load time; lazy loading is the fallback if it is too slow.
 - The rejected Chebyshev figures above are kept here so the size argument can be checked.
 - The figure shown is the error against JPL Horizons, not against the sky. For the small bodies (Ceres, Vesta, Eris, Makemake, Haumea), Horizons is itself a fit to observations; M3.3 shows its uncertainty from the Small-Body Database beside it.
+
+## Measured pilots
+
+Titan’s smallest passing table uses 90 precessing ellipse segments and 12,129 bytes. Mimas uses 3,040 segments in one fitted mean orbital plane. The 418,871-byte Mimas table measured 38.8942 km against held-out Horizons positions and 19.4551 km in the dense windows. The optional pole is derived from training positions and shared by every segment. The ecliptic output, 54.1 km target and 1800–2051 span are preserved. [[2026-12-08-session-m3-pilot]]

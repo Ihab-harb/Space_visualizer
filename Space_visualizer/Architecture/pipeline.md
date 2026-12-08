@@ -108,3 +108,7 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Task 2) from spec [[2026-11-19-
 `npm run exhibit` reads the fifteen official rasters and builds ten files in `public/data/solar-system/exhibit/`. The Sun uses its catalogue display colour. Each file records the hashes and retrieval dates of its inputs. The ten files total 418,579 bytes against the 655,360-byte budget. Each model must fit in 65,536 bytes.
 
 `npm run data:offline` checks model hashes, lengths, palette indices, heights and citations before writing the catalogue. It reads the published models directly, so the large raster cache is only needed to rebuild them. The placement tests compare the models with committed 1k imagery and named features. [[2026-11-28-m2c1-stylized-data]]
+
+### M3 pilot replay
+
+`npm run ephemerides -- --only=mimas --offline` rebuilds the Mimas table and check file from the cached JPL Horizons chunks. Only the even grid positions determine its mean orbital plane and ellipse fit. The pipeline compares the quantized result with the original ecliptic positions on odd rows and in three dense windows. It chooses the smallest passing candidate and checks the file and aggregate size budgets before publication. [[2026-12-08-session-m3-pilot]]

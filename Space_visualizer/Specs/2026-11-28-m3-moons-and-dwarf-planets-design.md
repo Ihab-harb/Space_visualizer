@@ -277,3 +277,9 @@ The rest of the moons of 150 km or more and the dwarf planets' small moons (a la
 14. **M3.0 commits the eighteen tables before their bodies exist,** so the accuracy of each is known before any look work.
 
 ## 18. Amended while building
+
+### Mimas fit plane (December 8, 2026)
+
+Mimas keeps the ten-number precessing ellipse segments in §5.3. Its file adds `fitPole`, a fixed unit vector in ecliptic J2000 coordinates. The fitter sums the cross products of consecutive training positions and normalizes the result. It expresses the training positions and initial velocity in that plane. The x axis is the projection of ecliptic +X onto the plane, using +Y as the reference when the pole is within the `abs(x) > 0.9` threshold. The y axis is the pole crossed with the local x axis. The evaluator rotates the result back into ecliptic J2000 for positions and orbit lines. Files without a pole retain the ecliptic fit frame.
+
+JPL also describes Mimas’s mean elements in a local Laplace plane. The pole used by this fit is estimated from the cached Horizons training vectors. Odd rows and all dense positions stay in their original ecliptic frame for validation. [JPL satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/)
