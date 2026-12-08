@@ -1,7 +1,7 @@
 ---
 title: M3.0 Foundations — Implementation Plan
 date: 2026-11-28
-status: Titan and Mimas pilots passed; Task 7 table generation
+status: Task 7 paused at the Phobos per-file size decision
 milestone: M3.0
 spec: "[[2026-11-28-m3-moons-and-dwarf-planets-design]]"
 tags: [plan, m3, ephemeris, pipeline]
@@ -420,3 +420,5 @@ Both exceed the fixed 54.1 km target and the 1,500,000-byte per-file budget. The
 The final integration run on `m3-0-foundations` passed the production build (including typecheck), all 1,929 unit tests and all 18 app and staging browser cases.
 
 The user chose a revised Mimas model with the original accuracy, span and size limits. A fixed mean-plane fit passed the 54.1 km target across the full requested span. The selected file is 418,871 bytes. The maximum errors were 38.8942 km on held-out samples and 19.4551 km in dense windows. Both pilot bodies now have tables and check files. [[2026-12-08-session-m3-pilot]]
+
+Task 7 started with Phobos. Its only candidate within 5 km measured 4.667469 km on held-out samples and 1.738204 km on dense samples. The largest boundary jump was 7.541152 km. It needs 2,438,099 bytes, exceeding the 1,500,000-byte file limit. The pipeline kept the cache and stopped before publication. Deimos is the next body in the sweep after the Phobos ruling. [[2026-12-08-session-m3-pilot]]

@@ -48,3 +48,18 @@ The fitter used a single mean orbital plane derived from the even Horizons posit
 The 32-period candidate is the smallest that passes both limits over 1800–2051. Its 3,040 segments cover 292,074 held-out and 627 dense positions. The largest jump across neighbouring segment boundaries is 59.873 km against the 108.2 km continuity limit. Titan and Mimas together occupy 431,000 bytes of the 8 MB budget. These tables supply positions for later catalogue integration. [[0013-moon-and-dwarf-planet-positions]]
 
 The production offline replay reproduced both files byte for byte. The Mimas table SHA-256 is `a5356a7cb1631e428745d8c3d7e4b25a79bbcdf77f44b012279c71e7feaabf4b`. The check file SHA-256 is `67be6178794d2731a8dd5f140467fb98735729897fbc40e204edb43b47c04268`. The runtime and pipeline changes are in `d1be785` and `79d1277`. The production build, typecheck and all 1,940 unit tests passed. All nine Chromium app smoke tests passed in 55.7 seconds. Across the stored table’s 3,039 internal boundaries the largest jump was 59.873261 km. At segment starts, the displayed orbit-line conic and evaluated position agreed within 1.2 × 10⁻¹⁰ km.
+
+## Task 7 · Phobos file-size decision
+
+The catalogue sweep fetched 1,100,193 grid positions for Phobos in 56 resumable chunks. It stopped at the first file-size decision before publishing a Phobos table or starting Deimos.
+
+| Orbital periods per segment | Worst validation error |
+|---:|---:|
+| 8 | 6.865279 km |
+| 16 | 4.667469 km |
+| 32 | 7.481351 km |
+| 64 | 14.207585 km |
+
+The offline check of the 16-period candidate reproduced 4.667469 km maximum error over 550,040 in-range held-out positions and 1.738204 km over 690 dense positions. Both meet the 5 km target. Its 17,966 segments of 5.1026 days have a largest boundary jump of 7.541152 km against a 10 km limit.
+
+The serialized table needs 2,438,099 bytes against the 1,500,000-byte per-body limit. With Titan and Mimas the subtotal would be 2,869,099 bytes, leaving 5,130,901 bytes for the other 15 bodies. The decision is whether to keep the limit and investigate a more compact representation, accept a Phobos-specific size exception under the 8 MB total, or defer Phobos. The current catalogue validation suite passed all 1,941 unit tests.
