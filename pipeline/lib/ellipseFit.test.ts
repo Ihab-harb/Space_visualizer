@@ -4,7 +4,7 @@ import { evaluateEllipseSegments } from '../../src/core/ephemeris/ellipseSegment
 import { DEG, normalizeDeg180 } from '../../src/core/math/angles';
 import { distance, scale, sub, type Vec3 } from '../../src/core/math/vec3';
 import { SECONDS_PER_DAY } from '../../src/core/units';
-import { fitEllipseSegment, fitEllipseTable, osculatingStart, propagateStart, seedEllipse } from './ellipseFit';
+import { fitEllipseSegment, fitEllipseTable, fitPoleFromSamples, inFitPlane, osculatingStart, propagateStart, seedEllipse } from './ellipseFit';
 
 const io = [421700, 0.0041, 2.2, 337, -0.0136, 100, 0.7394, 10, 203.4889538, 0];
 
@@ -35,6 +35,45 @@ function synthetic(params: number[], days: number, count: number) {
 }
 
 describe('precessing ellipse fit', () => {
+  it('estimates a tilted mean pole from training chords over complete precession cycles', () => {
+    // A circular, inclined orbit makes three revolutions per nodal cycle.
+    const inclination = 0.12;
+    const pole: Vec3 = [0, -0.6, 0.8];
+    const fit = Array.from({ length: 97 }, (_, i) => {
+      const node = 2 * Math.PI * i / 48;
+      const phase = 3 * node;
+      const x = Math.cos(phase), y = Math.sin(phase) * Math.cos(inclination);
+      const z = Math.sin(phase) * Math.sin(inclination);
+      const planeY = x * Math.sin(node) + y * Math.cos(node);
+      const positionKm: Vec3 = [x * Math.cos(node) - y * Math.sin(node), 0.8 * planeY - 0.6 * z, 0.6 * planeY + 0.8 * z];
+      return { jdTdb: i, positionKm };
+    });
+    expect(distance(fitPoleFromSamples(fit), pole)).toBeLessThan(1e-12);
+    expect(() => fitPoleFromSamples(fit.slice(0, 1))).toThrow('degenerate positions');
+  });
+
+  it('fits Mimas-like nodal precession about a tilted pole and recovers ecliptic positions between samples', () => {
+    const p = [185539, 0.0196, 1.57, 110, -1, 18, 2, 50, 381.9945, 0];
+    const days = 32 * 360 / p[8];
+    const data = synthetic(p, days, 97);
+    const pole: Vec3 = [0, -0.6, 0.8];
+    const rotate = ([x, y, z]: Vec3): Vec3 => [x, 0.8 * y - 0.6 * z, 0.6 * y + 0.8 * z];
+    const fit = data.fit.map(s => ({ ...s, positionKm: rotate(s.positionKm) }));
+    const state = { ...fit[0], velocityKmS: rotate(data.firstState.velocityKmS) };
+    const local = inFitPlane(fit, state, pole);
+    const result = fitEllipseTable(local.fit, {
+      startJdTdb: -days / 2, segmentDays: days, segmentCount: 1, firstState: local.firstState,
+      gmKm3S2: data.gm, periodDays: data.periodDays, failMaxKm: 1e-3,
+    });
+    expect(result.failedSegment).toBeNull();
+    const file = { ...data.file, fitPole: pole, segments: result.segments };
+    for (let i = 1; i < fit.length; i++) {
+      const jd = (fit[i - 1].jdTdb + fit[i].jdTdb) / 2;
+      const expected = rotate(evaluateEllipseSegments(data.file, jd)!);
+      expect(distance(evaluateEllipseSegments(file, jd)!, expected)).toBeLessThan(1e-3);
+    }
+  });
+
   it('recovers the ten Io-like elements from the instantaneous middle state', () => {
     const { samples, middleState, gm } = synthetic(io, 30, 64);
     const solution = fitEllipseSegment(samples, osculatingStart(middleState, gm));

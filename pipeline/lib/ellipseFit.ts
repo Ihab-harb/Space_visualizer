@@ -1,9 +1,10 @@
 import { ELLIPSE_FIELDS } from '../../src/core/catalog/schema';
 import { positionAtEccentricAnomaly } from '../../src/core/ephemeris/conic';
 import { ellipseSegmentAt } from '../../src/core/ephemeris/ellipseSegments';
+import { fitPlaneBasis, toFitPlane } from '../../src/core/ephemeris/fitPlane';
 import { stateToConic } from '../../src/core/ephemeris/osculating';
 import { normalizeDeg180, RAD } from '../../src/core/math/angles';
-import { scale, type Vec3 } from '../../src/core/math/vec3';
+import { add, cross, length, normalize, scale, type Vec3 } from '../../src/core/math/vec3';
 import { SECONDS_PER_DAY } from '../../src/core/units';
 
 export type EllipseParams = readonly number[];
@@ -11,6 +12,29 @@ type Sample = { jdTdb: number; positionKm: Vec3 };
 type TimedState = Sample & { velocityKmS: Vec3 };
 type RelativeSample = { t: number; positionKm: Vec3 };
 const roundingDecimals = [3, 9, 8, 8, 11, 8, 11, 8, 11, 15];
+
+/** Mean areal normal on the uniformly timed training grid. The oriented chords
+ * follow the orbit when consecutive training positions are less than half a turn apart. */
+export function fitPoleFromSamples(fit: readonly Sample[]): Vec3 {
+  let sum: Vec3 = [0, 0, 0];
+  for (let i = 1; i < fit.length; i++) {
+    sum = add(sum, cross(fit[i - 1].positionKm, fit[i].positionKm));
+  }
+  if (!(length(sum) > 0)) throw new Error('Cannot estimate a fit pole from degenerate positions');
+  return normalize(sum);
+}
+
+export function inFitPlane(fit: readonly Sample[], firstState: TimedState, fitPole: Vec3) {
+  const basis = fitPlaneBasis(fitPole);
+  return {
+    fit: fit.map(({ jdTdb, positionKm }) => ({ jdTdb, positionKm: toFitPlane(positionKm, basis) })),
+    firstState: {
+      jdTdb: firstState.jdTdb,
+      positionKm: toFitPlane(firstState.positionKm, basis),
+      velocityKmS: toFitPlane(firstState.velocityKmS, basis),
+    },
+  };
+}
 
 export function osculatingStart(state: Omit<TimedState, 'jdTdb'>, gmKm3S2: number): EllipseParams {
   const { conic, eccentricAnomalyRad: E } = stateToConic(state.positionKm, state.velocityKmS, gmKm3S2);

@@ -21,6 +21,7 @@ export interface EphemerisBodySpec {
   stepMinutes: number;
   trials: readonly EphemerisTrial[];
   ladder: readonly EphemerisTrial[];
+  fitPlane?: 'mean-orbit';
   gm?: { centre: number; body: number };
 }
 
@@ -75,7 +76,7 @@ export const EPHEMERIS_BODIES: readonly EphemerisBodySpec[] = [
   moon('europa', 502, 599, 'jupiter', 3.551181, 671100),
   moon('ganymede', 503, 599, 'jupiter', 7.154553, 1070400, true),
   moon('callisto', 504, 599, 'jupiter', 16.689017, 1882700, true),
-  moon('mimas', 601, 699, 'saturn', 0.942422, 186000),
+  { ...moon('mimas', 601, 699, 'saturn', 0.942422, 186000), fitPlane: 'mean-orbit' },
   moon('enceladus', 602, 699, 'saturn', 1.370218, 238400),
   moon('titan', 606, 699, 'saturn', 15.945448, 1221900, true),
   moon('iapetus', 608, 699, 'saturn', 79.331002, 3561700, true),

@@ -3,7 +3,8 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { ChebyshevFileSchema, EllipseSegmentsFileSchema, type EphemerisTable } from '../../src/core/catalog/schema';
 import { fitTable } from '../lib/chebyshevFit';
-import { fitEllipseTable } from '../lib/ellipseFit';
+import type { Vec3 } from '../../src/core/math/vec3';
+import { fitEllipseTable, fitPoleFromSamples, inFitPlane } from '../lib/ellipseFit';
 import { fetchCached } from '../lib/fetchCached';
 import { withOutputLock } from '../lib/outputLock';
 import { publishEphemerisPair, recoverEphemerisPair } from '../lib/publishEphemeris';
@@ -84,6 +85,8 @@ async function loadBody(body: EphemerisBodySpec) {
     dense.push(...await positions(jd, Math.floor(duration * 1440 / denseStep) + 1, denseStep, `dense-${jd}`));
   }
   let seed: { firstState: State; gmKm3S2: number; periodDays: number } | undefined;
+  let fitPole: Vec3 | undefined;
+  let ellipseSamples = grid.fit;
   if (body.gm && body.periodDays) {
     const cached = await fetchCached(SOURCE_SPECS.naifGm.url, 'gm_de440.tpc', { offline, rawDir, cacheFirst: true });
     const gm = parseGmKernel(cached.text);
@@ -91,16 +94,23 @@ async function loadBody(body: EphemerisBodySpec) {
     if (!(gmKm3S2 > 0)) throw new Error(`Missing DE440 GM for ${body.id} or ${body.centreId}`);
     const url = horizonsListUrl({ ...body, jdsTdb: [start], vectors: 'state' });
     const [firstState] = await chunk(url, 'state', 1, start, 1, parseHorizonsStateTable);
-    seed = { firstState, gmKm3S2, periodDays: body.periodDays };
+    let initialState = firstState;
+    if (body.fitPlane === 'mean-orbit') {
+      fitPole = fitPoleFromSamples(grid.fit);
+      const local = inFitPlane(grid.fit, firstState, fitPole);
+      ellipseSamples = local.fit;
+      initialState = local.firstState;
+    }
+    seed = { firstState: initialState, gmKm3S2, periodDays: body.periodDays };
   }
-  return { grid, dense, seed, loadGrid, retrievedAt: () => retrievedAt };
+  return { grid, dense, seed, fitPole, ellipseSamples, loadGrid, retrievedAt: () => retrievedAt };
 }
 
 function fitTrial(body: EphemerisBodySpec, setting: EphemerisTrial, grid: Grid, data: Awaited<ReturnType<typeof loadBody>>): Trial {
   const { segmentDays, degree } = setting;
   const count = Math.ceil((EPHEMERIS_SPAN.endJdTdb - start) / segmentDays);
   const end = fetchEndJd(body, setting);
-  const fit = grid.fit.filter(row => row.jdTdb <= end);
+  const fit = (degree === undefined ? data.ellipseSamples : grid.fit).filter(row => row.jdTdb <= end);
   const minimum = degree === undefined ? MIN_FIT_SAMPLES.ellipse : degree + 1;
   const short = fitSamplesPerSegment(fit, start, segmentDays, count).findIndex(n => n < minimum);
   const failed = (failedSegment: number) => ({ ...setting, failedSegment, maxKm: Infinity, bytes: 0 });
@@ -112,7 +122,7 @@ function fitTrial(body: EphemerisBodySpec, setting: EphemerisTrial, grid: Grid, 
     if (!data.seed) throw new Error(`Missing state for ellipse fit of ${body.id}`);
     const result = fitEllipseTable(fit, { ...data.seed, startJdTdb: start, segmentDays, segmentCount: count, failMaxKm: 10 * body.targetKm });
     if (result.failedSegment !== null) return failed(result.failedSegment);
-    table = EllipseSegmentsFileSchema.parse({ ...header, kind: 'ellipse-segments', segments: result.segments });
+    table = EllipseSegmentsFileSchema.parse({ ...header, kind: 'ellipse-segments', ...(data.fitPole && { fitPole: data.fitPole }), segments: result.segments });
   } else {
     const segments = fitTable(fit, { startJdTdb: start, segmentDays, degree, roundKm: 0.001 });
     table = ChebyshevFileSchema.parse({ ...header, degree, segments });
