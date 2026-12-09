@@ -33,6 +33,8 @@ The sweep measured all eighteen bodies across 1800–2051. Twelve more tables pa
 | Makemake | 1 | 0.196182 | 0.192987 | 222,562 | Published |
 | Haumea | 1 | 0.196853 | 0.193222 | 222,829 | Published |
 
+The follow-up tested all three moons in their mean orbital planes. [[2026-12-09-session-m3-mean-plane]]
+
 ## Budget and decision
 
 The fourteen published tables occupy **3,093,303 bytes**. Adding the measured Phobos candidate would bring that to **5,531,402 bytes**, leaving **2,468,598 bytes** of the 8,000,000-byte budget for Deimos, Europa and Ganymede. Phobos still exceeds the individual 1,500,000-byte limit by 938,099 bytes.
@@ -56,6 +58,23 @@ The 8-period trial was the closest. It fits the size budget and misses the 6.8 k
 | 4 | 9.278535 | 6.897605 | 2,482,971 |
 | 2 | 10.848314 | 13.444248 | 4,979,894 |
 
+## Europa and Ganymede
+
+| Body | Periods per segment | Held-out maximum (km) | Dense maximum (km) | Table bytes |
+|---|---:|---:|---:|---:|
+| Europa | 8 | 280.923509 | 219.471317 | 440,893 |
+| Europa | 16 | 367.656934 | 222.505184 | 220,388 |
+| Europa | 32 | 610.342318 | 312.769506 | 110,342 |
+| Europa | 64 | 982.948109 | 470.624195 | 55,312 |
+| Europa | 4 | 284.289718 | 223.765965 | 883,168 |
+| Europa | 2 | 418.285254 | 302.943242 | 1,775,202 |
+| Ganymede | 8 | 6,447.988684 | 447.289501 | 220,257 |
+| Ganymede | 16 | 3,141.915655 | 635.436140 | 109,643 |
+
+The 32-period Ganymede fit stopped at segment 227. The 64-period fit stopped at segment 0. The best completed trial exceeded the 934.2 km escalation threshold, so the pipeline stopped before fetching its finer fallback grid.
+
 ## Camera precision
 
 The four Task 9 arithmetic tests passed. They cover close camera placement at 97.5 AU, the first float32 orbit vertex near Eris, logarithmic depth at Pluto and Eris, and the far clip plane relative to the camera’s zoom limit. The near and far clip distances are now shared constants. Typecheck passed. All 81 app, interface and golden-view browser checks passed in 27.5 minutes.
+
+At 97.5 AU the close camera offset lost 0.0000244 km in float32. The calculated 24-bit logarithmic depth step was 0.0212 km at ten Pluto radii and 26,049 km at a viewing distance of 14.6 billion km.
