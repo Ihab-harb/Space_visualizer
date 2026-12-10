@@ -91,6 +91,13 @@ describe('satellite sheet registry', () => {
     expect(satelliteSheetSpec('saturn', 'Saturnian').id).toBe('nssdca-saturnian-satellite-fact-sheet');
     expect(satelliteSheetSpec('jupiter', 'Jovian').id).toBe('nssdca-jovian-satellite-fact-sheet');
     expect(satelliteSheetSpec('neptune', 'Neptunian').id).toBe('nssdca-neptunian-satellite-fact-sheet');
+  });
+
+  it('does not take the id from the free-text title', () => {
+    expect(satelliteSheetSpec('jupiter', 'Jupiter').id).toBe('nssdca-jovian-satellite-fact-sheet');
+    expect(satelliteSheetSpec('saturn', 'x').id).toBe('nssdca-saturnian-satellite-fact-sheet');
+    expect(satelliteSheetSpec('neptune', 'Neptune').id).toBe('nssdca-neptunian-satellite-fact-sheet');
+    expect(satelliteSheetSpec('jupiter', 'Jupiter').url).toBe(satelliteSheetUrl('jupiter'));
     expect(satelliteSheetSpec('mars', 'Mars')).toEqual(planetSheetSpec('mars', 'Mars'));
   });
 });

@@ -101,12 +101,19 @@ export function satelliteSheetUrl(id: SatelliteSheetId): string {
   return `https://nssdc.gsfc.nasa.gov/planetary/factsheet/${SATELLITE_SHEETS[id]}`;
 }
 
-/** Mars reuses the planet sheet's source (one page, one source). The others get a satellite fact sheet source. */
+const SATELLITE_SHEET_NAMES = {
+  jupiter: { adjective: 'jovian', title: 'Jovian' },
+  saturn: { adjective: 'saturnian', title: 'Saturnian' },
+  neptune: { adjective: 'neptunian', title: 'Neptunian' },
+} as const;
+
+/** Mars reuses the planet sheet's source (one page, one source). The others get a satellite fact sheet source. The id comes from the table, not from `title`. */
 export function satelliteSheetSpec(id: SatelliteSheetId, title: string): SourceSpec {
   if (id === 'mars') return planetSheetSpec('mars', title);
+  const names = SATELLITE_SHEET_NAMES[id];
   return {
-    id: `nssdca-${title.toLowerCase()}-satellite-fact-sheet`,
-    title: `${title} Satellite Fact Sheet (D. R. Williams)`,
+    id: `nssdca-${names.adjective}-satellite-fact-sheet`,
+    title: `${names.title} Satellite Fact Sheet (D. R. Williams)`,
     publisher: 'NASA Goddard Space Flight Center, NSSDCA',
     url: satelliteSheetUrl(id),
     license: NASA_PUBLIC_DOMAIN,
