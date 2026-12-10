@@ -9,6 +9,7 @@ import { ExhibitStage } from './exhibit/ExhibitStage';
 import { useStage } from '../state/exhibitStage';
 import { EffectsStack } from '../render/EffectsStack';
 import { FrameDriver } from './FrameDriver';
+import { CAMERA_FAR_KM, CAMERA_NEAR_KM } from './cameraRange';
 import { FrameStateProvider } from './FrameStateContext';
 import { LabelLayerContext } from './LabelLayerContext';
 import { OrbitLine } from './OrbitLine';
@@ -85,7 +86,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
         shadows="percentage"
         // The composer multisamples its own buffers; an MSAA backbuffer would cost memory and a resolve for nothing.
         gl={{ logarithmicDepthBuffer: true, antialias: false }}
-        camera={{ fov: 50, near: 0.001, far: 1e13, position: [0, 0, 0] }}
+        camera={{ fov: 50, near: CAMERA_NEAR_KM, far: CAMERA_FAR_KM, position: [0, 0, 0] }}
         dpr={canvasDpr(level, pixelRatio)}
         onPointerMissed={onEmptyClick}
       >

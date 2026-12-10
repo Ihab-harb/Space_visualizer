@@ -1,5 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
-import { exploreGlareKeep, skipWhenInvisible, sunExploreWeight } from './sunFx';
+import { Mesh, MeshBasicMaterial, PerspectiveCamera, SphereGeometry } from 'three';
+import { createRaySourceInView, exploreGlareKeep, skipWhenInvisible, sunExploreWeight } from './sunFx';
+
+it('keeps rays for a partly visible proxy and skips one entirely outside the light mask', () => {
+  const inView = createRaySourceInView();
+  const camera = new PerspectiveCamera(90, 1, 0.001, 1e13);
+  camera.position.x = 20;
+  camera.updateMatrixWorld();
+  const proxy = new Mesh(new SphereGeometry(1), new MeshBasicMaterial());
+  proxy.scale.setScalar(2);
+  const visibleAt = (worldX: number) => {
+    proxy.position.set(worldX, 0, -10);
+    proxy.updateMatrixWorld();
+    return inView(camera, proxy);
+  };
+  expect(visibleAt(20)).toBe(true);
+  expect(visibleAt(31)).toBe(true);
+  expect(visibleAt(35)).toBe(false);
+  expect(visibleAt(31)).toBe(true);
+  proxy.geometry.dispose();
+  proxy.material.dispose();
+});
 
 describe('Sun effects in Explore', () => {
   it('keeps the flare and god rays outside Explore', () => {
