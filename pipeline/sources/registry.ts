@@ -61,6 +61,13 @@ export const SOURCE_SPECS = {
     url: 'https://ssd.jpl.nasa.gov/sats/elem/',
     license: JPL_CONTENT,
   },
+  jplSatPhys: {
+    id: 'jpl-sats-phys',
+    title: 'Planetary Satellite Physical Parameters',
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: 'https://ssd.jpl.nasa.gov/sats/phys_par/',
+    license: JPL_CONTENT,
+  },
 } satisfies Record<string, SourceSpec>;
 
 export function nasaScienceSpec(bodyId: string, name: string, url: string): SourceSpec {
@@ -77,6 +84,31 @@ export function planetSheetSpec(id: string, name: string): SourceSpec {
     title: `${name} Fact Sheet (D. R. Williams)`,
     publisher: 'NASA Goddard Space Flight Center, NSSDCA',
     url: planetSheetUrl(id),
+    license: NASA_PUBLIC_DOMAIN,
+  };
+}
+
+/** The NSSDCA page that holds each planet's satellite table. Mars shares its planet sheet. */
+export const SATELLITE_SHEETS = {
+  mars: 'marsfact.html',
+  jupiter: 'joviansatfact.html',
+  saturn: 'saturniansatfact.html',
+  neptune: 'neptuniansatfact.html',
+} as const;
+export type SatelliteSheetId = keyof typeof SATELLITE_SHEETS;
+
+export function satelliteSheetUrl(id: SatelliteSheetId): string {
+  return `https://nssdc.gsfc.nasa.gov/planetary/factsheet/${SATELLITE_SHEETS[id]}`;
+}
+
+/** Mars reuses the planet sheet's source (one page, one source). The others get a satellite fact sheet source. */
+export function satelliteSheetSpec(id: SatelliteSheetId, title: string): SourceSpec {
+  if (id === 'mars') return planetSheetSpec('mars', title);
+  return {
+    id: `nssdca-${title.toLowerCase()}-satellite-fact-sheet`,
+    title: `${title} Satellite Fact Sheet (D. R. Williams)`,
+    publisher: 'NASA Goddard Space Flight Center, NSSDCA',
+    url: satelliteSheetUrl(id),
     license: NASA_PUBLIC_DOMAIN,
   };
 }
