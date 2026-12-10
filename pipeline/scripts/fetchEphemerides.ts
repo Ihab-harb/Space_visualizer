@@ -1,3 +1,4 @@
+import { buildHarmonicEphemeris } from '../lib/harmonicEphemeris';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -9,7 +10,7 @@ import { fetchCached } from '../lib/fetchCached';
 import { withOutputLock } from '../lib/outputLock';
 import { publishEphemerisPair, recoverEphemerisPair } from '../lib/publishEphemeris';
 import { chooseSetting, fitSamplesPerSegment, gridSamples, measureTable, type EphemerisCheck, type PositionSample } from '../lib/tableCheck';
-import { DENSE_WINDOW_STARTS, EPHEMERIS_BODIES, EPHEMERIS_SPAN, fetchEndJd, MIN_FIT_SAMPLES, type EphemerisBodySpec, type EphemerisTrial } from '../sources/ephemerisBodies';
+import { DENSE_WINDOW_STARTS, EPHEMERIS_BODIES, EPHEMERIS_SPAN, ephemerisByteLimit, fetchEndJd, MIN_FIT_SAMPLES, type EphemerisBodySpec, type EphemerisTrial } from '../sources/ephemerisBodies';
 import { acceptHorizons, HORIZONS_GAP_MS, HORIZONS_RETRY_DELAYS_MS, horizonsChunkUrl, horizonsListUrl, parseHorizonsStateTable, parseHorizonsVectorTable, REFERENCE_QUERY } from '../sources/horizons';
 import { parseGmKernel } from '../sources/naifGm';
 import { SOURCE_SPECS } from '../sources/registry';
@@ -135,7 +136,20 @@ function fitTrial(body: EphemerisBodySpec, setting: EphemerisTrial, grid: Grid, 
     bytes: Buffer.byteLength(JSON.stringify(table)), result: { table, heldOut, dense } };
 }
 
+async function publish(body: EphemerisBodySpec, table: EphemerisTable, check: EphemerisCheck, bytes: number, previousBytes: number) {
+  if (bytes > ephemerisByteLimit(body.id)) throw new Error(`${body.id} exceeds its ${ephemerisByteLimit(body.id)}-byte allocation: ${bytes} bytes, target ${body.targetKm} km`);
+  if (previousBytes + bytes > 8e6) throw new Error(`Ephemeris tables exceed 8 MB at ${body.id}: ${previousBytes + bytes} bytes`);
+  await publishEphemerisPair(tableFile(body.id), table, checkFile(body.id), check);
+}
+
 async function build(body: EphemerisBodySpec, previousBytes: number) {
+  if (body.kind === 'orbital-harmonics') {
+    const { table, check, report } = await buildHarmonicEphemeris(body, offline);
+    if (!check.met) throw Error(`${body.id} missed its harmonic accuracy or continuity target: ${JSON.stringify(report)}`);
+    await publish(body, table, check, report.bytes, previousBytes);
+    console.log(`${body.id}: orbital-harmonics, ${table.segments.length} segments of ${table.segmentDays} d, held-out max ${check.heldOutWorst.errorKm.toFixed(6)} km over ${check.heldOutSummary.sampleCount}, dense max ${check.denseWorst.errorKm.toFixed(6)} km over ${check.dense.length}, target ${body.targetKm} km, ${report.bytes} bytes, met`);
+    return report.bytes;
+  }
   const data = await loadBody(body);
   const trials: EphemerisCheck['trials'] = [];
   let grid = data.grid;
@@ -183,9 +197,7 @@ async function build(body: EphemerisBodySpec, previousBytes: number) {
       heldOut: Array.from({ length: size }, (_, i) => inRange[Math.round(i * (inRange.length - 1) / Math.max(1, size - 1))]),
       dense: data.dense,
     };
-    if (trial.bytes > 1.5e6) throw new Error(`${body.id} exceeds 1.5 MB: ${trial.bytes} bytes, target ${body.targetKm} km`);
-    if (previousBytes + trial.bytes > 8e6) throw new Error(`Ephemeris tables exceed 8 MB at ${body.id}: ${previousBytes + trial.bytes} bytes`);
-    await publishEphemerisPair(tableFile(body.id), table, checkFile(body.id), check);
+    await publish(body, table, check, trial.bytes, previousBytes);
     console.log(`${body.id}: ${check.kind}, ${table.segments.length} segments of ${trial.segmentDays} d${trial.degree ? `, degree ${trial.degree}` : ''}, held-out max ${heldOut.maxDistanceErrorKm.toFixed(6)} km (${heldOut.maxAngularErrorArcsec.toFixed(4)}″) over ${heldOut.sampleCount}, dense max ${dense.maxDistanceErrorKm.toFixed(6)} km over ${dense.sampleCount}, target ${body.targetKm} km, ${(trial.bytes / 1e6).toFixed(6)} MB, met`);
     return trial.bytes;
   }

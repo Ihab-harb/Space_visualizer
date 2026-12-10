@@ -25,8 +25,12 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
   if (orbit.type === 'satellite' || orbit.type === 'table') {
     const t = orbit.table;
     const centre = body.parentId && catalog.bodyById.get(body.parentId)?.name || 'Sun';
-    const fit = orbit.type === 'satellite' && orbit.table.kind === 'ellipse-segments'
-      ? 'fitted as precessing ellipses' : 'compressed to Chebyshev polynomials';
+    const kind = orbit.type === 'satellite' ? orbit.table.kind : 'chebyshev';
+    const fit = {
+      'ellipse-segments': 'fitted as precessing ellipses',
+      'orbital-harmonics': 'fitted with orbital harmonics',
+      chebyshev: 'compressed to Chebyshev polynomials',
+    }[kind];
     const span = body.id === 'moon' ? '1800–2050' : `${jdToCalendar(t.validFromJdTdb).year}–${jdToCalendar(t.validToJdTdb).year}`;
     const lines: AccuracyLine[] = [
       {

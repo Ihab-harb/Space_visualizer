@@ -17,10 +17,11 @@ export interface EphemerisCheck {
   retrievedAt: string;
   query: Record<string, string>;
   bodyId: string;
-  kind: 'chebyshev' | 'ellipse-segments';
+  kind: NonNullable<EphemerisTable['kind']>;
   targetKm: number;
   met: boolean;
-  rung: 'trials' | 'ladder-ellipse' | 'ladder-chebyshev';
+  rung: 'trials' | 'ladder-ellipse' | 'ladder-chebyshev' | 'orbital-harmonics';
+  maxBoundaryJumpKm?: number;
   chosen: { segmentDays: number; degree?: number };
   heldOutSummary: TableSummary;
   denseSummary: TableSummary;

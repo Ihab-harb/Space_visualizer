@@ -100,7 +100,7 @@ export const MeanElementsSchema = z.object({
 export const SatelliteOrbitSchema = z.object({
   type: z.literal('satellite'),
   table: OrbitTableRefSchema.extend({
-    kind: z.enum(['chebyshev', 'ellipse-segments']).default('chebyshev'),
+    kind: z.enum(['chebyshev', 'ellipse-segments', 'orbital-harmonics']).default('chebyshev'),
   }),
   meanElements: MeanElementsSchema.nullable(),
   /** μ = GM_satellite / GM_system, the system its parent's position represents (for Earth, GM_Earth + GM_Moon). */
@@ -280,6 +280,7 @@ const TableHeaderSchema = z.object({
 
 export const ChebyshevFileSchema = TableHeaderSchema
   .extend({
+    kind: z.literal('chebyshev').optional(),
     degree: z.number().int().min(1).max(30),
     // Each segment: x coefficients, then y, then z (3 * (degree + 1) numbers).
     segments: z.array(z.array(z.number().finite())).min(1),
@@ -312,5 +313,18 @@ export const EllipseSegmentsFileSchema = TableHeaderSchema.extend({
 });
 export type EllipseSegmentsFile = z.infer<typeof EllipseSegmentsFileSchema>;
 
-export const EphemerisTableSchema = z.union([EllipseSegmentsFileSchema, ChebyshevFileSchema]);
+export const OrbitalHarmonicsFileSchema = TableHeaderSchema.extend({
+  kind: z.literal('orbital-harmonics'),
+  periodDays: z.number().finite().positive(),
+  extraFrequencies: z.array(z.number().finite().positive()).optional(),
+  segments: z.array(z.array(z.number().finite())).min(1),
+}).superRefine((file, ctx) => {
+  const width = 45 + 6 * (file.extraFrequencies?.length ?? 0);
+  file.segments.forEach((segment, i) => {
+    if (segment.length !== width) ctx.addIssue({ code: 'custom', path: ['segments', i], message: `expected ${width} coefficients` });
+  });
+});
+export type OrbitalHarmonicsFile = z.infer<typeof OrbitalHarmonicsFileSchema>;
+
+export const EphemerisTableSchema = z.union([EllipseSegmentsFileSchema, OrbitalHarmonicsFileSchema, ChebyshevFileSchema]);
 export type EphemerisTable = z.infer<typeof EphemerisTableSchema>;

@@ -1,3 +1,4 @@
+import { segmentIndex } from './segmentIndex';
 import type { EllipseSegmentsFile } from '../catalog/schema';
 import { DEG, normalizeDeg180 } from '../math/angles';
 import { cross, dot, type Vec3 } from '../math/vec3';
@@ -22,13 +23,9 @@ export function ellipseSegmentAt(params: readonly number[], dt: number): { conic
 }
 
 function fittedEllipseAt(file: EllipseSegmentsFile, jdTdb: number) {
-  const { fromJdTdb, toJdTdb } = ellipseSegmentsRange(file);
-  if (!(jdTdb >= fromJdTdb && jdTdb <= toJdTdb)) return null;
-  const { segmentDays, segments } = file;
-  let index = Math.min(Math.floor((jdTdb - fromJdTdb) / segmentDays), segments.length - 1);
-  // A fractional segment boundary rounded to a Julian date can divide back to just below its index.
-  if (index + 1 < segments.length && jdTdb >= fromJdTdb + (index + 1) * segmentDays) index++;
-  else if (index > 0 && jdTdb < fromJdTdb + index * segmentDays) index--;
+  const index = segmentIndex(file, jdTdb);
+  if (index === null) return null;
+  const { segments, segmentDays, startJdTdb: fromJdTdb } = file;
   const midJdTdb = fromJdTdb + (index + 0.5) * segmentDays;
   return ellipseSegmentAt(segments[index], jdTdb - midJdTdb);
 }

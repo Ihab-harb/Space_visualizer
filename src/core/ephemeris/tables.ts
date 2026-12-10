@@ -1,17 +1,16 @@
+import { evaluateOrbitalHarmonics } from './orbitalHarmonics';
+export { tableRange } from './segmentIndex';
 import type { EllipseSegmentsFile, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalog/schema';
 import type { Vec3 } from '../math/vec3';
-import { chebyshevRange, evaluateChebyshev } from './chebyshev';
-import { ellipseSegmentsRange, evaluateEllipseSegments } from './ellipseSegments';
+import { evaluateChebyshev } from './chebyshev';
+import { evaluateEllipseSegments } from './ellipseSegments';
 
 export function isEllipseSegments(table: EphemerisTable): table is EllipseSegmentsFile {
-  return 'kind' in table && table.kind === 'ellipse-segments';
-}
-
-export function tableRange(table: EphemerisTable): { fromJdTdb: number; toJdTdb: number } {
-  return isEllipseSegments(table) ? ellipseSegmentsRange(table) : chebyshevRange(table);
+  return table.kind === 'ellipse-segments';
 }
 
 export function evaluateTable(table: EphemerisTable, jdTdb: number): Vec3 | null {
+  if (table.kind === 'orbital-harmonics') return evaluateOrbitalHarmonics(table, jdTdb);
   return isEllipseSegments(table) ? evaluateEllipseSegments(table, jdTdb) : evaluateChebyshev(table, jdTdb);
 }
 
@@ -23,7 +22,7 @@ export function tableReferenceError(
 ): string | null {
   if (table.bodyId !== body.id) return `bodyId '${table.bodyId}' does not match '${body.id}'`;
   const expectedKind = orbit.type === 'satellite' ? orbit.table.kind : 'chebyshev';
-  const kind = isEllipseSegments(table) ? 'ellipse-segments' : 'chebyshev';
+  const kind = table.kind ?? 'chebyshev';
   if (kind !== expectedKind) return `kind '${kind}' does not match '${expectedKind}'`;
   const centre = orbit.type === 'satellite' ? body.parentId : 'sun';
   if (table.centreId !== centre) return `centreId '${table.centreId}' does not match '${centre}'`;

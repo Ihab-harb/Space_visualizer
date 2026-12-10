@@ -1,24 +1,23 @@
 import type { Body, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalog/schema';
 import { add, scale, sub, ZERO, type Vec3 } from '../math/vec3';
-import { chebyshevRange, evaluateChebyshev } from './chebyshev';
 import { orbitPolylineKm, positionAtEccentricAnomaly } from './conic';
 import { ellipseAt } from './ellipseSegments';
 import { meanElementsGeocentricKm } from './meanElements';
 import { bodyState } from './state';
-import { evaluateTable, isEllipseSegments } from './tables';
+import { evaluateTable, isEllipseSegments, tableRange } from './tables';
 import { NO_MODEL, type BodyState } from './types';
 
 export interface SatelliteVector {
   /** Position relative to the parent's centre, ecliptic J2000, km. */
   r: Vec3;
-  tableId: 'horizons-chebyshev' | 'ellipse-segments' | 'mean-elements' | typeof NO_MODEL;
+  tableId: 'horizons-chebyshev' | 'orbital-harmonics' | 'ellipse-segments' | 'mean-elements' | typeof NO_MODEL;
   inValidRange: boolean;
 }
 
 function tableVector(orbit: SatelliteOrbit | TableOrbit, file: EphemerisTable | undefined, jdTdb: number): SatelliteVector | null {
   if (!file || jdTdb < orbit.table.validFromJdTdb || jdTdb > orbit.table.validToJdTdb) return null;
   const r = evaluateTable(file, jdTdb);
-  return r && { r, tableId: isEllipseSegments(file) ? 'ellipse-segments' : 'horizons-chebyshev', inValidRange: true };
+  return r && { r, tableId: file.kind && file.kind !== 'chebyshev' ? file.kind : 'horizons-chebyshev', inValidRange: true };
 }
 
 export function satelliteGeocentricKm(
@@ -62,14 +61,14 @@ export function satelliteOrbitPathKm(
         return orbitPolylineKm(at.conic, at.eccentricAnomalyRad, points - 1);
       }
     } else {
-      const range = chebyshevRange(file);
+      const range = tableRange(file);
       const lo = Math.max(from, range.fromJdTdb), hi = Math.min(to, range.toJdTdb);
       if (jdTdb >= lo && jdTdb <= hi) {
         // A ladder moon supplies its catalogue period. With no period available, show one fitted segment.
-        const period = orbit.meanElements?.siderealPeriodDays ?? orbitalPeriodDays ?? file.segmentDays;
+        const period = orbit.meanElements?.siderealPeriodDays ?? orbitalPeriodDays ?? (file.kind === 'orbital-harmonics' ? file.periodDays : file.segmentDays);
         const start = Math.max(lo, Math.min(jdTdb - period / 2, hi - period));
         return Array.from({ length: points }, (_, i) =>
-          evaluateChebyshev(file, Math.min(start + period * i / Math.max(points - 1, 1), hi))!);
+          evaluateTable(file, Math.min(start + period * i / Math.max(points - 1, 1), hi))!);
       }
     }
   }

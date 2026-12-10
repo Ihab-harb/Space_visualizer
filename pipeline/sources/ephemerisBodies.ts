@@ -14,7 +14,8 @@ export interface EphemerisBodySpec {
   command: string;
   centre: string;
   centreId: string;
-  kind: 'ellipse-segments' | 'chebyshev';
+  kind: 'ellipse-segments' | 'chebyshev' | 'orbital-harmonics';
+  harmonicPeriods?: number;
   periodDays: number | null;
   meanAKm: number | null;
   targetKm: number;
@@ -71,10 +72,10 @@ function sunBody(id: string, command: string): EphemerisBodySpec {
 
 export const EPHEMERIS_BODIES: readonly EphemerisBodySpec[] = [
   moon('phobos', 401, 499, 'mars', 0.31891, 9375),
-  moon('deimos', 402, 499, 'mars', 1.26244, 23457),
+  { ...moon('deimos', 402, 499, 'mars', 1.26244, 23457), kind: 'orbital-harmonics', harmonicPeriods: 32 },
   moon('io', 501, 599, 'jupiter', 1.769138, 421800),
-  moon('europa', 502, 599, 'jupiter', 3.551181, 671100),
-  moon('ganymede', 503, 599, 'jupiter', 7.154553, 1070400, true),
+  { ...moon('europa', 502, 599, 'jupiter', 3.551181, 671100), kind: 'orbital-harmonics', harmonicPeriods: 16 },
+  { ...moon('ganymede', 503, 599, 'jupiter', 7.154553, 1070400, true), kind: 'orbital-harmonics', harmonicPeriods: 32 },
   moon('callisto', 504, 599, 'jupiter', 16.689017, 1882700, true),
   { ...moon('mimas', 601, 699, 'saturn', 0.942422, 186000), fitPlane: 'mean-orbit' },
   moon('enceladus', 602, 699, 'saturn', 1.370218, 238400),
@@ -90,4 +91,9 @@ export function fetchEndJd(body: EphemerisBodySpec, trial?: EphemerisTrial): num
   if (!trial) return Math.max(...[...body.trials, ...body.ladder].map(setting => fetchEndJd(body, setting)));
   const { startJdTdb, endJdTdb } = EPHEMERIS_SPAN;
   return startJdTdb + Math.ceil((endJdTdb - startJdTdb) / trial.segmentDays) * trial.segmentDays;
+}
+
+/** Phobos has a body-specific allocation within the shared 8 MB budget. */
+export function ephemerisByteLimit(id: string): number {
+  return id === 'phobos' ? 2_438_099 : 1_500_000;
 }
