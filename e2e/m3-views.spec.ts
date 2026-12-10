@@ -31,6 +31,40 @@ test('top-down drag pans and Fit centres the selected system', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Orbit', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('top-down Fit on Earth frames Earth and the Moon clear of the panels', async ({ page }) => {
+  await page.goto(`/?cam=top&target=earth&${options}`);
+  await expect(page.getByRole('button', { name: 'Top-down' })).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await page.waitForTimeout(500);
+  for (const id of ['earth', 'moon']) {
+    const label = page.locator(`[data-label-id="${id}"]`);
+    await expect(label).toBeVisible();
+    await expect(label).not.toHaveClass(/is-hidden/);
+    // The label is the topmost element at its centre: no panel covers it.
+    const onTop = await label.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    expect(onTop, `${id} label under a panel`).toBe(true);
+  }
+  await capture(page, 'top-earth');
+});
+
+test('the default overview shows Earth beside the Sun, and label dots glow in the body colour', async ({ page }) => {
+  await page.goto('/?quality=low&fx=0');
+  const earth = page.locator('[data-label-id="earth"]');
+  await expect(earth).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(earth).not.toHaveClass(/is-hidden/);
+  const dot = earth.locator('.body-label__dot');
+  const { background, shadow } = await dot.evaluate(el => ({ background: getComputedStyle(el).backgroundColor, shadow: getComputedStyle(el).boxShadow }));
+  expect(shadow).toContain(background);
+  // A selected label shows at once and stays shown.
+  await page.getByRole('button', { name: 'Mercury', exact: true }).dispatchEvent('click');
+  await expect(page.locator('[data-label-id="mercury"]')).toHaveCSS('opacity', '1', { timeout: 150 });
+});
+
 test('from-body faces local north and east longitude moves the equinox Sun west', async ({ page }) => {
   await page.goto(`/?cam=ground&target=earth&lat=-89&lon=0&date=2026-03-20T12:00:00&${options}`);
   await expect(page.getByRole('button', { name: 'From-body', exact: true })).toHaveAttribute('aria-pressed', 'true');

@@ -11,6 +11,7 @@ type RealisticViewId =
   | 'chapters'
   | 'top-down'
   | 'from-body'
+  | 'from-body-sun'
   | 'fly';
 const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
 export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}` | 'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio';
@@ -21,7 +22,7 @@ export function t4Applies(id: PerfViewId): boolean {
 
 // H2 added strict Auto acceptance to Realistic Sun and overview. Keep those checks.
 export function autoRecordedOnly(id: PerfViewId): boolean {
-  return id === 'exhibit-overview';
+  return id === 'exhibit-overview' || id === 'from-body-sun';
 }
 
 const J = 'jd=2461317.5&pause=1&fx=1';
@@ -35,9 +36,11 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
   { id: 'explore-section', url: `/?${J}&target=earth&explore=1&view=section`, play: false },
   { id: 'explore-fields', url: `/?${J}&target=earth&explore=1&view=fields`, play: false },
   { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
-  // M3.1 cameras. From-body uses the equinox sky check's place, with the Sun in view.
+  // M3.1 cameras. From-body uses the equinox sky check's place. At longitude 180 the Sun is behind the observer (the spec's
+  // 14 ms target applies with the Sun off screen); at longitude 0 it sits on the horizon ahead, and that view is recorded only.
   { id: 'top-down', url: `/?${J}&cam=top&target=earth`, play: false },
-  { id: 'from-body', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=0`, play: false },
+  { id: 'from-body', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=180`, play: false },
+  { id: 'from-body-sun', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=0`, play: false },
   { id: 'fly', url: `/?${J}&cam=fly&target=mars&dist=16000&azSun=0`, play: false },
 ];
 

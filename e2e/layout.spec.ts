@@ -457,3 +457,53 @@ test('the Exhibit Lab plaque clears the open feature card at 1280x720', async ({
   await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30_000 });
   expect(intersects(await box(plaque), await box(card)), 'the plaque overlaps the feature card').toBe(false);
 });
+
+/** M3.1 views (spec §9): the panels stay apart in Top-down and From-body, and From-body's site row fits its panel. */
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  for (const view of [
+    { name: 'Top-down', url: '/?cam=top&target=earth&pause=1&quality=low' },
+    { name: 'From-body', url: '/?cam=ground&target=earth&lat=-89&lon=0&pause=1&quality=low' },
+  ]) {
+    test(`${view.name} panels stay apart at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, view.url);
+      const phone = viewport.width < 700;
+      if (phone) {
+        await page.getByRole('button', { name: 'Controls' }).click();
+        await page.waitForTimeout(300);
+      }
+      await expect(page.getByRole('button', { name: view.name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      const panel = await box(page.locator('.control-panel'));
+      const bar = await box(page.locator('.bottom-bar'));
+      expect(intersects(panel, bar), 'control panel overlaps the bottom bar').toBe(false);
+      if (!phone) expect(intersects(panel, await box(page.locator('.header'))), 'control panel overlaps the header').toBe(false);
+      expect(intersects(await box(page.locator('.header')), bar), 'header overlaps the bottom bar').toBe(false);
+      // Every view button keeps its name on one line, inside the panel.
+      const orbit = await box(page.getByRole('button', { name: 'Orbit', exact: true }));
+      for (const name of ['Orbit', 'Follow', 'Top-down', 'From-body', 'Fly']) {
+        const b = await box(page.getByRole('button', { name, exact: true }));
+        expect(b.height, `${name} wraps`).toBeLessThanOrEqual(orbit.height + 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(panel.x + panel.width + 0.5);
+      }
+      if (view.name === 'From-body') {
+        for (const label of ['Latitude (°)', 'Longitude E (°)']) {
+          const input = page.getByLabel(label);
+          const r = await box(input);
+          expect(r.x + r.width, `${label} leaves the panel`).toBeLessThanOrEqual(panel.x + panel.width + 0.5);
+          expect(r.y + r.height).toBeLessThanOrEqual(panel.y + panel.height + 0.5);
+          // The whole value shows ("-89", and room for "-89.5"), beside the spin arrows (about 16 px).
+          const fits = await input.evaluate((el: HTMLInputElement) => {
+            const style = getComputedStyle(el);
+            const context = document.createElement('canvas').getContext('2d')!;
+            context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 16;
+            return el.scrollWidth <= el.clientWidth && context.measureText('-89.5').width <= room;
+          });
+          expect(fits, `${label} clips its value`).toBe(true);
+        }
+        await expect(page.getByLabel('Latitude (°)')).toHaveValue('-89');
+      }
+    });
+  }
+}

@@ -14,7 +14,7 @@ it('compares Exhibit with the same camera, epoch and chapter playback as Realist
 it('measures slow frames in Explore and Chapters in both styles and retains the H2 Auto checks', () => {
   for (const view of PERF_VIEWS) {
     expect(t4Applies(view.id)).toBe(view.id.includes('explore-') || view.id.endsWith('chapters') || ['exhibit-lab', 'exhibit-exploded', 'exhibit-studio'].includes(view.id));
-    expect(autoRecordedOnly(view.id)).toBe(view.id === 'exhibit-overview');
+    expect(autoRecordedOnly(view.id)).toBe(view.id === 'exhibit-overview' || view.id === 'from-body-sun');
   }
 });
 

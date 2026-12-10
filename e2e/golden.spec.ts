@@ -74,7 +74,8 @@ for (const view of VIEWS) {
  * so the Sun sits low over the north-facing horizon (the sky check in e2e/m3-views.spec.ts uses the same place and time).
  */
 const M3_VIEWS = [
-  { name: '13-top-down-earth', url: '/?jd=2461317.5&pause=1&cam=top&target=earth&quality=high&fx=1', button: 'Top-down', phone: false },
+  // Top-down's default target, the Sun (spec §9); Earth's system is checked in e2e/m3-views.spec.ts.
+  { name: '13-top-down-sun', url: '/?jd=2461317.5&pause=1&cam=top&quality=high&fx=1', button: 'Top-down', phone: false },
   { name: '13b-from-body-earth', url: '/?date=2026-03-20T12:00:00&pause=1&cam=ground&target=earth&lat=-89&lon=0&quality=high&fx=1', button: 'From-body', phone: false },
   { name: '13c-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: 'Fly', phone: false },
   { name: '13d-phone-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: null, phone: true },

@@ -82,7 +82,8 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
         onClick={() => select(body.id)}
         onDoubleClick={() => requestFocus(body.id)}
       >
-        <span className="body-label__dot" style={{ background: body.display.color }} />
+        {/* color sets the glow's currentColor: the body's display colour, not the text colour (carry-over row 89). */}
+        <span className="body-label__dot" style={{ background: body.display.color, color: body.display.color }} />
         <span className="body-label__name">{body.name}</span>
         <span ref={datum} className="body-label__datum num" />
       </button>
