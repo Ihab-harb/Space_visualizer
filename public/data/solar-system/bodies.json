@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-10T23:45:59.941Z",
+  "generatedAt": "2026-12-10T23:50:39.308Z",
   "bodies": [
     {
       "id": "sun",
@@ -4126,7 +4126,7 @@
       "naifId": 504,
       "facts": {
         "massKg": {
-          "value": 1.0759000000000001e+23,
+          "value": 1.0759e+23,
           "sourceId": "nssdca-jovian-satellite-fact-sheet"
         },
         "densityKgM3": {
@@ -4840,7 +4840,7 @@
       "naifId": 608,
       "facts": {
         "massKg": {
-          "value": 1.8100000000000003e+21,
+          "value": 1.81e+21,
           "sourceId": "nssdca-saturnian-satellite-fact-sheet"
         },
         "densityKgM3": {

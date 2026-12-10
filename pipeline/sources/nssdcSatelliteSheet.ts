@@ -129,7 +129,7 @@ export function parseSatelliteSheet(html: string): Map<string, SatelliteRow> {
   for (const { name, cells } of dataRows(bulk)) {
     const row = rowFor(name);
     const mass = num(cells[0] ?? '');
-    row.massKg = mass === null ? null : mass * massScale;
+    row.massKg = mass === null ? null : Number((mass * massScale).toPrecision(12));
     Object.assign(row, radiusFields(cells[1] ?? ''));
     row.densityKgM3 = num(cells[2] ?? '');
     row.albedo = albedoField(cells[3] ?? '');
@@ -191,7 +191,7 @@ export function parseMarsSatellites(html: string): Map<string, SatelliteRow> {
     }
   }
   const massScale = headerScale(byLabel(/^Mass\b/i).th);
-  each(/^Mass\b/i, (r, t) => { const m = num(t); r.massKg = m === null ? null : m * massScale; });
+  each(/^Mass\b/i, (r, t) => { const m = num(t); r.massKg = m === null ? null : Number((m * massScale).toPrecision(12)); });
   each(/^Mean density/i, (r, t) => { r.densityKgM3 = num(t); });
   each(/^Geometric albedo/i, (r, t) => { r.albedo = albedoField(t); });
   return out;

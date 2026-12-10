@@ -31,6 +31,8 @@ describe('parseSatelliteSheet', () => {
 
   it('keeps a two-value albedo as text', () => {
     expect(parseSatelliteSheet(saturnian).get('iapetus')?.albedo).toBe('0.05 / 0.5');
+    // The scaled mass has no float noise: 1.81 x 10^21, not 1.8100000000000003e+21.
+    expect(parseSatelliteSheet(saturnian).get('iapetus')?.massKg).toBe(1.81e21);
   });
 
   it('reads a retrograde orbit', () => {

@@ -262,6 +262,7 @@ describe('buildSolarSystem', () => {
         meanRadiusKm: { value: 1821.49, uncertainty: 0.5, sourceId: 'jpl-sats-phys' },
       });
       expect(body('iapetus').facts.geometricAlbedo?.value).toBe('0.05 / 0.5');
+      expect(body('iapetus').facts.massKg?.value).toBe(1.81e21);
       expect(body('phobos').facts).toMatchObject({ meanRadiusKm: { value: 11.08, uncertainty: 0.04 }, massKg: { sourceId: 'nssdca-mars-fact-sheet' } });
       expect(body('phobos').facts.siderealRotationHours?.value).toBeCloseTo(0.31891 * 24, 9);
     });
