@@ -51,7 +51,15 @@ it('takes the movement keys from the page but leaves them to focused controls', 
   for (const target of [slider, tab, document.createElement('select')]) {
     expect(heldKey(press('ArrowRight', target), 'ground', false)).toBeNull();
     expect(heldKey(press('ArrowRight', target), 'fly', false)).toBeNull();
+  }  // A clicked checkbox or the time slider keeps focus, but the flight keys still fly; a text box keeps its letters.
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  for (const target of [checkbox, slider]) {
+    expect(heldKey(press('w', target), 'fly', false)).toBe('w');
+    expect(heldKey(press('Shift', target), 'fly', false)).toBe('Shift');
   }
+  const text = document.createElement('input');
+  expect(heldKey(press('w', text), 'fly', false)).toBeNull();
 });
 
 it('turns From-body off for the Sun, the giants, Venus and bodies with no rotation model', () => {

@@ -121,6 +121,8 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     if (orientation) mesh.current.quaternion.setFromRotationMatrix(writeMatrix4(orientation, matrix));
     // From-body: the cap is stored relative to the site, so the mesh moves there in float64 and the shader adds the site back.
     const siteUniform = (mesh.current.material as Partial<ShaderMaterial>).uniforms?.uSite;
+    // Until the rotation is known the site cannot be placed; skip the cap for that frame rather than draw it at the centre.
+    mesh.current.visible = !(site && !orientation);
     if (site && orientation) {
       const s = mesh.current.scale;
       const offset = groundMeshOffset(orientation, [s.x, s.y, s.z], latitude, longitude);

@@ -1,7 +1,7 @@
 import { hasGround } from '../camera/navigation';
 import { useCatalogStore } from '../state/catalogStore';
 import { useEffect } from 'react';
-import { ownsNavigationKeys } from './keyTargets';
+import { isTypingTarget, ownsNavigationKeys } from './keyTargets';
 import { startChapters, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
@@ -12,15 +12,7 @@ import { useViewStore } from '../state/viewStore';
 
 export type HotkeyAction = 'orbit' | 'follow' | 'top' | 'ground' | 'fly' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreView5' | 'exploreBack' | 'chapters';
 
-/** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
-const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
-
-/** jsdom does not implement isContentEditable, so the contentEditable property is read too. */
-export function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(target.type);
-  return ['SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable || target.contentEditable === 'true';
-}
+export { isTypingTarget } from './keyTargets';
 
 const KEYS: Record<string, HotkeyAction> = {
   s: 'style', S: 'style',

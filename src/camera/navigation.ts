@@ -5,7 +5,7 @@ import { DEG } from '../core/math/angles';
 import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../core/math/vec3';
 import type { CameraPose, InputDeltas } from './types';
 import type { ViewId } from '../state/viewStore';
-import { ownsNavigationKeys } from '../ui/keyTargets';
+import { isTypingTarget, ownsNavigationKeys } from '../ui/keyTargets';
 
 export function hasGround(body: Body | undefined) {
   return !!body?.rotation && (body.render.shader === 'earth' || body.render.shader === 'rocky');
@@ -18,9 +18,12 @@ const FLY_KEYS = ['w', 'a', 's', 'd', 'r', 'v', 'Shift'];
  * browser modifier, or when a focused control uses the key itself (inputs, selects, sliders, tab lists and the like).
  */
 export function heldKey(e: { key: string; target: EventTarget | null; altKey: boolean; ctrlKey: boolean; metaKey: boolean }, view: ViewId, exploring: boolean): string | null {
-  if ((view !== 'fly' && view !== 'ground') || exploring || e.altKey || e.ctrlKey || e.metaKey || ownsNavigationKeys(e.target)) return null;
+  if ((view !== 'fly' && view !== 'ground') || exploring || e.altKey || e.ctrlKey || e.metaKey) return null;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  return ARROWS.includes(key) || (view === 'fly' && FLY_KEYS.includes(key)) ? key : null;
+  // Arrows stay with any control that uses them (sliders, selects, tab lists); letters and Shift only with text entry, so a
+  // clicked checkbox or the time slider does not stop the flight.
+  if (ARROWS.includes(key)) return ownsNavigationKeys(e.target) ? null : key;
+  return view === 'fly' && FLY_KEYS.includes(key) && !isTypingTarget(e.target) ? key : null;
 }
 
 export interface LookAngles { yaw: number; pitch: number }

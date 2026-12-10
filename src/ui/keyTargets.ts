@@ -1,3 +1,13 @@
+/** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
+const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
+
+/** True when the focused element takes typed text. jsdom does not implement isContentEditable, so the contentEditable property is read too. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(target.type);
+  return ['SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable || target.contentEditable === 'true';
+}
+
 /** Roles whose widgets use the arrow keys themselves (WAI-ARIA keyboard patterns). */
 const ARROW_ROLES = ['slider', 'tablist', 'listbox', 'radiogroup', 'combobox'];
 const ARROW_ROLE_SELECTOR = ARROW_ROLES.map(role => `[role="${role}"]`).join(', ');
