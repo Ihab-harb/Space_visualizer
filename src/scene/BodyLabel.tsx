@@ -11,7 +11,7 @@ import { useSelectionStore } from '../state/selectionStore';
 import { useViewStore } from '../state/viewStore';
 import { formatAu, formatKm, formatLightTimeShort } from '../ui/format';
 import { useFrameState } from './FrameStateContext';
-import { labelPriority } from './labels/labelLayout';
+import { labelPriority, sceneHidesLabel } from './labels/labelLayout';
 import { useLabelLayer } from './LabelLayerContext';
 import { pixelsPerRadian } from './scaleMode';
 
@@ -33,7 +33,7 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
   useFrame((_, delta) => {
     // Explore steps the pill labels aside (spec §3.2) until the session has fully closed.
     if (button.current) {
-      let hidden = frame.bodyHidden.has(body.id) || frame.bodyUnknown.has(body.id) || frame.explore !== null;
+      let hidden = sceneHidesLabel({ view, bodyHidden: frame.bodyHidden.has(body.id), unknown: frame.bodyUnknown.has(body.id), exploring: frame.explore !== null });
       if (!hidden && view === 'ground') {
         const position = frame.bodyPositionsKm.get(body.id);
         const hostId = useSelectionStore.getState().selectedId;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelPriority, resolveOverlaps, type LabelBox } from './labelLayout';
+import { declutterLabels, labelPriority, resolveOverlaps, sceneHidesLabel, type LabelBox } from './labelLayout';
 
 const box = (id: string, left: number, top: number, priority: number): LabelBox => ({ id, left, top, width: 80, height: 22, priority });
 
@@ -44,10 +44,27 @@ describe('label decluttering', () => {
     expect(resolveOverlaps(boxes, 4, [], new Set(['earth', 'mars'])).has('mars')).toBe(true);
     expect(resolveOverlaps([box('earth', 0, 0, 9), box('mars', 90, 0, 1)], 4, [], new Set(['earth'])).has('mars')).toBe(true);
   });
-  it('shows every label in Top-down, except under a panel', () => {
+  it('declutters Top-down by priority too: selected first, then category, then size, with hysteresis and panel cover', () => {
     const panel = { id: '', left: 500, top: 0, width: 100, height: 100, priority: 0 };
-    const shown = resolveOverlaps([box('mercury', 100, 100, 1), box('venus', 110, 104, 2), box('earth', 520, 20, 5)], 4, [panel], new Set(), true);
-    expect([...shown].sort()).toEqual(['mercury', 'venus']);
+    const p = (category: 'planet' | 'star' | 'moon', pixelRadius: number, selected = false) => labelPriority({ selected, hovered: false, pixelRadius, category });
+    const earth = box('earth', 100, 100, p('planet', 3));
+    const mars = box('mars', 110, 104, p('planet', 2));
+    const sun = box('sun', 120, 100, p('star', 9));
+    const under = box('jupiter', 520, 20, p('planet', 8));
+    expect([...declutterLabels([earth, mars, sun, under], [panel], new Set(), 'top')]).toEqual(['earth']);
+    // The selected label wins its pile.
+    const selectedMars: LabelBox = { ...mars, priority: p('planet', 2, true), pinned: true };
+    expect([...declutterLabels([earth, selectedMars, sun], [], new Set(), 'top')]).toEqual(['mars']);
+    // Hysteresis as in the other views: a hidden label needs 4 more pixels of room to come back.
+    const near = [box('earth', 0, 0, p('planet', 3)), box('moon', 86, 0, p('moon', 1))];
+    expect(declutterLabels(near, [], new Set(['earth']), 'top').has('moon')).toBe(false);
+    expect(declutterLabels(near, [], new Set(['earth', 'moon']), 'top').has('moon')).toBe(true);
+  });
+  it('labels every body in Top-down: a moon drawn inside its parent keeps its label (it still declutters)', () => {
+    expect(sceneHidesLabel({ view: 'top', bodyHidden: true, unknown: false, exploring: false })).toBe(false);
+    expect(sceneHidesLabel({ view: 'orbit', bodyHidden: true, unknown: false, exploring: false })).toBe(true);
+    expect(sceneHidesLabel({ view: 'top', bodyHidden: false, unknown: true, exploring: false })).toBe(true);
+    expect(sceneHidesLabel({ view: 'top', bodyHidden: false, unknown: false, exploring: true })).toBe(true);
   });
   it('always shows the selected label at once: no overlap, panel or hysteresis hides it', () => {
     const selected: LabelBox = { ...box('mercury', 100, 100, labelPriority({ selected: true, hovered: false, pixelRadius: 3, category: 'planet' })), pinned: true };

@@ -1,4 +1,5 @@
 import type { BodyCategory } from '../../core/catalog/schema';
+import type { ViewId } from '../../state/viewStore';
 
 export interface LabelBox {
   id: string;
@@ -14,7 +15,7 @@ export interface LabelBox {
 }
 
 /** Greedy declutter: highest priority first; a label shows if it overlaps no label already shown. */
-export function resolveOverlaps(boxes: readonly LabelBox[], paddingPx = 4, cover: readonly LabelBox[] = [], previous: ReadonlySet<string> = new Set(), all = false): Set<string> {
+export function resolveOverlaps(boxes: readonly LabelBox[], paddingPx = 4, cover: readonly LabelBox[] = [], previous: ReadonlySet<string> = new Set()): Set<string> {
   const ordered = boxes.filter((b) => !b.hidden).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.priority - a.priority || a.id.localeCompare(b.id));
   const accepted: LabelBox[] = [];
   const hit = (a: LabelBox, b: LabelBox, paddingPx: number) =>
@@ -27,7 +28,7 @@ export function resolveOverlaps(boxes: readonly LabelBox[], paddingPx = 4, cover
     if (cover.some(panel => hit(panel, box, 0))) continue;
     // A hidden label needs a little extra space before it reappears.
     const gap = paddingPx + (previous.size && !previous.has(box.id) ? 4 : 0);
-    if (all || !accepted.some(a => hit(a, box, gap))) accepted.push(box);
+    if (!accepted.some(a => hit(a, box, gap))) accepted.push(box);
   }
   return new Set(accepted.map((b) => b.id));
 }
@@ -41,4 +42,20 @@ export function labelPriority(input: { selected: boolean; hovered: boolean; pixe
   const categoryRank = { planet: 5, star: 4, 'dwarf-planet': 3, moon: 2, asteroid: 1, comet: 1, spacecraft: 0 };
   const rank = input.category ? categoryRank[input.category] : 0;
   return rank * 1e5 + (input.selected ? 1e7 : 0) + (input.hovered ? 1e6 : 0) + Math.round(Math.min(input.pixelRadius, 99999));
+}
+
+/**
+ * The labels the declutter shows (useLabelDeclutter calls this every tick). Every view, Top-down included, declutters the
+ * same way: overlapping labels give way by priority, with hysteresis and the panels as cover (ruling R6).
+ */
+export function declutterLabels(boxes: readonly LabelBox[], cover: readonly LabelBox[], previous: ReadonlySet<string>, _view: ViewId): Set<string> {
+  return resolveOverlaps(boxes, 4, cover, previous);
+}
+
+/**
+ * Whether the scene hides a body's label this frame, before the declutter: no position at this date, or Explore. Outside
+ * Top-down a satellite drawn inside its parent's disc hides its label too; Top-down gives every body a label (spec §9).
+ */
+export function sceneHidesLabel(input: { view: ViewId; bodyHidden: boolean; unknown: boolean; exploring: boolean }): boolean {
+  return input.unknown || input.exploring || (input.bodyHidden && input.view !== 'top');
 }

@@ -1,7 +1,7 @@
 import { useViewStore } from '../state/viewStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useEffect } from 'react';
-import { resolveOverlaps, type LabelBox } from '../scene/labels/labelLayout';
+import { declutterLabels, type LabelBox } from '../scene/labels/labelLayout';
 
 /** Spec §4: labels fade when bodies overlap. Reads label rectangles at 10 Hz and hides the lower-priority ones. */
 export function useLabelDeclutter(layer: React.RefObject<HTMLElement | null>): void {
@@ -19,7 +19,7 @@ export function useLabelDeclutter(layer: React.RefObject<HTMLElement | null>): v
         .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height)
         .map(r => ({ id: '', priority: 0, left: r.left, top: r.top, width: r.width, height: r.height }));
       const onScreen = boxes.filter(b => b.width > 0 && b.left >= 0 && b.top >= 0 && b.left + b.width <= window.innerWidth && b.top + b.height <= window.innerHeight);
-      const shown = resolveOverlaps(onScreen, 4, cover, previous, useViewStore.getState().view === 'top');
+      const shown = declutterLabels(onScreen, cover, previous, useViewStore.getState().view);
       previous = shown;
       for (const el of els) el.classList.toggle('is-hidden', !shown.has(el.dataset.labelId ?? ''));
     };
