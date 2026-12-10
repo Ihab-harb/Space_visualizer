@@ -99,3 +99,7 @@ Explore projects each surface pin at the radius interpolated from the three mode
 The stand and floor receive shadows from the key light. The outer mesh, cut faces and shells use the same body-frame clipping and layer bounds in the colour and shadow passes. Saturn’s rings retain their official map and use the showroom’s key, fill and rim directions. See [[2026-11-28-m2c3-exhibit-staging]].
 
 While staging is mounted, a WebGL context restoration regenerates the room reflection texture. Leaving staging removes the canvas listener, restores the original environment and disposes the last render target. [[2026-11-28-m2c3-exhibit-staging]]
+
+### Far-body precision
+
+The camera-relative placement check at 97.5 AU lost 0.0000244 km. With the scene's clip distances, the 24-bit logarithmic depth step at ten Pluto radii was 0.0212 km. The frame marks bodies with unavailable positions so the scene can suppress them. [[2026-12-10-session-m3-validation#Camera precision and GPU checks|Precision and GPU measurements]]

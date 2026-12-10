@@ -18,3 +18,5 @@ Back to [[Home]]
 - **License:** NASA/JPL public web content (JPL Image Use Policy)
 - **How it is refreshed:** `npm run horizons:reference` (reference vectors); `npm run moon:ephemeris` (the Moon's table)
 - **Parsed by:** `pipeline/sources/horizons.ts` (`parseHorizonsVectorTable` rejects empty fields)
+
+The M3 generator requests parent-centred geometric vectors for the twelve satellites and Sun-centred vectors for the six other bodies. Pluto uses command 9 for its system barycentre. Coordinates are ecliptic J2000 kilometres and epochs are JD TDB. Production tables cover JD 2378499.5 through 2470172.5. Each check file records its command, centre and grid cadence. The three harmonic tables also use finer grids and separate windows around the measured peaks. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]

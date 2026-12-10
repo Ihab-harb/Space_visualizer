@@ -69,3 +69,9 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Tasks 1 and 2) from spec [[2026
 ### M3 ellipse reference planes
 
 The optional `fitPole` on an ellipse table gives its fitted plane’s normal in ecliptic J2000. Mimas stores one pole for all segments. The evaluator rotates its local position into the ecliptic. The satellite orbit line uses the same rotation for its normal and periapsis direction. An ellipse table without `fitPole`, including Titan’s, already uses ecliptic coordinates. [[0013-moon-and-dwarf-planet-positions]]
+
+## M3 position tables
+
+The catalogue validates the table's body, centre, model and source. The runtime evaluates precessing ellipses, Cartesian Chebyshev coefficients and Cartesian orbital harmonics in ecliptic J2000 kilometres. The harmonic basis has constant, once-per-orbit and twice-per-orbit terms with quadratic Legendre envelopes. Each additional frequency adds a sine and cosine. Coefficients are stored as x, y, z triples. At a shared harmonic or ellipse boundary the later segment supplies the position. The last instant is included.
+
+The system subtracts the combined satellite mass-weighted offsets once per parent that represents a barycentre, then composes the satellite positions. Outside a table the runtime uses the declared fallback if available or returns the model identifier `none`. Ellipse tables draw the fitted orbit. Other moon tables sample a period. Sun-centred tables use an osculating orbit line. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]

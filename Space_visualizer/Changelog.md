@@ -283,3 +283,7 @@ M2 staging passed its visual, browser and hardware checks. High staging paces sc
 ### Mimas pilot resolved
 
 Mimas now has a full-span Horizons table. A 32-orbit ellipse fit in its mean orbital plane has a 38.894 km maximum held-out error and uses 418,871 bytes. Both the 54.1 km target and 1.5 MB budget are met. Titan and Mimas are ready for later catalogue integration. [[2026-12-08-session-m3-pilot]]
+
+## 2026-12-10 — M3.0 positions
+
+Published and checked eighteen position tables covering 1800 through 2050. Deimos, Europa and Ganymede use orbital harmonics, Mimas uses its fitted mean plane, and Phobos has its own size allowance. The app catalogue still contains ten bodies. [[2026-12-10-session-m3-0-foundations]]

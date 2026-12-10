@@ -283,3 +283,7 @@ The rest of the moons of 150 km or more and the dwarf planets' small moons (a la
 Mimas keeps the ten-number precessing ellipse segments in §5.3. Its file adds `fitPole`, a fixed unit vector in ecliptic J2000 coordinates. The fitter sums the cross products of consecutive training positions and normalizes the result. It expresses the training positions and initial velocity in that plane. The x axis is the projection of ecliptic +X onto the plane, using +Y as the reference when the pole is within the `abs(x) > 0.9` threshold. The y axis is the pole crossed with the local x axis. The evaluator rotates the result back into ecliptic J2000 for positions and orbit lines. Files without a pole retain the ecliptic fit frame.
 
 JPL also describes Mimas’s mean elements in a local Laplace plane. The pole used by this fit is estimated from the cached Horizons training vectors. Odd rows and all dense positions stay in their original ecliptic frame for validation. [JPL satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/)
+
+### Full-span publication (December 10, 2026)
+
+Deimos, Europa and Ganymede use orbital-harmonic segments of 32, 16 and 32 periods respectively. Europa and Ganymede include terms derived from the other Galilean moons' periods. Each satellite path samples one orbital period. Iapetus uses the Chebyshev fallback. Phobos retains its 5 km limit and has a 2,438,099-byte file allowance. The common 8,000,000-byte budget and all eighteen distance targets hold. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]

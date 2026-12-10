@@ -60,3 +60,7 @@ Built in [[2026-11-26-m2b5-chapters]] (Tasks 2 and 6).
 ## Studio view and stage selection
 
 `stageOf` derives the showroom from the current style and active Explore view. The Studio view uses closed-body geometry. A Studio link with Realistic selected opens Surface, as does switching from Studio to Realistic. The chapter player maps each beat to a view for the current style and preserves the deadline on S. [[2026-11-28-m2c3-exhibit-staging]]
+
+### Ephemeris loading
+
+`loadCatalog` loads the files referenced by table and satellite orbits in parallel. A malformed table or mismatched body, centre, kind or source reports the file involved. Each frame reuses the system state map. A body whose position cannot be resolved is included in `bodyUnknown`. [[2026-12-10-session-m3-0-foundations]]

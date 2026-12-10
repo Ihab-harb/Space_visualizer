@@ -5,7 +5,7 @@ tags: [decision]
 
 # 0013 Positions for the M3 moons and dwarf planets
 
-Back to [[Home]] · Spec: [[2026-11-28-m3-moons-and-dwarf-planets-design]] §5 · Plan: [[2026-11-28-m3-0-foundations]] · Follows [[0008-moon-chebyshev-table]] and [[0004-measured-accuracy]] · Date: 2026-11-28 · Status: proposed (written on the builder's judgement; for the user to read)
+Back to [[Home]] · Spec: [[2026-11-28-m3-moons-and-dwarf-planets-design]] §5 · Plan: [[2026-11-28-m3-0-foundations]] · Follows [[0008-moon-chebyshev-table]] and [[0004-measured-accuracy]] · Date: 2026-11-28 · Status: implemented locally on December 10, 2026
 
 ## Context
 M3 adds eleven moons of the planets, Charon, the Pluto system, Ceres, Vesta, Eris, Makemake and Haumea. Each needs a position from an official source, with its error measured against JPL Horizons and shown in the app ([[0004-measured-accuracy]]).
@@ -63,7 +63,7 @@ The trial fitter started from a circular guess. It failed to converge for Titan 
 - A new format, `ellipse-segments`, needs a fitter in the pipeline and an evaluator in `src/core`. The evaluator reuses the existing Kepler solver and conic code.
 - **The Horizons download is large:** about 3.3 million rows for the moons (Phobos alone about 1.1 million), about 400 MB in `pipeline/raw/` and about an hour. Each chunk is cached on its own and used without the network when its URL matches, so a rerun fetches only what is missing; 429 and 503 answers back off. `--offline` rebuilds from the cache.
 - Segments meet with a small jump, under twice the target. Positions are not blended between segments.
-- The orbit line of a moon is its segment's ellipse at the date: exact for the model, no sampling.
+- A moon with an ellipse table draws its fitted ellipse at the date. The other moon tables sample a one-period path.
 - The orbit line of a Sun-orbiting body is the osculating ellipse from the table's state at the date (Eris's period, 557 years, is longer than the table).
 - About 6 to 7.5 MB of new tables (budget 8 MB; Phobos alone about 2.3 MB) load at startup. M3.2 measures the load time; lazy loading is the fallback if it is too slow.
 - The rejected Chebyshev figures above are kept here so the size argument can be checked.
@@ -72,3 +72,30 @@ The trial fitter started from a circular guess. It failed to converge for Titan 
 ## Measured pilots
 
 Titan’s smallest passing table uses 90 precessing ellipse segments and 12,129 bytes. Mimas uses 3,040 segments in one fitted mean orbital plane. The 418,871-byte Mimas table measured 38.8942 km against held-out Horizons positions and 19.4551 km in the dense windows. The optional pole is derived from training positions and shared by every segment. The ecliptic output, 54.1 km target and 1800–2051 span are preserved. [[2026-12-08-session-m3-pilot]]
+
+## Published measurements
+
+All eighteen tables cover JD 2378499.5 through 2470172.5 TDB. Segment ends can extend past the advertised interval. Held-out and dense errors are distances from the table position to the corresponding Horizons position. For the three harmonic fits the dense maximum includes the additional windows around the worst epochs.
+
+| Body | Model | Segment (days) | Held-out max (km) | Dense max (km) | Target (km) | Bytes |
+|---|---|---:|---:|---:|---:|---:|
+| Callisto | ellipse-segments | 1068.0971 | 500.346124 | 448.777254 | 547.7 | 11,552 |
+| Ceres | chebyshev | 128 | 0.196798 | 0.193823 | 1 | 241,293 |
+| Charon | ellipse-segments | 408.7827 | 0.033976 | 0.022310 | 5.7 | 28,374 |
+| Deimos | orbital-harmonics | 40.3981 | 6.271383 | 6.272418 | 6.8 | 700,822 |
+| Enceladus | ellipse-segments | 87.694 | 33.111166 | 24.477222 | 69.3 | 143,583 |
+| Eris | chebyshev | 128 | 0.196452 | 0.193132 | 1 | 220,450 |
+| Europa | orbital-harmonics | 56.8189 | 99.000456 | 99.125352 | 195.2 | 1,048,456 |
+| Ganymede | orbital-harmonics | 228.9457 | 289.112191 | 300.042077 | 311.4 | 279,815 |
+| Haumea | chebyshev | 128 | 0.196853 | 0.193222 | 1 | 222,829 |
+| Iapetus | chebyshev | 39.6655 | 415.271453 | 369.745631 | 1036.1 | 736,600 |
+| Io | ellipse-segments | 113.2248 | 70.014594 | 37.052285 | 122.7 | 110,406 |
+| Makemake | chebyshev | 128 | 0.196182 | 0.192987 | 1 | 222,562 |
+| Mimas | ellipse-segments | 30.1575 | 38.894158 | 19.455065 | 54.1 | 418,871 |
+| Phobos | ellipse-segments | 5.1026 | 4.667469 | 1.738204 | 5 | 2,438,099 |
+| Pluto | chebyshev | 128 | 0.196496 | 0.192860 | 1 | 222,323 |
+| Titan | ellipse-segments | 1020.5087 | 260.872234 | 153.325843 | 355.4 | 12,129 |
+| Triton | ellipse-segments | 47.0148 | 80.349737 | 36.277483 | 103.2 | 258,780 |
+| Vesta | chebyshev | 128 | 0.196965 | 0.193205 | 1 | 243,551 |
+
+Phobos uses its own 2,438,099-byte allowance. Each other table fits within 1,500,000 bytes. The eighteen total 7,560,495 bytes, leaving 439,505 bytes in the shared budget. All eighteen meet their original distance targets. The earlier trial results remain above for comparison. [[2026-12-10-session-m3-0-foundations]]

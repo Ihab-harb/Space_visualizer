@@ -18,3 +18,5 @@ Back to [[Home]]
 - **Licence:** NASA public domain
 - **How it is refreshed:** `npm run data`
 - **Parsed by:** `pipeline/sources/naifGm.ts` (reuses the PCK assignment parser from [[NAIF PCK00011]])
+
+For the M3 ellipse fits the generator reads the centre and satellite GM entries from the cached kernel. Their sum in km³/s² converts the initial Horizons state into a two-body seed for the fit. The published position errors are measured against Horizons. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]

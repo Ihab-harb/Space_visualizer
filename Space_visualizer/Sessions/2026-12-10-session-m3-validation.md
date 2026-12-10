@@ -6,11 +6,11 @@ tags: [session, m3, ephemeris, performance]
 
 # M3.0 moon fits and camera verification
 
-The fourteen published tables occupy 3,093,303 bytes. Phobos awaits a size decision. The experiments below retain the 1800–2051 span, the 1,500,000-byte per-body limit and the existing accuracy and continuity targets. [[2026-12-09-session-m3-mean-plane]] · [[2026-11-28-m3-0-foundations]]
+At the start of these trials, the fourteen published tables occupied 3,093,303 bytes. The Phobos size decision was open. The experiments below retain the 1800–2051 span, the 1,500,000-byte per-body limit and the existing accuracy and continuity targets. [[2026-12-09-session-m3-mean-plane]] · [[2026-11-28-m3-0-foundations]]
 
 ## Full-span result and publication decision
 
-Deimos, Europa and Ganymede passed all measured accuracy, continuity and size limits with orbital-harmonic tables. The largest position errors in the table below include the finer held-out grid, the independent points on the original grid, the three standard dense windows and additional Horizons samples around the worst epochs. The boundary jumps use the rounded files. All three candidates remain unpublished.
+Deimos, Europa and Ganymede passed all measured accuracy, continuity and size limits with orbital-harmonic tables. The largest position errors in the table below include the finer held-out grid, the independent points on the original grid, the three standard dense windows and additional Horizons samples around the worst epochs. The boundary jumps use the rounded files. At this checkpoint all three candidates awaited publication.
 
 | Body | Fine held-out positions | Worst position error / target (km) | Largest jump / limit (km) | Serialized bytes |
 |---|---:|---:|---:|---:|
@@ -19,6 +19,8 @@ Deimos, Europa and Ganymede passed all measured accuracy, continuity and size li
 | Ganymede | 205,923 | 300.042077 / 311.4 | 174.426861 / 622.8 | 279,815 |
 
 The three candidates add 2,029,093 bytes. The subtotal with the fourteen published files would be **5,122,396 bytes**. Adding the measured 2,438,099-byte Phobos candidate would bring all eighteen to **7,560,495 bytes**, leaving **439,505 bytes** under the 8,000,000-byte budget. Phobos exceeds the individual file limit by 938,099 bytes. Its measured accuracy and boundary jump passed. [[2026-12-08-session-m3-pilot#Open Phobos decision|Phobos measurements]]
+
+**Publication decision, December 10.** The project proceeded with the recommendation below. All four pairs are now in the repository. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
 
 **Decision requested. Should the project adopt the harmonic table format for these three moons and grant Phobos a 2,438,099-byte file-size exception?** I recommend both. All eighteen then retain the planned span and accuracy targets. Approval would allow the runtime loader, position evaluator, orbit paths and catalogue tests to support the new format before the four table pairs are published. The alternative is to adopt the three tables and keep searching for a smaller Phobos fit.
 

@@ -203,13 +203,13 @@ Each row keeps its original number from the H2 design. The evidence column recor
 
 | # | Source | Item | Label | Evidence or reason |
 |---:|---|---|---|---|
-| 150 | M2b.2 T1-5 | Last-instant Chebyshev test checks finiteness only; a multi-satellite parent would shift twice | M3 | M3.2 brings multi-satellite parents |
+| 150 | M2b.2 T1-5 | Last-instant Chebyshev test checks finiteness only; a multi-satellite parent would shift twice | M3.0 closed | M3.2 brings multi-satellite parents  See [[2026-12-10-session-m3-0-foundations]]. |
 | 151 | M2b.2 T1-5 | The Horizons cache name lacks the step and chunk length | done | H2 Task 1, `9534dc9`, `720377b`. |
 | 152 | M2b.2 T1-5 | `roundTo` is wrong for steps like 0.5 | drop | only 0.001 is used |
-| 153 | M2b.2 T1-5 | `heldOutSummary.sampleCount` counts skipped samples; a silent 1 % tolerance | M3 | the moons' accuracy tests ([[0004-measured-accuracy]]) |
+| 153 | M2b.2 T1-5 | `heldOutSummary.sampleCount` counts skipped samples; a silent 1 % tolerance | M3.0 closed | the moons' accuracy tests ([[0004-measured-accuracy]])  See [[2026-12-10-session-m3-0-foundations]]. |
 | 154 | M2b.2 T1-5 | Earth's `centreCheck` is radial | M3 | as row 153 |
-| 155 | M2b.2 T1-5 | `jplSatElem.ts` turns an empty cell into 0; `nssdcMoonSheet` scales; hard-coded `moon.json` path | M3 | M3.2 reads JPL satellite elements for every moon |
-| 156 | M2b.2 T1-5 | `states.get(id)!` can crash on empty tables; `systemState` allocates a Map every frame | M3 | the ephemeris grows with the moons |
+| 155 | M2b.2 T1-5 | `jplSatElem.ts` turns an empty cell into 0; `nssdcMoonSheet` scales; hard-coded `moon.json` path | M3.0 closed for empty cells and table paths | The NSSDCA scale parsing remains for M3.2. [[2026-12-10-session-m3-0-foundations]] |
+| 156 | M2b.2 T1-5 | `states.get(id)!` can crash on empty tables; `systemState` allocates a Map every frame | M3.0 closed | the ephemeris grows with the moons  See [[2026-12-10-session-m3-0-foundations]]. |
 | 157 | M2b.2 T6-7 | Declutter hidden flag, raycast on the main mesh only, `bodyHidden`, label datum lag | M3 | moons' labels and visibility |
 | 158 | M2b.2 T6-7 | Phase chip and `liveStats` tests; Header Moon tests; the duplicated parent check | M3 | moons get headers; the parent check generalises there |
 | 159 | M2b.2 T8 | Moon details gaps (Discovery, `upperLimit`, gas fallback, `magneticField`, caveat, date-only quotes) | M3 | the details schema for moons |

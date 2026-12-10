@@ -112,3 +112,7 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Task 2) from spec [[2026-11-19-
 ### M3 pilot replay
 
 `npm run ephemerides -- --only=mimas --offline` rebuilds the Mimas table and check file from the cached JPL Horizons chunks. Only the even grid positions determine its mean orbital plane and ellipse fit. The pipeline compares the quantized result with the original ecliptic positions on odd rows and in three dense windows. It chooses the smallest passing candidate and checks the file and aggregate size budgets before publication. [[2026-12-08-session-m3-pilot]]
+
+### Published M3 ephemerides
+
+`npm run ephemerides` generates eighteen table and check-file pairs. Use `-- --only=deimos,europa --offline` to regenerate selected bodies from matching cached queries. The generator validates each chunk, retries transient failures and stages each pair together. A rerun reuses completed downloads. The harmonic fitter uses alternate fine-grid rows for training, then checks its rounded table against withheld rows, archived positions, dense windows and additional samples near error peaks. Each check file records the query, retrieval date, sample counts, maxima, worst positions and replay samples. The public tables alone count toward the 8 MB limit. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]

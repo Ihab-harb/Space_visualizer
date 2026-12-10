@@ -1,7 +1,7 @@
 ---
 title: M3.0 Foundations — Implementation Plan
 date: 2026-11-28
-status: Task 7 paused at the Phobos per-file size decision
+status: Foundations implemented locally
 milestone: M3.0
 spec: "[[2026-11-28-m3-moons-and-dwarf-planets-design]]"
 tags: [plan, m3, ephemeris, pipeline]
@@ -306,17 +306,17 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - Consumes: Tasks 1, 5 and 6.
 - Produces: the committed tables; `ACCEPTED_MISSES: Readonly<Record<string, { acceptedKm: number; decision: string }>>` (empty unless the user decides); the figures in this plan's Execution record and in [[0013-moon-and-dwarf-planet-positions]] (a "Measured" table, added in Task 10).
 
-- [ ] **Step 1: Write the data test** `ephemerisData.test.ts`. It checks all published pairs, requires the fourteen passing bodies from the sweep, and checks the shared budget. Require all eighteen body IDs once the catalogue sweep completes. For every id in `EPHEMERIS_BODIES`:
+- [x] **Step 1: Write the data test** `ephemerisData.test.ts`. It requires all eighteen published pairs and checks their individual and shared budgets. For every id in `EPHEMERIS_BODIES`:
   - The file parses with `EphemerisTableSchema`; `bodyId` is the id, and `centreId` and `kind` match the row; the range starts at 2378499.5 and covers 2470172.5.
   - **The target comes from the body list, not the check file:** the held-out and dense summaries are within `targetKm` from `EPHEMERIS_BODIES` (or `ACCEPTED_MISSES[id].acceptedKm`); otherwise the test fails. The check file's own `targetKm` equals the list's.
   - `measureTable` over the committed held-out and dense samples is no worse than the summaries and reports `outside: 0`. The table is measured again at `heldOutWorst` and `denseWorst`: each error equals its summary maximum within 1e-6 km, so a changed table cannot hide behind the thinned subset.
   - Review Focus 1: for each ellipse table, the largest jump between neighbouring segments at their shared boundary is under twice `targetKm`.
   - The eighteen files total at most 8 MB.
-- [ ] **Step 2: Run it to see it fail.** `npx vitest run pipeline/build/ephemerisData.test.ts` → FAIL (files missing).
-- [ ] **Step 3: Run the pipeline.** `npm run ephemerides` (network; about 3.6 million rows, about 400 MB into `pipeline/raw/`, about an hour; resumable: a rerun after a failure fetches only the missing chunks). Expected: eighteen lines ending in `met` and a total under 8 MB. Then `npm run ephemerides -- --offline`: the same eighteen lines and byte-identical files (`git status` shows no change).
-- [ ] **Step 4: Misses and rulings.** A body that reached the last resort: stop the task and ask the user, with its numbers. If the user accepts the measured figure, add it to `ACCEPTED_MISSES` with their words; if they choose a shorter span, that is a spec change recorded in the spec's §18. Phobos over 1.5 MB is the expected ruling; any other file over 1.5 MB, or a Horizons span that differs from spec §16, is a ruling with its numbers.
-- [ ] **Step 5: Run the data test to see it pass.** Same command as Step 2 → PASS. Then `npm test` → all pass.
-- [ ] **Step 6: Commit** the 36 generated files and the test, `data(ephemeris): Horizons tables for the eighteen M3 bodies`.
+- [x] **Step 2: Verify a missing pair fails.** With Phobos omitted from both directory listings, the required-body assertion failed on 17 of 18. `npx vitest run pipeline/build/ephemerisData.test.ts` → FAIL (files missing).
+- [x] **Step 3: Run the pipeline.** `npm run ephemerides` (network; about 3.6 million rows, about 400 MB into `pipeline/raw/`, about an hour; resumable: a rerun after a failure fetches only the missing chunks). Expected: eighteen lines ending in `met` and a total under 8 MB. Then `npm run ephemerides -- --offline`: the same eighteen lines and byte-identical files (`git status` shows no change).
+- [x] **Step 4: Misses and rulings.** A body that reached the last resort: stop the task and ask the user, with its numbers. If the user accepts the measured figure, add it to `ACCEPTED_MISSES` with their words; if they choose a shorter span, that is a spec change recorded in the spec's §18. Phobos over 1.5 MB is the expected ruling; any other file over 1.5 MB, or a Horizons span that differs from spec §16, is a ruling with its numbers.
+- [x] **Step 5: Run the data test to see it pass.** Same command as Step 2 → PASS. Then `npm test` → all pass.
+- [x] **Step 6: Commit** the 36 generated files and the test, `data(ephemeris): Horizons tables for the eighteen M3 bodies`.
 
 ### Task 8: The data build, `horizonsCheck` and the carry-over fixes
 
@@ -372,10 +372,10 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - Modify: `README.md` (only if a URL or control changed: none expected), `docs/SETUP.md` (`npm run ephemerides`, its flags, the cache size and time, that a rerun resumes, the check files)
 - Vault: `Architecture/core.md` (ellipse segments, table orbits, the barycentre rule, `'none'`, osculating lines), `Architecture/pipeline.md` (`npm run ephemerides`, cache-first and retry, the fitter, the check files, counts), `Architecture/state.md` and `Architecture/scene.md` (parallel load, `bodyUnknown`, the precision checks), [[JPL Horizons]] (the M3 queries and spans), [[NAIF GM DE440]] (the satellite and system GMs used), [[0013-moon-and-dwarf-planet-positions]] (a "Measured" table from Task 7; status accepted once the user reads it), [[Changelog]], [[Home]] (spec, plan, ADR, source note), [[Start here]] §6, [[Code quality and requirements]] ("Next" line: M3.1), [[2026-10-05-m2a1-carry-over]] (rows 150, 153, 155, 156 closed; new deferred minors), the spec's §18, and a session note `Sessions/<start date>-session-m3-0-foundations.md`
 
-- [ ] **Step 1: Write the notes** in plain, short sentences.
-- [ ] **Step 2: Check the vault links.** Every `[[...]]` added resolves to a note (grep each name in `Space_visualizer/`).
-- [ ] **Step 3: Final checks.** `npm test`, `npm run typecheck` → clean. Record the totals.
-- [ ] **Step 4: Commit** `docs(vault): M3.0 foundations`.
+- [x] **Step 1: Write the notes** in plain, short sentences.
+- [x] **Step 2: Check the vault links.** Every `[[...]]` added resolves to a note (grep each name in `Space_visualizer/`).
+- [x] **Step 3: Final checks.** `npm test`, `npm run typecheck` → clean. Record the totals.
+- [x] **Step 4: Commit** `docs(vault): M3.0 foundations`.
 
 ---
 
@@ -434,3 +434,30 @@ The fixed mean-plane experiment improved the closest Deimos result to 7.082930 k
 Task 9 passed its named camera and performance checks in `81d979f`. Earth Medium measured 11.36 ms GPU (median of three runs). Auto settled at Medium in all six required views. The final browser suite passed 81 checks in 22.5 minutes, and all 1,958 unit tests passed. The separate Sun close-up also ended at Low on the M2 control and remains open in the wider GPU suite. [[2026-12-10-session-m3-validation]]
 
 Task 7 measured all eighteen candidates within the shared budget. The three full-span harmonic candidates meet their original accuracy and continuity limits. Their adoption and the Phobos-only file-size exception await a ruling. [[2026-12-10-session-m3-validation#Full-span result and publication decision|Full-span measurements and publication decision]]
+
+### December 10, 2026 — publication
+
+Deimos, Europa and Ganymede now use the measured orbital harmonics. Phobos uses its full-span ellipse table. All eighteen meet the original distance targets and total 7,560,495 bytes. The full offline replay reproduced all 36 files byte for byte. The final checks passed 1,965 unit tests, typecheck, the build and nine app browser tests. The published values below come from the check files. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
+
+| Body | Model | Segment (days) | Held-out max (km) | Dense max (km) | Target (km) | Bytes |
+|---|---|---:|---:|---:|---:|---:|
+| Callisto | ellipse-segments | 1068.0971 | 500.346124 | 448.777254 | 547.7 | 11,552 |
+| Ceres | chebyshev | 128 | 0.196798 | 0.193823 | 1 | 241,293 |
+| Charon | ellipse-segments | 408.7827 | 0.033976 | 0.022310 | 5.7 | 28,374 |
+| Deimos | orbital-harmonics | 40.3981 | 6.271383 | 6.272418 | 6.8 | 700,822 |
+| Enceladus | ellipse-segments | 87.694 | 33.111166 | 24.477222 | 69.3 | 143,583 |
+| Eris | chebyshev | 128 | 0.196452 | 0.193132 | 1 | 220,450 |
+| Europa | orbital-harmonics | 56.8189 | 99.000456 | 99.125352 | 195.2 | 1,048,456 |
+| Ganymede | orbital-harmonics | 228.9457 | 289.112191 | 300.042077 | 311.4 | 279,815 |
+| Haumea | chebyshev | 128 | 0.196853 | 0.193222 | 1 | 222,829 |
+| Iapetus | chebyshev | 39.6655 | 415.271453 | 369.745631 | 1036.1 | 736,600 |
+| Io | ellipse-segments | 113.2248 | 70.014594 | 37.052285 | 122.7 | 110,406 |
+| Makemake | chebyshev | 128 | 0.196182 | 0.192987 | 1 | 222,562 |
+| Mimas | ellipse-segments | 30.1575 | 38.894158 | 19.455065 | 54.1 | 418,871 |
+| Phobos | ellipse-segments | 5.1026 | 4.667469 | 1.738204 | 5 | 2,438,099 |
+| Pluto | chebyshev | 128 | 0.196496 | 0.192860 | 1 | 222,323 |
+| Titan | ellipse-segments | 1020.5087 | 260.872234 | 153.325843 | 355.4 | 12,129 |
+| Triton | ellipse-segments | 47.0148 | 80.349737 | 36.277483 | 103.2 | 258,780 |
+| Vesta | chebyshev | 128 | 0.196965 | 0.193205 | 1 | 243,551 |
+
+[[2026-12-10-session-m3-0-foundations]]
