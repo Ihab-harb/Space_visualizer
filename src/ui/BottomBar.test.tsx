@@ -13,6 +13,7 @@ import { useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
 import { makeCatalogFiles } from '../test/fixtures';
 import { BottomBar } from './BottomBar';
+import { useViewStore } from '../state/viewStore';
 import { timelineRangeTdb } from './timeline';
 
 const files = makeCatalogFiles();
@@ -121,5 +122,25 @@ describe('BottomBar chapters button', () => {
     expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'earth' });
     expect(useChapterStore.getState()).toMatchObject({ bodyId: 'earth', playing: true });
     useExploreStore.getState().leave();
+  });
+});
+
+describe('Fly buttons', () => {
+  it('move while Enter or Space is held, as they do while pressed', () => {
+    useViewStore.setState({ view: 'fly', throttle: 0 });
+    render(<BottomBar catalog={catalog} />);
+    const forward = screen.getByRole('button', { name: 'Forward' });
+    const back = screen.getByRole('button', { name: 'Back' });
+    fireEvent.keyDown(forward, { key: 'Enter' });
+    expect(useViewStore.getState().throttle).toBe(1);
+    fireEvent.keyUp(forward, { key: 'Enter' });
+    expect(useViewStore.getState().throttle).toBe(0);
+    fireEvent.keyDown(back, { key: ' ' });
+    expect(useViewStore.getState().throttle).toBe(-1);
+    fireEvent.blur(back);
+    expect(useViewStore.getState().throttle).toBe(0);
+    fireEvent.keyDown(back, { key: 'x' });
+    expect(useViewStore.getState().throttle).toBe(0);
+    useViewStore.setState({ view: 'orbit' });
   });
 });

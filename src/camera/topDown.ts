@@ -25,6 +25,70 @@ export function topDistance(extent: number, fov: number, aspect: number): number
   return Math.min(MAX_DISTANCE_KM, 1.12 * extent / (Math.tan(fov / 2) * Math.min(1, aspect)));
 }
 
+export interface ScreenRect { left: number; top: number; width: number; height: number }
+
+/**
+ * The largest square-ish area the panels leave free (CSS pixels): the free rectangle with the longest shorter side, then the
+ * largest area. Below a quarter of the viewport's shorter side it falls back to the whole viewport.
+ */
+export function largestFreeRect(width: number, height: number, panels: readonly ScreenRect[]): ScreenRect {
+  const whole = { left: 0, top: 0, width, height };
+  const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+  const xs = [...new Set([0, width, ...panels.flatMap(p => [clamp(p.left, width), clamp(p.left + p.width, width)])])].sort((a, b) => a - b);
+  const ys = [...new Set([0, height, ...panels.flatMap(p => [clamp(p.top, height), clamp(p.top + p.height, height)])])].sort((a, b) => a - b);
+  let best = whole, bestSide = -1, bestArea = -1;
+  for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+    const left = xs[i]!, right = xs[j]!;
+    for (let k = 0; k < ys.length; k++) for (let l = k + 1; l < ys.length; l++) {
+      const top = ys[k]!, bottom = ys[l]!;
+      const side = Math.min(right - left, bottom - top), area = (right - left) * (bottom - top);
+      if (side < bestSide || (side === bestSide && area <= bestArea)) continue;
+      if (panels.some(p => left < p.left + p.width && p.left < right && top < p.top + p.height && p.top < bottom)) continue;
+      best = { left, top, width: right - left, height: bottom - top };
+      bestSide = side;
+      bestArea = area;
+    }
+  }
+  return bestSide < Math.min(width, height) / 4 ? whole : best;
+}
+
+/**
+ * Room for the labels around the framed system: a label hangs about 30 px below its body and is up to about 130 px wide,
+ * centred on it, so a body on the edge of the fit keeps its whole label in the free area.
+ */
+export const TOP_LABEL_MARGIN = { side: 64, top: 8, bottom: 36 } as const;
+
+export function labelSafeRect(free: ScreenRect): ScreenRect {
+  const m = TOP_LABEL_MARGIN;
+  if (free.width <= 2 * m.side + 40 || free.height <= m.top + m.bottom + 40) return free;
+  return { left: free.left + m.side, top: free.top + m.top, width: free.width - 2 * m.side, height: free.height - m.top - m.bottom };
+}
+
+/** The visible interface panels over the canvas, relative to it (the header, the controls, an open drawer, the bottom bar). */
+export function panelRects(canvas: HTMLElement): ScreenRect[] {
+  const origin = canvas.getBoundingClientRect();
+  return [...document.querySelectorAll<HTMLElement>('.app-chrome .glass:not([aria-hidden="true"])')]
+    .map(el => el.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0)
+    .map(r => ({ left: r.left - origin.left, top: r.top - origin.top, width: r.width, height: r.height }));
+}
+
+/**
+ * Fit frames the system in the free area: the distance fits the extent in its shorter side, and the look-at point moves so
+ * the target sits at its centre. `distance` replaces the fitted distance (a dist= link) and the offset follows it.
+ */
+export function topFit(extent: number, fov: number, viewport: { width: number; height: number }, free: ScreenRect, distance?: number): { distance: number; x: number; y: number } {
+  const height = Math.max(1, viewport.height);
+  const side = Math.max(1, Math.min(free.width, free.height));
+  const d = distance ?? Math.min(MAX_DISTANCE_KM, 1.12 * extent * height / (Math.tan(fov / 2) * side));
+  const kmPerPixel = 2 * d * Math.tan(fov / 2) / height;
+  return {
+    distance: d,
+    x: -(free.left + free.width / 2 - viewport.width / 2) * kmPerPixel,
+    y: (free.top + free.height / 2 - height / 2) * kmPerPixel,
+  };
+}
+
 export interface TopState { distance: number; x: number; y: number }
 
 export function topPose(state: TopState, target: Vec3, input: InputDeltas, fov: number, height: number, minimum: number): CameraPose {

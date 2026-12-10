@@ -50,7 +50,8 @@ export function CatalogSearch({ catalog }: { catalog: Catalog }) {
           setOpen(true);
           setActive(i => Math.max(0, Math.min(results.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))));
         }
-        if (e.key === 'Enter' && results[active]) { e.preventDefault(); choose(results[active]); }
+        // An empty box lists everything to browse; Enter there picks nothing.
+        if (e.key === 'Enter' && query.trim() && results[active]) { e.preventDefault(); choose(results[active]); }
       }} />
     {open && <div className="catalog-search__results">
       <div id={listId} role="listbox" aria-label="Search results">

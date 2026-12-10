@@ -68,7 +68,10 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
       {fly && <div className="fly-touch" aria-label="Flight controls">
         {(['Forward', 'Back'] as const).map((label, i) => <button key={label} type="button"
           onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); useViewStore.getState().setThrottle(i ? -1 : 1); }}
-          onLostPointerCapture={() => useViewStore.getState().setThrottle(0)}>{label}</button>)}
+          onLostPointerCapture={() => useViewStore.getState().setThrottle(0)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); useViewStore.getState().setThrottle(i ? -1 : 1); } }}
+          onKeyUp={e => { if (e.key === 'Enter' || e.key === ' ') useViewStore.getState().setThrottle(0); }}
+          onBlur={() => useViewStore.getState().setThrottle(0)}>{label}</button>)}
       </div>}
       {/* <time>, not <output>: <output> has the implicit ARIA role "status", reserved here for accuracy warnings */}
       <time className="time-bar__date num" aria-label="Simulation date">

@@ -14,12 +14,19 @@ const LEVEL_LABEL: Record<QualityLevel, string> = { high: 'High', medium: 'Mediu
 /** CSS custom property the drawer uses to sit below this panel, whose height grows when its controls wrap. */
 export const CONTROL_PANEL_BOTTOM_VAR = '--control-panel-bottom';
 
+/** Applies a typed site coordinate (on Enter or on leaving the box) and shows the stored, normalised value. */
+function commitSite(input: HTMLInputElement, which: 'latitude' | 'longitude') {
+  const view = useViewStore.getState();
+  const value = input.valueAsNumber;
+  if (Number.isFinite(value)) view.setSite(which === 'latitude' ? value : view.latitude, which === 'longitude' ? value : view.longitude);
+  input.value = String(useViewStore.getState()[which]);
+}
+
 export function ControlPanel() {
   const selected = useSelectionStore(s => s.selectedId);
   const body = useCatalogStore(s => selected ? s.catalog?.bodyById.get(selected) : undefined);
   const latitude = useViewStore(s => s.latitude);
   const longitude = useViewStore(s => s.longitude);
-  const setSite = useViewStore(s => s.setSite);
   const view = useViewStore((s) => s.view);
   const setView = useViewStore((s) => s.setView);
   const style = useViewStore(s => s.style);
@@ -68,8 +75,10 @@ export function ControlPanel() {
             <button type="button" aria-pressed={view === 'fly'} onClick={() => setView('fly')} title="Fly freely (key 5)">Fly</button>
           </div>
           {view === 'ground' && <div className="site-controls">
-            <label>Latitude <input type="number" min="-90" max="90" step="any" defaultValue={latitude} onBlur={e => { if (Number.isFinite(e.target.valueAsNumber)) setSite(e.target.valueAsNumber, longitude); e.target.value = String(useViewStore.getState().latitude); }} /></label>
-            <label>Longitude E <input type="number" step="any" defaultValue={longitude} onBlur={e => { if (Number.isFinite(e.target.valueAsNumber)) setSite(latitude, e.target.valueAsNumber); e.target.value = String(useViewStore.getState().longitude); }} /></label>
+            <label>Latitude (°) <input type="number" min="-90" max="90" step="any" defaultValue={latitude}
+              onBlur={e => commitSite(e.currentTarget, 'latitude')} onKeyDown={e => { if (e.key === 'Enter') commitSite(e.currentTarget, 'latitude'); }} /></label>
+            <label>Longitude E (°) <input type="number" step="any" defaultValue={longitude}
+              onBlur={e => commitSite(e.currentTarget, 'longitude')} onKeyDown={e => { if (e.key === 'Enter') commitSite(e.currentTarget, 'longitude'); }} /></label>
           </div>}
           {view === 'top' && <button type="button" onClick={() => useViewStore.getState().fit()}>Fit</button>}
           {view === 'follow' && (
@@ -113,7 +122,9 @@ export function ControlPanel() {
             <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />{LAYERS[id]}
           </label>)}</div>
         </details>
-        <p className="control-panel__hint">{view === 'fly' ? 'WASD move · R/V up/down · Shift faster' : '1–5 view'} · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style</p>
+        <p className="control-panel__hint">{view === 'fly'
+          ? 'WASD move · R/V up/down · Shift faster · arrows or drag look · Q quality · E effects · F facts · X explore · T tour'
+          : '1–5 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style'}</p>
       </div>
     </nav>
   );

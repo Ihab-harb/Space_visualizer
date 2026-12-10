@@ -58,6 +58,30 @@ describe('ControlPanel', () => {
     expect(useViewStore.getState().coRotate).toBe(true);
   });
 
+  it('commits the From-body site on Enter as well as on blur, in degrees', async () => {
+    const user = userEvent.setup();
+    useViewStore.setState({ view: 'ground', latitude: 0, longitude: 0 });
+    render(<ControlPanel />);
+    const latitude = screen.getByLabelText('Latitude (°)');
+    const longitude = screen.getByLabelText('Longitude E (°)');
+    await user.clear(latitude);
+    await user.type(latitude, '-89{Enter}');
+    expect(useViewStore.getState().latitude).toBe(-89);
+    expect(latitude).toHaveValue(-89);
+    await user.clear(longitude);
+    await user.type(longitude, '190');
+    await user.tab();
+    expect(useViewStore.getState().longitude).toBe(-170);
+    expect(longitude).toHaveValue(-170);
+  });
+
+  it('lists the flight keys in Fly without the S style key, which moves there', () => {
+    useViewStore.setState({ view: 'fly' });
+    render(<ControlPanel />);
+    const hint = screen.getByText(/WASD move/);
+    expect(hint).not.toHaveTextContent('S style');
+  });
+
   it('switches scale mode', async () => {
     const user = userEvent.setup();
     render(<ControlPanel />);

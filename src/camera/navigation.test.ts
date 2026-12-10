@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { makeEarth } from '../test/fixtures';
 import { IDENTITY } from '../core/math/mat3';
 import { distance } from '../core/math/vec3';
-import { enterFly, flyPose, groundPose, hasGround } from './navigation';
+import { enterFly, flyPose, groundPose, hasGround, heldKey } from './navigation';
+import { makeJupiter, makeSun } from '../test/fixtures';
 import { topDistance, topPose } from './topDown';
 import { NO_INPUT } from './types';
 
@@ -30,4 +32,44 @@ it('fits the narrower viewport dimension and keeps the camera above its panned t
   const pose = topPose({ distance, x: 0, y: 0 }, [1,2,3], { ...NO_INPUT, rotateX: 20 }, Math.PI / 2, 500, 1);
   expect(pose.positionKm[0]).toBe(pose.lookAtKm[0]);
   expect(pose.positionKm[2] - pose.lookAtKm[2]).toBeCloseTo(distance);
+});
+
+it('takes the movement keys from the page but leaves them to focused controls', () => {
+  const press = (key: string, target: EventTarget | null = document.body, extra = {}) => ({ key, target, altKey: false, ctrlKey: false, metaKey: false, ...extra });
+  expect(heldKey(press('ArrowLeft'), 'ground', false)).toBe('ArrowLeft');
+  expect(heldKey(press('W'), 'fly', false)).toBe('w');
+  expect(heldKey(press('w'), 'ground', false)).toBeNull();
+  expect(heldKey(press('ArrowUp'), 'orbit', false)).toBeNull();
+  expect(heldKey(press('ArrowUp'), 'fly', true)).toBeNull();
+  expect(heldKey(press('ArrowUp', document.body, { ctrlKey: true }), 'fly', false)).toBeNull();
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  const tabs = document.createElement('div');
+  tabs.setAttribute('role', 'tablist');
+  const tab = document.createElement('button');
+  tabs.append(tab);
+  for (const target of [slider, tab, document.createElement('select')]) {
+    expect(heldKey(press('ArrowRight', target), 'ground', false)).toBeNull();
+    expect(heldKey(press('ArrowRight', target), 'fly', false)).toBeNull();
+  }
+});
+
+it('turns From-body off for the Sun, the giants, Venus and bodies with no rotation model', () => {
+  const earth = makeEarth();
+  expect(hasGround(earth)).toBe(true);
+  expect(hasGround({ ...earth, render: { ...earth.render, shader: 'rocky' } })).toBe(true);
+  expect(hasGround(makeSun())).toBe(false);
+  expect(hasGround(makeJupiter())).toBe(false);
+  expect(hasGround({ ...earth, id: 'venus', render: { ...earth.render, shader: 'venus' } })).toBe(false);
+  expect(hasGround({ ...earth, rotation: null })).toBe(false);
+  expect(hasGround(undefined)).toBe(false);
+});
+
+it('measures the speed from the altitude after the push out to 1.2 radii', () => {
+  const obstacle = { centre: [0, 0, 0] as const, radius: 10 };
+  // Inside the body (as From-body's eye is, at 1.0002 radii), looking straight out along +x.
+  const fly = enterFly({ positionKm: [5, 0, 0], lookAtKm: [6, 0, 0], up: [0, 0, 1] });
+  flyPose(fly, NO_INPUT, new Set(['w']), .1, [obstacle], 0);
+  // Pushed to 12 km: altitude 2 km, so the step is (2 + 1) x 0.1 s.
+  expect(fly.position[0]).toBeCloseTo(12.3, 9);
 });

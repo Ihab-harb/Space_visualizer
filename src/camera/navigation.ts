@@ -4,10 +4,25 @@ import { apply, type Mat3 } from '../core/math/mat3';
 import { DEG } from '../core/math/angles';
 import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../core/math/vec3';
 import type { CameraPose, InputDeltas } from './types';
+import type { ViewId } from '../state/viewStore';
+import { ownsNavigationKeys } from '../ui/keyTargets';
 
 export function hasGround(body: Body | undefined) {
   return !!body?.rotation && (body.render.shader === 'earth' || body.render.shader === 'rocky');
 }
+const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+const FLY_KEYS = ['w', 'a', 's', 'd', 'r', 'v', 'Shift'];
+
+/**
+ * The key a From-body or Fly keydown holds, or null when it is not a movement key or not the camera's: in Explore, with a
+ * browser modifier, or when a focused control uses the key itself (inputs, selects, sliders, tab lists and the like).
+ */
+export function heldKey(e: { key: string; target: EventTarget | null; altKey: boolean; ctrlKey: boolean; metaKey: boolean }, view: ViewId, exploring: boolean): string | null {
+  if ((view !== 'fly' && view !== 'ground') || exploring || e.altKey || e.ctrlKey || e.metaKey || ownsNavigationKeys(e.target)) return null;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  return ARROWS.includes(key) || (view === 'fly' && FLY_KEYS.includes(key)) ? key : null;
+}
+
 export interface LookAngles { yaw: number; pitch: number }
 export function turn(angles: LookAngles, input: InputDeltas, keys: ReadonlySet<string>, dt: number) {
   angles.yaw += input.rotateX * .004 + (Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'))) * dt;
@@ -51,8 +66,12 @@ export function flyPose(state: FlyState, input: InputDeltas, keys: ReadonlySet<s
   let altitude = Infinity;
   for (const body of obstacles) {
     const offset = sub(state.position, body.centre);
-    const distance = length(offset);
-    if (distance < body.radius * 1.2) state.position = add(body.centre, scale(distance ? normalize(offset) : [1, 0, 0], body.radius * 1.2));
+    let distance = length(offset);
+    if (distance < body.radius * 1.2) {
+      state.position = add(body.centre, scale(distance ? normalize(offset) : [1, 0, 0], body.radius * 1.2));
+      distance = body.radius * 1.2;
+    }
+    // The altitude after the push sets the speed, so entering from the ground or a close orbit does not crawl and then jump.
     altitude = Math.min(altitude, Math.max(0, distance - body.radius));
   }
   const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b));

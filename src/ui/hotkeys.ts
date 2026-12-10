@@ -1,6 +1,7 @@
 import { hasGround } from '../camera/navigation';
 import { useCatalogStore } from '../state/catalogStore';
 import { useEffect } from 'react';
+import { ownsNavigationKeys } from './keyTargets';
 import { startChapters, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
@@ -49,7 +50,9 @@ const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 export function useHotkeys(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!useExploreStore.getState().active && useViewStore.getState().view === 'fly' && ['w','a','s','d','r','v','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(e.key.toLowerCase())) return;
+      // Fly's movement keys are not hotkeys (S moves back there). An arrow key on a focused control stays that control's.
+      const flyKey = ['w', 'a', 's', 'd', 'r', 'v', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'shift'].includes(e.key.toLowerCase());
+      if (!useExploreStore.getState().active && useViewStore.getState().view === 'fly' && flyKey && !(e.key.startsWith('Arrow') && ownsNavigationKeys(e.target))) return;
       // Auto-repeat is never input: holding T must not start the tour and then stop it.
       if (e.repeat) return;
       const action = hotkeyAction(e, { active: useExploreStore.getState().active, exhibit: useViewStore.getState().style === 'exhibit' });

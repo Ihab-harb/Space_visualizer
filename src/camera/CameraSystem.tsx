@@ -1,6 +1,5 @@
-import { enterFly, flyPose, groundPose, hasGround, turn, type FlyState, type LookAngles } from './navigation';
-import { isTypingTarget } from '../ui/hotkeys';
-import { systemExtentKm, topDistance, topPose, type TopState } from './topDown';
+import { enterFly, flyPose, groundPose, hasGround, heldKey, turn, type FlyState, type LookAngles, type Obstacle } from './navigation';
+import { labelSafeRect, largestFreeRect, panelRects, systemExtentKm, topFit, topPose, type TopState } from './topDown';
 import { useLayers } from '../state/layers';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -25,7 +24,7 @@ import { NO_INPUT } from './types';
 import { offsetDirection, type OrbitState } from './orbitController';
 import { useTourStore } from '../state/tourStore';
 import { useViewStore, type ViewId } from '../state/viewStore';
-import { createFollowController, type FollowState } from './followController';
+import { createFollowController, followFromLink, type FollowState } from './followController';
 import { createPointerInput } from './input';
 import { createOrbitController } from './orbitController';
 import { lookRotation } from './rig';
@@ -85,10 +84,8 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
   useEffect(() => {
     const held = keys.current;
     const down = (e: KeyboardEvent) => {
-      const view = useViewStore.getState().view;
-      if ((view !== 'fly' && view !== 'ground') || useExploreStore.getState().active || e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target)) return;
-      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key) && !(view === 'fly' && ['w','a','s','d','r','v','Shift'].includes(key))) return;
+      const key = heldKey(e, useViewStore.getState().view, useExploreStore.getState().active);
+      if (!key) return;
       e.preventDefault();
       held.add(key);
     };
@@ -105,6 +102,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     };
   }, []);
   const matrix = useMemo(() => new Matrix4(), []);
+  const flyObstacles = useMemo(() => ({ pool: catalog.bodies.map((): Obstacle => ({ centre: [0, 0, 0], radius: 0 })), list: [] as Obstacle[] }), [catalog]);
   useEffect(() => input.attach(gl.domElement, gl.domElement.closest<HTMLElement>('.scene') ?? gl.domElement), [gl, input]);
 
   const rig = useRef<Rig | null>(null);
@@ -146,6 +144,12 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       }
       r.orbit.setView({ distanceKm: override.distanceKm, azimuthRad, elevationRad: override.elDeg !== undefined ? override.elDeg * DEG : undefined });
       r.transition = null;
+      // cam=follow keeps dist=, az=, azSun= and el=: Follow opens on the target at the pose the link asks for.
+      if (useViewStore.getState().view === 'follow') {
+        const o = r.orbit.getState();
+        r.follow.restore(followFromLink(r.follow.getState(), override, o, ctx));
+        r.activeView = 'follow';
+      }
     }
     const now = state.clock.elapsedTime;
     const tourState = useTourStore.getState();
@@ -396,9 +400,17 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       turn(r.ground, deltas, keys.current, Math.min(.1, delta));
       pose = groundPose(body, ctx.bodyPosition(body.id)!, rotation, latitude, longitude, r.ground);
     } else if (view === 'fly') {
-      const obstacles = catalog.bodies.filter(b => !frame.bodyUnknown.has(b.id)).map(b => ({
-        centre: ctx.bodyPosition(b.id)!, radius: b.shape.equatorialRadiusKm,
-      }));
+      // Refilled in place each frame: no allocation while flying.
+      const obstacles = flyObstacles.list;
+      obstacles.length = 0;
+      catalog.bodies.forEach((b, i) => {
+        const centre = ctx.bodyPosition(b.id);
+        if (!centre || frame.bodyUnknown.has(b.id)) return;
+        const o = flyObstacles.pool[i]!;
+        o.centre = centre;
+        o.radius = b.shape.equatorialRadiusKm;
+        obstacles.push(o);
+      });
       const touch = Math.max(-1, Math.min(1, -deltas.zoom / 16));
       pose = flyPose(r.fly, deltas, keys.current, delta, obstacles, useViewStore.getState().throttle + touch);
     } else if (view === 'top') {
@@ -407,8 +419,11 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       if (id !== r.top.target || r.top.fitSeq !== fitSeq) {
         const hidden = useLayers.getState().hidden;
         const extent = systemExtentKm(catalog, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'));
-        const distance = topDistance(extent, frame.fovRad, gl.domElement.clientWidth / Math.max(1, gl.domElement.clientHeight));
-        r.top = { target: id, fitSeq, distance: overrideNow ? override?.distanceKm ?? distance : distance, x: 0, y: 0 };
+        // Frame the system, with room for its labels, in the area the header, controls, drawer and bottom bar leave free.
+        const viewport = { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight };
+        const free = labelSafeRect(largestFreeRect(viewport.width, viewport.height, panelRects(gl.domElement)));
+        const fit = topFit(extent, frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined);
+        r.top = { target: id, fitSeq, ...fit };
       }
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);
     } else {

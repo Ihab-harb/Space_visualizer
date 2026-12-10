@@ -10,6 +10,9 @@ import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 import { hotkeyAction, isTypingTarget, useHotkeys } from './hotkeys';
+import { useCatalogStore } from '../state/catalogStore';
+import { createCatalog } from '../core/catalog/catalog';
+import { makeEarth, makeJupiter, makeSun, makeCatalogFiles } from '../test/fixtures';
 
 const key = (k: string, extra: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean; repeat: boolean; target: EventTarget | null }> = {}) => ({
   key: k, ctrlKey: false, metaKey: false, altKey: false, repeat: false, target: document.body, ...extra,
@@ -458,5 +461,42 @@ describe('chapter keys', () => {
     fireEvent.keyDown(button, { key: 'ArrowLeft' });
     expect(useChapterStore.getState().playing).toBe(false);
     button.remove();
+  });
+});
+
+describe('M3.1 camera keys', () => {
+  beforeEach(() => {
+    const f = makeCatalogFiles();
+    const venus = { ...makeEarth(), id: 'venus', name: 'Venus', render: { ...makeEarth().render, shader: 'venus' as const } };
+    useCatalogStore.setState({ catalog: createCatalog(f.regions, f.sources, [{ ...f.bodies, bodies: [makeSun(), makeEarth(), makeJupiter(), venus] }]) });
+    useExploreStore.setState({ active: false });
+    useViewStore.setState({ view: 'orbit' });
+    useSelectionStore.setState({ selectedId: null });
+  });
+
+  it('3 opens Top-down and 5 opens Fly outside Explore', () => {
+    renderHook(() => useHotkeys());
+    expect(hotkeyAction(key('3'))).toBe('top');
+    expect(hotkeyAction(key('5'))).toBe('fly');
+    fireEvent.keyDown(window, { key: '3' });
+    expect(useViewStore.getState().view).toBe('top');
+    fireEvent.keyDown(window, { key: '5' });
+    expect(useViewStore.getState().view).toBe('fly');
+    // In Fly, S moves back: it does not switch the style.
+    const style = useViewStore.getState().style;
+    fireEvent.keyDown(window, { key: 's' });
+    expect(useViewStore.getState().style).toBe(style);
+  });
+
+  it('4 opens From-body on Earth but not on the Sun, a giant or Venus', () => {
+    renderHook(() => useHotkeys());
+    for (const id of ['sun', 'jupiter', 'venus']) {
+      useSelectionStore.setState({ selectedId: id });
+      fireEvent.keyDown(window, { key: '4' });
+      expect(useViewStore.getState().view, id).toBe('orbit');
+    }
+    useSelectionStore.setState({ selectedId: 'earth' });
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useViewStore.getState().view).toBe('ground');
   });
 });

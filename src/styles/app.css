@@ -103,7 +103,7 @@ button[aria-pressed='true'] {
 }
 .control-panel__body { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .control-panel__toggle { display: none; }
-.group { display: flex; align-items: center; gap: 8px; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .group__label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .control-panel__hint { flex-basis: 100%; margin: 2px 0 0; color: var(--text-muted); font-size: 11px; }
 .control-panel button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
@@ -113,6 +113,8 @@ button[aria-pressed='true'] {
   display: inline-flex;
   gap: 4px;
 }
+.segmented { flex-wrap: wrap; }
+.segmented button { white-space: nowrap; }
 
 .toggle {
   display: inline-flex;
@@ -330,6 +332,14 @@ button[aria-pressed='true'] {
 .body-label.is-hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+/* The selected body's label is never decluttered and shows at once, with no fade (carry-over row 87). */
+.body-label.is-selected,
+.body-label.is-selected.is-hidden {
+  opacity: 1;
+  pointer-events: auto;
+  transition: padding var(--dur-fast) var(--ease);
 }
 
 /* Loading / error / no-WebGL */
@@ -569,9 +579,10 @@ button[aria-pressed='true'] {
 .layer-controls summary { cursor: pointer; color: var(--text); }
 .layer-controls > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; margin-top: 6px; }
 
-.site-controls { display: flex; gap: 6px; }
+/* From-body's site row takes its own line under the view buttons; each box shows at least eight characters ("-89.5" and the spin arrows). */
+.site-controls { display: flex; flex-basis: 100%; gap: 6px; }
 .site-controls label { display: grid; font-size: 12px; }
-.site-controls input { width: 7ch; }
+.site-controls input { inline-size: calc(8ch + 22px); min-inline-size: calc(8ch + 22px); }
 .fly-touch { display: none; }
 @media (pointer: coarse), (max-width: 700px) {
   .fly-touch { display: flex; flex: 1 1 100%; justify-content: flex-end; gap: 8px; }

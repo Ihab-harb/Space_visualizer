@@ -13,6 +13,18 @@ const f = makeCatalogFiles();
 const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
 
 describe('parseUrlOverrides', () => {
+  it('reads the camera, the From-body site and hidden layers, and ignores bad values', () => {
+    for (const cam of ['orbit', 'follow', 'top', 'ground', 'fly'] as const) expect(parseUrlOverrides('?cam=' + cam).camera).toBe(cam);
+    for (const cam of ['Top', 'ground2', '']) expect(parseUrlOverrides('?cam=' + cam)).not.toHaveProperty('camera');
+    expect(parseUrlOverrides('?lat=-89&lon=10.5')).toMatchObject({ latitude: -89, longitude: 10.5 });
+    expect(parseUrlOverrides('?lat=-90&lon=-180')).toMatchObject({ latitude: -90, longitude: -180 });
+    const bad = parseUrlOverrides('?lat=91&lon=abc');
+    expect(bad).not.toHaveProperty('latitude');
+    expect(bad).not.toHaveProperty('longitude');
+    expect(parseUrlOverrides('?hide=orbits,labels,nothing,stars').hiddenLayers).toEqual(['orbits', 'labels', 'stars']);
+    expect(parseUrlOverrides('?hide=').hiddenLayers).toEqual([]);
+    expect(parseUrlOverrides('?target=earth')).not.toHaveProperty('hiddenLayers');
+  });
   it('applies either body style and ignores unsupported values', () => {
     for (const style of ['exhibit', 'realistic']) {
       const overrides = parseUrlOverrides('?style=' + style);
