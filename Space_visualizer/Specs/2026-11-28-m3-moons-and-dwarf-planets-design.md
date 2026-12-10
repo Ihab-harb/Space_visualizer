@@ -287,3 +287,11 @@ JPL also describes Mimas’s mean elements in a local Laplace plane. The pole us
 ### Full-span publication (December 10, 2026)
 
 Deimos, Europa and Ganymede use orbital-harmonic segments of 32, 16 and 32 periods respectively. Europa and Ganymede include terms derived from the other Galilean moons' periods. Each satellite path samples one orbital period. Iapetus uses the Chebyshev fallback. Phobos retains its 5 km limit and has a 2,438,099-byte file allowance. The common 8,000,000-byte budget and all eighteen distance targets hold. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
+
+### M3.1 views (December 11, 2026)
+
+- **From-body height.** The eye stands 2 m above the body's ellipsoid surface at the site, not above its mean radius. The ellipsoid follows the drawn shape, so the eye never sinks into the ground.
+- **From-body sky.** This view hides the orbit lines and turns depth of field off. From the ground, the orbit lines drew as coloured streaks along the ecliptic, and depth of field focused on the ground under the eye.
+- **From-body ground.** The fine cap is textured with the body's map. At about 2 km per texel, the map shows no detail from 2 m, so the ground reads as a smooth plane. The cap still removes the faceted horizon.
+- **Top-down labels.** Top-down keeps the normal label declutter: when labels overlap, the higher-priority label wins. "Every body has a label" means that no label hides for size or distance in Top-down. In the full-system frame at 1280 × 720, the inner orbits are under 50 px across, so only a few labels show until the user zooms.
+- **Performance views.** The 14 ms Medium target uses From-body with the Sun behind the observer. From-body with the Sun on the horizon is recorded only, like the other views with the Sun in frame.

@@ -1,7 +1,7 @@
 ---
 title: Carry-over decisions from M2a.1 through H1
 date: 2026-10-05
-updated: 2026-12-03
+updated: 2026-12-11
 tags: [plan, backlog, hardening]
 ---
 
@@ -15,6 +15,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 
 - **M2c** covers Exhibit appearance, labels and staging. Rows 10, 13, 47, 48, 54, 61, 162, 168, 169, 171, 174, 178, 180, 181, 182, 184, 185, 186, 210, 211, 220, 253, 274, 275, 276, 277.
 - **M3** starts with Earth’s hidden overview label (90) and startup texture cost in Step 8 (12). Rows 90, 12, 9, 21, 22, 23, 24, 31, 38, 42, 43, 87, 88, 89, 112, 118, 119, 120, 121, 122, 123, 124, 125, 126, 128, 131, 145, 147, 150, 153, 154, 155, 156, 157, 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 217, 221, 235, 236, 255.
+- **M3.1 closed** rows 38, 87, 88, 89, 90, 217 and 221 on 2026-12-11. Row 157 stays open for M3.2 Task 10. [[2026-12-11-session-m3-1]]
 
 | Label | Items |
 |---|---:|
@@ -66,7 +67,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 35 | M2a.1 runtime | `TextureReadiness` can report ready before loads start | drop | the 300 ms debounce covers it; no failure traced to it |
 | 36 | M2a.1 runtime | Golden specs swallow the readiness timeout | done | `golden.spec.ts:63` waits with no catch ("a golden fails if textures never load") |
 | 37 | M2a.1 runtime | The TS `sunVisibleFraction` is not clamped near contact | done | H2 Task 9, `a48ebb5`. |
-| 38 | M2a.1 runtime tests | No permanent e2e sky-orientation guard | M3 | M3.1's from-body view shows the sky; the guard belongs with it |
+| 38 | M2a.1 runtime tests | No permanent e2e sky-orientation guard | M3.1 closed | `e2e/m3-views.spec.ts` From-body sky check (64c09f5). See [[2026-12-11-session-m3-1]]. |
 | 39 | M2a.1 runtime tests | No GLSL/TS ring-shadow parity test | drop | needs a GPU read-back harness the project lacks; the ring goldens cover it |
 | 40 | M2a.1 runtime tests | No test for Saturn rings in the Imagery section | done | `imagery.test.ts:53` |
 | 41 | M2a.1 runtime tests | No negative test for the cloud-drift note | done | H2 Task 11, `5ee5440`. |
@@ -130,10 +131,10 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 84 | M2a.3 bottom bar | Tick labels do not line up with the thumb travel | drop | decoration; the date is read in the date field |
 | 85 | M2a.3 bottom bar | "Outside 1800-2050" shows twice | drop | the two lines say different things (the slider's range, the accuracy) |
 | 86 | M2a.3 bottom bar | Tests miss the outside-range note, the Stop-tour state and the published variable | drop | low-risk display branches |
-| 87 | M2a.3 labels | The selected label can stay hidden up to 350 ms | M3 | M3.1's layers panel and the moons' many labels rework the declutter |
-| 88 | M2a.3 labels | Declutter: no viewport clip, no hysteresis, panel-covered labels compete | M3 | as row 87 |
-| 89 | M2a.3 labels | The label dot glow uses the text colour | M3 | as row 87 |
-| 90 | M2a.3 labels | Earth is hidden in the overview by the Sun's label | M3 | as row 87; it shows in the default view, so it heads the M3 list in the carry-over note |
+| 87 | M2a.3 labels | The selected label can stay hidden up to 350 ms | M3.1 closed | selected label pinned and shown at once (3593050). See [[2026-12-11-session-m3-1]]. |
+| 88 | M2a.3 labels | Declutter: no viewport clip, no hysteresis, panel-covered labels compete | M3.1 closed | viewport clip, hysteresis and panel cover in `labelLayout.ts` (64c09f5, 3593050). See [[2026-12-11-session-m3-1]]. |
+| 89 | M2a.3 labels | The label dot glow uses the text colour | M3.1 closed | dot glow uses the body colour (3593050). See [[2026-12-11-session-m3-1]]. |
+| 90 | M2a.3 labels | Earth is hidden in the overview by the Sun's label | M3.1 closed | planets outrank the Sun; Earth shows in the overview (3593050). See [[2026-12-11-session-m3-1]]. |
 | 91 | M2a.3 tour | Exiting mid-flight pivots Orbit on the destination while the camera is still far | done | H2 Task 5, `ee860e1`. |
 | 92 | M2a.3 tour | A null stop pose ends the tour instead of skipping the stop | drop | a pose is null only with a missing position, never for catalogue bodies |
 | 93 | M2a.3 tour | One frame of input is dropped on exit | drop | one frame |
@@ -280,11 +281,11 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 214 | M2b.4a review | `schemaVersion` stays 1 although fields became required | drop | the files and the app ship together; a stale file shows the load error |
 | 215 | M2b.4a review | No Magellan credit inside Explore | drop | the spec asks only for the radar tag |
 | 216 | M2b.4a review | `WITH_WORD` and "10 km east" must be tightened | M3 | with row 193 |
-| 217 | M2b.4a review | Keyboard reach of the pins (F11) | M3 | the user left it for later (2026-11-16); M3.1's search reaches every landmark by keyboard |
+| 217 | M2b.4a review | Keyboard reach of the pins (F11) | M3.1 closed | header search reaches every landmark by keyboard (64c09f5). See [[2026-12-11-session-m3-1]]. |
 | 218 | M2b.4a review | A far-side feature can land on the night side | drop | real lighting |
 | 219 | M2b.4a GPU | Pins and names on a real GPU | done | H1 Task 8 (note) |
 | 220 | M2b.4a T12 | The feature list stays open beside the card on desktop | M2c | the user: "we will hande the UI clutter at a later point" |
-| 221 | M2b.4a T12 | Tab does not reach the pins from the Surface tab | M3 | with row 217 |
+| 221 | M2b.4a T12 | Tab does not reach the pins from the Surface tab | M3.1 closed | with row 217: search opens the Surface card (64c09f5). See [[2026-12-11-session-m3-1]]. |
 | 222 | M2b.4a T12 | The feature light is not labelled illustrative | done | `ExploreOverlay.test.tsx:143` ("labels the feature light as illustrative") |
 | 223 | M2b.4a T12 | `quoteSizeKm` reads only km | drop | a size in another unit is not shown; nothing wrong is shown |
 | 224 | M2b.4a T12 | "record not found" without a reason; LINZ scope test; `parseCsv` tests | drop | the build fails on a bad record either way |
