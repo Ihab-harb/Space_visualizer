@@ -1,3 +1,4 @@
+import { useLayers } from '../state/layers';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { useEffect, useMemo, useRef } from 'react';
@@ -69,6 +70,7 @@ function BodiesInView() {
 
 export function SceneRoot({ catalog }: { catalog: Catalog }) {
   const stage = useStage();
+  const hidden = useLayers(s => s.hidden);
   const level = useRenderStore((s) => s.level);
   const pixelRatio = useDevicePixelRatio();
   const labelLayer = useRef<HTMLDivElement>(null);
@@ -93,12 +95,12 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
         <color attach="background" args={['#03050b']} />
         <LabelLayerContext.Provider value={labelLayer}>
           <FrameStateProvider>
-            <SkyBackground hidden={stage !== null} />
+            <SkyBackground hidden={stage !== null || hidden.has('stars')} />
             <FrameDriver catalog={catalog} />
             <CameraSystem catalog={catalog} />
             <ExploreDriver catalog={catalog} />
             <InteriorLabelProjector bridge={interiorLabels} />
-            <FeaturePinProjector bridge={featurePins} />
+            {!hidden.has('pins') && <FeaturePinProjector bridge={featurePins} />}
             <QualityGovernor />
             <FrameCostProbe />
             <BodiesInView />
@@ -106,10 +108,10 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />
             ))}
             <ExhibitStage catalog={catalog} />
-            {catalog.bodies.filter(hasApproxOrbit).map((body) => (
+            {!hidden.has('orbits') && catalog.bodies.filter(hasApproxOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} />
             ))}
-            {catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
+            {!hidden.has('moon-orbits') && catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
               <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
             ))}
             <EffectsStack bodies={catalog.bodies} />
@@ -120,7 +122,7 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
       <RenderStateAttributes target={sceneRef} />
       <div className="label-layer" ref={labelLayer}>
         <InteriorLabels bridge={interiorLabels} catalog={catalog} />
-        <FeaturePins bridge={featurePins} catalog={catalog} />
+        {!hidden.has('pins') && <FeaturePins bridge={featurePins} catalog={catalog} />}
       </div>
     </div>
   );

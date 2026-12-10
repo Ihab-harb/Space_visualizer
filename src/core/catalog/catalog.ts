@@ -1,6 +1,8 @@
+import { buildSearchIndex, type SearchIndex } from './search';
 import type { BodiesFile, Body, EphemerisTable, Region, RegionsFile, Source, SourcesFile } from './schema';
 
 export interface Catalog {
+  search: SearchIndex;
   regions: readonly Region[];
   sources: ReadonlyMap<string, Source>;
   bodies: readonly Body[];
@@ -14,6 +16,7 @@ export function createCatalog(
   sources: SourcesFile,
   bodiesFiles: readonly BodiesFile[],
   tables: ReadonlyMap<string, EphemerisTable> = new Map(),
+  search?: SearchIndex,
 ): Catalog {
   const bodies = bodiesFiles.flatMap((file) => file.bodies);
   const bodyById = new Map<string, Body>();
@@ -22,6 +25,7 @@ export function createCatalog(
     bodyById.set(body.id, body);
   }
   return {
+    search: search ?? buildSearchIndex(bodies, []),
     regions: regions.regions,
     sources: new Map(sources.sources.map((s) => [s.id, s])),
     bodies,

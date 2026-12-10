@@ -1,0 +1,621 @@
+{
+  "bodies": [
+    {
+      "id": "sun",
+      "name": "Sun",
+      "category": "star",
+      "parentId": null
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "uranus",
+      "name": "Uranus",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "neptune",
+      "name": "Neptune",
+      "category": "planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "category": "moon",
+      "parentId": "earth"
+    }
+  ],
+  "places": [
+    {
+      "id": "caloris-planitia",
+      "name": "Caloris Planitia",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "rachmaninoff",
+      "name": "Rachmaninoff",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "borealis-planitia",
+      "name": "Borealis Planitia",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "caloris-montes",
+      "name": "Caloris Montes",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "enterprise-rupes",
+      "name": "Enterprise Rupes",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "rembrandt",
+      "name": "Rembrandt",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "beagle-rupes",
+      "name": "Beagle Rupes",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "pantheon-fossae",
+      "name": "Pantheon Fossae",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "mendelssohn",
+      "name": "Mendelssohn",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "raditladi",
+      "name": "Raditladi",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "hokusai",
+      "name": "Hokusai",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "prokofiev",
+      "name": "Prokofiev",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "kandinsky",
+      "name": "Kandinsky",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "apollodorus",
+      "name": "Apollodorus",
+      "bodyId": "mercury"
+    },
+    {
+      "id": "ishtar-terra",
+      "name": "Ishtar Terra",
+      "bodyId": "venus"
+    },
+    {
+      "id": "aphrodite-terra",
+      "name": "Aphrodite Terra",
+      "bodyId": "venus"
+    },
+    {
+      "id": "ovda-regio",
+      "name": "Ovda Regio",
+      "bodyId": "venus"
+    },
+    {
+      "id": "niobe-planitia",
+      "name": "Niobe Planitia",
+      "bodyId": "venus"
+    },
+    {
+      "id": "atla-regio",
+      "name": "Atla Regio",
+      "bodyId": "venus"
+    },
+    {
+      "id": "artemis-corona",
+      "name": "Artemis Corona",
+      "bodyId": "venus"
+    },
+    {
+      "id": "lakshmi-planum",
+      "name": "Lakshmi Planum",
+      "bodyId": "venus"
+    },
+    {
+      "id": "alpha-regio",
+      "name": "Alpha Regio",
+      "bodyId": "venus"
+    },
+    {
+      "id": "maxwell-montes",
+      "name": "Maxwell Montes",
+      "bodyId": "venus"
+    },
+    {
+      "id": "maat-mons",
+      "name": "Maat Mons",
+      "bodyId": "venus"
+    },
+    {
+      "id": "gula-mons",
+      "name": "Gula Mons",
+      "bodyId": "venus"
+    },
+    {
+      "id": "mead",
+      "name": "Mead",
+      "bodyId": "venus"
+    },
+    {
+      "id": "sacajawea-patera",
+      "name": "Sacajawea Patera",
+      "bodyId": "venus"
+    },
+    {
+      "id": "sapas-mons",
+      "name": "Sapas Mons",
+      "bodyId": "venus"
+    },
+    {
+      "id": "cleopatra",
+      "name": "Cleopatra",
+      "bodyId": "venus"
+    },
+    {
+      "id": "grand-canyon",
+      "name": "Grand Canyon",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-fuji",
+      "name": "Mount Fuji",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-kilimanjaro",
+      "name": "Mount Kilimanjaro",
+      "bodyId": "earth"
+    },
+    {
+      "id": "uluru",
+      "name": "Uluru",
+      "bodyId": "earth"
+    },
+    {
+      "id": "challenger-deep",
+      "name": "Challenger Deep",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mississippi-river",
+      "name": "Mississippi River",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-etna",
+      "name": "Mount Etna",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-vesuvius",
+      "name": "Mount Vesuvius",
+      "bodyId": "earth"
+    },
+    {
+      "id": "hudson-bay",
+      "name": "Hudson Bay",
+      "bodyId": "earth"
+    },
+    {
+      "id": "yellowstone-caldera",
+      "name": "Yellowstone Caldera",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-saint-helens",
+      "name": "Mount Saint Helens",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mariana-trench",
+      "name": "Mariana Trench",
+      "bodyId": "earth"
+    },
+    {
+      "id": "krakatau",
+      "name": "Krakatau",
+      "bodyId": "earth"
+    },
+    {
+      "id": "antarctic-peninsula",
+      "name": "Antarctic Peninsula",
+      "bodyId": "earth"
+    },
+    {
+      "id": "aoraki-mount-cook",
+      "name": "Aoraki/Mount Cook",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mid-atlantic-ridge",
+      "name": "Mid-Atlantic Ridge",
+      "bodyId": "earth"
+    },
+    {
+      "id": "death-valley",
+      "name": "Death Valley",
+      "bodyId": "earth"
+    },
+    {
+      "id": "kati-thanda-lake-eyre",
+      "name": "Kati Thanda-Lake Eyre",
+      "bodyId": "earth"
+    },
+    {
+      "id": "kilauea",
+      "name": "Kīlauea",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-pinatubo",
+      "name": "Mount Pinatubo",
+      "bodyId": "earth"
+    },
+    {
+      "id": "eyjafjallajokull",
+      "name": "Eyjafjallajökull",
+      "bodyId": "earth"
+    },
+    {
+      "id": "ross-ice-shelf",
+      "name": "Ross Ice Shelf",
+      "bodyId": "earth"
+    },
+    {
+      "id": "bay-of-fundy",
+      "name": "Bay of Fundy",
+      "bodyId": "earth"
+    },
+    {
+      "id": "lake-superior",
+      "name": "Lake Superior",
+      "bodyId": "earth"
+    },
+    {
+      "id": "shark-bay",
+      "name": "Shark Bay",
+      "bodyId": "earth"
+    },
+    {
+      "id": "k-gari",
+      "name": "K'gari",
+      "bodyId": "earth"
+    },
+    {
+      "id": "popocatepetl",
+      "name": "Popocatépetl",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-tambora",
+      "name": "Mount Tambora",
+      "bodyId": "earth"
+    },
+    {
+      "id": "great-salt-lake",
+      "name": "Great Salt Lake",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mauna-loa",
+      "name": "Mauna Loa",
+      "bodyId": "earth"
+    },
+    {
+      "id": "chimborazo",
+      "name": "Chimborazo",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-erebus",
+      "name": "Mount Erebus",
+      "bodyId": "earth"
+    },
+    {
+      "id": "nyiragongo",
+      "name": "Nyiragongo",
+      "bodyId": "earth"
+    },
+    {
+      "id": "chesapeake-bay",
+      "name": "Chesapeake Bay",
+      "bodyId": "earth"
+    },
+    {
+      "id": "teide",
+      "name": "Teide",
+      "bodyId": "earth"
+    },
+    {
+      "id": "crater-lake",
+      "name": "Crater Lake",
+      "bodyId": "earth"
+    },
+    {
+      "id": "reservoir-manicouagan",
+      "name": "Réservoir Manicouagan",
+      "bodyId": "earth"
+    },
+    {
+      "id": "meteor-crater",
+      "name": "Meteor Crater",
+      "bodyId": "earth"
+    },
+    {
+      "id": "wolfe-creek-crater",
+      "name": "Wolfe Creek Crater",
+      "bodyId": "earth"
+    },
+    {
+      "id": "puerto-rico-trench",
+      "name": "Puerto Rico Trench",
+      "bodyId": "earth"
+    },
+    {
+      "id": "whakaari-white-island",
+      "name": "Whakaari / White Island",
+      "bodyId": "earth"
+    },
+    {
+      "id": "vostok-subglacial-lake",
+      "name": "Vostok Subglacial Lake",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mount-rainier",
+      "name": "Mount Rainier",
+      "bodyId": "earth"
+    },
+    {
+      "id": "vinson-massif",
+      "name": "Vinson Massif",
+      "bodyId": "earth"
+    },
+    {
+      "id": "pingualuit-crater",
+      "name": "Pingualuit Crater",
+      "bodyId": "earth"
+    },
+    {
+      "id": "gosses-bluff",
+      "name": "Gosses Bluff",
+      "bodyId": "earth"
+    },
+    {
+      "id": "mcmurdo-dry-valleys",
+      "name": "McMurdo Dry Valleys",
+      "bodyId": "earth"
+    },
+    {
+      "id": "thwaites-glacier",
+      "name": "Thwaites Glacier",
+      "bodyId": "earth"
+    },
+    {
+      "id": "larsen-ice-shelf",
+      "name": "Larsen Ice Shelf",
+      "bodyId": "earth"
+    },
+    {
+      "id": "tycho",
+      "name": "Tycho",
+      "bodyId": "moon"
+    },
+    {
+      "id": "clavius",
+      "name": "Clavius",
+      "bodyId": "moon"
+    },
+    {
+      "id": "oceanus-procellarum",
+      "name": "Oceanus Procellarum",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-imbrium",
+      "name": "Mare Imbrium",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-tranquillitatis",
+      "name": "Mare Tranquillitatis",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-serenitatis",
+      "name": "Mare Serenitatis",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-crisium",
+      "name": "Mare Crisium",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-humorum",
+      "name": "Mare Humorum",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-orientale",
+      "name": "Mare Orientale",
+      "bodyId": "moon"
+    },
+    {
+      "id": "vallis-schroteri",
+      "name": "Vallis Schroteri",
+      "bodyId": "moon"
+    },
+    {
+      "id": "rima-hadley",
+      "name": "Rima Hadley",
+      "bodyId": "moon"
+    },
+    {
+      "id": "plato",
+      "name": "Plato",
+      "bodyId": "moon"
+    },
+    {
+      "id": "copernicus",
+      "name": "Copernicus",
+      "bodyId": "moon"
+    },
+    {
+      "id": "aristarchus",
+      "name": "Aristarchus",
+      "bodyId": "moon"
+    },
+    {
+      "id": "taurus-littrow-valley",
+      "name": "Taurus Littrow Valley",
+      "bodyId": "moon"
+    },
+    {
+      "id": "shackleton",
+      "name": "Shackleton",
+      "bodyId": "moon"
+    },
+    {
+      "id": "valles-marineris",
+      "name": "Valles Marineris",
+      "bodyId": "mars"
+    },
+    {
+      "id": "olympus-mons",
+      "name": "Olympus Mons",
+      "bodyId": "mars"
+    },
+    {
+      "id": "elysium-planitia",
+      "name": "Elysium Planitia",
+      "bodyId": "mars"
+    },
+    {
+      "id": "hellas-planitia",
+      "name": "Hellas Planitia",
+      "bodyId": "mars"
+    },
+    {
+      "id": "tharsis-montes",
+      "name": "Tharsis Montes",
+      "bodyId": "mars"
+    },
+    {
+      "id": "ares-vallis",
+      "name": "Ares Vallis",
+      "bodyId": "mars"
+    },
+    {
+      "id": "cerberus-fossae",
+      "name": "Cerberus Fossae",
+      "bodyId": "mars"
+    },
+    {
+      "id": "syrtis-major-planum",
+      "name": "Syrtis Major Planum",
+      "bodyId": "mars"
+    },
+    {
+      "id": "noctis-labyrinthus",
+      "name": "Noctis Labyrinthus",
+      "bodyId": "mars"
+    },
+    {
+      "id": "meridiani-planum",
+      "name": "Meridiani Planum",
+      "bodyId": "mars"
+    },
+    {
+      "id": "arsia-mons",
+      "name": "Arsia Mons",
+      "bodyId": "mars"
+    },
+    {
+      "id": "elysium-mons",
+      "name": "Elysium Mons",
+      "bodyId": "mars"
+    },
+    {
+      "id": "planum-boreum",
+      "name": "Planum Boreum",
+      "bodyId": "mars"
+    },
+    {
+      "id": "gusev",
+      "name": "Gusev",
+      "bodyId": "mars"
+    },
+    {
+      "id": "gale",
+      "name": "Gale",
+      "bodyId": "mars"
+    },
+    {
+      "id": "aeolis-mons",
+      "name": "Aeolis Mons",
+      "bodyId": "mars"
+    },
+    {
+      "id": "jezero",
+      "name": "Jezero",
+      "bodyId": "mars"
+    }
+  ]
+}

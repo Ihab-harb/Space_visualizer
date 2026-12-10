@@ -1,8 +1,11 @@
+import { useCatalogStore } from '../state/catalogStore';
+import { apply } from '../core/math/mat3';
+import { surfaceDirection } from '../core/frames/surfacePoint';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import type { Body } from '../core/catalog/schema';
-import { length, sub } from '../core/math/vec3';
+import { dot, length, normalize, sub } from '../core/math/vec3';
 import { SPEED_OF_LIGHT_KM_S } from '../core/units';
 import { useSelectionStore } from '../state/selectionStore';
 import { useViewStore } from '../state/viewStore';
@@ -19,6 +22,7 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
   const selected = useSelectionStore((s) => s.selectedId === body.id);
   const hovered = useSelectionStore((s) => s.hoveredId === body.id);
   const select = useSelectionStore((s) => s.select);
+  const view = useViewStore(s => s.view);
   const requestFocus = useViewStore((s) => s.requestFocus);
   const layer = useLabelLayer();
   const frame = useFrameState();
@@ -28,7 +32,23 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
 
   useFrame((_, delta) => {
     // Explore steps the pill labels aside (spec §3.2) until the session has fully closed.
-    if (button.current) button.current.hidden = frame.bodyHidden.has(body.id) || frame.explore !== null;
+    if (button.current) {
+      let hidden = frame.bodyHidden.has(body.id) || frame.bodyUnknown.has(body.id) || frame.explore !== null;
+      if (!hidden && view === 'ground') {
+        const position = frame.bodyPositionsKm.get(body.id);
+        const hostId = useSelectionStore.getState().selectedId;
+        const host = hostId && useCatalogStore.getState().catalog?.bodyById.get(hostId);
+        const orientation = hostId && frame.bodyOrientation.get(hostId);
+        if (position && host && orientation) {
+          const { latitude, longitude } = useViewStore.getState();
+          const d = surfaceDirection(latitude, longitude);
+          const normal = normalize([d[0], d[1], d[2] * host.shape.equatorialRadiusKm / host.shape.polarRadiusKm]);
+          const sinAltitude = dot(normalize(sub(position, frame.cameraPositionKm)), apply(orientation, normal));
+          hidden = sinAltitude < -Math.sqrt(.004 / host.shape.equatorialRadiusKm);
+        }
+      }
+      button.current.hidden = hidden;
+    }
     since.current += delta;
     if (since.current < DATUM_INTERVAL_S || !button.current || !datum.current) return;
     since.current = 0;
@@ -47,7 +67,7 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
     const r = frame.bodyRenderRadiusKm.get(body.id);
     if (pos && r) {
       const pixelRadius = (r / Math.max(length(sub(pos, frame.cameraPositionKm)), 1e-9)) * pixelsPerRadian(frame.viewportHeightPx, frame.fovRad);
-      button.current.dataset.priority = String(labelPriority({ selected, hovered, pixelRadius }));
+      button.current.dataset.priority = String(labelPriority({ selected, hovered, pixelRadius, category: body.category }));
     }
   });
 

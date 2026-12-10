@@ -1,3 +1,5 @@
+import { hasGround } from '../camera/navigation';
+import { layerIds, useLayers, type LayerId } from './layers';
 import type { Catalog } from '../core/catalog/catalog';
 import { TIERS, type Tier } from '../core/catalog/schema';
 import { parseDateInput } from '../core/time/format';
@@ -10,9 +12,13 @@ import { useExploreStore, type ExploreView } from './exploreStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
 import { JD_MAX, JD_MIN, RATE_STEPS, useTimeStore } from './timeStore';
-import { useViewStore, type BodyStyle } from './viewStore';
+import { useViewStore, type BodyStyle, type ViewId } from './viewStore';
 
 export interface UrlOverrides {
+  camera?: ViewId;
+  latitude?: number;
+  longitude?: number;
+  hiddenLayers?: LayerId[];
   style?: BodyStyle;
   jdTdb?: number;
   paused?: boolean;
@@ -39,6 +45,12 @@ export function parseBodyStyle(value: string | null): BodyStyle | undefined {
 export function parseUrlOverrides(search: string): UrlOverrides {
   const p = new URLSearchParams(search);
   const o: UrlOverrides = {};
+  const camera = p.get('cam');
+  if (camera === 'orbit' || camera === 'follow' || camera === 'top' || camera === 'ground' || camera === 'fly') o.camera = camera;
+  if (p.has('hide')) {
+    const requested = new Set(p.get('hide')!.split(','));
+    o.hiddenLayers = layerIds.filter(id => requested.has(id));
+  }
   const style = parseBodyStyle(p.get('style'));
   if (style) o.style = style;
   const num = (key: string) => {
@@ -47,6 +59,9 @@ export function parseUrlOverrides(search: string): UrlOverrides {
     const n = Number(raw);
     return Number.isFinite(n) ? n : undefined;
   };
+  const latitude = num('lat'), longitude = num('lon');
+  if (latitude !== undefined && Math.abs(latitude) <= 90) o.latitude = latitude;
+  if (longitude !== undefined) o.longitude = longitude;
   const jd = num('jd');
   if (jd !== undefined && jd >= JD_MIN && jd <= JD_MAX) o.jdTdb = jd;
   const date = p.get('date');
@@ -86,6 +101,9 @@ export function parseUrlOverrides(search: string): UrlOverrides {
 }
 
 export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
+  if (o.latitude !== undefined || o.longitude !== undefined) useViewStore.getState().setSite(o.latitude ?? 0, o.longitude ?? 0);
+  if (o.camera && (o.camera !== 'ground' || hasGround(catalog.bodyById.get(o.target ?? '')))) useViewStore.getState().setView(o.camera);
+  if (o.hiddenLayers) useLayers.getState().setHidden(o.hiddenLayers);
   if (o.style) useViewStore.getState().setStyle(o.style);
   const time = useTimeStore.getState();
   if (o.jdTdb !== undefined) time.setJdTdb(o.jdTdb);

@@ -1,3 +1,5 @@
+import { hasGround } from '../camera/navigation';
+import { useCatalogStore } from '../state/catalogStore';
 import { useEffect } from 'react';
 import { startChapters, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
@@ -7,7 +9,7 @@ import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 
-export type HotkeyAction = 'orbit' | 'follow' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreView5' | 'exploreBack' | 'chapters';
+export type HotkeyAction = 'orbit' | 'follow' | 'top' | 'ground' | 'fly' | 'style' | 'tour' | 'quality' | 'effects' | 'drawer' | 'explore' | 'exploreView1' | 'exploreView2' | 'exploreView3' | 'exploreView4' | 'exploreView5' | 'exploreBack' | 'chapters';
 
 /** Inputs that take typed text. Range, checkbox, radio, button, colour and file inputs do not, so hotkeys keep working after they were used. */
 const NON_TEXT_INPUTS = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'color', 'file']);
@@ -21,7 +23,7 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 
 const KEYS: Record<string, HotkeyAction> = {
   s: 'style', S: 'style',
-  '1': 'orbit', Escape: 'orbit', '2': 'follow', t: 'tour', T: 'tour', q: 'quality', Q: 'quality', e: 'effects', E: 'effects', f: 'drawer', F: 'drawer', x: 'explore', X: 'explore', c: 'chapters', C: 'chapters',
+  '1': 'orbit', Escape: 'orbit', '2': 'follow', '3': 'top', '4': 'ground', '5': 'fly', t: 'tour', T: 'tour', q: 'quality', Q: 'quality', e: 'effects', E: 'effects', f: 'drawer', F: 'drawer', x: 'explore', X: 'explore', c: 'chapters', C: 'chapters',
 };
 
 /** While Explore is open, 1–4 pick its views and 5 opens Exhibit Studio. */
@@ -47,6 +49,7 @@ const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 export function useHotkeys(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!useExploreStore.getState().active && useViewStore.getState().view === 'fly' && ['w','a','s','d','r','v','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(e.key.toLowerCase())) return;
       // Auto-repeat is never input: holding T must not start the tour and then stop it.
       if (e.repeat) return;
       const action = hotkeyAction(e, { active: useExploreStore.getState().active, exhibit: useViewStore.getState().style === 'exhibit' });
@@ -61,8 +64,11 @@ export function useHotkeys(): void {
       if (wasPlaying && action !== 'chapters' && action !== 'style' && !MODIFIER_ONLY.has(e.key) && !isTypingTarget(e.target) && !onChapterControl) useChapterStore.getState().pause();
       if (!action) return;
       if (action === 'orbit') useViewStore.getState().setView('orbit');
-      else if (action === 'follow') useViewStore.getState().setView('follow');
-      else if (action === 'style') useViewStore.getState().toggleStyle();
+      else if (action === 'follow' || action === 'top' || action === 'fly') useViewStore.getState().setView(action);
+      else if (action === 'ground') {
+        const id = useSelectionStore.getState().selectedId;
+        if (id && hasGround(useCatalogStore.getState().catalog?.bodyById.get(id))) useViewStore.getState().setView('ground');
+      } else if (action === 'style') useViewStore.getState().toggleStyle();
       else if (action === 'tour') tour.toggle();
       else if (action === 'quality') useRenderStore.getState().cycleMode();
       else if (action === 'effects') useRenderStore.getState().toggleEffects();

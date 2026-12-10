@@ -70,6 +70,31 @@ for (const view of VIEWS) {
 }
 
 /**
+ * M3.1 camera views at full quality. The from-body view stands near Earth's south pole at the March equinox, at Greenwich noon,
+ * so the Sun sits low over the north-facing horizon (the sky check in e2e/m3-views.spec.ts uses the same place and time).
+ */
+const M3_VIEWS = [
+  { name: '13-top-down-earth', url: '/?jd=2461317.5&pause=1&cam=top&target=earth&quality=high&fx=1', button: 'Top-down', phone: false },
+  { name: '13b-from-body-earth', url: '/?date=2026-03-20T12:00:00&pause=1&cam=ground&target=earth&lat=-89&lon=0&quality=high&fx=1', button: 'From-body', phone: false },
+  { name: '13c-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: 'Fly', phone: false },
+  { name: '13d-phone-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: null, phone: true },
+];
+
+for (const view of M3_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(view.url);
+    await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    if (view.button) await expect(page.getByRole('button', { name: view.button, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    else await expect(page.getByRole('button', { name: 'Forward', exact: true })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}
+
+/**
  * Explore golden views (M2b.3 spec §6 and §7), reviewed against the visual bar. The URL opens Explore directly; reduced motion
  * makes the scene and the overlay cut straight to their final state, so no screenshot catches a CSS fade or a transition
  * half-way. The wait is for the scene's own signal (`__svExplore`: progress and focus at 1), then for every CSS animation to

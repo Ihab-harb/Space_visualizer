@@ -1,3 +1,5 @@
+import { groundGeometry } from './groundGeometry';
+import { useLayers } from '../state/layers';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh } from 'three';
@@ -34,6 +36,13 @@ const CLICK_DRAG_TOLERANCE_PX = 4;
 const POSITION_PRIORITY = -0.5;
 
 export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+  const labels = useLayers(s => !s.hidden.has('labels'));
+  const selected = useSelectionStore(s => s.selectedId === body.id);
+  const groundView = useViewStore(s => s.view === 'ground');
+  const exploring = useExploreStore(s => s.active);
+  const onGround = selected && groundView && !exploring;
+  const latitude = useViewStore(s => onGround ? s.latitude : 0);
+  const longitude = useViewStore(s => onGround ? s.longitude : 0);
   const frame = useFrameState();
   const group = useRef<Group>(null);
   const mesh = useRef<Mesh>(null);
@@ -53,6 +62,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
   }, [body.parentId, bodies]);
   const segments = useRenderStore(s => choice === 'sphere' ? PRESETS[s.level].sphereSegments : null);
   const geometry = useMemo(() => {
+    if (onGround) return groundGeometry(body.shape.equatorialRadiusKm, latitude, longitude);
     if (segments) {
       const g = new SphereGeometry(1, ...segments);
       return g.rotateX(Math.PI / 2); // Body-fixed poles are on +Z.
@@ -60,7 +70,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     return exhibitGeometry(model
       ? exhibitMeshArrays(model, body.shape.equatorialRadiusKm)
       : placeholderMeshArrays(body.display.color));
-  }, [segments, model, body.shape.equatorialRadiusKm, body.display.color]);
+  }, [segments, model, body.shape.equatorialRadiusKm, body.display.color, onGround, latitude, longitude]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const select = useSelectionStore((s) => s.select);
   const hover = useSelectionStore((s) => s.hover);
@@ -135,14 +145,14 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
         }}
         onPointerOut={() => hover(null)}
       >
-        {style === 'exhibit'
+        {style === 'exhibit' && !onGround
           ? <StylizedMaterial body={body} bodies={bodies} castShadow={explored && castsShadow} />
           : <BodyMaterial body={body} bodies={bodies} />}
         <BodyExtras body={body} bodies={bodies} />
       </mesh>
       {explored && <InteriorModel body={body} bodies={bodies} castShadow={castsShadow} />}
       {explored && <FieldsModel body={body} bodies={bodies} />}
-      <BodyLabel body={body} sunId={bodies.find((b) => b.category === 'star')?.id} />
+      {labels && !onGround && <BodyLabel body={body} sunId={bodies.find((b) => b.category === 'star')?.id} />}
     </group>
   );
 }

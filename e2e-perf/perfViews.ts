@@ -8,7 +8,10 @@ type RealisticViewId =
   | 'explore-exploded'
   | 'explore-section'
   | 'explore-fields'
-  | 'chapters';
+  | 'chapters'
+  | 'top-down'
+  | 'from-body'
+  | 'fly';
 const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
 export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}` | 'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio';
 
@@ -32,6 +35,10 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
   { id: 'explore-section', url: `/?${J}&target=earth&explore=1&view=section`, play: false },
   { id: 'explore-fields', url: `/?${J}&target=earth&explore=1&view=fields`, play: false },
   { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
+  // M3.1 cameras. From-body uses the equinox sky check's place, with the Sun in view.
+  { id: 'top-down', url: `/?${J}&cam=top&target=earth`, play: false },
+  { id: 'from-body', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=0`, play: false },
+  { id: 'fly', url: `/?${J}&cam=fly&target=mars&dist=16000&azSun=0`, play: false },
 ];
 
 export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [

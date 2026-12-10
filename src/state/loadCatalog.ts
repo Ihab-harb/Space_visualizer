@@ -1,3 +1,4 @@
+import { SearchIndexSchema } from '../core/catalog/search';
 import type { z } from 'zod';
 import { createCatalog, type Catalog } from '../core/catalog/catalog';
 import { findUnresolvedSources, formatIssues } from '../core/catalog/references';
@@ -63,5 +64,9 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
       }
     }
   }
-  return createCatalog(regions, sources, bodiesFiles, new Map(await Promise.all(pending)));
+  const searchFile = 'solar-system/search.json';
+  const [tables, search] = await Promise.all([
+    Promise.all(pending), getJson(searchFile).then(raw => parseOrThrow(SearchIndexSchema, raw, searchFile)),
+  ]);
+  return createCatalog(regions, sources, bodiesFiles, new Map(tables), search);
 }

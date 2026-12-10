@@ -1,3 +1,4 @@
+import { useViewStore } from '../state/viewStore';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import { validityStatus } from '../core/ephemeris/state';
@@ -61,8 +62,14 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
     setDraft('');
   };
 
+  const fly = useViewStore(s => s.view === 'fly');
   return (
     <section ref={ref} className="glass bottom-bar" aria-label="Time controls">
+      {fly && <div className="fly-touch" aria-label="Flight controls">
+        {(['Forward', 'Back'] as const).map((label, i) => <button key={label} type="button"
+          onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); useViewStore.getState().setThrottle(i ? -1 : 1); }}
+          onLostPointerCapture={() => useViewStore.getState().setThrottle(0)}>{label}</button>)}
+      </div>}
       {/* <time>, not <output>: <output> has the implicit ARIA role "status", reserved here for accuracy warnings */}
       <time className="time-bar__date num" aria-label="Simulation date">
         {formatUtc(tdbToUtc(jdTdb))}

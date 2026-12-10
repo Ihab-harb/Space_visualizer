@@ -1,3 +1,4 @@
+import { useLayers } from '../../state/layers';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Matrix4, Quaternion, type Group } from 'three';
@@ -45,6 +46,7 @@ export function FieldsModel({ body, bodies }: { body: Body; bodies: readonly Bod
   // Built once per body and quality level. The Sun turns with the body's spin, so the tail stretch and the magnetopause cut
   // are applied in the shaders from uSunDirObj every frame: nothing is rebuilt while time plays.
   const lines = useMemo(() => (axis ? fieldShellLines(axis, nose, level, flattening) : null), [axis, nose, level, flattening]);
+  const fieldLines = useLayers(s => !s.hidden.has('fields'));
   const segments = useMemo(() => (lines && lines.length > 0 ? lineSegmentBuffers(lines) : null), [lines]);
   const tracks = useMemo(() => (lines && lines.length > 0 && perTrack > 0 ? buildParticleTracks(lines) : null), [lines, perTrack]);
   const extent = useMemo(() => {
@@ -86,8 +88,8 @@ export function FieldsModel({ body, bodies }: { body: Body; bodies: readonly Bod
     <group ref={root} visible={false}>
       {band && <AuroraOvals axis={axis} band={band} flattening={flattening} look={auroraLook(body.id)} shared={shared} />}
       {nose !== null && <Magnetopause noseRadii={nose} shared={shared} />}
-      {segments && <FieldLines segments={segments} extent={extent} colour={body.display.color} shared={shared} />}
-      {tracks && <FieldParticles tracks={tracks} perTrack={perTrack} shared={shared} />}
+      {fieldLines && segments && <FieldLines segments={segments} extent={extent} colour={body.display.color} shared={shared} />}
+      {fieldLines && tracks && <FieldParticles tracks={tracks} perTrack={perTrack} shared={shared} />}
     </group>
   );
 }

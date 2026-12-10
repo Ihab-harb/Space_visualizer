@@ -1,3 +1,7 @@
+import { enterFly, flyPose, groundPose, hasGround, turn, type FlyState, type LookAngles } from './navigation';
+import { isTypingTarget } from '../ui/hotkeys';
+import { systemExtentKm, topDistance, topPose, type TopState } from './topDown';
+import { useLayers } from '../state/layers';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Matrix4 } from 'three';
@@ -46,6 +50,9 @@ interface Rig {
   activeView: ViewId;
   lastPose: CameraPose | null;
   transition: { from: CameraPose; startedAt: number } | null;
+  fly: FlyState;
+  ground: LookAngles;
+  top: TopState & { target: string; fitSeq: number };
   lastFocusSeq: number;
   lastSelectedId: string | null;
   lastCoRotate: boolean;
@@ -73,7 +80,30 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
   const frame = useFrameState();
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
-  const input = useMemo(() => createPointerInput(), []);
+  const input = useMemo(() => createPointerInput(() => useViewStore.getState().view === 'fly' && !useExploreStore.getState().active), []);
+  const keys = useRef(new Set<string>());
+  useEffect(() => {
+    const held = keys.current;
+    const down = (e: KeyboardEvent) => {
+      const view = useViewStore.getState().view;
+      if ((view !== 'fly' && view !== 'ground') || useExploreStore.getState().active || e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target)) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key) && !(view === 'fly' && ['w','a','s','d','r','v','Shift'].includes(key))) return;
+      e.preventDefault();
+      held.add(key);
+    };
+    const up = (e: KeyboardEvent) => held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    const clear = () => { held.clear(); useViewStore.getState().setThrottle(0); };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', clear);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', clear);
+      held.clear();
+    };
+  }, []);
   const matrix = useMemo(() => new Matrix4(), []);
   useEffect(() => input.attach(gl.domElement, gl.domElement.closest<HTMLElement>('.scene') ?? gl.domElement), [gl, input]);
 
@@ -86,6 +116,9 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       activeView: 'orbit',
       lastPose: null,
       transition: null,
+      fly: { position: [0, 0, INITIAL_DISTANCE_KM], yaw: 0, pitch: 0 },
+      ground: { yaw: 0, pitch: 0 },
+      top: { target: '', fitSeq: -1, x: 0, y: 0, distance: INITIAL_DISTANCE_KM },
       lastFocusSeq: 0,
       lastSelectedId: null,
       lastCoRotate: false,
@@ -103,8 +136,6 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     if (override && override.seq !== r.lastOverrideSeq) {
       overrideNow = true;
       r.lastOverrideSeq = override.seq;
-      useViewStore.getState().setView('orbit');
-      r.activeView = 'orbit';
       r.orbit.focus(override.targetId, ctx);
       let azimuthRad = override.azDeg !== undefined ? override.azDeg * DEG : undefined;
       if (override.azFromSunDeg !== undefined) {
@@ -325,8 +356,11 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     }
 
     if (view !== r.activeView) {
+      keys.current.clear();
+      if (view === 'fly') r.fly = enterFly((overrideNow ? null : r.lastPose) ?? r.orbit.update(NO_INPUT, ctx));
+      if (view === 'ground') r.ground = { yaw: 0, pitch: 0 };
       if (view === 'follow') r.follow.enter(r.lastPose, ctx, selectedId ?? r.orbit.getState().targetId);
-      else r.orbit.enter(r.lastPose, ctx, r.follow.getState().targetId);
+      else if (view === 'orbit') r.orbit.enter(r.lastPose, ctx, r.activeView === 'follow' ? r.follow.getState().targetId : selectedId ?? 'sun');
       r.activeView = view;
       startTransition();
     }
@@ -349,7 +383,38 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       r.lastCoRotate = coRotate;
     }
 
-    let pose = (view === 'follow' ? r.follow : r.orbit).update(input.consume(), ctx);
+    const deltas = input.consume();
+    let pose: CameraPose;
+    if (view === 'ground') {
+      const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
+      const rotation = body && ctx.bodyOrientation(body.id);
+      if (!body || !hasGround(body) || !rotation) {
+        useViewStore.getState().setView('orbit');
+        return;
+      }
+      const { latitude, longitude } = useViewStore.getState();
+      turn(r.ground, deltas, keys.current, Math.min(.1, delta));
+      pose = groundPose(body, ctx.bodyPosition(body.id)!, rotation, latitude, longitude, r.ground);
+    } else if (view === 'fly') {
+      const obstacles = catalog.bodies.filter(b => !frame.bodyUnknown.has(b.id)).map(b => ({
+        centre: ctx.bodyPosition(b.id)!, radius: b.shape.equatorialRadiusKm,
+      }));
+      const touch = Math.max(-1, Math.min(1, -deltas.zoom / 16));
+      pose = flyPose(r.fly, deltas, keys.current, delta, obstacles, useViewStore.getState().throttle + touch);
+    } else if (view === 'top') {
+      const id = selectedId ?? 'sun';
+      const fitSeq = useViewStore.getState().fitSeq;
+      if (id !== r.top.target || r.top.fitSeq !== fitSeq) {
+        const hidden = useLayers.getState().hidden;
+        const extent = systemExtentKm(catalog, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'));
+        const distance = topDistance(extent, frame.fovRad, gl.domElement.clientWidth / Math.max(1, gl.domElement.clientHeight));
+        r.top = { target: id, fitSeq, distance: overrideNow ? override?.distanceKm ?? distance : distance, x: 0, y: 0 };
+      }
+      pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);
+    } else {
+      pose = (view === 'follow' ? r.follow : r.orbit).update(deltas, ctx);
+    }
+    if (view === 'ground' || view === 'fly') r.transition = null;
     if (r.transition) {
       const s = prefersReducedMotion() ? 1 : (now - r.transition.startedAt) / TRANSITION_SECONDS;
       pose = interpolatePose(r.transition.from, pose, s);

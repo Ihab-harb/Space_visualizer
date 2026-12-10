@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ChebyshevFileSchema, ImageryFileSchema } from '../src/core/catalog/schema';
+import { buildSearchIndex } from '../src/core/catalog/search';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
@@ -142,6 +143,7 @@ try {
     return { ...body, orbit: { ...orbit, table } };
   });
   await writeJson(path.join(OUT_DIR, 'solar-system/bodies.json'), { ...output.bodies, bodies });
+  await writeJson(path.join(OUT_DIR, 'solar-system/search.json'), buildSearchIndex(output.bodies.bodies, built.details));
   for (const d of built.details) await writeJson(path.join(OUT_DIR, `solar-system/details/${d.bodyId}.json`), d);
   for (const id of await pruneDetailsFiles(path.join(OUT_DIR, 'solar-system/details'), new Set(built.details.map((d) => d.bodyId)))) console.warn(`Removed stale details file ${id}.json`);
   console.log(`Wrote ${output.bodies.bodies.length} bodies and ${output.sources.sources.length} sources and ${built.details.length} details files to ${OUT_DIR}`);

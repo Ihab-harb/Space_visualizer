@@ -1,3 +1,4 @@
+import { buildSearchIndex } from '../core/catalog/search';
 import { makeCatalogFiles } from './fixtures';
 
 /** Fake fetch for `${BASE_URL}data/<file>`; an override of `undefined` simulates a missing file (HTTP 404). */
@@ -7,6 +8,7 @@ export function serveCatalog(overrides: Record<string, unknown> = {}): typeof fe
     'regions.json': f.regions,
     'sources.json': f.sources,
     'solar-system/bodies.json': f.bodies,
+    'solar-system/search.json': buildSearchIndex(f.bodies.bodies, []),
     ...overrides,
   };
   return (async (url: string | URL) => {

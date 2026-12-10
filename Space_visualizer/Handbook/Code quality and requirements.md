@@ -34,7 +34,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
 - **M2c.3.** Lab, the staged interiors and Studio are complete. [[2026-11-28-m2c3-exhibit-staging]]
-- **Next.** Step 7 builds M3.1 views, search and layers on the ten current bodies. [[2026-12-10-session-m3-0-foundations]]
+- **M3.1.** Verify the surface horizon, collision clearance, input controls, phone layouts and the H1 performance targets. [[2026-12-10-m3-1-views-search]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |

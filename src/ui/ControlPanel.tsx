@@ -1,3 +1,7 @@
+import { hasGround } from '../camera/navigation';
+import { useCatalogStore } from '../state/catalogStore';
+import { useSelectionStore } from '../state/selectionStore';
+import { LAYERS, layerIds, useLayers } from '../state/layers';
 import { useEffect, useRef } from 'react';
 import type { QualityLevel, QualityMode } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
@@ -11,6 +15,11 @@ const LEVEL_LABEL: Record<QualityLevel, string> = { high: 'High', medium: 'Mediu
 export const CONTROL_PANEL_BOTTOM_VAR = '--control-panel-bottom';
 
 export function ControlPanel() {
+  const selected = useSelectionStore(s => s.selectedId);
+  const body = useCatalogStore(s => selected ? s.catalog?.bodyById.get(selected) : undefined);
+  const latitude = useViewStore(s => s.latitude);
+  const longitude = useViewStore(s => s.longitude);
+  const setSite = useViewStore(s => s.setSite);
   const view = useViewStore((s) => s.view);
   const setView = useViewStore((s) => s.setView);
   const style = useViewStore(s => s.style);
@@ -27,6 +36,7 @@ export function ControlPanel() {
   const controlsOpen = useUiStore((s) => s.controlsOpen);
   const toggleControls = useUiStore((s) => s.toggleControls);
 
+  const { hidden, toggle } = useLayers();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -53,7 +63,15 @@ export function ControlPanel() {
           <div className="segmented" role="group" aria-label="Camera view">
             <button type="button" aria-pressed={view === 'orbit'} onClick={() => setView('orbit')} title="Rotate, zoom and pan around a point (key 1)">Orbit</button>
             <button type="button" aria-pressed={view === 'follow'} onClick={() => setView('follow')} title="Fly to the selected body and track it (key 2)">Follow</button>
+            <button type="button" aria-pressed={view === 'top'} onClick={() => setView('top')} title="Look down from ecliptic north (key 3)">Top-down</button>
+            <button type="button" disabled={!hasGround(body)} aria-pressed={view === 'ground'} onClick={() => setView('ground')} title="Look from the selected surface (key 4)">From-body</button>
+            <button type="button" aria-pressed={view === 'fly'} onClick={() => setView('fly')} title="Fly freely (key 5)">Fly</button>
           </div>
+          {view === 'ground' && <div className="site-controls">
+            <label>Latitude <input type="number" min="-90" max="90" step="any" defaultValue={latitude} onBlur={e => { if (Number.isFinite(e.target.valueAsNumber)) setSite(e.target.valueAsNumber, longitude); e.target.value = String(useViewStore.getState().latitude); }} /></label>
+            <label>Longitude E <input type="number" step="any" defaultValue={longitude} onBlur={e => { if (Number.isFinite(e.target.valueAsNumber)) setSite(latitude, e.target.valueAsNumber); e.target.value = String(useViewStore.getState().longitude); }} /></label>
+          </div>}
+          {view === 'top' && <button type="button" onClick={() => useViewStore.getState().fit()}>Fit</button>}
           {view === 'follow' && (
             <label className="toggle">
               <input type="checkbox" checked={coRotate} onChange={toggleCoRotate} />
@@ -89,7 +107,13 @@ export function ControlPanel() {
           <input type="checkbox" checked={effects} onChange={toggleEffects} />
           Camera effects
         </label>
-        <p className="control-panel__hint">1/2 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style</p>
+        <details className="layer-controls">
+          <summary>Layers</summary>
+          <div>{layerIds.map(id => <label className="toggle" key={id}>
+            <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />{LAYERS[id]}
+          </label>)}</div>
+        </details>
+        <p className="control-panel__hint">{view === 'fly' ? 'WASD move · R/V up/down · Shift faster' : '1–5 view'} · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style</p>
       </div>
     </nav>
   );

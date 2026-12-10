@@ -1,5 +1,6 @@
+import { useViewStore } from '../state/viewStore';
 import { useFrame } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial } from 'three';
 import type { Body, PlanetApproxOrbit } from '../core/catalog/schema';
 import { orbitPolylineInto } from '../core/ephemeris/conic';
@@ -12,6 +13,7 @@ const SEGMENTS = 360;
 /** Rebuilt every frame relative to the camera, so the line stays precise next to the planet. */
 export function OrbitLine({ body }: { body: Body & { orbit: PlanetApproxOrbit } }) {
   const frame = useFrameState();
+  const top = useViewStore(s => s.view === 'top');
   const positions = useMemo(() => new Float32Array((SEGMENTS + 1) * 3), []);
   const line = useMemo(() => {
     const geometry = new BufferGeometry();
@@ -21,7 +23,10 @@ export function OrbitLine({ body }: { body: Body & { orbit: PlanetApproxOrbit } 
     return l;
   }, [positions, body.display.color]);
 
+  useEffect(() => () => { line.geometry.dispose(); line.material.dispose(); }, [line]);
+
   useFrame(() => {
+    line.material.opacity = top ? 0.8 : 0.45;
     // Explore hides orbit lines (spec §3.2).
     line.visible = frame.explore === null;
     if (!line.visible) return;

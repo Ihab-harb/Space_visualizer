@@ -1,3 +1,4 @@
+import { useViewStore } from '../state/viewStore';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial } from 'three';
@@ -19,6 +20,7 @@ const RESAMPLE_DAYS = 0.25;
  */
 export function SatelliteOrbitLine({ body, catalog }: { body: Body & { orbit: SatelliteOrbit }; catalog: Catalog }) {
   const frame = useFrameState();
+  const top = useViewStore(s => s.view === 'top');
   const positions = useMemo(() => new Float32Array(POINTS * 3), []);
   const path = useMemo(() => new Float64Array(POINTS * 3), []);
   const sampledAt = useRef(Number.NaN);
@@ -35,6 +37,7 @@ export function SatelliteOrbitLine({ body, catalog }: { body: Body & { orbit: Sa
   }, [line]);
 
   useFrame(() => {
+    line.material.opacity = top ? 0.8 : 0.45;
     const parentPos = body.parentId ? frame.bodyPositionsKm.get(body.parentId) : undefined;
     line.visible = !!parentPos && !frame.bodyHidden.has(body.id) && !frame.bodyUnknown.has(body.id) && frame.explore === null;
     if (!parentPos || !line.visible) return;

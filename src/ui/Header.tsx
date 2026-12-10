@@ -1,3 +1,4 @@
+import { CatalogSearch } from './CatalogSearch';
 import { useEffect, useRef, useState } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import type { BodyCategory } from '../core/catalog/schema';
@@ -56,6 +57,7 @@ export function Header({ catalog }: { catalog: Catalog }) {
   if (!body) {
     return (
       <header ref={ref} className="glass header" aria-label="Overview">
+        <CatalogSearch catalog={catalog} />
         <p className="header__subtitle">Overview</p>
         <h1 className="header__headline">Solar System</h1>
         <StylizedTag />
@@ -99,6 +101,7 @@ export function Header({ catalog }: { catalog: Catalog }) {
 
   return (
     <header ref={ref} className="glass header" aria-label="Selected body" style={{ ['--body-accent' as string]: body.display.color }}>
+      <CatalogSearch catalog={catalog} />
       <p className="header__subtitle">
         {stats.fromParentKm !== null && parent
           ? `${CATEGORY[body.category]} of ${parent.name} · ${formatKm(stats.fromParentKm)}`

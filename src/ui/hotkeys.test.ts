@@ -231,7 +231,7 @@ describe('Explore keys', () => {
 
   it('4 picks Fields in Explore only', () => {
     renderHook(() => useHotkeys());
-    expect(hotkeyAction(key('4'))).toBeNull();
+    expect(hotkeyAction(key('4'))).toBe('ground');
     expect(hotkeyAction(key('4'), { active: true })).toBe('exploreView4');
     fireEvent.keyDown(window, { key: '4' });
     expect(useExploreStore.getState()).toMatchObject({ active: false, view: 'whole' });
