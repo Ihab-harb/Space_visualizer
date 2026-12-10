@@ -1,4 +1,5 @@
-import { useLayers } from '../state/layers';
+import { orbitLinesShown, useLayers } from '../state/layers';
+import { useViewStore } from '../state/viewStore';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { useEffect, useMemo, useRef } from 'react';
@@ -71,6 +72,8 @@ function BodiesInView() {
 export function SceneRoot({ catalog }: { catalog: Catalog }) {
   const stage = useStage();
   const hidden = useLayers(s => s.hidden);
+  const view = useViewStore(s => s.view);
+  const lines = orbitLinesShown(hidden, view);
   const level = useRenderStore((s) => s.level);
   const pixelRatio = useDevicePixelRatio();
   const labelLayer = useRef<HTMLDivElement>(null);
@@ -108,10 +111,10 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />
             ))}
             <ExhibitStage catalog={catalog} />
-            {!hidden.has('orbits') && catalog.bodies.filter(hasApproxOrbit).map((body) => (
+            {lines.orbits && catalog.bodies.filter(hasApproxOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} />
             ))}
-            {!hidden.has('moon-orbits') && catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
+            {lines.moonOrbits && catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
               <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
             ))}
             <EffectsStack bodies={catalog.bodies} />

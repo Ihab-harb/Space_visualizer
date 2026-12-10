@@ -7,13 +7,16 @@ export const glslVec3 = (c: readonly [number, number, number]) => `vec3(${c.map(
 export const BODY_VERTEX = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
+uniform vec3 uSite;
 varying vec3 vUnit;
 varying vec2 vUv;
 varying vec2 vPlane;
 void main() {
-  vUnit = position;
+  // uSite is zero for the globe. From-body's ground cap stores positions relative to the site (groundGeometry.ts).
+  vec3 unit = position + uSite;
+  vUnit = unit;
   vUv = uv;
-  vPlane = position.xy;
+  vPlane = unit.xy;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
 }`;

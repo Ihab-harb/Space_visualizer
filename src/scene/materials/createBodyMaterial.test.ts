@@ -17,6 +17,13 @@ describe('createBodyMaterial', () => {
     expect(m.uniforms.uOccluders!.value).toHaveLength(4);
     expect(m.blending).toBe(AdditiveBlending);
   });
+  it('rebuilds the unit vector from a site-relative ground cap (zero site for the globe)', () => {
+    const m = createBodyMaterial({ fragment: `void main(){ gl_FragColor = vec4(1.0); ${FRAG_OUTRO} }` });
+    expect(m.vertexShader).toContain('vec3 unit = position + uSite;');
+    expect(m.vertexShader).toContain('vUnit = unit;');
+    expect(m.vertexShader).toContain('projectionMatrix * modelViewMatrix * vec4(position, 1.0)');
+    expect(m.uniforms.uSite!.value.toArray()).toEqual([0, 0, 0]);
+  });
 });
 
 describe('pickOccluders', () => {

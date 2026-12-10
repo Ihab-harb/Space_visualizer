@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ViewId } from './viewStore';
 
 export const LAYERS = { orbits: 'Orbits', 'moon-orbits': 'Moon orbits', labels: 'Labels', pins: 'Pins', fields: 'Field lines', stars: 'Stars' } as const;
 export type LayerId = keyof typeof LAYERS;
@@ -19,3 +20,12 @@ export const useLayers = create<LayerState>()(set => ({
     return { hidden };
   }),
 }));
+
+/**
+ * The orbit lines drawn in a view. From-body stands on a body, where the lines would cross the sky as coloured streaks, so the
+ * view hides them; the layer switches keep their setting.
+ */
+export function orbitLinesShown(hidden: ReadonlySet<LayerId>, view: ViewId): { orbits: boolean; moonOrbits: boolean } {
+  const ground = view === 'ground';
+  return { orbits: !ground && !hidden.has('orbits'), moonOrbits: !ground && !hidden.has('moon-orbits') };
+}

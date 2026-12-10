@@ -10,7 +10,8 @@ import { useFrameState } from '../scene/FrameStateContext';
 import { useStage } from '../state/exhibitStage';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
-import { DOF_BOKEH, dofSettings, ensureCocPatched } from './dof';
+import { DOF_BOKEH, dofFocusOn, dofSettings, ensureCocPatched } from './dof';
+import { useViewStore } from '../state/viewStore';
 import { AnamorphicStreakEffect } from './effects/AnamorphicStreakEffect';
 import { ExposureEffect } from './effects/ExposureEffect';
 import { patchLensFlareEarlyOut } from './effects/lensFlarePatch';
@@ -129,10 +130,11 @@ export function EffectsStack({ bodies }: { bodies: readonly Body[] }) {
     ensureCocPatched(effect.cocMaterial);
     const pos = id ? frame.bodyPositionsKm.get(id) : undefined;
     const r = id ? frame.bodyRenderRadiusKm.get(id) : undefined;
-    // No focus: the pass stays mounted (no composer rebuild on select or deselect) but passes its input through exactly.
+    // No focus (or From-body, where it would be the ground underfoot): the pass stays mounted (no composer rebuild on select or deselect) but passes its input through exactly.
     // bokehScale 0 would not: the far-field term is added unscaled.
-    effect.blendMode.opacity.value = pos && r ? 1 : 0;
-    if (!pos || !r) return;
+    const focus = dofFocusOn({ view: useViewStore.getState().view, exploring: frame.explore !== null, hasFocus: !!pos && !!r });
+    effect.blendMode.opacity.value = focus ? 1 : 0;
+    if (!focus || !pos || !r) return;
     const ex = frame.explore?.bodyId === id ? frame.explore : null;
     const cam = frame.cameraPositionKm;
     let x = pos[0] - cam[0];

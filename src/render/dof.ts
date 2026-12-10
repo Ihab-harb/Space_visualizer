@@ -1,4 +1,5 @@
 import { length, scale, type Vec3 } from '../core/math/vec3';
+import type { ViewId } from '../state/viewStore';
 
 /**
  * Body radii added to the focus range (illustrative, M2a.2 Task 9). Focus sits on the near surface, so the limb lies about one
@@ -14,6 +15,14 @@ export function dofSettings(distanceKm: number, detail: keyof typeof DOF_BOKEH, 
   const depth = DOF_RADIUS_RANGE * bodyRadiusKm;
   const range = distanceKm * (detail === 'light' ? 0.6 : 0.35) + depth;
   return { focusRange: detail === 'exhibit' ? range / 2 : range, bokehScale: DOF_BOKEH[detail] };
+}
+
+/**
+ * Whether the pass focuses this frame. From-body stands on the selected body, so its focus point would be the ground under the
+ * observer and the sky would blur: the pass passes its input through there (Explore still focuses the explored body).
+ */
+export function dofFocusOn(input: { view: ViewId; exploring: boolean; hasFocus: boolean }): boolean {
+  return input.hasFocus && (input.view !== 'ground' || input.exploring);
 }
 
 /** CPU mirror of the circle of confusion in LOG_DEPTH_COC_FRAGMENT: 0 on the plateau, smoothstep up to 1 at the range. */

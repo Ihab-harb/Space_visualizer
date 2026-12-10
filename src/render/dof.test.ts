@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { type CocMaterialLike, cocMagnitude, DOF_BOKEH, ensureCocPatched, DOF_FOCUS_PLATEAU, DOF_RADIUS_RANGE, dofSettings, focusPoint, LOG_DEPTH_COC_FRAGMENT, patchCocForLogDepth } from './dof';
+import { type CocMaterialLike, cocMagnitude, DOF_BOKEH, dofFocusOn, ensureCocPatched, DOF_FOCUS_PLATEAU, DOF_RADIUS_RANGE, dofSettings, focusPoint, LOG_DEPTH_COC_FRAGMENT, patchCocForLogDepth } from './dof';
 
 describe('depth of field', () => {
+  it('stays off in From-body, where the focus would be the ground under the observer', () => {
+    expect(dofFocusOn({ view: 'ground', exploring: false, hasFocus: true })).toBe(false);
+    expect(dofFocusOn({ view: 'ground', exploring: true, hasFocus: true })).toBe(true);
+    for (const view of ['orbit', 'follow', 'top', 'fly'] as const) expect(dofFocusOn({ view, exploring: false, hasFocus: true })).toBe(true);
+    expect(dofFocusOn({ view: 'orbit', exploring: false, hasFocus: false })).toBe(false);
+  });
   it('keeps the selected body sharp with a range proportional to distance and a mild bokeh', () => {
     expect(DOF_BOKEH).toEqual({ full: 1, light: 0.6, exhibit: 3 });
     expect(dofSettings(100000, 'full')).toEqual({ focusRange: 35000, bokehScale: 1 });

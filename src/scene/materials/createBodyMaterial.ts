@@ -18,6 +18,8 @@ export function createBaseUniforms(): Record<string, IUniform> {
     uEarthshine: { value: 0 },
     uEarthshineDir: { value: new Vector3(0, 0, 1) },
     uSpot: { value: new Vector4(0, 0, 1, 0) },
+    /** From-body's ground cap: the unit-sphere site its positions are stored relative to (zero for the globe). */
+    uSite: { value: new Vector3() },
     uClip: { value: new Vector4(0, 0, 1, NO_CLIP) },
     uDim: { value: 1 },
   };

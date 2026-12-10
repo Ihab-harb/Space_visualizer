@@ -1,8 +1,8 @@
-import { groundGeometry } from './groundGeometry';
+import { groundGeometry, groundMeshOffset, groundSite } from './groundGeometry';
 import { useLayers } from '../state/layers';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh } from 'three';
+import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh, type ShaderMaterial } from 'three';
 import type { Body } from '../core/catalog/schema';
 import { exhibitMeshArrays, placeholderMeshArrays } from '../core/exhibit/mesh';
 import { cross, dot, length, sub } from '../core/math/vec3';
@@ -72,6 +72,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
       : placeholderMeshArrays(body.display.color));
   }, [segments, model, body.shape.equatorialRadiusKm, body.display.color, onGround, latitude, longitude]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const site = useMemo(() => (onGround ? groundSite(latitude, longitude) : null), [onGround, latitude, longitude]);
   const select = useSelectionStore((s) => s.select);
   const hover = useSelectionStore((s) => s.hover);
   const requestFocus = useViewStore((s) => s.requestFocus);
@@ -118,6 +119,14 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     mesh.current.scale.set(equatorialRadiusKm * k, equatorialRadiusKm * k, polarRadiusKm * k);
     const orientation = frame.bodyOrientation.get(body.id);
     if (orientation) mesh.current.quaternion.setFromRotationMatrix(writeMatrix4(orientation, matrix));
+    // From-body: the cap is stored relative to the site, so the mesh moves there in float64 and the shader adds the site back.
+    const siteUniform = (mesh.current.material as Partial<ShaderMaterial>).uniforms?.uSite;
+    if (site && orientation) {
+      const s = mesh.current.scale;
+      const offset = groundMeshOffset(orientation, [s.x, s.y, s.z], latitude, longitude);
+      mesh.current.position.add({ x: offset[0], y: offset[1], z: offset[2] });
+      siteUniform?.value.set(site[0], site[1], site[2]);
+    } else siteUniform?.value.set(0, 0, 0);
   }, POSITION_PRIORITY);
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
