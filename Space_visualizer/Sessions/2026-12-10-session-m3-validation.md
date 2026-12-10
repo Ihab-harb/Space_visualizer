@@ -8,6 +8,28 @@ tags: [session, m3, ephemeris, performance]
 
 The fourteen published tables occupy 3,093,303 bytes. Phobos awaits a size decision. The experiments below retain the 1800–2051 span, the 1,500,000-byte per-body limit and the existing accuracy and continuity targets. [[2026-12-09-session-m3-mean-plane]] · [[2026-11-28-m3-0-foundations]]
 
+## Full-span result and publication decision
+
+Deimos, Europa and Ganymede passed all measured accuracy, continuity and size limits with orbital-harmonic tables. The largest position errors in the table below include the finer held-out grid, the independent points on the original grid, the three standard dense windows and additional Horizons samples around the worst epochs. The boundary jumps use the rounded files. All three candidates remain unpublished.
+
+| Body | Fine held-out positions | Worst position error / target (km) | Largest jump / limit (km) | Serialized bytes |
+|---|---:|---:|---:|---:|
+| Deimos | 1,179,047 | 6.272418 / 6.8 | 0.808995 / 13.6 | 700,822 |
+| Europa | 415,271 | 99.125352 / 195.2 | 163.608166 / 390.4 | 1,048,456 |
+| Ganymede | 205,923 | 300.042077 / 311.4 | 174.426861 / 622.8 | 279,815 |
+
+The three candidates add 2,029,093 bytes. The subtotal with the fourteen published files would be **5,122,396 bytes**. Adding the measured 2,438,099-byte Phobos candidate would bring all eighteen to **7,560,495 bytes**, leaving **439,505 bytes** under the 8,000,000-byte budget. Phobos exceeds the individual file limit by 938,099 bytes. Its measured accuracy and boundary jump passed. [[2026-12-08-session-m3-pilot#Open Phobos decision|Phobos measurements]]
+
+**Decision requested. Should the project adopt the harmonic table format for these three moons and grant Phobos a 2,438,099-byte file-size exception?** I recommend both. All eighteen then retain the planned span and accuracy targets. Approval would allow the runtime loader, position evaluator, orbit paths and catalogue tests to support the new format before the four table pairs are published. The alternative is to adopt the three tables and keep searching for a smaller Phobos fit.
+
+Reproduce the three candidates from the cached JPL inputs with `node --import tsx pipeline/scripts/measureHarmonicCandidates.ts --offline deimos europa ganymede`. The command prints the serialized size, SHA-256, held-out and dense maxima, maximum boundary jump and additional audit results. The original-grid audit excludes epochs used for training. An independent evaluator read the serialized coefficients and the original Horizons responses and reproduced the dense-window and boundary measurements within 0.00001 km.
+
+| Body | SHA-256 |
+|---|---|
+| Deimos | `3d15d9efe61bf4f49087547c0175f6cf47df0a8bc45aa2bb5799bd9de238d123` |
+| Europa | `79172fd1b022e1ee84c575976881390c09566e3199b3b3dfdcfbdb7fddf7a4c7` |
+| Ganymede | `357da117e48787889df792d6a7d01707750d940df1e11ece48728dafbb8e89b8` |
+
 ## Deimos ellipse fits
 
 Each candidate used the same mean plane and 2,270 segments of 40.3981 days. The fitter chose coefficients using training positions alone. To give larger position errors more influence, it first minimized the sum of fourth powers of distances. A second run continued with powers 8 and 16. At every segment it retained the rounded coefficients with the smallest maximum training error among the converged fits.

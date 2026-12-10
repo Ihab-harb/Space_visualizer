@@ -28,7 +28,9 @@ A second offline fit of the best setting for each moon reproduced its maxima and
 | Europa | 6,981 of 77,474 | 28 of 603 | 237.302 | 332.707 | 390.4 |
 | Ganymede | 15,330 of 38,450 | 87 of 603 | 782.111 | 1,691.729 | 622.8 |
 
-## Next decision
+The subsequent trial retained 6.8 km and tested fresh Horizons positions. See [[2026-12-10-session-m3-validation]] for the measured maxima and the current decision.
+
+## Decision at this checkpoint
 
 **Should Deimos retain its 6.8 km maximum, or should the project accept a measured maximum of 7.083 km over the full span?** Keeping the target would justify a fit that reduces the largest training residuals. It should use training positions alone and be checked on fresh Horizons samples around the worst epochs. The 309,303-byte candidate is available from the cache if an explicit exception is chosen.
 

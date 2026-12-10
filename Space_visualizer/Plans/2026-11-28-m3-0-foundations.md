@@ -306,7 +306,7 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
 - Consumes: Tasks 1, 5 and 6.
 - Produces: the committed tables; `ACCEPTED_MISSES: Readonly<Record<string, { acceptedKm: number; decision: string }>>` (empty unless the user decides); the figures in this plan's Execution record and in [[0013-moon-and-dwarf-planet-positions]] (a "Measured" table, added in Task 10).
 
-- [ ] **Step 1: Write the data test** `ephemerisData.test.ts`. It currently checks all published pairs, explicitly requires the two pilots, and checks the shared budget. Require all eighteen body IDs once the catalogue sweep completes. For every id in `EPHEMERIS_BODIES`:
+- [ ] **Step 1: Write the data test** `ephemerisData.test.ts`. It checks all published pairs, requires the fourteen passing bodies from the sweep, and checks the shared budget. Require all eighteen body IDs once the catalogue sweep completes. For every id in `EPHEMERIS_BODIES`:
   - The file parses with `EphemerisTableSchema`; `bodyId` is the id, and `centreId` and `kind` match the row; the range starts at 2378499.5 and covers 2470172.5.
   - **The target comes from the body list, not the check file:** the held-out and dense summaries are within `targetKm` from `EPHEMERIS_BODIES` (or `ACCEPTED_MISSES[id].acceptedKm`); otherwise the test fails. The check file's own `targetKm` equals the list's.
   - `measureTable` over the committed held-out and dense samples is no worse than the summaries and reports `outside: 0`. The table is measured again at `heldOutWorst` and `denseWorst`: each error equals its summary maximum within 1e-6 km, so a changed table cannot hide behind the thinned subset.
@@ -355,16 +355,16 @@ This plan was written on 2026-11-28 against `h2-carry-over` at `062147d` and rev
   - `CAMERA_NEAR_KM = 0.001`, `CAMERA_FAR_KM = 1e13` in `cameraRange.ts`; `SceneRoot` uses them (no value change).
   - `cameraRelativeErrorKm(bodyKm: Vec3, cameraKm: Vec3): number`: the length of `Float32Array.from(body − camera)` minus the float64 difference (the same step `BodyMesh` takes; an arithmetic check, see the notes above).
   - `logDepthResolutionKm(distanceKm: number, farKm: number, depthBits: number): number` = `(1 + d) × ln 2 × log2(far + 1) / 2^bits` (three's logarithmic depth is `log2(1 + w) / log2(1 + far)`).
-- [ ] **Step 1: Write the failing tests** (`precision.test.ts`, spec §11).
+- [x] **Step 1: Write the failing tests** (`precision.test.ts`, spec §11).
   - A body at `[97.5 × AU_KM, 0, 0]` with the camera 1.2 × 1163 km from it along +y: `cameraRelativeErrorKm` < 1e-4 × 1163.
   - `orbitPolylineInto` for an Eris-like ellipse (`a 67.9 AU, e 0.44, i 44°`), started at the body's E, offset by a camera 1.2 radii from the body: the first vertex (in the `Float32Array`) is within 1e-4 × 1163 km of body − camera.
   - `logDepthResolutionKm(11883, CAMERA_FAR_KM, 24)` < 1 (Charon and Pluto from 10 Pluto radii); `logDepthResolutionKm(1.46e10, CAMERA_FAR_KM, 24)` is between 1e4 and 1e5 km (at that distance both are under a pixel, and readable-scale hiding applies).
   - `MAX_DISTANCE_KM ≥ 3 × 1.46e10` and `CAMERA_FAR_KM ≥ 10 × MAX_DISTANCE_KM`.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene/precision.test.ts` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 5: The app is unchanged.** `npx playwright test e2e/app.spec.ts e2e/golden.spec.ts e2e/interface.spec.ts --workers=3` → all pass; record the count and the time. Then `npm run perf` (real GPU, about 23 min): Auto settles at Medium in `earth`, the Explore views and `chapters`; Medium GPU in `earth` at most 14 ms (H1: 14.0 ms). Record the table in the Execution record; a number worse than at the end of M2c.3 is found and fixed in this task.
-- [ ] **Step 6: Commit** `test(scene): floating-origin and depth checks for the far bodies`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/precision.test.ts` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm test`, `npm run typecheck` → clean.
+- [x] **Step 5: The app is unchanged.** `npx playwright test e2e/app.spec.ts e2e/golden.spec.ts e2e/interface.spec.ts --workers=3` → all pass; record the count and the time. Then `npm run perf` (real GPU, about 23 min): Auto settles at Medium in `earth`, the Explore views and `chapters`; Medium GPU in `earth` at most 14 ms (H1: 14.0 ms). Record the table in the Execution record; a number worse than at the end of M2c.3 is found and fixed in this task.
+- [x] **Step 6: Commit** `test(scene): floating-origin and depth checks for the far bodies`.
 
 ### Task 10: Docs and the vault
 
@@ -422,3 +422,15 @@ The final integration run on `m3-0-foundations` passed the production build (inc
 The user chose a revised Mimas model with the original accuracy, span and size limits. A fixed mean-plane fit passed the 54.1 km target across the full requested span. The selected file is 418,871 bytes. The maximum errors were 38.8942 km on held-out samples and 19.4551 km in dense windows. Both pilot bodies now have tables and check files. [[2026-12-08-session-m3-pilot]]
 
 Task 7 started with Phobos. Its only candidate within 5 km measured 4.667469 km on held-out samples and 1.738204 km on dense samples. The largest boundary jump was 7.541152 km. It needs 2,438,099 bytes, exceeding the 1,500,000-byte file limit. The pipeline kept the cache and stopped before publication. Deimos is the next body in the sweep after the Phobos ruling. [[2026-12-08-session-m3-pilot#Open Phobos decision|Open Phobos decision]]
+
+The user proceeded with the deferred Phobos decision. Deimos exhausted its six accuracy trials. The best reached 7.710911 km against 6.8 km and used 1,229,761 bytes. The completed sweep produced fourteen passing tables totaling 3,093,303 bytes. Phobos, Deimos, Europa and Ganymede remain unpublished. The plan’s open question and measurements for all eighteen are in the session note. [[2026-12-08-session-m3-sweep]]
+
+### December 9, 2026
+
+The fixed mean-plane experiment improved the closest Deimos result to 7.082930 km against 6.8 km. Europa and Ganymede also remained above their targets. Task 7 still has fourteen passing bodies and four open cases. [[2026-12-09-session-m3-mean-plane]]
+
+### December 10, 2026
+
+Task 9 passed its named camera and performance checks in `81d979f`. Earth Medium measured 11.36 ms GPU (median of three runs). Auto settled at Medium in all six required views. The final browser suite passed 81 checks in 22.5 minutes, and all 1,958 unit tests passed. The separate Sun close-up also ended at Low on the M2 control and remains open in the wider GPU suite. [[2026-12-10-session-m3-validation]]
+
+Task 7 measured all eighteen candidates within the shared budget. The three full-span harmonic candidates meet their original accuracy and continuity limits. Their adoption and the Phobos-only file-size exception await a ruling. [[2026-12-10-session-m3-validation#Full-span result and publication decision|Full-span measurements and publication decision]]

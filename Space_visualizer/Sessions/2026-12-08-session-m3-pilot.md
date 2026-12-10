@@ -8,7 +8,9 @@ tags: [session, m3, ephemeris]
 
 The main checkout is on `m3-0-foundations`, stacked on the completed M2 Exhibit branch. The app can evaluate the new ellipse tables and existing Chebyshev tables. The system state handles multiple moons and dates outside the table range. The pipeline fits official JPL Horizons vectors in ecliptic J2000 coordinates and measures the rounded file against independent positions. [[2026-11-28-m3-0-foundations]] · [[0013-moon-and-dwarf-planet-positions]]
 
-## Current findings
+The subsequent full-catalogue sweep and the open decisions are in [[2026-12-08-session-m3-sweep]].
+
+## Pilot findings
 
 All three candidates cover the planned 1800–2051 span. Errors below are maximum differences from the independent JPL Horizons positions.
 

@@ -35,6 +35,8 @@ The sweep measured all eighteen bodies across 1800–2051. Twelve more tables pa
 
 The follow-up tested all three moons in their mean orbital planes. [[2026-12-09-session-m3-mean-plane]]
 
+The later trials measured all eighteen files within the shared budget. [[2026-12-10-session-m3-validation#Full-span result and publication decision|Full-span measurements and publication decision]]
+
 ## Budget and decision
 
 The fourteen published tables occupy **3,093,303 bytes**. Adding the measured Phobos candidate would bring that to **5,531,402 bytes**, leaving **2,468,598 bytes** of the 8,000,000-byte budget for Deimos, Europa and Ganymede. Phobos still exceeds the individual 1,500,000-byte limit by 938,099 bytes.
