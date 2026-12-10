@@ -29,6 +29,17 @@ All three candidates cover the planned 1800–2051 span. Errors below are maximu
 
 **Decision pending.** Deimos is next in the sweep. The four Phobos trials and boundary measurements appear below. [[#Task 7 · Phobos file-size decision|Phobos trial results]]
 
+### Claude's recommendation (not a ruling)
+
+Defer the choice. Leave the Phobos table unpublished and keep its cached Horizons positions. Continue the sweep with Deimos and the remaining bodies. Then decide with the measured sizes of all eighteen tables in hand.
+
+- **Why wait.** The exception is only safe if the other 15 bodies fit in 5,130,901 bytes, and their sizes are not yet measured.
+- **Deimos is the risk.** Its 6.8 km target is nearly as tight as Phobos's 5 km, and it also orbits Mars quickly. It may hit the same size limit.
+- **One ruling for both Mars moons.** If Deimos is also large, both cases can be settled together: exceptions, a compact model, or a mix.
+- **The plan expected this.** Plan Task 7 already names Phobos over 1.5 MB as the expected ruling. [[2026-11-28-m3-0-foundations]]
+
+`ACCEPTED_MISSES` and the size limits stay unchanged until the user decides.
+
 ## Initial ecliptic-plane trials
 
 | Body | Target | Maximum on held-out samples | Maximum in dense windows | Result |

@@ -423,6 +423,8 @@ The user chose a revised Mimas model with the original accuracy, span and size l
 
 Task 7 started with Phobos. Its only candidate within 5 km measured 4.667469 km on held-out samples and 1.738204 km on dense samples. The largest boundary jump was 7.541152 km. It needs 2,438,099 bytes, exceeding the 1,500,000-byte file limit. The pipeline kept the cache and stopped before publication. Deimos is the next body in the sweep after the Phobos ruling. [[2026-12-08-session-m3-pilot#Open Phobos decision|Open Phobos decision]]
 
+Claude recommends deferring the ruling. Phobos would stay unpublished with its cache kept, and the sweep would continue with Deimos. The size decision would then use the measured sizes of all eighteen tables. Deimos's 6.8 km target may put it over 1.5 MB too, so one ruling could cover both Mars moons. This is a recommendation only. The user has not yet ruled. [[2026-12-08-session-m3-pilot#Claude's recommendation (not a ruling)|Recommendation]]
+
 The user proceeded with the deferred Phobos decision. Deimos exhausted its six accuracy trials. The best reached 7.710911 km against 6.8 km and used 1,229,761 bytes. The completed sweep produced fourteen passing tables totaling 3,093,303 bytes. Phobos, Deimos, Europa and Ganymede remain unpublished. The plan’s open question and measurements for all eighteen are in the session note. [[2026-12-08-session-m3-sweep]]
 
 ### December 9, 2026
