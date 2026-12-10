@@ -5,14 +5,18 @@ import { angleBetween } from '../../src/core/math/vec3';
 import { orbitNormal } from '../../src/core/ephemeris/conic';
 import { elementsAt } from '../../src/core/ephemeris/planetApprox';
 import { poleEcliptic } from '../../src/core/frames/rotation';
-import type { ChebyshevFile, ExhibitRef, ImageryFile } from '../../src/core/catalog/schema';
+import { EphemerisTableSchema, type ChebyshevFile, type EphemerisTable, type ExhibitRef, type ImageryFile } from '../../src/core/catalog/schema';
 import { imagerySpec } from '../textures/manifest';
 import { toSource } from '../sources/registry';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { FetchedText } from '../lib/fetchCached';
 import { DESCRIPTION_PAGES } from '../sources/nasaScience';
 import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
+import { SATELLITE_SYNC_NOTE } from '../sources/nssdcSatelliteSheet';
+import { parseGmKernel } from '../sources/naifGm';
+import type { EphemerisCheck } from '../lib/tableCheck';
 import { buildSolarSystem } from './buildSolarSystem';
+import { MOON_SPECS } from './moonSpecs';
 import { validateOutput } from './validate';
 
 const fixture = (name: string): FetchedText => ({ text: readFileSync(`pipeline/fixtures/${name}`, 'utf8'), retrievedAt: '2026-10-04', fromCache: true });
@@ -22,10 +26,18 @@ const descriptions = Object.fromEntries(
 const horizons = JSON.parse(readFileSync('pipeline/reference/horizons-heliocentric.json', 'utf8')) as HorizonsReference;
 const moonTable = JSON.parse(readFileSync('public/data/solar-system/ephemeris/moon.json', 'utf8')) as ChebyshevFile;
 const moonCheck = JSON.parse(readFileSync('pipeline/reference/horizons-moon-check.json', 'utf8')) as HorizonsMoonCheck;
-const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable]]);
+// The eleven committed moon tables and their checks (about 7.5 MB read once).
+const moonTables = new Map<string, EphemerisTable>(MOON_SPECS.map(({ id }) =>
+  [id, EphemerisTableSchema.parse(JSON.parse(readFileSync(`public/data/solar-system/ephemeris/${id}.json`, 'utf8')))]));
+const moonChecks = new Map<string, EphemerisCheck>(MOON_SPECS.map(({ id }) =>
+  [id, JSON.parse(readFileSync(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck]));
+const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable],
+  ...MOON_SPECS.map(({ id }) => [`solar-system/ephemeris/${id}.json`, moonTables.get(id)] as [string, unknown])]);
 const imagery = JSON.parse(readFileSync('public/textures/imagery.json', 'utf8')) as ImageryFile;
 
-const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery };
+const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery,
+  satelliteSheets: { mars: fixture('planets/marsfact.html'), jupiter: fixture('joviansatfact.html'), saturn: fixture('saturniansatfact.html'), neptune: fixture('neptuniansatfact.html') },
+  satPhysPage: fixture('jpl-sats-phys.html'), moonTables, moonChecks };
 const out = buildSolarSystem(inputs, '2026-10-04T12:00:00.000Z');
 const body = (id: string) => out.bodies.bodies.find((b) => b.id === id)!;
 
@@ -45,8 +57,9 @@ describe('buildSolarSystem', () => {
     expect(validateOutput(out, ephemeris)).toEqual([]);
   });
 
-  it('contains the Sun, the eight planets and the Moon in order', () => {
-    expect(out.bodies.bodies.map((b) => b.id)).toEqual(['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon']);
+  it('contains the Sun, the eight planets, the Moon and the eleven major moons in order', () => {
+    expect(out.bodies.bodies.map((b) => b.id)).toEqual(['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon',
+      'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton']);
   });
 
   it('maps Jupiter facts with SI units and sources, omitting unknown values', () => {
@@ -177,7 +190,7 @@ describe('buildSolarSystem', () => {
     const bad = structuredClone(moonTable);
     bad.segments[0]![0]! += 50;
     const check: HorizonsMoonCheck = { ...moonCheck, heldOut: moonCheck.heldOut.slice(0, 5) };
-    const input = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), descriptions, horizons, imagery };
+    const input = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), descriptions, horizons, imagery, satelliteSheets: inputs.satelliteSheets, satPhysPage: inputs.satPhysPage, moonTables, moonChecks };
     expect(() => buildSolarSystem({ ...input, moonTable: bad, moonCheck: check }, '2026-10-04T12:00:00.000Z')).toThrow(/held-out/);
   });
 
@@ -196,6 +209,74 @@ describe('buildSolarSystem', () => {
     expect(validateOutput(out, new Map([[file, shorter]])).some((e) => e.includes('covers JD'))).toBe(true);
     expect(validateOutput(out, new Map([[file, { ...moonTable, sourceId: 'nowhere' }]])).some((e) => e.includes('unknown sourceId "nowhere"'))).toBe(true);
     expect(validateOutput(out, new Map([[file, { ...moonTable, frame: 'bad' }]])).length).toBeGreaterThan(0);
+  });
+
+  describe('the eleven major moons', () => {
+    const gm = parseGmKernel(fixture('gm_de440.tpc').text);
+    const satellite = (id: string) => {
+      const orbit = body(id).orbit;
+      if (orbit.type !== 'satellite') throw new Error(`${id} must be a satellite`);
+      return orbit;
+    };
+
+    it('are moons of their planets, each on its own committed table kind', () => {
+      for (const spec of MOON_SPECS) expect(body(spec.id)).toMatchObject({ name: spec.name, category: 'moon', parentId: spec.parentId, naifId: spec.naifId });
+      expect(satellite('io').table.kind).toBe('ellipse-segments');
+      expect(satellite('europa').table.kind).toBe('orbital-harmonics');
+      expect(satellite('iapetus').table.kind).toBe('chebyshev');
+    });
+
+    it("give Io its share of the Jupiter system's GM, and no mean elements", () => {
+      const orbit = satellite('io');
+      expect(Math.abs(Number(orbit.barycentre!.massRatio.value) - gm.get(501)! / gm.get(5)!)).toBeLessThan(1e-15);
+      expect(orbit.barycentre!.massRatio).toMatchObject({ sourceId: 'naif-gm-de440', note: "Io's share of the Jupiter system mass (DE440 GM values)." });
+      for (const spec of MOON_SPECS) expect(satellite(spec.id).meanElements, spec.id).toBeNull();
+    });
+
+    it('count the held-out and the dense samples in the Horizons check, and span the table', () => {
+      for (const spec of MOON_SPECS) {
+        const check = moonChecks.get(spec.id)!;
+        const orbit = satellite(spec.id);
+        expect(orbit.table.horizonsCheck).toMatchObject({ sourceId: 'jpl-horizons', sampleCount: check.heldOutSummary.sampleCount + check.denseSummary.sampleCount });
+        expect(orbit.table.horizonsCheck.maxDistanceErrorKm).toBe(Math.max(check.heldOutSummary.maxDistanceErrorKm, check.denseSummary.maxDistanceErrorKm));
+        expect(orbit.table.file).toBe(`solar-system/ephemeris/${spec.id}.json`);
+      }
+    });
+
+    it('draw the PCK triaxial radii where the first two differ, and only then', () => {
+      expect(body('phobos').shape).toMatchObject({ triaxialRadiiKm: [13, 11.4, 9.1], sourceId: 'naif-pck00011' });
+      for (const id of ['deimos', 'io', 'europa', 'mimas', 'enceladus', 'titan']) expect(body(id).shape.triaxialRadiiKm, id).toBeDefined();
+      for (const id of ['ganymede', 'callisto', 'iapetus', 'triton']) expect(body(id).shape.triaxialRadiiKm, id).toBeUndefined();
+    });
+
+    it('cite the footnote for a synchronous rotation and mark a retrograde period', () => {
+      expect(body('titan').facts.siderealRotationHours).toEqual({ value: 'Synchronous', note: SATELLITE_SYNC_NOTE, sourceId: 'nssdca-saturnian-satellite-fact-sheet' });
+      expect(body('triton').facts.orbitalPeriodDays).toMatchObject({ value: 5.876854, note: 'Retrograde.' });
+      expect(body('io').facts.orbitalPeriodDays?.note).toBeUndefined();
+    });
+
+    it('take the sheet values, the albedo as printed and the JPL mean radius with its sigma', () => {
+      expect(body('io').facts).toMatchObject({
+        geometricAlbedo: { value: 0.62, sourceId: 'nssdca-jovian-satellite-fact-sheet' },
+        meanDistanceFromParentKm: { value: 421800 },
+        meanRadiusKm: { value: 1821.49, uncertainty: 0.5, sourceId: 'jpl-sats-phys' },
+      });
+      expect(body('iapetus').facts.geometricAlbedo?.value).toBe('0.05 / 0.5');
+      expect(body('phobos').facts).toMatchObject({ meanRadiusKm: { value: 11.08, uncertainty: 0.04 }, massKg: { sourceId: 'nssdca-mars-fact-sheet' } });
+      expect(body('phobos').facts.siderealRotationHours?.value).toBeCloseTo(0.31891 * 24, 9);
+    });
+
+    it('register their sources: the sheets, the JPL page and a NASA Science page each', () => {
+      const ids = out.sources.sources.map((s) => s.id);
+      expect(ids).toEqual(expect.arrayContaining(['nssdca-mars-fact-sheet', 'nssdca-jovian-satellite-fact-sheet', 'nssdca-saturnian-satellite-fact-sheet', 'nssdca-neptunian-satellite-fact-sheet', 'jpl-sats-phys',
+        ...MOON_SPECS.map((m) => `nasa-science-${m.id}`)]));
+      expect(body('triton').description).toEqual({ text: 'Test description for triton.', sourceId: 'nasa-science-triton' });
+    });
+
+    it('fails the build when a sheet drops its synchronous-rotation footnote', () => {
+      const neptune = { ...inputs.satelliteSheets.neptune, text: inputs.satelliteSheets.neptune.text.replace(SATELLITE_SYNC_NOTE, '') };
+      expect(() => buildSolarSystem({ ...inputs, satelliteSheets: { ...inputs.satelliteSheets, neptune } }, out.bodies.generatedAt)).toThrow(/footnote/);
+    });
   });
 
   it('fails validation when a referenced source is missing', () => {

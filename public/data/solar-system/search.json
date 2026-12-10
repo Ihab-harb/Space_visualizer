@@ -59,6 +59,72 @@
       "name": "Moon",
       "category": "moon",
       "parentId": "earth"
+    },
+    {
+      "id": "phobos",
+      "name": "Phobos",
+      "category": "moon",
+      "parentId": "mars"
+    },
+    {
+      "id": "deimos",
+      "name": "Deimos",
+      "category": "moon",
+      "parentId": "mars"
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "category": "moon",
+      "parentId": "jupiter"
+    },
+    {
+      "id": "europa",
+      "name": "Europa",
+      "category": "moon",
+      "parentId": "jupiter"
+    },
+    {
+      "id": "ganymede",
+      "name": "Ganymede",
+      "category": "moon",
+      "parentId": "jupiter"
+    },
+    {
+      "id": "callisto",
+      "name": "Callisto",
+      "category": "moon",
+      "parentId": "jupiter"
+    },
+    {
+      "id": "mimas",
+      "name": "Mimas",
+      "category": "moon",
+      "parentId": "saturn"
+    },
+    {
+      "id": "enceladus",
+      "name": "Enceladus",
+      "category": "moon",
+      "parentId": "saturn"
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "category": "moon",
+      "parentId": "saturn"
+    },
+    {
+      "id": "iapetus",
+      "name": "Iapetus",
+      "category": "moon",
+      "parentId": "saturn"
+    },
+    {
+      "id": "triton",
+      "name": "Triton",
+      "category": "moon",
+      "parentId": "neptune"
     }
   ],
   "places": [

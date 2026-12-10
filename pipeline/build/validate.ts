@@ -9,7 +9,8 @@ import { tableRange, tableReferenceError } from '../../src/core/ephemeris/tables
 import { BodyDetailsSchema, type BodyDetails } from '../../src/core/details/schema';
 import type { PipelineOutput } from './buildSolarSystem';
 
-export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<string, Buffer>): string[] {
+/** A body in `pending` may have no Exhibit ref yet (the build says so); one that has a ref is checked like any other. */
+export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<string, Buffer>, pending: ReadonlySet<string> = new Set()): string[] {
   if (!files) return [];
   const errors: string[] = [];
   const known = new Set(output.sources.sources.map(s => s.id));
@@ -17,7 +18,7 @@ export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<stri
   for (const body of output.bodies.bodies) {
     const ref = body.exhibit;
     if (!ref) {
-      errors.push(`${body.id}: missing Exhibit ref`);
+      if (!pending.has(body.id)) errors.push(`${body.id}: missing Exhibit ref`);
       continue;
     }
     try {

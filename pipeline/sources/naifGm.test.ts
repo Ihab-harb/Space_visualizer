@@ -14,7 +14,7 @@ describe('parseGmKernel', () => {
   });
 
   it('ignores variables that are not a body GM', () => {
-    expect([...parseGmKernel(text).keys()].sort((a, b) => a - b)).toEqual([3, 10, 301, 399]);
+    expect([...parseGmKernel(text).keys()].sort((a, b) => a - b)).toEqual([3, 4, 5, 6, 8, 10, 301, 399, 401, 402, 501, 502, 503, 504, 601, 602, 606, 608, 801]);
   });
 });
 

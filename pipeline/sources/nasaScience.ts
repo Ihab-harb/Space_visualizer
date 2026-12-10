@@ -11,6 +11,17 @@ export const DESCRIPTION_PAGES = {
   saturn: 'https://science.nasa.gov/saturn/',
   uranus: 'https://science.nasa.gov/uranus/',
   neptune: 'https://science.nasa.gov/neptune/',
+  phobos: 'https://science.nasa.gov/mars/moons/phobos/',
+  deimos: 'https://science.nasa.gov/mars/moons/deimos/',
+  io: 'https://science.nasa.gov/jupiter/jupiter-moons/io/',
+  europa: 'https://science.nasa.gov/jupiter/jupiter-moons/europa/',
+  ganymede: 'https://science.nasa.gov/jupiter/jupiter-moons/ganymede/',
+  callisto: 'https://science.nasa.gov/jupiter/jupiter-moons/callisto/',
+  mimas: 'https://science.nasa.gov/saturn/moons/mimas/',
+  enceladus: 'https://science.nasa.gov/saturn/moons/enceladus/',
+  titan: 'https://science.nasa.gov/saturn/moons/titan/',
+  iapetus: 'https://science.nasa.gov/saturn/moons/iapetus/',
+  triton: 'https://science.nasa.gov/neptune/moons/triton/',
 } as const;
 
 export function parseMetaDescription(html: string): string {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { SearchIndexSchema, searchCatalog } from '../../src/core/catalog/search';
 import { BodiesFileSchema } from '../../src/core/catalog/schema';
@@ -9,7 +9,7 @@ it('publishes every catalogue body and landmark with the identifiers used by Exp
   const index = SearchIndexSchema.parse(read('search'));
   const { bodies } = BodiesFileSchema.parse(read('bodies'));
   expect(index.bodies).toEqual(bodies.map(({ id, name, parentId, category }) => ({ id, name, parentId, category })));
-  const places = bodies.flatMap(body => BodyDetailsSchema.parse(read(`details/${body.id}`)).landmarks.map(
+  const places = bodies.filter(body => existsSync(`public/data/solar-system/details/${body.id}.json`)).flatMap(body => BodyDetailsSchema.parse(read(`details/${body.id}`)).landmarks.map(
     ({ id, name }) => ({ id, name, bodyId: body.id }),
   ));
   const key = (p: { bodyId: string; id: string }) => p.bodyId + '/' + p.id;

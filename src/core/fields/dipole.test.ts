@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { realCatalog, realDetails } from '../../test/realData';
+import { hasRealDetails, realCatalog, realDetails } from '../../test/realData';
 import { surfaceDirection } from '../frames/surfacePoint';
 import { RAD } from '../math/angles';
 import { angleBetween, distance, dot, length, normalize, scale, type Vec3 } from '../math/vec3';
@@ -78,7 +78,7 @@ describe('magneticAxis', () => {
   });
 
   it('returns finite unit axes for the committed dipoles', () => {
-    for (const { id } of realCatalog().bodies) {
+    for (const { id } of realCatalog().bodies.filter(({ id }) => hasRealDetails(id))) {
       const magnetosphere = realDetails(id).magnetosphere;
       const axis = magneticAxis(id, magnetosphere);
       if (magnetosphere.kind === 'dipole') {

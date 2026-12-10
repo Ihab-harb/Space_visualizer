@@ -1,13 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ChebyshevFileSchema, ImageryFileSchema } from '../src/core/catalog/schema';
+import { ChebyshevFileSchema, EphemerisTableSchema, ImageryFileSchema, type EphemerisTable } from '../src/core/catalog/schema';
 import { buildSearchIndex } from '../src/core/catalog/search';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
+import { EXHIBIT_PENDING, MOON_SPECS } from './build/moonSpecs';
 import { pruneDetailsFiles } from './build/pruneDetails';
 import { validateDetails, validateExhibit, validateOutput } from './build/validate';
 import { fetchCached, type FetchedText, type FetchOptions } from './lib/fetchCached';
+import type { EphemerisCheck } from './lib/tableCheck';
 import type { HorizonsMoonCheck, HorizonsReference } from './sources/horizons';
 import { DESCRIPTION_PAGES } from './sources/nasaScience';
 import { readDbf } from './lib/dbf';
@@ -18,7 +20,7 @@ import { hasOwnPosition, namesRecordKey, type LandmarksFile } from './sources/la
 import { namesSource, type NamesFile } from './sources/namesDatabase';
 import { PLANET_SHEET_IDS } from './sources/nssdcPlanetSheet';
 import { quotePageUrl, type InteriorsFile, type MissionsFile } from './sources/quotedReference';
-import { planetSheetUrl, SOURCE_SPECS } from './sources/registry';
+import { planetSheetUrl, SATELLITE_SHEETS, satelliteSheetUrl, SOURCE_SPECS, type SatelliteSheetId } from './sources/registry';
 import { fetchBinaryCached } from './textures/fetchBinary';
 
 const options: FetchOptions = {
@@ -45,15 +47,25 @@ try {
   for (const [id, url] of Object.entries(DESCRIPTION_PAGES) as Array<[keyof typeof DESCRIPTION_PAGES, string]>) {
     descriptions[id] = await fetchCached(url, `nasa-science-${id}.html`, options);
   }
+  const satelliteSheets = {} as Record<SatelliteSheetId, FetchedText>;
+  for (const id of Object.keys(SATELLITE_SHEETS) as SatelliteSheetId[]) satelliteSheets[id] = await fetchCached(satelliteSheetUrl(id), `nssdca-${SATELLITE_SHEETS[id]}`, options);
+  const satPhysPage = await fetchCached(SOURCE_SPECS.jplSatPhys.url, 'jpl-sats-phys.html', options);
   const horizons = JSON.parse(await readFile('pipeline/reference/horizons-heliocentric.json', 'utf8')) as HorizonsReference;
 
   const moonTable = ChebyshevFileSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, MOON_TABLE_FILE), 'utf8')));
   const moonCheck = JSON.parse(await readFile('pipeline/reference/horizons-moon-check.json', 'utf8')) as HorizonsMoonCheck;
 
+  const moonTables = new Map<string, EphemerisTable>();
+  const moonChecks = new Map<string, EphemerisCheck>();
+  for (const { id } of MOON_SPECS) {
+    moonTables.set(id, EphemerisTableSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, `solar-system/ephemeris/${id}.json`), 'utf8'))));
+    moonChecks.set(id, JSON.parse(await readFile(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck);
+  }
+
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
 
   const { index: exhibit, files } = await readExhibit(OUT_DIR);
-  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
+  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, moonTables, moonChecks, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
 
   const generatedAt = output.bodies.generatedAt;
   const planetSheets = {} as DetailsInputs['planetSheets'];
@@ -128,7 +140,7 @@ try {
     }
   }
   const errors = [...validateOutput(output, ephemeris),
-    ...validateExhibit(output, files), ...built.errors, ...validateDetails(built.details, output)];
+    ...validateExhibit(output, files, EXHIBIT_PENDING), ...built.errors, ...validateDetails(built.details, output)];
   if (errors.length > 0) {
     console.error(`Validation failed; public/data was NOT changed:\n${errors.join('\n')}`);
     process.exit(1);

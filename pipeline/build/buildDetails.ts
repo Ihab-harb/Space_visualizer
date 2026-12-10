@@ -187,6 +187,8 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
 
   const candidates = new Map<string, Source>();
   const addSource = (spec: SourceSpec, retrievedAt: string) => {
+    // The catalogue build already registered this very page (the Mars sheet holds the Martian moons' rows).
+    if (inputs.existingSourceIds.has(spec.id) && inputs.existingSourceUrls?.get(spec.url) === spec.id) return;
     if (inputs.existingSourceIds.has(spec.id)) { errors.push(`sources: new source id "${spec.id}" collides with an existing source`); return; }
     const prev = candidates.get(spec.id);
     const next = toSource(spec, retrievedAt);

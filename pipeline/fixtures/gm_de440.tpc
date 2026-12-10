@@ -8,7 +8,7 @@ KPL/PCK
   gm_Horizons.pck and gm_de440.pck PCKs were provided Jon Giorgini, SSD/JPL
   on 11/28/22 and 11/30/22. 
 
-  (Trimmed fixture: header shortened; GM lines for bodies 3, 10, 301, 399 kept verbatim.)
+  (Trimmed fixture: header shortened; GM lines for bodies 3, 4, 5, 6, 8, 10, 301, 399 and the eleven major moons kept verbatim.)
 
 \begindata
 
@@ -16,5 +16,20 @@ KPL/PCK
      BODY10_GM      = ( 1.3271244004127942E+11 )
      BODY301_GM     = ( 4.9028001184575496D+03 )
      BODY399_GM     = ( 3.9860043550702266D+05 )
+     BODY4_GM       = ( 4.2828375815756102E+04 )
+     BODY5_GM       = ( 1.2671276409999998E+08 )
+     BODY6_GM       = ( 3.7940584841799997E+07 )
+     BODY8_GM       = ( 6.8365271005803989D+06 )
+     BODY401_GM     = ( 7.087546066894452E-04 )
+     BODY402_GM     = ( 9.615569648120313E-05 )
+     BODY501_GM     = ( 5.959915466180539E+03 )
+     BODY502_GM     = ( 3.202712099607295E+03 )
+     BODY503_GM     = ( 9.887832752719638E+03 )
+     BODY504_GM     = ( 7.179283402579837E+03 )
+     BODY601_GM     = ( 2.503488768152587E+00 )
+     BODY602_GM     = ( 7.210366688598896E+00 )
+     BODY606_GM     = ( 8.978137095521046E+03 )
+     BODY608_GM     = ( 1.205151060137642E+02 )
+     BODY801_GM     = ( 1.428495462910464E+03 )
 
 \begintext
