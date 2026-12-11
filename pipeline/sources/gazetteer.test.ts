@@ -158,3 +158,15 @@ describe('Gazetteer hardening', () => {
     expect(Object.keys(ids([a, b]))).toHaveLength(2);
   });
 });
+
+describe('findFeature with no diameter', () => {
+  const rs = [row({ clean_name: 'Tuonela Planitia', diameter: '0.000000000000000', center_lat: '35', center_lon: '10' }), row({ clean_name: 'Big', diameter: '50' })];
+  it('finds an approved feature that has no diameter, with a null size', () => {
+    expect(findFeature(rs, 'Tuonela Planitia')).toMatchObject({ id: 'tuonela-planitia', latDeg: 35, lonDegE: 10, diameterKm: null });
+  });
+  it('keeps it out of the ranked list and the threshold', () => {
+    const f = selectFeatures(rs, 's');
+    expect(f.items.map((i) => i.name)).toEqual(['Big']);
+    expect(f.totalApproved.value).toBe(2);
+  });
+});

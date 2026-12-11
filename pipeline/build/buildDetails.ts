@@ -159,7 +159,7 @@ function convertLandmark(
     return {
       id, name: c.name, type: f.type, latDeg: f.latDeg, lonDegE: f.lonDegE, diameterKm: f.diameterKm,
       origin: f.origin || null, approvedYear: f.approvedYear,
-      position: { kind: 'gazetteer', sourceId: gazetteerSourceId, text: null }, sizeSourceId: gazetteerSourceId, quote,
+      position: { kind: 'gazetteer', sourceId: gazetteerSourceId, text: null }, sizeSourceId: f.diameterKm === null ? null : gazetteerSourceId, quote,
     };
   }
   if (!hasOwnPosition(c)) return `${p}: landmark ${c.name} needs a type and a position (this body has no Gazetteer)`;

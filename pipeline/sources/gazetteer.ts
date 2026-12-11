@@ -75,7 +75,7 @@ function toItem(r: Row, target: string): FeatureItem {
     type: (r.type ?? '').split(',')[0].trim(),
     latDeg: round(lat, 4),
     lonDegE: wrapLon(lon),
-    diameterKm: round(Number(r.diameter), 3),
+    diameterKm: round(Number(r.diameter) || 0, 3),
     origin: (r.origin ?? '').trim(),
     // A year of "0000" is the Gazetteer's blank, not the year 0.
     approvedYear: approvedYear > 0 ? approvedYear : null,
@@ -84,16 +84,19 @@ function toItem(r: Row, target: string): FeatureItem {
 
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
+/** A positioned feature: `diameterKm` is null where the Gazetteer gives none (a point feature). */
+export type PositionedFeature = Omit<FeatureItem, 'diameterKm'> & { diameterKm: number | null };
+
 /**
- * Every approved, deduped feature with a size, largest first, each with its id. Ties on diameter are broken by name, type,
- * latitude and longitude, so the order (and with it the ids) never depends on the file's row order. Two features that share a
- * name get `-<type>`; a name with nothing to make an id from becomes `feature`.
+ * Every approved, deduped feature with a position, largest first, each with its id (`positioned`), and the sized ones among
+ * them for the ranked list (`items`). Ties on diameter are broken by name, type, latitude and longitude, so the order (and
+ * with it the ids) never depends on the file's row order. Two features that share a name get `-<type>`; a name with nothing
+ * to make an id from becomes `feature`. Features with no diameter sort last, so they never change a sized feature's id.
  */
-function allFeatures(rows: Row[], target: string): { approvedCount: number; items: FeatureItem[] } {
+function allFeatures(rows: Row[], target: string): { approvedCount: number; positioned: PositionedFeature[]; items: FeatureItem[] } {
   const approved = dedupeRows(rows.filter(isApproved));
   const sorted = approved
     .map((r) => toItem(r, target))
-    .filter((i) => i.diameterKm > 0)
     .sort((a, b) => b.diameterKm - a.diameterKm || compareText(a.name, b.name) || compareText(a.type, b.type) || a.latDeg - b.latDeg || a.lonDegE - b.lonDegE);
   const used = new Set<string>();
   for (const it of sorted) {
@@ -104,7 +107,8 @@ function allFeatures(rows: Row[], target: string): { approvedCount: number; item
     used.add(id);
     it.id = id;
   }
-  return { approvedCount: approved.length, items: sorted };
+  const positioned = sorted.map((i): PositionedFeature => (i.diameterKm > 0 ? i : { ...i, diameterKm: null }));
+  return { approvedCount: approved.length, positioned, items: sorted.filter((i) => i.diameterKm > 0) };
 }
 
 export function selectFeatures(rows: Row[], sourceId: string, limit = 200, target = 'target'): Features {
@@ -118,7 +122,7 @@ export function selectFeatures(rows: Row[], sourceId: string, limit = 200, targe
   };
 }
 
-/** A feature by exact, case-sensitive name, whatever its size (the 200 cut does not apply). */
-export function findFeature(rows: Row[], name: string, target = 'target'): FeatureItem | null {
-  return allFeatures(rows, target).items.find((i) => i.name === name) ?? null;
+/** A feature by exact, case-sensitive name, whatever its size, even none (the 200 cut and the size rule do not apply). */
+export function findFeature(rows: Row[], name: string, target = 'target'): PositionedFeature | null {
+  return allFeatures(rows, target).positioned.find((i) => i.name === name) ?? null;
 }

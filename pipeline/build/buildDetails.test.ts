@@ -110,6 +110,16 @@ describe('buildDetails for a satellite', () => {
     expect(sources.map((x) => x.id)).toContain('usgs-gazetteer-io');
   });
 
+  it('positions a landmark from a Gazetteer feature that has no diameter, with no size source', () => {
+    const rows0 = [...ioRows, { ...row2('Tuonela Planitia', '0.000000000000000', '35', '10') }];
+    const q = 'Io has plains named for places.';
+    const lm = { sources: [{ id: 'lm-page', title: 'T', publisher: 'NASA', url: 'https://science.nasa.gov/lm', license: 'NASA public domain' }], types: {}, bodies: { io: [{ name: 'Tuonela Planitia', quote: q, sourceId: 'lm-page' }] } } as unknown as LandmarksFile;
+    const { details, errors } = withIo({ gazetteer: { mars: { rows, retrievedAt: '2026-10-09' }, io: { rows: rows0, retrievedAt: '2026-12-11' } }, landmarks: lm, curatedPages: new Map([['test-page', fetched(PAGE)], ['lm-page', fetched(`<p>${q}</p>`)]]) });
+    expect(errors).toEqual([]);
+    const l = details.find((d) => d.bodyId === 'io')!.landmarks[0]!;
+    expect(l).toMatchObject({ name: 'Tuonela Planitia', latDeg: 35, lonDegE: 10, diameterKm: null, sizeSourceId: null });
+  });
+
   it('reports a moon whose Gazetteer file is missing', () => {
     const { errors } = withIo({ gazetteer: { mars: { rows, retrievedAt: '2026-10-09' } } });
     expect(errors).toContain('details/io.json: no Gazetteer data');
