@@ -55,9 +55,14 @@ const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
 const NUM = String.raw`\d+(?:\.\d+)?`;
 /** Degrees, then optional minutes: `36°06′`, `27.99°`, `112 degrees`. */
 const DEG = String.raw`(-?${NUM})\s*(?:°|degrees?)?\s*(?:(${NUM})\s*['′’]\s*)?`;
-const HEMI = 'N|S|E|W|[Nn]orth|[Ss]outh|[Ee]ast|[Ww]est';
-const WITH_HEMISPHERE = new RegExp(String.raw`(?<![\w.])${DEG}(${HEMI})(?![A-Za-z])`, 'g');
-const WITH_WORD = new RegExp(String.raw`\b([Ll]atitude|[Ll]ongitude)\b\s*(?:of|is|at|=|:)?\s*(-?${NUM})\s*°?`, 'g');
+const HEMI_WORD = '[Nn]orth|[Ss]outh|[Ee]ast|[Ww]est';
+/**
+ * A hemisphere letter may follow a bare number ("27.99 N"); a hemisphere word needs a degree mark or the word "degrees" before it, so
+ * a distance ("10 east of the crater") is not a position. Both are tried through one alternation: DEG then letter, or the mark then word.
+ */
+const WITH_HEMISPHERE = new RegExp(String.raw`(?<![\w.])(?:${DEG}(N|S|E|W)|(-?${NUM})\s*(?:°|degrees?)\s*(?:(${NUM})\s*['′’]\s*)?(${HEMI_WORD}))(?![A-Za-z])`, 'g');
+/** The word latitude or longitude, then a number with an explicit sign: a bare number is not enough to call it a coordinate. */
+const WITH_WORD = new RegExp(String.raw`\b([Ll]atitude|[Ll]ongitude)\b\s*(?:of|is|at|=|:)?\s*([-+]${NUM})\s*°?`, 'g');
 
 interface Hit { axis: 'lat' | 'lon'; value: number; start: number; end: number }
 
@@ -70,9 +75,11 @@ export function parseStatedPosition(quote: string): { latDeg: number; lonDegE: n
   const q = quote.replace(/[−–]/g, '-');
   const hits: Hit[] = [];
   for (const m of q.matchAll(WITH_HEMISPHERE)) {
-    const sign = m[1]!.startsWith('-') ? -1 : 1;
-    const magnitude = Math.abs(Number(m[1])) + (m[2] ? Number(m[2]) / 60 : 0);
-    const h = m[3]!.toUpperCase()[0]!;
+    const num = m[1] ?? m[4]!;
+    const minutes = m[1] !== undefined ? m[2] : m[5];
+    const sign = num.startsWith('-') ? -1 : 1;
+    const magnitude = Math.abs(Number(num)) + (minutes ? Number(minutes) / 60 : 0);
+    const h = (m[3] ?? m[6]!).toUpperCase()[0]!;
     const toward = h === 'S' || h === 'W' ? -1 : 1;
     hits.push({ axis: h === 'N' || h === 'S' ? 'lat' : 'lon', value: sign * toward * magnitude, start: m.index!, end: m.index! + m[0].length });
   }
@@ -95,7 +102,7 @@ export function parseStatedPosition(quote: string): { latDeg: number; lonDegE: n
 const includesText = (quote: string, part: string): boolean => normaliseQuote(quote).toLowerCase().includes(normaliseQuote(part).toLowerCase());
 const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-4;
 
-const hostOf = (url: string): string | null => { try { return new URL(url).hostname.toLowerCase(); } catch { return null; } };
+const hostOf = (url: string): string | null => { try { return new URL(url).hostname.toLowerCase().replace(/\.$/, ''); } catch { return null; } };
 const onHost = (host: string, h: string): boolean => host === h || host.endsWith(`.${h}`);
 const onPositionHost = (host: string): boolean => POSITION_HOSTS.some((h) => onHost(host, h));
 

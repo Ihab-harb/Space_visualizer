@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 const SourceId = z.string().min(1);
-const NumberValue = z.object({ value: z.number(), sourceId: SourceId });
+/**
+ * A cited number. `stated` is the number's own text on the page when that is more than `String(value)` says: its trailing zeros
+ * ("4.30"), a "~" ("~0.1") or a qualifier ("288 (IAU convention)"). Absent when the page's text is the number itself.
+ */
+const NumberValue = z.object({ value: z.number(), sourceId: SourceId, stated: z.string().min(1).optional() });
 const Text = z.object({ text: z.string().min(1), sourceId: SourceId });
 const IsoDate = z.iso.date();
 
@@ -17,6 +21,10 @@ export const SourcedRangeSchema = z
     min: z.number(), max: z.number(), sourceId: SourceId,
     from: BoundFormSchema.optional(),
     stated: z.object({ min: z.number(), max: z.number() }).optional(),
+    /** The source says "about" or "~" before the bound. */
+    about: z.boolean().optional(),
+    /** A qualifier the source puts on the bound, shown in brackets after it ("global average"). */
+    note: z.string().min(1).optional(),
   })
   .refine((r) => r.min <= r.max, { message: 'range min must not exceed max' });
 
@@ -59,7 +67,8 @@ const IllustrativeLayerSchema = z.object({
 
 export const InteriorLayerSchema = z.union([CitedLayerSchema, IllustrativeLayerSchema]);
 
-const GasBase = { name: z.string().min(1), formula: z.string().min(1), amount: z.number().nonnegative(), uncertainty: z.number().nonnegative().nullable(), sourceId: SourceId };
+/** `stated`: a qualifier the sheet puts on the amount, as written ("varies with pressure"). */
+const GasBase = { name: z.string().min(1), formula: z.string().min(1), amount: z.number().nonnegative(), uncertainty: z.number().nonnegative().nullable(), sourceId: SourceId, stated: z.string().min(1).optional() };
 export const MajorGasSchema = z.object({ ...GasBase, unit: z.literal('%') });
 export const MinorGasSchema = z.object({ ...GasBase, unit: z.literal('ppm') });
 

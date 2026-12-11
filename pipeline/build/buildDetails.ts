@@ -72,10 +72,11 @@ const round = (x: number) => Math.round(x * 1e6) / 1e6;
 /** Convert one curated bound (in its effective `from`) to a radius range in km, keeping the stated form and numbers for display. */
 function boundToRadius(r: QuotedRange, layerFrom: CuratedLayer['from'], radiusKm: number): SourcedRange {
   const from = r.from ?? layerFrom;
-  if (from === 'radius') return { min: r.min, max: r.max, sourceId: r.sourceId, from };
+  const words = { ...(r.about ? { about: true } : {}), ...(r.note ? { note: r.note } : {}) };
+  if (from === 'radius') return { min: r.min, max: r.max, sourceId: r.sourceId, from, ...words };
   const stated = { min: r.min, max: r.max };
-  if (from === 'depth') return { min: round(radiusKm - r.max), max: round(radiusKm - r.min), sourceId: r.sourceId, from, stated };
-  return { min: round((radiusKm * r.min) / 100), max: round((radiusKm * r.max) / 100), sourceId: r.sourceId, from, stated };
+  if (from === 'depth') return { min: round(radiusKm - r.max), max: round(radiusKm - r.min), sourceId: r.sourceId, from, stated, ...words };
+  return { min: round((radiusKm * r.min) / 100), max: round((radiusKm * r.max) / 100), sourceId: r.sourceId, from, stated, ...words };
 }
 
 function convertLayer(layer: CuratedLayer, radiusKm: number): InteriorLayer {

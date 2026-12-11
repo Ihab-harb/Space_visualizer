@@ -16,8 +16,8 @@ describe('parseStatedPosition', () => {
     expect(parseStatedPosition('located at 36°06′ N, 112°06′ W')).toMatchObject({ latDeg: 36.1, lonDegE: 247.9 });
   });
   it('reads signed numbers after the words latitude and longitude', () => {
-    expect(parseStatedPosition('at latitude -25.3 and longitude 131.0')).toMatchObject({ latDeg: -25.3, lonDegE: 131 });
-    expect(parseStatedPosition('at latitude 10 and longitude -112.1')).toMatchObject({ latDeg: 10, lonDegE: 247.9 });
+    expect(parseStatedPosition('at latitude -25.3 and longitude +131.0')).toMatchObject({ latDeg: -25.3, lonDegE: 131 });
+    expect(parseStatedPosition('at latitude +10 and longitude -112.1')).toMatchObject({ latDeg: 10, lonDegE: 247.9 });
   });
   it('reads south and the words north, south, east and west', () => {
     expect(parseStatedPosition('at 25.3° S, 131° E')).toMatchObject({ latDeg: -25.3, lonDegE: 131 });
@@ -155,5 +155,26 @@ describe('verifyLandmarks', () => {
       const bare = new Map([['nrcan:MABQB', { name: 'Meteor Crater', variants: [], sourceUrl: 'https://natural-resources.canada.ca/x' }]]);
       expect(verifyLandmarks(earth(nrcan), pages, bare).join()).toContain('record MABQB is outside Canada (territory "")');
     });
+  });
+});
+
+describe('parseStatedPosition needs a signed or stated direction (rows 193 and 216)', () => {
+  it('rejects an unsigned number after latitude or longitude', () => {
+    expect(parseStatedPosition('at latitude 10 and longitude 20')).toBeNull();
+    expect(parseStatedPosition('at latitude -25.3 and longitude 131.0')).toBeNull();
+    expect(parseStatedPosition('at latitude 10 and longitude -112.1')).toBeNull();
+  });
+  it('accepts a signed number after latitude or longitude', () => {
+    expect(parseStatedPosition('at latitude -25.3 and longitude +131.0')).toMatchObject({ latDeg: -25.3, lonDegE: 131 });
+    expect(parseStatedPosition('at latitude +10 and longitude -112.1')).toMatchObject({ latDeg: 10, lonDegE: 247.9 });
+  });
+  it('does not read a distance as a position ("10 km east")', () => {
+    expect(parseStatedPosition('The vent lies 10 km east and 4 km north of the crater')).toBeNull();
+    expect(parseStatedPosition('The rim is 10 east and 4 north of the crater')).toBeNull();
+    expect(parseStatedPosition('10 km east of latitude 5 and longitude 7')).toBeNull();
+  });
+  it('still reads a hemisphere word with a degree mark', () => {
+    expect(parseStatedPosition('12 degrees north and 30 degrees west')).toMatchObject({ latDeg: 12, lonDegE: 330 });
+    expect(parseStatedPosition('12° north and 30° east')).toMatchObject({ latDeg: 12, lonDegE: 30 });
   });
 });

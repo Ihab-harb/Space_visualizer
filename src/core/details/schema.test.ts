@@ -44,3 +44,21 @@ describe('BodyDetailsSchema', () => {
     expect(BodyDetailsSchema.safeParse({ ...m, atmosphere: { ...exo, kind: 'plasma' } }).success).toBe(false);
   });
 });
+
+describe('stated qualifiers (rows 112, 145, 147, 163)', () => {
+  it('accepts stated text on a dipole number, a gas and a range, and rejects an empty or non-text value', () => {
+    const d = makeJupiterDetails();
+    const mag = d.magnetosphere;
+    if (mag.kind !== 'dipole') throw new Error('fixture is not a dipole');
+    const withStated = { ...d, magnetosphere: { ...mag, strengthGaussR3: { ...mag.strengthGaussR3, stated: '4.30' }, surfaceFieldGauss: { min: 0.1, max: 1, sourceId: mag.strengthGaussR3.sourceId, about: true, note: 'global average' } } };
+    expect(BodyDetailsSchema.safeParse(withStated).success).toBe(true);
+    const bad = { ...d, magnetosphere: { ...mag, strengthGaussR3: { ...mag.strengthGaussR3, stated: 4.3 } } };
+    expect(BodyDetailsSchema.safeParse(bad).success).toBe(false);
+  });
+  it('accepts stated text on a gas', () => {
+    const d = makeJupiterDetails();
+    const minor = { name: 'Water', formula: 'H2O', amount: 4, unit: 'ppm' as const, uncertainty: null, sourceId: 'x', stated: 'varies with pressure' };
+    expect(BodyDetailsSchema.safeParse({ ...d, atmosphere: { basis: 'b', major: [], minor: [minor], note: null } }).success).toBe(true);
+    expect(BodyDetailsSchema.safeParse({ ...d, atmosphere: { basis: 'b', major: [], minor: [{ ...minor, stated: '' }], note: null } }).success).toBe(false);
+  });
+});

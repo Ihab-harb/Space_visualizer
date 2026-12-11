@@ -11,6 +11,14 @@ const MAX_FEATURES = 10;
 const rangeText = (min: number, max: number) => (min === max ? formatNumber(min) : `${formatNumber(min)}–${formatNumber(max)}`);
 /** Uncertainties: percent values are written to one decimal in the sheets; ppm values are whole numbers as written. */
 const uncertaintyText = (gas: Gas) => (gas.unit === '%' ? gas.uncertainty!.toFixed(1) : formatNumber(gas.uncertainty!));
+/**
+ * A cited number as the page writes it. The unit goes after the number and before any bracketed qualifier:
+ * "288 (IAU convention)" with "°" reads "288° (IAU convention)". Without `stated`, `fallback` is the number.
+ */
+function statedText(n: { stated?: string }, fallback: string, unit: string): string {
+  const m = /^(.*?)(\s*\([^)]*\))?$/.exec(n.stated ?? fallback)!;
+  return `${m[1]}${unit}${m[2] ?? ''}`;
+}
 const latText = (lat: number) => `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}`;
 const uniq = (ids: string[]) => [...new Set(ids)];
 
@@ -55,6 +63,7 @@ function AtmosphereBlock({ atmosphere, cite }: { atmosphere: Atmosphere; cite: C
         {formatNumber(g.amount)}
         {g.unit === '%' ? '%' : ` ${g.unit}`}
         {g.uncertainty !== null && ` ± ${uncertaintyText(g)}`}
+        {g.stated && ` (${g.stated})`}
       </span>
       {cite(g.sourceId)}
     </li>
@@ -115,12 +124,12 @@ function MagneticField({ field, name, cite }: { field: Magnetosphere; name: stri
       </p>
     );
   }
-  const rows: Array<[string, string, string]> = [['Dipole strength', `${formatNumber(field.strengthGaussR3.value)} G·R³`, field.strengthGaussR3.sourceId]];
-  if (field.tiltDeg) rows.push(['Tilt from spin axis', `${field.tiltDeg.value}°`, field.tiltDeg.sourceId]);
-  if (field.tiltLongitudeDeg) rows.push(['Tilt longitude', `${field.tiltLongitudeDeg.value}°`, field.tiltLongitudeDeg.sourceId]);
+  const rows: Array<[string, string, string]> = [['Dipole strength', statedText(field.strengthGaussR3, formatNumber(field.strengthGaussR3.value), ' G·R³'), field.strengthGaussR3.sourceId]];
+  if (field.tiltDeg) rows.push(['Tilt from spin axis', statedText(field.tiltDeg, String(field.tiltDeg.value), '°'), field.tiltDeg.sourceId]);
+  if (field.tiltLongitudeDeg) rows.push(['Tilt longitude', statedText(field.tiltLongitudeDeg, String(field.tiltLongitudeDeg.value), '°'), field.tiltLongitudeDeg.sourceId]);
   if (field.dipolePole) rows.push(['Dipole pole', `${latText(field.dipolePole.latDeg)}, ${field.dipolePole.lonDegE}° E`, field.dipolePole.sourceId]);
-  if (field.offsetRadii) rows.push(['Dipole offset', `${field.offsetRadii.value} R`, field.offsetRadii.sourceId]);
-  if (field.surfaceFieldGauss) rows.push(['Surface field', `${rangeText(field.surfaceFieldGauss.min, field.surfaceFieldGauss.max)} G`, field.surfaceFieldGauss.sourceId]);
+  if (field.offsetRadii) rows.push(['Dipole offset', statedText(field.offsetRadii, String(field.offsetRadii.value), ' R'), field.offsetRadii.sourceId]);
+  if (field.surfaceFieldGauss) rows.push(['Surface field', `${field.surfaceFieldGauss.about ? 'about ' : ''}${rangeText(field.surfaceFieldGauss.min, field.surfaceFieldGauss.max)} G`, field.surfaceFieldGauss.sourceId]);
   return (
     <>
       <dl className="facts">

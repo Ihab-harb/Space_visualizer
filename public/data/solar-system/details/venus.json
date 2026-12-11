@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "venus",
-  "generatedAt": "2026-12-11T00:14:14.486Z",
+  "generatedAt": "2026-12-11T00:22:00.136Z",
   "interior": {
     "radiusKm": {
       "value": 6051.8,
@@ -29,7 +29,9 @@
           "stated": {
             "min": 20,
             "max": 20
-          }
+          },
+          "about": true,
+          "note": "global average"
         },
         "from": "depth",
         "state": "solid",
@@ -52,7 +54,9 @@
           "stated": {
             "min": 20,
             "max": 20
-          }
+          },
+          "about": true,
+          "note": "global average"
         },
         "innerRadiusKm": {
           "min": 2930,

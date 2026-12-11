@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "uranus",
-  "generatedAt": "2026-12-11T00:14:14.486Z",
+  "generatedAt": "2026-12-11T00:22:00.136Z",
   "interior": {
     "radiusKm": {
       "value": 25362,
@@ -116,7 +116,8 @@
     "surfaceFieldGauss": {
       "min": 0.1,
       "max": 1,
-      "sourceId": "nssdca-uranus-fact-sheet"
+      "sourceId": "nssdca-uranus-fact-sheet",
+      "about": true
     }
   },
   "fields": {

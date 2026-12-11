@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OFFICIAL_HOSTS, OPEN_COPY_HOSTS, TRUSTED_JOURNALS, canonicalJournal, quotePageUrl, type CuratedSource, degreesIn, kmIn, normaliseQuote, numbersIn, pageText, percentIn, radiiIn, quoteHasDate, quoteHasKm, quoteHasNumber, quoteHasPercent, quoteOnPage, verifyInteriors, verifyMissions } from './quotedReference';
+import { OFFICIAL_HOSTS, OPEN_COPY_HOSTS, TRUSTED_JOURNALS, canonicalJournal, quotePageUrl, type CuratedSource, degreesIn, kmIn, normaliseQuote, numbersIn, pageText, percentIn, radiiIn, quoteHasDate, quoteHasKm, quoteHasNumber, quoteHasPercent, quoteOnPage, verifyInteriors, verifyMissions, checkQuote, checkSources } from './quotedReference';
 
 const html = '<html><script>x</script><p>Mars has a core about 2,100 miles (3,400 km)&nbsp;wide &mdash; it&rsquo;s liquid.</p><p>Mariner 4 launched on Nov. 28, 1964, and flew past Mars on July 14, 1965.</p></html>';
 
@@ -421,5 +421,61 @@ describe('peer-reviewed paper sources (ADR 0009)', () => {
   it('fetches quoteUrl when present, else the url', () => {
     expect(quotePageUrl(paper({ quoteUrl: 'https://arxiv.org/abs/1' }))).toBe('https://arxiv.org/abs/1');
     expect(quotePageUrl(paper())).toBe('https://doi.org/10.1038/s41586-000-0000-0');
+  });
+});
+
+describe('stricter quote checks (M3.2 Task 5, rows 123 to 131)', () => {
+  it('rejects a lower-case word before a day number, but accepts a launch phrase (rows 123 and 125)', () => {
+    expect(quoteHasDate(['the probe 2 August 1977'], '1977-08-02')).toBe(false);
+    expect(quoteHasDate(['voyager 2 August 1977 was the launch'], '1977-08-02')).toBe(false);
+    expect(quoteHasDate(['Launched 20 August 1977 from Florida'], '1977-08-20')).toBe(true);
+    expect(quoteHasDate(['launched 20 August 1977 from Florida'], '1977-08-20')).toBe(true);
+    expect(quoteHasDate(['It landed on 20 July 1976 at Chryse'], '1976-07-20')).toBe(true);
+  });
+  it('fails the year-only rule for "July of 1965", "July, 1965" and "summer 1965" (row 124)', () => {
+    const opts = { yearOnly: true };
+    expect(quoteHasDate(['It will launch in 1965 from Florida'], '1965-01-01', opts)).toBe(true);
+    for (const q of ['It will launch in July of 1965', 'It will launch in July, 1965', 'It will launch in summer 1965', 'It will launch in the summer of 1965', 'It will launch in fall, 1965']) {
+      expect(quoteHasDate([q], '1965-01-01', opts), q).toBe(false);
+    }
+  });
+  it('reads an unspaced range after a capital word (row 125)', () => {
+    expect(kmIn('Radius 100-200 km at the equator')).toEqual([100, 200]);
+    expect(kmIn('Apollo 11 - 3,400 km')).toEqual([3400]);
+  });
+  it('accepts an official host with a trailing dot (row 125)', () => {
+    const errors: string[] = [];
+    checkSources([{ id: 'p', title: 't', publisher: 'NASA', url: 'https://science.nasa.gov./mars', license: 'l' }], errors);
+    expect(errors).toEqual([]);
+    checkSources([{ id: 'q', title: 't', publisher: 'x', url: 'https://notnasa.gov./mars', license: 'l' }], errors);
+    expect(errors.join()).toMatch(/not on an official host/);
+  });
+  it('counts only words of the quote toward the six-word minimum (row 126)', () => {
+    const count = (q: string) => { const e: string[] = []; checkQuote(q, q, 'p', 'x', e); return e; };
+    expect(count('core * * * * * 10 km').join()).toMatch(/too short \(3 words\)/);
+    expect(count('- - - - - - - -').join()).toMatch(/too short \(0 words\)/);
+    expect(count('the core is 10 km wide').filter((e) => /too short/.test(e))).toEqual([]);
+  });
+  describe('the zero exemption (row 128)', () => {
+    const src = [{ id: 'p', title: 't', publisher: 'NASA', url: 'https://science.nasa.gov/mars', license: 'l' }];
+    const q = 'the inner layer radius is 10 km';
+    const pages = new Map([['p', q]]);
+    const run = (from: 'radius' | 'depth' | 'percent', outer: { min: number; max: number }, inner: { min: number; max: number }) =>
+      verifyInteriors({ sources: src, bodies: { x: { layers: [{ id: 'l', name: 'L', from, outer: { ...outer, sourceId: 'p', quote: q }, inner: { ...inner, sourceId: 'p', quote: q }, state: 'solid', composition: null, uncertain: false }] } } }, pages);
+    it('allows zero for the centre (an inner radius or percent) and the surface (an outer depth)', () => {
+      expect(run('radius', { min: 10, max: 10 }, { min: 0, max: 0 })).toEqual([]);
+      expect(run('depth', { min: 0, max: 0 }, { min: 10, max: 10 })).toEqual([]);
+    });
+    it('rejects zero for a bound that is not at the centre or the surface', () => {
+      expect(run('radius', { min: 0, max: 10 }, { min: 0, max: 0 }).join()).toMatch(/outer\.min: 0 km not in quote/);
+      expect(run('depth', { min: 10, max: 10 }, { min: 0, max: 0 }).join()).toMatch(/inner\.min: 0 km not in quote/);
+      expect(run('percent', { min: 0, max: 0 }, { min: 0, max: 0 }).join()).toMatch(/outer\.min: 0 percent not in quote/);
+    });
+  });
+  it('counts a number after a "(km)" label only when it stands as a table value (row 131)', () => {
+    expect(kmIn('Core radius (km) 3485')).toEqual([3485]);
+    expect(kmIn('Volumetric mean radius (km) 6371.000 Core radius (km) 3485')).toEqual([6371, 3485]);
+    expect(kmIn('Core radius (km) 12 % of the total')).toEqual([]);
+    expect(kmIn('Core radius (km) 40 degrees north')).toEqual([]);
   });
 });

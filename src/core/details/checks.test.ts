@@ -237,3 +237,26 @@ describe('layer count and gradual boundaries (M2b.3 review)', () => {
     expect(BodyDetailsSchema.safeParse(withoutTypes).success).toBe(false);
   });
 });
+
+describe('boundary tolerance follows the stated decimals (row 131) and a bad radius (row 167)', () => {
+  const R = 695700;
+  const layersOf = () => makeMarsDetails().interior!.layers;
+  const sid = 'nssdca-planetary-fact-sheet';
+  const pct = (p: number) => ({ min: (R * p) / 100, max: (R * p) / 100, sourceId: sid, from: 'percent' as const, stated: { min: p, max: p } });
+  const depth = (d: number) => ({ min: R - d, max: R - d, sourceId: sid, from: 'depth' as const, stated: { min: d, max: d } });
+  const gapErrors = (inner: ReturnType<typeof depth>, outer: ReturnType<typeof pct>) => {
+    const [crust, mantle, core] = layersOf();
+    const d = { ...makeMarsDetails(), interior: { layers: [{ ...crust!, innerRadiusKm: inner }, { ...mantle!, outerRadiusKm: outer }, core!] } };
+    return checkDetails(d, { ...ctx, radiusKm: R }).filter((e) => e.includes('gap or overlap'));
+  };
+  it('keeps the Sun-style whole-percent rounding (71 % is good to 0.5 % of the radius)', () => {
+    expect(gapErrors(depth(200000), pct(71))).toEqual([]); // 1,753 km
+  });
+  it('is tighter when the percent is stated with a decimal (71.5 % is good to 0.05 %)', () => {
+    expect(gapErrors(depth(199500), pct(71.5))).not.toEqual([]); // 1,225 km is over 348 km
+    expect(gapErrors(depth(200000), pct(71.5))).not.toEqual([]);
+  });
+  it('rejects a non-finite radius', () => {
+    expect(checkDetails(makeMarsDetails(), { ...ctx, radiusKm: Infinity }).join()).toMatch(/radius Infinity km is not finite/);
+  });
+});

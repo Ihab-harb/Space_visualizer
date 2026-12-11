@@ -134,6 +134,21 @@ describe('DetailsSections', () => {
     expect(screen.getByText('18 ppm ± 4')).toBeInTheDocument();
   });
 
+  it('shows the stated text of a dipole number, a "~" range and a gas qualifier (rows 112, 145, 147)', () => {
+    const details = makeJupiterDetails();
+    if (details.magnetosphere.kind !== 'dipole') throw new Error('fixture');
+    const m = details.magnetosphere;
+    m.strengthGaussR3 = { ...m.strengthGaussR3, stated: '4.30' };
+    m.tiltLongitudeDeg = { value: 288, sourceId: m.strengthGaussR3.sourceId, stated: '288 (IAU convention)' };
+    m.surfaceFieldGauss = { min: 0.1, max: 1, sourceId: m.strengthGaussR3.sourceId, about: true };
+    details.atmosphere = { basis: 'b', major: [], note: null, minor: [{ name: 'Water', formula: 'H2O', amount: 4, unit: 'ppm', uncertainty: null, sourceId: 'x', stated: 'varies with pressure' }] };
+    show('jupiter', ready(details));
+    expect(screen.getByText('4.30 G·R³')).toBeInTheDocument();
+    expect(screen.getByText(/288° \(IAU convention\)/)).toBeInTheDocument();
+    expect(screen.getByText(/about 0\.1–1 G/)).toBeInTheDocument();
+    expect(screen.getByText(/4 ppm \(varies with pressure\)/)).toBeInTheDocument();
+  });
+
   it('shows the Earth dipole pole', () => {
     const details = makeJupiterDetails();
     if (details.magnetosphere.kind === 'dipole') details.magnetosphere.dipolePole = { latDeg: 80.65, lonDegE: 287.32, sourceId: 'x' };

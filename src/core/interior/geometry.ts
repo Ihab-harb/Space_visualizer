@@ -13,6 +13,8 @@ export interface DrawnLayer {
   innerBand: number;
   /** Drawn thicker than scale (spec section 6, under 1.2 % of the radius). */
   thickened: boolean;
+  /** Under 0.5 % of the radius before any thickening (the Earth's crust): too thin to read at true scale. */
+  tiny: boolean;
   sizeKind: 'cited' | 'estimate' | 'illustrative';
   state: InteriorLayer['state'];
   /** The outer boundary is gradual (a cited dilute or diffuse core): drawn as a soft band, never as a line. */
@@ -25,6 +27,9 @@ export interface DrawnLayer {
  * either layer it joins, and a wider cited range keeps its own band.
  */
 export const GRADUAL_BAND = 0.12;
+
+/** A layer thinner than this fraction of the radius is flagged `tiny`. */
+export const TINY_LAYER = 0.005;
 
 /** Smallest gap kept between two radii so a layer never collapses to nothing. */
 const TINY = 1e-6;
@@ -46,7 +51,7 @@ const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x))
  * tile the radius: each shared boundary is drawn where the layer above ends.
  */
 export function drawnLayers(layers: readonly InteriorLayer[], bodyRadiusKm: number, opts: { minThickness?: number } = {}): DrawnLayer[] {
-  if (!(bodyRadiusKm > 0) || layers.length === 0) return [];
+  if (!(bodyRadiusKm > 0) || !Number.isFinite(bodyRadiusKm) || layers.length === 0) return [];
   const minThickness = opts.minThickness ?? 0.012;
   const ranges = resolveLayerRanges(layers, bodyRadiusKm);
   const n = layers.length;
@@ -58,15 +63,17 @@ export function drawnLayers(layers: readonly InteriorLayer[], bodyRadiusKm: numb
     // Layers tile the radius: below the first, a layer's top is the bottom of the layer above. The sources round shared
     // boundaries independently (the check allows max(40 km, 0.5 %)); a gap left open would show the background as a seam.
     const outer = i === 0 ? Math.max(floor + TINY, Math.min(clamp01((range.outer.min + range.outer.max) / 2 / bodyRadiusKm), ceiling)) : Math.max(floor + TINY, ceiling);
-    let inner = Math.max(floor, Math.min(clamp01((range.inner.min + range.inner.max) / 2 / bodyRadiusKm), outer - TINY));
+    // The last layer is the centre sphere: it always reaches the centre, whatever its stated inner bound says.
+    let inner = i === n - 1 ? 0 : Math.max(floor, Math.min(clamp01((range.inner.min + range.inner.max) / 2 / bodyRadiusKm), outer - TINY));
+    const tiny = outer - inner < TINY_LAYER;
     let thickened = false;
     if (outer - inner < minThickness) {
-      inner = Math.max(floor, outer - minThickness);
+      inner = i === n - 1 ? 0 : Math.max(floor, outer - minThickness);
       thickened = true;
     }
     const sizeKind = range.shared || layer.sizeKind === 'illustrative' ? 'illustrative' : layer.sizeKind === 'estimate' ? 'estimate' : 'cited';
     const band = (r: { min: number; max: number }) => (range.shared ? 0 : Math.min(outer - inner, Math.max(0, (r.max - r.min) / bodyRadiusKm)));
-    out.push({ id: layer.id, name: layer.name, outer, inner, outerBand: band(range.outer), innerBand: band(range.inner), thickened, sizeKind, state: layer.state, gradual: i > 0 && !!layer.gradual });
+    out.push({ id: layer.id, name: layer.name, outer, inner, outerBand: band(range.outer), innerBand: i === n - 1 ? 0 : band(range.inner), thickened, tiny, sizeKind, state: layer.state, gradual: i > 0 && !!layer.gradual });
     ceiling = inner;
   });
   // A gradual boundary is soft on both sides: the layer's top and the bottom of the layer above share one band.

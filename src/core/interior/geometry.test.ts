@@ -82,8 +82,9 @@ describe('drawnLayers', () => {
       expect(l.innerBand).toBeLessThanOrEqual(t(l) + 1e-12);
     }
     const thin = drawnLayers([layer('a', [10], [0, 10])], 10);
-    expect(thin[0]!.innerBand).toBeLessThanOrEqual(thin[0]!.outer - thin[0]!.inner);
-    expect(thin[0]!.innerBand).toBeCloseTo(0.5, 1);
+    // The last layer reaches the centre (row 167), which has no soft band.
+    expect(thin[0]!.inner).toBe(0);
+    expect(thin[0]!.innerBand).toBe(0);
   });
   it('returns [] for no layers or a bad radius', () => {
     expect(drawnLayers([], 10)).toEqual([]);
@@ -165,5 +166,28 @@ describe('sectionVisible', () => {
   it('section: cut once progress starts, no explode', () => {
     expect(sectionVisible('section', 0)).toEqual({ cut: false, explode: 0 });
     expect(sectionVisible('section', 0.7)).toEqual({ cut: true, explode: 0 });
+  });
+});
+
+describe('last layer, gaps, tiny layers and infinite radius (row 167)', () => {
+  it('forces the last layer to the centre', () => {
+    const d = drawnLayers([layer('a', [10], [4]), layer('b', [4], [2])], 10);
+    expect(d.at(-1)!.inner).toBe(0);
+  });
+  it('closes a gap between layers instead of leaving the background showing', () => {
+    const d = drawnLayers([layer('a', [10], [6]), layer('b', [4], [0])], 10);
+    expect(d[1]!.outer).toBe(d[0]!.inner);
+  });
+  it('flags a layer under 0.5 % of the radius as tiny, with its true thickness', () => {
+    const d = drawnLayers([layer('crust', [1000], [996]), layer('mantle', [996], [0])], 1000);
+    expect(d[0]!.tiny).toBe(true);
+    expect(d[0]!.thickened).toBe(true);
+    expect(d[1]!.tiny).toBe(false);
+    const wide = drawnLayers([layer('crust', [1000], [980]), layer('mantle', [980], [0])], 1000);
+    expect(wide[0]!.tiny).toBe(false);
+  });
+  it('draws nothing for an infinite or not-a-number radius', () => {
+    expect(drawnLayers([layer('a', [10], [0])], Infinity)).toEqual([]);
+    expect(drawnLayers([layer('a', [10], [0])], NaN)).toEqual([]);
   });
 });

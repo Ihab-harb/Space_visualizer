@@ -63,8 +63,8 @@ export function depthRulerTicks(bodyId: string, details: BodyDetails, drawn: rea
     const upper = layers[i];
     const lower = layers[i + 1];
     // The boundary as the layer above states its bottom, else as the layer below states its top.
-    const [owner, bound, which] = sized(upper) ? [upper, upper.innerRadiusKm, 'inner' as const] : sized(lower) ? [lower, lower.outerRadiusKm, 'outer' as const] : [null, null, null];
-    const value = owner && bound ? depthText(bound, radius?.value, !!boundWording(bodyId, owner.id, which!).about) : null;
+    const [owner, bound] = sized(upper) ? [upper, upper.innerRadiusKm] : sized(lower) ? [lower, lower.outerRadiusKm] : [null, null];
+    const value = owner && bound ? depthText(bound, radius?.value, !!boundWording(bound).about) : null;
     out.push({
       kind: 'boundary',
       r: drawn[i]!.inner,

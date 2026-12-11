@@ -15,6 +15,10 @@ export interface QuotedRange extends Quoted {
   min: number; max: number;
   /** Overrides the layer's `from` for this bound only. */
   from?: 'radius' | 'depth' | 'percent';
+  /** The sentence says "about" or "approximately" before the bound. Shown with the bound. */
+  about?: boolean;
+  /** A qualifier the sentence puts on the bound, shown in brackets ("global average"). */
+  note?: string;
 }
 export interface CuratedLayer {
   id: string; name: string; from: 'radius' | 'depth' | 'percent';
@@ -126,18 +130,28 @@ const FUNCTION_WORDS = new Set([
   'near', 'over', 'under', 'than', 'roughly', 'approximately', 'nearly', 'almost', 'some', 'only',
 ]);
 
-/** Whether the text before a number ends in a name or designation ("Apollo ", "Voyager-") that owns the number. */
-function followsDesignation(prefix: string): boolean {
+/** A past-tense verb ("launched", "Landed") that introduces a date: the number after it is a day, not part of a name. */
+const isDateVerb = (word: string): boolean => word.length > 4 && /ed$/i.test(word);
+
+/**
+ * Whether the text before a number ends in a name or designation ("Apollo ", "Voyager-") that owns the number. With `anyCase`
+ * (a day number before a month) a lower-case word counts too ("the probe 2 August 1977"), unless it is a date verb ("launched").
+ */
+function followsDesignation(prefix: string, anyCase = false): boolean {
   const trimmed = prefix.replace(/ $/, '');
   if (trimmed.endsWith('-')) return true;
   const word = /([A-Za-z]+)$/.exec(trimmed)?.[1];
-  return word !== undefined && /^[A-Z]/.test(word) && !FUNCTION_WORDS.has(word.toLowerCase());
+  if (word === undefined || FUNCTION_WORDS.has(word.toLowerCase())) return false;
+  if (anyCase) return !isDateVerb(word);
+  return /^[A-Z]/.test(word);
 }
 
 /** Whether `n` and `next` are the two ends of one range, judged from the words around them. */
 function isRange(t: string, n: Num, next: Num): boolean {
   const gap = t.slice(n.end, next.start);
   const prefix = t.slice(0, n.start);
+  // "100-200" with no spaces is a range whatever word comes before it; "Apollo 11 - 3,400" (spaced) names a mission.
+  if (gap === '-') return true;
   if (/^\s*-\s*$/.test(gap)) return !followsDesignation(prefix);
   if (/^\s+and\s+$/i.test(gap)) return /\bbetween\s+$/i.test(prefix);
   if (/^\s+to\s+$/i.test(gap)) return /\b(?:from|between)\s+$/i.test(prefix) || !followsDesignation(prefix);
@@ -162,7 +176,7 @@ function withUnit(text: string, unit: RegExp): number[] {
 function afterKmLabel(text: string): number[] {
   const t = normaliseQuote(text);
   const out: number[] = [];
-  for (const m of t.matchAll(/\(km\)((?:\s+(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.,/^])(?:\s*\*+)?)+)/gi)) {
+  for (const m of t.matchAll(/\([Kk][Mm]\)((?:\s+(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.,/^])(?:\s*\*+)?(?=\s*(?:$|\d|\*|[A-Z(])))+)/g)) {
     out.push(...numbersIn(m[1]!.replace(/\*/g, ' ')));
   }
   return out;
@@ -191,6 +205,7 @@ const monthAlt = (i: number): string => {
 };
 const ANY_MONTH = `(?:${MONTHS.map((_, i) => monthAlt(i)).join('|')})`;
 const ORD = '(?:st|nd|rd|th)?';
+const SEASON = '(?:spring|summer|autumn|fall|winter)';
 
 export interface DateOptions {
   /** Accept the bare year for a `-01-01` date. Only for the launch date of a planned mission. */
@@ -215,14 +230,16 @@ export function quoteHasDate(quotes: string[], isoDate: string, opts: DateOption
     if (monthFirst.test(q) || iso.test(q)) return true;
     for (const hit of q.matchAll(dayFirst)) {
       // "Voyager 2 August 1977" is mission 2, not the 2nd.
-      if (!followsDesignation(q.slice(0, hit.index))) return true;
+      if (!followsDesignation(q.slice(0, hit.index), true)) return true;
     }
   }
   if (opts.yearOnly && month === 1 && day === 1) {
     // A planned launch given only as a year: the year must stand alone, with no month beside it.
     const dated = [
-      new RegExp(`${ANY_MONTH}\\s+(?:\\d{1,2}${ORD},?\\s+)?${year}(?!\\d)`, 'i'),
-      new RegExp(`(?<!\\d)(?:\\d{1,2}${ORD}\\s+)?${ANY_MONTH}\\s+${year}(?!\\d)`, 'i'),
+      // "July 1965", "July 4, 1965", "July of 1965", "July, 1965", "summer 1965", "the spring of 1965".
+      new RegExp(`${ANY_MONTH}(?:,|\\s+of)?\\s+(?:\\d{1,2}${ORD},?\\s+)?${year}(?!\\d)`, 'i'),
+      new RegExp(`(?<!\\d)(?:\\d{1,2}${ORD}\\s+)?${ANY_MONTH}(?:,|\\s+of)?\\s+${year}(?!\\d)`, 'i'),
+      new RegExp(`(?<![A-Za-z])${SEASON}(?:,|\\s+of)?\\s+${year}(?!\\d)`, 'i'),
       new RegExp(`(?<!\\d)${year}\\s+${ANY_MONTH}`, 'i'),
       new RegExp(`(?<!\\d)${year}-\\d{2}`),
     ];
@@ -272,7 +289,8 @@ const onHost = (host: string, hosts: readonly string[]): boolean => hosts.some((
 const isHttps = (url: string): boolean => { try { return new URL(url).protocol === 'https:'; } catch { return false; } };
 
 function hostOf(url: string): string | null {
-  try { return new URL(url).hostname.toLowerCase(); } catch { return null; }
+  // A fully qualified name ends in a dot ("science.nasa.gov."): the same host.
+  try { return new URL(url).hostname.toLowerCase().replace(/\.$/, ''); } catch { return null; }
 }
 
 function checkPaperSource(s: CuratedSource, errors: string[]): void {
@@ -310,7 +328,8 @@ export function checkSources(sources: CuratedSource[], errors: string[]): void {
 
 export function checkQuote(quote: string, page: string, sourceId: string, where: string, errors: string[]): void {
   if (!quoteOnPage(quote, page)) errors.push(`${where}: quote not on page of ${sourceId}: "${quote}"`);
-  const words = normaliseQuote(quote).split(' ').filter(Boolean).length;
+  // Count the words of the quote: a stray "*", "-" or "..." between them is padding, not a word.
+  const words = normaliseQuote(quote).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   if (words < MIN_QUOTE_WORDS) errors.push(`${where}: quote too short (${words} words): "${quote}"`);
 }
 
@@ -361,8 +380,10 @@ export function verifyInteriors(file: InteriorsFile, pages: Map<string, string>)
         checkQuote(r.quote, page, r.sourceId, w, errors);
         for (const key of ['min', 'max'] as const) {
           const v = r[key];
-          if (v === 0) continue;
-          if ((r.from ?? layer.from) === 'percent') {
+          // Zero is stated by the position, not by a quote: the centre (an inner radius or percent) and the surface (an outer depth).
+          const form = r.from ?? layer.from;
+          if (v === 0 && ((label === 'inner' && form !== 'depth') || (label === 'outer' && form === 'depth'))) continue;
+          if (form === 'percent') {
             if (!quoteHasPercent(r.quote, v)) errors.push(`${w}.${key}: ${v} percent not in quote: "${r.quote}"`);
           } else if (!quoteHasKm(r.quote, v)) {
             errors.push(`${w}.${key}: ${v} km not in quote: "${r.quote}"`);

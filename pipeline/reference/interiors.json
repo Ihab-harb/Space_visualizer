@@ -532,7 +532,9 @@
             "sourceId": "paper-maia-wieczorek-2022-venus-plateaus",
             "quote": "The average crustal thickness of the plateaus ranges from 15 to 34 km, and if they are in Airy isostasy, this implies that the global average crustal thickness of Venus is about 20 km.",
             "min": 20,
-            "max": 20
+            "max": 20,
+            "about": true,
+            "note": "global average"
           },
           "state": "solid",
           "composition": {
@@ -552,7 +554,9 @@
             "sourceId": "paper-maia-wieczorek-2022-venus-plateaus",
             "quote": "The average crustal thickness of the plateaus ranges from 15 to 34 km, and if they are in Airy isostasy, this implies that the global average crustal thickness of Venus is about 20 km.",
             "min": 20,
-            "max": 20
+            "max": 20,
+            "about": true,
+            "note": "global average"
           },
           "inner": {
             "sourceId": "paper-shah-2022-venus-interior",
@@ -703,7 +707,8 @@
             "sourceId": "paper-mankovich-fuller-2021-saturn-core",
             "quote": "a diffuse, stably stratified core-envelope transition region in Saturn extending to approximately 60% of the planet's radius and containing approximately 17 Earth masses of ice and rock",
             "min": 60,
-            "max": 60
+            "max": 60,
+            "about": true
           },
           "inner": {
             "sourceId": "paper-mankovich-fuller-2021-saturn-core",

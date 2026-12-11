@@ -3,24 +3,17 @@ import type { DrawnLayer } from '../core/interior/geometry';
 import { formatNumber } from './format';
 
 /**
- * Words a bound's source sentence uses that the built data does not keep (Task 4 research). The numbers stay as stated;
- * only the wording around them is added, so the drawer, the layer card and the floating labels read like the source.
+ * Words a bound's source sentence puts around its number ("about", "(global average)"). They are kept in the data with the
+ * bound; the numbers stay as stated, and the drawer, the layer card and the floating labels read like the source.
  */
 export interface BoundWording {
   about?: boolean;
   note?: string;
 }
 
-const WORDING: Readonly<Record<string, BoundWording>> = {
-  // Mankovich & Fuller 2021: "extending to approximately 60% of the planet's radius".
-  'saturn/diffuse-core/outer': { about: true },
-  // Maia & Wieczorek 2022: "the global average crustal thickness of Venus is about 20 km". The mantle's top is the same bound.
-  'venus/crust/inner': { about: true, note: 'global average' },
-  'venus/mantle/outer': { about: true, note: 'global average' },
-};
-
-export function boundWording(bodyId: string, layerId: string, which: 'outer' | 'inner'): BoundWording {
-  return WORDING[`${bodyId}/${layerId}/${which}`] ?? {};
+/** The wording a bound carries in the data. */
+export function boundWording(r: SourcedRange | undefined): BoundWording {
+  return { ...(r?.about ? { about: true } : {}), ...(r?.note ? { note: r.note } : {}) };
 }
 
 const rangeText = (min: number, max: number) => (min === max ? formatNumber(min) : `${formatNumber(min)}–${formatNumber(max)}`);
@@ -48,8 +41,8 @@ export function layerExtent(bodyId: string, layer: InteriorLayer): string | null
   const { outerRadiusKm: outer, innerRadiusKm: inner } = layer;
   // An illustrative layer has no extent to show; the drawer and the card tag it "Illustrative size" instead.
   if (!outer || !inner) return null;
-  const wo = boundWording(bodyId, layer.id, 'outer');
-  const wi = boundWording(bodyId, layer.id, 'inner');
+  const wo = boundWording(outer);
+  const wi = boundWording(inner);
   if (outer.from === 'percent' && inner.from === 'percent' && !isZero(inner) && !wo.about && !wi.about) {
     const pct = (r: SourcedRange) => `${rangeText(stated(r).min, stated(r).max)} %`;
     return `from ${pct(outer)} to ${pct(inner)} of the radius`;
@@ -87,7 +80,7 @@ export function layerLabelText(bodyId: string, layer: InteriorLayer, innermost: 
   if (!illustrative && layer.outerRadiusKm && layer.innerRadiusKm) {
     const useOuter = innermost || isZero(layer.innerRadiusKm);
     const r = useOuter ? layer.outerRadiusKm : layer.innerRadiusKm;
-    bound = isZero(r) ? null : shortBound(r, boundWording(bodyId, layer.id, useOuter ? 'outer' : 'inner'), useOuter ? '' : 'to ');
+    bound = isZero(r) ? null : shortBound(r, boundWording(r), useOuter ? '' : 'to ');
     boundSourceId = bound ? r.sourceId : undefined;
   }
   return {

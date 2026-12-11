@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "saturn",
-  "generatedAt": "2026-12-11T00:14:14.486Z",
+  "generatedAt": "2026-12-11T00:22:00.136Z",
   "interior": {
     "radiusKm": {
       "value": 58232,
@@ -42,7 +42,8 @@
           "stated": {
             "min": 60,
             "max": 60
-          }
+          },
+          "about": true
         },
         "innerRadiusKm": {
           "min": 0,
@@ -136,7 +137,8 @@
     },
     "tiltDeg": {
       "value": 0,
-      "sourceId": "nssdca-saturn-fact-sheet"
+      "sourceId": "nssdca-saturn-fact-sheet",
+      "stated": "0.0"
     },
     "tiltLongitudeDeg": null,
     "dipolePole": null,

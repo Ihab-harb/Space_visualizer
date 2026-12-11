@@ -1,9 +1,29 @@
 import { findUnresolvedSources } from '../catalog/references';
-import type { BodyDetails, InteriorLayer } from './schema';
+import type { BodyDetails, InteriorLayer, SourcedRange } from './schema';
 
 const EPS = 1e-6;
 /** Gap or overlap allowed between consecutive layers: sources round their boundaries independently. */
 const touchTol = (radiusKm: number) => Math.max(40, 0.005 * radiusKm);
+
+const decimalsOf = (x: number): number => {
+  const m = /\.(\d+)$/.exec(String(x));
+  return m ? m[1]!.length : 0;
+};
+/**
+ * How far a bound can be off from rounding alone, in km: half a unit of the last digit the source stated (a depth in km, or a
+ * percent of the radius). Null for a radius bound or one with no stated numbers, which then use `touchTol`.
+ */
+function roundingKm(r: SourcedRange, radiusKm: number): number | null {
+  if (!r.stated || (r.from !== 'depth' && r.from !== 'percent')) return null;
+  const half = 0.5 * 10 ** -Math.min(decimalsOf(r.stated.min), decimalsOf(r.stated.max));
+  return r.from === 'depth' ? half : (half * radiusKm) / 100;
+}
+/** Gap or overlap allowed between two bounds: what their stated decimals allow when both state them, else `touchTol`. */
+function boundaryTol(a: SourcedRange, b: SourcedRange, radiusKm: number): number {
+  const ra = roundingKm(a, radiusKm);
+  const rb = roundingKm(b, radiusKm);
+  return ra !== null && rb !== null ? ra + rb : touchTol(radiusKm);
+}
 const validDate = (d: string) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`));
 
 export interface LayerRange {
@@ -57,6 +77,7 @@ export function checkDetails(details: BodyDetails, ctx: { radiusKm: number; know
   const layers = details.interior?.layers ?? [];
   const ranges = resolveLayerRanges(layers, ctx.radiusKm);
   if (layers.length > MAX_INTERIOR_LAYERS) errors.push(`${p} interior has ${layers.length} layers; the cutaway draws at most ${MAX_INTERIOR_LAYERS}`);
+  if (!Number.isFinite(ctx.radiusKm) || !(ctx.radiusKm > 0)) errors.push(`${p} radius ${ctx.radiusKm} km is not finite and above 0`);
   const stated = details.interior?.radiusKm;
   if (stated && Math.abs(stated.value - ctx.radiusKm) > EPS) errors.push(`${p} interior radius ${stated.value} km is not the radius the bounds use (${ctx.radiusKm} km)`);
   layers.forEach((layer, i) => {
@@ -75,7 +96,7 @@ export function checkDetails(details: BodyDetails, ctx: { radiusKm: number; know
     const next = ranges[i + 1];
     const nextLayer = layers[i + 1];
     if (next && nextLayer && next.outer.min > cur.outer.max + EPS) errors.push(`${p} interior layers out of order at ${layer.id} -> ${nextLayer.id} (outside in)`);
-    const tol = touchTol(ctx.radiusKm);
+    const tol = next && nextLayer && layer.innerRadiusKm && nextLayer.outerRadiusKm ? boundaryTol(layer.innerRadiusKm, nextLayer.outerRadiusKm, ctx.radiusKm) : touchTol(ctx.radiusKm);
     if (next && nextLayer && (cur.inner.min > next.outer.max + tol || next.outer.min > cur.inner.max + tol)) {
       errors.push(`${p} interior gap or overlap between ${layer.id} and ${nextLayer.id} (inner ${cur.inner.min}–${cur.inner.max} km vs outer ${next.outer.min}–${next.outer.max} km)`);
     }
