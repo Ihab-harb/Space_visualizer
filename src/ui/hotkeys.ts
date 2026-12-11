@@ -3,6 +3,7 @@ import { useCatalogStore } from '../state/catalogStore';
 import { useEffect } from 'react';
 import { isTypingTarget, ownsNavigationKeys } from './keyTargets';
 import { startChapters, useChapterStore } from '../state/chapterStore';
+import { useDetailsStore } from '../state/detailsStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
@@ -82,8 +83,12 @@ export function useHotkeys(): void {
           if (id) startChapters(id);
         }
       } else if (action === 'exploreView1') useExploreStore.getState().setView('whole');
-      else if (action === 'exploreView2') useExploreStore.getState().setView('exploded');
-      else if (action === 'exploreView3') useExploreStore.getState().setView('section');
+      else if (action === 'exploreView2' || action === 'exploreView3') {
+        // A body whose ready details hold no interior has no Interior section to open.
+        const id = useExploreStore.getState().bodyId;
+        const entry = id ? useDetailsStore.getState().entries[id] : undefined;
+        if (!(entry?.status === 'ready' && !entry.details.interior)) useExploreStore.getState().setView(action === 'exploreView2' ? 'exploded' : 'section');
+      }
       else if (action === 'exploreView4') useExploreStore.getState().setView('fields');
       else if (action === 'exploreView5') useExploreStore.getState().setView('studio');
       else if (action === 'exploreBack') {

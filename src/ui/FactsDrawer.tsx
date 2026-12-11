@@ -13,7 +13,7 @@ import { DetailsSections } from './DetailsSections';
 import { citationModel } from './citations';
 import { formatDistanceKm, formatFact, formatLightTime } from './format';
 import { EXHIBIT_PLACEHOLDER, exhibitLines, exhibitListState, illustrativeNotes, imageryLines } from './imagery';
-import { liveStats } from './liveStats';
+import { liveStats, outOfRangeNote } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 
 const CATEGORY_LABELS: Record<BodyCategory, string> = {
@@ -139,6 +139,13 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
           </section>
         );
       })}
+
+      {!live.inRange && (
+        <section>
+          <h3>At the simulation time</h3>
+          <p className="facts__note">{outOfRangeNote(body)}</p>
+        </section>
+      )}
 
       {liveSource && (live.fromSunKm !== null || live.fromEarthKm !== null) && (
         <section>

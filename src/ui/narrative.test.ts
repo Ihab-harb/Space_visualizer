@@ -5,7 +5,7 @@ import { makeJupiterDetails, makeMarsDetails, makeSunDetails } from '../test/det
 import { buildNarrative, type NarrativePart } from './narrative';
 
 const text = (parts: NarrativePart[]) => parts.map((p) => p.text).join('');
-const stats = { fromSunKm: 7.8e8, fromEarthKm: 6.3e8, fromParentKm: null, lightTimeS: 2100, sourceId: 'jpl-approx-pos', phase: null };
+const stats = { fromSunKm: 7.8e8, fromEarthKm: 6.3e8, fromParentKm: null, inRange: true, lightTimeS: 2100, sourceId: 'jpl-approx-pos', phase: null };
 
 describe('buildNarrative', () => {
   it('builds cited sentences from facts and live values only', () => {
@@ -62,11 +62,19 @@ describe('buildNarrative', () => {
       expect(buildNarrative(makeJupiter(), stats, { details: null })).toEqual(buildNarrative(makeJupiter(), stats));
     });
     it('says the Moon orbits Earth with a km distance and no AU', () => {
-      const moonStats = { fromSunKm: 1.5e8, fromEarthKm: 384400, fromParentKm: 384400, lightTimeS: 1.28, sourceId: 'jpl-horizons', phase: null };
+      const moonStats = { fromSunKm: 1.5e8, fromEarthKm: 384400, fromParentKm: 384400, inRange: true, lightTimeS: 1.28, sourceId: 'jpl-horizons', phase: null };
       const t = text(buildNarrative(makeMoon(), moonStats, { parent: makeEarth() }));
       expect(t).toContain('The Moon orbits Earth every 27.3 days at an average 384,400 km.');
       expect(t).not.toMatch(/AU/);
       expect(t).not.toMatch(/circles the Sun/);
+    });
+    it('gives the distance from Earth in km for a moon of Jupiter, not AU', () => {
+      const io = { ...makeMoon(), id: 'io', name: 'Io', parentId: 'jupiter' };
+      const ioStats = { fromSunKm: 7.8e8, fromEarthKm: 6.3e8, fromParentKm: 421800, inRange: true, lightTimeS: 2100, sourceId: 'jpl-horizons', phase: null };
+      const t = text(buildNarrative(io, ioStats, { parent: makeJupiter() }));
+      expect(t).toContain('Io orbits Jupiter every');
+      expect(t).toMatch(/Right now it is 630,000,000 km from Earth/);
+      expect(t).not.toMatch(/AU/);
     });
   });
 });

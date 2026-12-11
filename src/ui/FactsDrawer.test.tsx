@@ -10,6 +10,7 @@ import { useViewStore } from '../state/viewStore';
 import { useDetailsStore } from '../state/detailsStore';
 import { makeJupiterDetails } from '../test/detailsFixtures';
 import { makeCatalogFiles, makeMoon, makeMoonTable } from '../test/fixtures';
+import { realCatalog } from '../test/realData';
 import { citationModel } from './citations';
 import { FactsDrawer } from './FactsDrawer';
 
@@ -205,5 +206,15 @@ describe('FactsDrawer', () => {
     expect(text).toContain('Farthest distance (apoapsis)405,500 km');
     expect(text).toContain('Cycle of phases (synodic period)29.5306 days');
     expect(text).not.toContain('Semi-major axis');
+  });
+});
+
+describe('FactsDrawer for a moon outside its table', () => {
+  it('says the position is known from 1800 to 2051 only, and shows no live distances', () => {
+    useSelectionStore.setState({ selectedId: 'io' });
+    render(<FactsDrawer catalog={realCatalog()} />);
+    const live = within(panel()).getByRole('heading', { name: 'At the simulation time' }).closest('section')!;
+    expect(live).toHaveTextContent('Position known from 1800 to 2051 only.');
+    expect(live).not.toHaveTextContent(/Distance from/);
   });
 });

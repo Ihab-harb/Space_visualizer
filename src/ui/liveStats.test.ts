@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { EphemerisTable } from '../core/catalog/schema';
 import { createCatalog } from '../core/catalog/catalog';
-import { makeCatalogFiles, makeMoon, makeMoonTable, MOON_TABLE_RANGE } from '../test/fixtures';
+import { makeCatalogFiles, makeEllipseMoon, makeEllipseTable, makeMoon, makeMoonTable, MOON_TABLE_RANGE } from '../test/fixtures';
 import { bodyState } from '../core/ephemeris/state';
 import { systemState } from '../core/ephemeris/system';
 import { distance } from '../core/math/vec3';
 import { citationModel } from './citations';
-import { liveStats } from './liveStats';
+import { liveStats, outOfRangeNote } from './liveStats';
 
 const f = makeCatalogFiles();
 const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
@@ -72,5 +73,36 @@ describe('liveStats for the Moon', () => {
     const r = distance(states.get('moon')!.positionKm, states.get('earth')!.positionKm);
     const mu = Number((moon.orbit as { barycentre: { massRatio: { value: number } } }).barycentre.massRatio.value);
     expect(Math.abs(offset - mu * r) / (mu * r)).toBeLessThan(1e-6);
+  });
+});
+
+describe('liveStats for a moon of another planet', () => {
+  const jf = makeCatalogFiles();
+  jf.bodies.bodies.push(makeMoon(), makeEllipseMoon('io', 'jupiter'));
+  const ioFile = { ...makeEllipseTable(), startJdTdb: MOON_TABLE_RANGE.from };
+  const c = createCatalog(jf.regions, jf.sources, [jf.bodies], new Map<string, EphemerisTable>([['moon', makeMoonTable()], ['io', ioFile]]));
+  const io = c.bodyById.get('io')!;
+
+  it('gives a phase only for the Moon', () => {
+    const jd = MOON_TABLE_RANGE.from + 3;
+    expect(liveStats(c, c.bodyById.get('moon')!, jd).phase).not.toBeNull();
+    expect(liveStats(c, io, jd).phase).toBeNull();
+    expect(liveStats(c, c.bodyById.get('jupiter')!, jd).phase).toBeNull();
+  });
+  it('is in range inside the table and gives the distance from the parent', () => {
+    const s = liveStats(c, io, MOON_TABLE_RANGE.from + 3);
+    expect(s.inRange).toBe(true);
+    expect(s.fromParentKm).toBeGreaterThan(4e5);
+  });
+  it('is out of range, with no distances, past the table end', () => {
+    const s = liveStats(c, io, MOON_TABLE_RANGE.from + 100);
+    expect(s).toMatchObject({ inRange: false, fromParentKm: null, fromEarthKm: null, fromSunKm: null, lightTimeS: null, phase: null, sourceId: null });
+  });
+  it('is in range for the Moon past its table (mean elements) and for planets', () => {
+    expect(liveStats(c, c.bodyById.get('moon')!, MOON_TABLE_RANGE.to + 100).inRange).toBe(true);
+    expect(liveStats(c, c.bodyById.get('jupiter')!, 2451545).inRange).toBe(true);
+  });
+  it('words the out-of-range note from the years of the table range', () => {
+    expect(outOfRangeNote(io)).toBe('Position known from 2000 to 2000 only.');
   });
 });

@@ -77,7 +77,7 @@ export function buildNarrative(body: Body, stats: LiveStats, opts: { details?: B
   if (stats.sourceId) {
     if (stats.fromEarthKm !== null && stats.lightTimeS !== null) {
       const light = body.category === 'star' ? 'sunlight' : 'its light';
-      sentences.push([t('Right now it is '), v(opts.parent?.id === 'earth' ? formatKm(stats.fromEarthKm) : formatAu(stats.fromEarthKm), stats.sourceId), t(` from Earth; ${light} takes `), v(formatLightTimeShort(stats.lightTimeS), stats.sourceId), t(' to reach us.')]);
+      sentences.push([t('Right now it is '), v(opts.parent && opts.parent.category !== 'star' ? formatKm(stats.fromEarthKm) : formatAu(stats.fromEarthKm), stats.sourceId), t(` from Earth; ${light} takes `), v(formatLightTimeShort(stats.lightTimeS), stats.sourceId), t(' to reach us.')]);
     } else if (stats.fromSunKm !== null) {
       sentences.push([t(`Right now ${body.name} is `), v(formatAu(stats.fromSunKm), stats.sourceId), t(' from the Sun.')]);
     }

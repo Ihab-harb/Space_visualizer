@@ -14,7 +14,7 @@ import { citationModel } from './citations';
 import { formatAu, formatDuration, formatKm, formatLightTimeShort, formatNumber } from './format';
 import { radarShown } from './imagery';
 import { StylizedTag } from './StylizedTag';
-import { liveStats } from './liveStats';
+import { liveStats, outOfRangeNote } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 import { buildNarrative } from './narrative';
 
@@ -89,8 +89,8 @@ export function Header({ catalog }: { catalog: Catalog }) {
   );
   const distanceKm = stats.fromEarthKm ?? stats.fromSunKm;
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
-  const ofEarth = parent?.id === 'earth' && stats.fromParentKm !== null;
-  const showDistance = (km: number) => (ofEarth ? formatKm(km) : formatAu(km));
+  // A body that orbits something other than the Sun is measured in km; the planets are measured in AU.
+  const showDistance = (km: number) => (parent && parent.category !== 'star' ? formatKm(km) : formatAu(km));
   const distanceLabel = stats.fromEarthKm !== null ? 'From Earth' : 'From the Sun';
   const dayFact = body.facts.lengthOfDayHours;
   const tempFact = body.facts.meanTemperatureC;
@@ -103,7 +103,9 @@ export function Header({ catalog }: { catalog: Catalog }) {
     <header ref={ref} className="glass header" aria-label="Selected body" style={{ ['--body-accent' as string]: body.display.color }}>
       <CatalogSearch catalog={catalog} />
       <p className="header__subtitle">
-        {stats.fromParentKm !== null && parent
+        {!stats.inRange
+          ? outOfRangeNote(body)
+          : stats.fromParentKm !== null && parent
           ? `${CATEGORY[body.category]} of ${parent.name} · ${formatKm(stats.fromParentKm)}`
           : <>
               {CATEGORY[body.category]}

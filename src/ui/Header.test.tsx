@@ -2,6 +2,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { EphemerisTable } from '../core/catalog/schema';
 import { createCatalog } from '../core/catalog/catalog';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
@@ -10,7 +11,8 @@ import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 import { useDetailsStore } from '../state/detailsStore';
 import { makeJupiterDetails } from '../test/detailsFixtures';
-import { makeCatalogFiles, makeMoon, makeMoonTable } from '../test/fixtures';
+import { makeCatalogFiles, makeEllipseMoon, makeEllipseTable, makeMoon, makeMoonTable, MOON_TABLE_RANGE } from '../test/fixtures';
+import { realCatalog } from '../test/realData';
 import { Header } from './Header';
 
 const f = makeCatalogFiles();
@@ -101,6 +103,34 @@ describe('Header', () => {
       useSelectionStore.setState({ selectedId: 'jupiter' });
       render(<Header catalog={moonCatalog} />);
       expect(screen.queryByText('Phase')).toBeNull();
+    });
+  });
+
+  describe('a moon of a planet other than Earth', () => {
+    const jf = makeCatalogFiles();
+    jf.bodies.bodies.push(makeEllipseMoon('io', 'jupiter'));
+    const ioFile = { ...makeEllipseTable(), startJdTdb: MOON_TABLE_RANGE.from };
+    const ioCatalog = createCatalog(jf.regions, jf.sources, [jf.bodies], new Map<string, EphemerisTable>([['io', ioFile]]));
+    const header = () => screen.getByRole('banner', { name: 'Selected body' });
+
+    it('shows Io in km, not AU, with no phase chip', () => {
+      useSelectionStore.setState({ selectedId: 'io' });
+      useTimeStore.setState({ jdTdb: MOON_TABLE_RANGE.from + 3, playing: false });
+      render(<Header catalog={ioCatalog} />);
+      expect(header().querySelector('.header__subtitle')!.textContent).toMatch(/^Moon of Jupiter · [\d,]+ km$/);
+      const from = Array.from(header().querySelectorAll('.chip')).find((c) => c.querySelector('.chip__label')?.textContent === 'From Earth') as HTMLElement;
+      expect(from.textContent).toMatch(/^From Earth[\d,]+ km/);
+      expect(header().textContent).not.toMatch(/ AU/);
+      expect(screen.queryByText('Phase')).toBeNull();
+    });
+    it('says the position is known only from 1800 to 2051 when Io is out of range, and shows no distance', () => {
+      const real = realCatalog();
+      useSelectionStore.setState({ selectedId: 'io' });
+      useTimeStore.setState({ jdTdb: 2451545, playing: false });
+      render(<Header catalog={real} />);
+      expect(header().querySelector('.header__subtitle')!.textContent).toBe('Position known from 1800 to 2051 only.');
+      expect(header().querySelector('.chip')).toBeNull();
+      expect(header().textContent).not.toMatch(/Right now/);
     });
   });
   it('the Explore button enters Explore for the selected body', async () => {

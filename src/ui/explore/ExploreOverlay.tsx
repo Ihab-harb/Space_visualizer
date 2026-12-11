@@ -30,7 +30,7 @@ import { COLOURS_NOTE_ID, LayerCard } from './LayerCard';
 import { useNarrowViewport } from './narrowViewport';
 import { SourcesList, sourceTitle } from './SourcesList';
 
-type Choice<T extends string> = { value: T; name: string; key?: string; keys?: string[] };
+type Choice<T extends string> = { value: T; name: string; key?: string; keys?: string[]; disabled?: boolean };
 
 const TABS: Array<Choice<ExploreTab>> = [
   { value: 'surface', name: 'Surface', key: '1' },
@@ -54,7 +54,10 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
     e.preventDefault();
-    const next = (i + step + choices.length) % choices.length;
+    let next = (i + step + choices.length) % choices.length;
+    // A disabled choice is skipped.
+    for (let n = 0; choices[next]!.disabled && n < choices.length; n++) next = (next + step + choices.length) % choices.length;
+    if (choices[next]!.disabled) return;
     onChange(choices[next]!.value);
     refs.current[next]?.focus();
   };
@@ -67,6 +70,7 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
           type="button"
           role="radio"
           aria-checked={value === c.value}
+          disabled={c.disabled}
           tabIndex={value === c.value ? 0 : -1}
           {...(c.key ? { title: `${c.name} (${c.keys ? 'keys ' + c.keys.join(', ') : 'key ' + c.key})`, 'aria-keyshortcuts': (c.keys ?? [c.key]).join(' ') } : {})}
           onClick={() => onChange(c.value)}
@@ -80,10 +84,10 @@ function PillSwitch<T extends string>({ label, className, reserved, choices, val
 }
 
 /** The section switch shares the shortcut labels and section order with Explore's keyboard controls. */
-function SectionSwitch({ choices }: { choices: Array<Choice<ExploreTab>> }) {
+function SectionSwitch({ choices, disableInterior }: { choices: Array<Choice<ExploreTab>>; disableInterior: boolean }) {
   const view = useExploreStore((s) => s.view);
   const setTab = useExploreStore((s) => s.setTab);
-  return <PillSwitch label="Explore section" className="explore-switch" reserved="switch" choices={choices} value={tabOf(view)} onChange={setTab} />;
+  return <PillSwitch label="Explore section" className="explore-switch" reserved="switch" choices={disableInterior ? choices.map((c) => (c.value === 'interior' ? { ...c, disabled: true } : c)) : choices} value={tabOf(view)} onChange={setTab} />;
 }
 
 /** Under the tabs, on Interior only: Exploded · Half-section. */
@@ -301,6 +305,8 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
   // What stands in for the view switch when nothing can open: still loading, no details file, a failed load, or no interior.
   const status = entry?.status ?? 'loading';
   const noInterior = status === 'missing' || (!!details && !details.interior);
+  // Ready details that hold no interior: the Interior tab is switched off and the reason is stated.
+  const noInteriorData = !!details && !details.interior;
   const onInterior = tab === 'interior';
   // Pins, the feature list and card and the feature light belong to Surface alone, not to Fields.
   const onSurface = tab === 'surface';
@@ -387,7 +393,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
             {exhibit && <div className="explore-title__tag" data-explore-reserved="stylized"><StylizedTag body={body} /></div>}
             <h1 className="explore-title__name" data-explore-reserved={exhibit ? 'title' : undefined}>{body.name}</h1>
           </div>
-          <SectionSwitch choices={tabs} />
+          <SectionSwitch choices={tabs} disableInterior={noInteriorData} />
           {plaqueShown && <ExhibitPlaque body={body} catalog={catalog} />}
           {onInterior &&
             (status === 'loading' ? (
@@ -411,11 +417,12 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
           <button type="button" className="explore-leave explore-icon-button glass" aria-label="Leave Explore" title="Leave Explore (Esc)" onClick={leave} data-explore-reserved="leave">
             ✕
           </button>
-          {(radarTag || noFeatures || lightTag) && (
+          {(radarTag || noFeatures || lightTag || (noInteriorData && !onInterior)) && (
             <p className="explore-notes" data-explore-reserved="notes">
               {radarTag && <span className="header__radar-tag">Radar view · not visible light</span>}
               {lightTag && <span className="header__radar-tag">{FEATURE_LIGHT_LABEL}</span>}
               {noFeatures && <span className="explore-note-text">No named surface features</span>}
+              {noInteriorData && !onInterior && <span className="explore-note-text">No official source gives {body.name}'s interior.</span>}
             </p>
           )}
           {onSurface && status === 'loading' && (

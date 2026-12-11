@@ -50,7 +50,7 @@ export interface ChapterPos {
 export const CHAPTERS = { minBeatS: 6, maxBeatS: 16, wordsPerS: 3.3, viewLeadS: 1.5, tailS: 1.5, maxLandmarks: 3, maxMissions: 3 } as const;
 
 /** Every live value empty, so the narrative drops its live sentence. */
-export const NO_LIVE_STATS: LiveStats = { fromSunKm: null, fromEarthKm: null, fromParentKm: null, lightTimeS: null, phase: null, sourceId: null };
+export const NO_LIVE_STATS: LiveStats = { inRange: true, fromSunKm: null, fromEarthKm: null, fromParentKm: null, lightTimeS: null, phase: null, sourceId: null };
 
 const text = (t: string): CaptionPart => ({ kind: 'text', text: t });
 const value = (t: string, sourceId: string): CaptionPart => ({ kind: 'value', text: t, sourceId });

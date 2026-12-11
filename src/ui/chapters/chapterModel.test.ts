@@ -265,3 +265,21 @@ describe('a thin moon still gets a chapter', () => {
     for (const p of caption) if (p.kind === 'text') expect(p.text).not.toMatch(/\d/);
   });
 });
+
+describe('Deimos, a thin real moon', () => {
+  const chapters = chaptersOf('deimos');
+  it('has an overview and a Surface chapter from its landmarks, and none for the interior it lacks', () => {
+    expect(chapters.length).toBeGreaterThanOrEqual(1);
+    expect(ids(chapters)[0]).toBe('overview');
+    expect(ids(chapters)).toContain('surface');
+    expect(ids(chapters)).not.toContain('interior');
+  });
+  it('cites every caption part that is not plain text, and has no empty beat', () => {
+    for (const c of chapters) {
+      for (const beat of c.beats) {
+        expect(beat.caption.some((p) => p.kind !== 'text')).toBe(true);
+        for (const p of beat.caption) if (p.kind !== 'text') expect(catalog.sources.has(p.sourceId)).toBe(true);
+      }
+    }
+  });
+});

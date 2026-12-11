@@ -70,12 +70,10 @@ export function useExploreTransition(catalog: Catalog): void {
     const ex = useExploreStore.getState();
     const detailsEntry = ex.bodyId ? useDetailsStore.getState().entries[ex.bodyId] : undefined;
     if (ex.active && ex.bodyId && !detailsEntry) void useDetailsStore.getState().load(ex.bodyId);
-    const activeBody = ex.bodyId ? catalog.bodyById.get(ex.bodyId) : undefined;
-    const activeDrawn = activeBody && detailsEntry?.status === 'ready' ? drawnForDetails(activeBody, detailsEntry.details) : [];
     const prev = state.current;
     const next = stepTransition(
       prev,
-      { active: ex.active, bodyId: ex.bodyId, view: ex.view, sectionSeq: ex.sectionSeq, reducedMotion: prefersReducedMotion(), ready: activeDrawn.length > 0 },
+      { active: ex.active, bodyId: ex.bodyId, view: ex.view, sectionSeq: ex.sectionSeq, reducedMotion: prefersReducedMotion(), ready: detailsEntry?.status === 'ready' },
       delta,
     );
     state.current = next;

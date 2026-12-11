@@ -477,18 +477,36 @@ describe('ExploreOverlay', () => {
     expect(strip.textContent!.length).toBeGreaterThan(10);
   });
 
-  it('shows "No interior data yet" on Interior for a body without an interior, and Surface still works', async () => {
+  it('disables Interior with the reason for a body without an interior, and Surface stays open', async () => {
     useDetailsStore.setState({ entries: { earth: { status: 'ready', details: { ...realDetails('earth'), interior: null } } } });
     useSelectionStore.setState({ selectedId: 'earth' });
     act(() => useExploreStore.getState().enter('earth'));
     render(<ExploreOverlay catalog={catalog} />);
-    expect(screen.getByRole('radiogroup', { name: 'Explore section' })).toBeInTheDocument();
-    expect(screen.queryByText('No interior data yet')).toBeNull();
-    await userEvent.click(screen.getByRole('radio', { name: 'Interior' }));
-    expect(screen.queryByRole('radiogroup', { name: 'Interior view' })).toBeNull();
-    expect(screen.getByText('No interior data yet')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('radio', { name: 'Surface' }));
+    const interior = screen.getByRole('radio', { name: 'Interior' });
+    expect(interior).toBeDisabled();
+    expect(screen.getByText("No official source gives Earth's interior.")).toBeInTheDocument();
+    await userEvent.click(interior);
     expect(useExploreStore.getState().view).toBe('whole');
+    expect(screen.queryByRole('radiogroup', { name: 'Interior view' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('opens Explore on Surface for Deimos (no interior): Interior is disabled with the sentence', () => {
+    explore('deimos', 'surface');
+    render(<ExploreOverlay catalog={catalog} />);
+    expect(screen.getByText('Explore · Surface')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Interior' })).toBeDisabled();
+    expect(screen.getByText("No official source gives Deimos's interior.")).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Fields' })).not.toBeDisabled();
+  });
+
+  it('keeps the arrow keys off a disabled Interior tab', async () => {
+    explore('deimos', 'surface');
+    render(<ExploreOverlay catalog={catalog} />);
+    screen.getByRole('radio', { name: 'Surface' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(useExploreStore.getState().view).toBe('fields');
   });
 
   it('every [n] in Explore has somewhere to go: a tooltip naming the source, and a Sources list in the chart panel', async () => {
