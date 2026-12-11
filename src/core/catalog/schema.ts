@@ -66,7 +66,7 @@ export const PlanetApproxOrbitSchema = z.object({
   sourceId: SourceIdSchema,
   represents: z.enum(['planet', 'earth-moon-barycenter', 'system-barycentre']),
   tables: z.array(ApproxTableSchema).min(1),
-  /** Earth only: the composed Earth position checked against Horizons body 399. */
+  /** A planet drawn off its barycentre: the composed centre checked against the Horizons body centre. */
   centreCheck: HorizonsCheckSchema.optional(),
 });
 

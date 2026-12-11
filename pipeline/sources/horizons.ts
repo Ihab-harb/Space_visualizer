@@ -16,6 +16,11 @@ export const REFERENCE_BODIES = [
   { body: 'neptune', command: '8' },
   // Earth's body centre (not the barycentre): the Moon table's centre is Earth's centre.
   { body: 'earth-centre', command: '399' },
+  // The planet centres of the four planets drawn off their system barycentres (M3.2).
+  { body: 'mars-centre', command: '499' },
+  { body: 'jupiter-centre', command: '599' },
+  { body: 'saturn-centre', command: '699' },
+  { body: 'neptune-centre', command: '899' },
 ] as const;
 
 /** Six dates inside Table 1 (1800-2050) and three outside it but inside Table 2 (3000 BC - AD 3000). */

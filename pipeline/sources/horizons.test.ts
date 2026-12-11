@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { acceptHorizons, horizonsChunkUrl, horizonsError, horizonsListUrl, horizonsVectorUrl, moonChunkUrl, moonListUrl, parseHorizonsStateTable, parseHorizonsVector, parseHorizonsVectorTable } from './horizons';
+import { acceptHorizons, horizonsChunkUrl, horizonsError, horizonsListUrl, horizonsVectorUrl, moonChunkUrl, moonListUrl, parseHorizonsStateTable, parseHorizonsVector, parseHorizonsVectorTable, REFERENCE_BODIES } from './horizons';
+
+describe('REFERENCE_BODIES', () => {
+  it('holds the body centres of Earth, Mars, Jupiter, Saturn and Neptune for the centre checks', () => {
+    const centres = Object.fromEntries(REFERENCE_BODIES.filter((b) => b.body.endsWith('-centre')).map((b) => [b.body, b.command]));
+    expect(centres).toEqual({ 'earth-centre': '399', 'mars-centre': '499', 'jupiter-centre': '599', 'saturn-centre': '699', 'neptune-centre': '899' });
+  });
+});
 
 // Trimmed from a real response (Jupiter body centre, 2000-01-01 12:00 TDB, ecliptic J2000, Sun centre).
 const RESULT = [

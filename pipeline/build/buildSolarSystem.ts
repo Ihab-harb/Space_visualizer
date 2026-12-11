@@ -73,11 +73,11 @@ export const PLANET_SPECS: PlanetSpec[] = [
   { id: 'mercury', name: 'Mercury', naifId: 199, column: 'MERCURY', approxRow: 'Mercury', color: '#9a9894', represents: 'planet', render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 0.85, normalStrength: 1, bandFlow: false } },
   { id: 'venus', name: 'Venus', naifId: 299, column: 'VENUS', approxRow: 'Venus', color: '#e2c48e', represents: 'planet', render: { shader: 'venus', atmosphere: 'venus', lommelSeeliger: 0, normalStrength: 0, bandFlow: false } },
   { id: 'earth', name: 'Earth', naifId: 399, column: 'EARTH', approxRow: 'EM Bary', color: '#4c7bd0', represents: 'earth-moon-barycenter', render: { shader: 'earth', atmosphere: 'earth', lommelSeeliger: 0, normalStrength: 1, bandFlow: false } },
-  { id: 'mars', name: 'Mars', naifId: 499, column: 'MARS', approxRow: 'Mars', color: '#c4673d', represents: 'planet', render: { shader: 'rocky', atmosphere: 'mars', lommelSeeliger: 0.4, normalStrength: 1, bandFlow: false } },
-  { id: 'jupiter', name: 'Jupiter', naifId: 599, column: 'JUPITER', approxRow: 'Jupiter', color: '#d6b48a', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
-  { id: 'saturn', name: 'Saturn', naifId: 699, column: 'SATURN', approxRow: 'Saturn', color: '#e5d09c', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'mars', name: 'Mars', naifId: 499, column: 'MARS', approxRow: 'Mars', color: '#c4673d', represents: 'system-barycentre', render: { shader: 'rocky', atmosphere: 'mars', lommelSeeliger: 0.4, normalStrength: 1, bandFlow: false } },
+  { id: 'jupiter', name: 'Jupiter', naifId: 599, column: 'JUPITER', approxRow: 'Jupiter', color: '#d6b48a', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'saturn', name: 'Saturn', naifId: 699, column: 'SATURN', approxRow: 'Saturn', color: '#e5d09c', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
   { id: 'uranus', name: 'Uranus', naifId: 799, column: 'URANUS', approxRow: 'Uranus', color: '#a3dbe2', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
-  { id: 'neptune', name: 'Neptune', naifId: 899, column: 'NEPTUNE', approxRow: 'Neptune', color: '#4b70d8', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'neptune', name: 'Neptune', naifId: 899, column: 'NEPTUNE', approxRow: 'Neptune', color: '#4b70d8', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
 ];
 
 export const SOLAR_SYSTEM_REGION: Region = {
@@ -423,21 +423,29 @@ export function majorMoon(spec: MoonSpec, inputs: PipelineInputs, ctx: MoonConte
   };
 }
 
-/** Earth's centre (barycentre corrected by the Moon's share) against Horizons body 399, over the samples inside Table 1. */
-function earthCentreCheck(bodies: readonly Body[], moonTable: ChebyshevFile, horizons: HorizonsReference): HorizonsCheck {
-  const tables = new Map([['moon', moonTable]]);
+/**
+ * A planet drawn off its barycentre: the composed centre (barycentre minus the moons' shares) against the Horizons
+ * body centre, over the samples inside Table 1. Distance is the 3-D separation; the angle is seen from the Sun.
+ */
+export function centreCheck(
+  bodies: readonly Body[],
+  tables: ReadonlyMap<string, EphemerisTable>,
+  horizons: HorizonsReference,
+  bodyId: string,
+  sampleBody: string,
+): HorizonsCheck {
   let count = 0;
   let maxAngle = 0;
   let maxDistance = 0;
-  for (const sample of horizons.samples.filter((s) => s.body === 'earth-centre')) {
+  for (const sample of horizons.samples.filter((s) => s.body === sampleBody)) {
     if (sample.jdTdb < TABLE1_RANGE[0] || sample.jdTdb >= TABLE1_RANGE[1]) continue;
-    const p = systemState(bodies, tables, sample.jdTdb).get('earth')!.positionKm;
+    const p = systemState(bodies, tables, sample.jdTdb).get(bodyId)!.positionKm;
     const ref = sample.positionKm as unknown as Vec3;
     count += 1;
     maxAngle = Math.max(maxAngle, angleBetween(p, ref) / ARCSEC);
-    maxDistance = Math.max(maxDistance, Math.abs(length(p) - length(ref))); // same convention as the planet tables' checks
+    maxDistance = Math.max(maxDistance, length(vsub(p, ref)));
   }
-  if (count === 0) throw new Error('No Horizons Earth-centre samples inside 1800–2050');
+  if (count === 0) throw new Error(`No Horizons ${sampleBody} samples inside 1800–2050`);
   return { sampleCount: count, maxAngularErrorArcsec: Math.round(maxAngle * 10) / 10, maxDistanceErrorKm: Math.round(maxDistance), sourceId: SOURCE_SPECS.jplHorizons.id };
 }
 
@@ -514,12 +522,15 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     display: { color: '#c9c5bd', note: 'illustrative' },
   };
 
-  // Earth is drawn at its own centre (barycentre minus the Moon's share), so its accuracy is measured on the composed system.
-  const earth = planets.find((p) => p.id === 'earth')!;
-  if (earth.orbit.type !== 'planet-approx') throw new Error('Earth must have a planet-approx orbit');
-  earth.orbit = { ...earth.orbit, centreCheck: earthCentreCheck([sun, ...planets, moon], inputs.moonTable, inputs.horizons) };
-
   const moons = MOON_SPECS.map((spec) => majorMoon(spec, inputs, { gm, pck, sheets, syncNote, phys, description }));
+
+  // A planet drawn at its own centre (barycentre minus its moons' shares) is measured on the composed system.
+  const tables = new Map<string, EphemerisTable>([['moon', inputs.moonTable], ...inputs.moonTables]);
+  for (const planet of planets) {
+    const orbit = planet.orbit;
+    if (orbit.type !== 'planet-approx' || orbit.represents === 'planet') continue;
+    planet.orbit = { ...orbit, centreCheck: centreCheck([sun, ...planets, moon, ...moons], tables, inputs.horizons, planet.id, `${planet.id}-centre`) };
+  }
 
   const sources = [
     toSource(SOURCE_SPECS.naifGm, inputs.gmKernel.retrievedAt),

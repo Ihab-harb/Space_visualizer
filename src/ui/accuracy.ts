@@ -58,20 +58,26 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
     const check = ` Measured against JPL Horizons at ${t.horizonsCheck.sampleCount} dates: up to ${formatNumber(t.horizonsCheck.maxAngularErrorArcsec)}″ in direction and ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km in distance.`;
     return { text: nominal + check, sourceIds: [orbit.sourceId, t.horizonsCheck.sourceId] };
   });
-  if (orbit.represents === 'earth-moon-barycenter') {
-    const moon = catalog.bodies.find((b) => b.parentId === body.id && b.orbit.type === 'satellite');
-    const bary = moon?.orbit.type === 'satellite' ? moon.orbit.barycentre : null;
-    if (bary) {
+  if (orbit.represents !== 'planet') {
+    const moons = catalog.bodies.filter((b) => b.parentId === body.id && b.orbit.type === 'satellite' && b.orbit.barycentre);
+    const ratios = moons.flatMap((m) => (m.orbit.type === 'satellite' && m.orbit.barycentre ? [m.orbit.barycentre.massRatio] : []));
+    if (moons.length > 0) {
+      const names = moons.map((m) => (m.name === 'Moon' ? 'the Moon' : m.name));
+      const share = names.length === 1
+        ? `${names[0]}'s share`
+        : `the shares of ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
       const check = orbit.centreCheck;
       const measured = check
         ? ` Measured against JPL Horizons at ${check.sampleCount} dates: up to ${formatNumber(check.maxDistanceErrorKm)} km in distance and ${formatAngle(check.maxAngularErrorArcsec)} in direction.`
         : '';
+      const sourceIds = [...ratios.map((r) => r.sourceId), ...(check ? [check.sourceId] : [])].filter((id, i, a) => a.indexOf(id) === i);
       lines.push({
-        text: `Earth is drawn at its own centre: the barycentre position minus the Moon's share (μ = ${String(bary.massRatio.value)}).${measured}`,
-        sourceIds: check ? [bary.massRatio.sourceId, check.sourceId] : [bary.massRatio.sourceId],
+        text: `${body.name} is drawn at its own centre: the barycentre position minus ${share} (μ = ${ratios.map((r) => String(r.value)).join(', ')}).${measured}`,
+        sourceIds,
       });
     }
-    lines.push({ text: "The orbit line shows the Earth–Moon barycentre's path.", sourceIds: [] });
+    const path = orbit.represents === 'earth-moon-barycenter' ? `${body.name}–Moon barycentre` : `${body.name} system barycentre`;
+    lines.push({ text: `The orbit line shows the ${path}'s path.`, sourceIds: [] });
   }
   return lines;
 }

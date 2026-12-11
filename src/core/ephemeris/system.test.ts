@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { Body, EphemerisTable, SatelliteOrbit } from '../catalog/schema';
+import { BodiesFileSchema, EphemerisTableSchema, type Body, type EphemerisTable, type SatelliteOrbit } from '../catalog/schema';
 import { add, scale, sub, type Vec3 } from '../math/vec3';
 import { calendarToJd } from '../time/julian';
 import { makeEarth, makeEllipseMoon, makeEllipseTable, makeJupiter, makeMoon, makeMoonTable, makeSun, makeTableBody, MOON_TABLE_RANGE } from '../../test/fixtures';
@@ -195,5 +196,41 @@ describe('systems with table bodies and several moons', () => {
     const actual = satelliteGeocentricKm(makeMoon().orbit, tables, 'moon', MOON_TABLE_RANGE.to);
     expect(actual.tableId).toBe('horizons-chebyshev');
     expected.forEach((coordinate, i) => expect(actual.r[i]).toBeCloseTo(coordinate, 6));
+  });
+});
+
+describe('the committed Jupiter system', () => {
+  const read = (file: string): unknown => JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
+  const all = BodiesFileSchema.parse(read('solar-system/bodies.json')).bodies;
+  const ids = ['io', 'europa', 'ganymede', 'callisto'];
+  const files = new Map<string, EphemerisTable>(ids.map((id) => [id, EphemerisTableSchema.parse(read(`solar-system/ephemeris/${id}.json`))]));
+  const jupiter = all.find((b) => b.id === 'jupiter')!;
+  const system = [all.find((b) => b.id === 'sun')!, jupiter, ...ids.map((id) => all.find((b) => b.id === id)!)];
+  const mu = (id: string) => {
+    const orbit = system.find((b) => b.id === id)!.orbit;
+    if (orbit.type !== 'satellite' || !orbit.barycentre) throw new Error(id);
+    return Number(orbit.barycentre.massRatio.value);
+  };
+  const JD = 2461317.5;
+
+  it('draws Jupiter as its system barycentre', () => {
+    expect(jupiter.orbit.type === 'planet-approx' && jupiter.orbit.represents).toBe('system-barycentre');
+  });
+
+  it('(1 - sum mu) * Jupiter + sum mu * moon equals the barycentre from bodyState', () => {
+    const states = systemState(system, files, JD);
+    const sum = ids.reduce((s, id) => s + mu(id), 0);
+    const mixed = ids.reduce((acc, id) => add(acc, scale(states.get(id)!.positionKm, mu(id))), scale(states.get('jupiter')!.positionKm, 1 - sum));
+    expect(dist(mixed, bodyState(jupiter, JD).positionKm)).toBeLessThan(1e-6);
+  });
+
+  it('leaves out a moon that is outside its table, so the shift has three terms', () => {
+    const io = structuredClone(system.find((b) => b.id === 'io')!);
+    if (io.orbit.type !== 'satellite') throw new Error('io');
+    io.orbit.table.validToJdTdb = JD - 1;
+    const rest = ids.slice(1);
+    const states = systemState(system.map((b) => (b.id === 'io' ? io : b)), files, JD);
+    const shift = rest.reduce((acc, id) => add(acc, scale(evaluateTable(files.get(id)!, JD)!, mu(id))), [0, 0, 0] as Vec3);
+    expect(dist(states.get('jupiter')!.positionKm, sub(bodyState(jupiter, JD).positionKm, shift))).toBeLessThan(1e-6);
   });
 });

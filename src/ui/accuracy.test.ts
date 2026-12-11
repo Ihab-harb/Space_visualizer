@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
-import { makeCatalogFiles, makeMoon } from '../test/fixtures';
+import { makeCatalogFiles, makeEllipseMoon, makeMoon } from '../test/fixtures';
 import { accuracyLines } from './accuracy';
 
 const f = makeCatalogFiles();
@@ -38,5 +38,37 @@ describe('accuracyLines for Earth', () => {
     expect(text).not.toContain('arrives in a later release');
     expect(text).toContain("Earth is drawn at its own centre: the barycentre position minus the Moon's share (μ = 0.01215)");
     expect(text).toContain("The orbit line shows the Earth–Moon barycentre's path.");
+  });
+});
+
+describe('accuracyLines for a system barycentre', () => {
+  const g = makeCatalogFiles();
+  const jupiter = g.bodies.bodies.find((b) => b.id === 'jupiter')!;
+  if (jupiter.orbit.type !== 'planet-approx') throw new Error('fixture');
+  jupiter.orbit = { ...jupiter.orbit, represents: 'system-barycentre', centreCheck: { sampleCount: 6, maxAngularErrorArcsec: 0.4, maxDistanceErrorKm: 1234, sourceId: 'jpl-horizons' } };
+  const mus = { io: 4.7e-5, europa: 2.5e-5, ganymede: 7.8e-5, callisto: 5.7e-5 };
+  for (const [id, mu] of Object.entries(mus)) g.bodies.bodies.push({ ...makeEllipseMoon(id, 'jupiter', mu), name: id[0]!.toUpperCase() + id.slice(1) });
+  const jc = createCatalog(g.regions, g.sources, [g.bodies]);
+  const lines = accuracyLines(jc.bodyById.get('jupiter')!, jc);
+  const text = lines.map((l) => l.text).join(' ');
+
+  it('names the moons in catalogue order with their mu, then the measured clause', () => {
+    expect(text).toContain('Jupiter is drawn at its own centre: the barycentre position minus the shares of Io, Europa, Ganymede and Callisto (μ = 0.000047, 0.000025, 0.000078, 0.000057).');
+    expect(text).toContain('Measured against JPL Horizons at 6 dates: up to 1,234 km in distance');
+    expect(text).toContain("The orbit line shows the Jupiter system barycentre's path.");
+    expect(lines.find((l) => l.text.startsWith('Jupiter is drawn'))!.sourceIds).toEqual(['naif-gm-de440', 'jpl-horizons']);
+  });
+  it('keeps the Earth wording for one moon (the Moon)', () => {
+    const earthText = accuracyLines(earth, catalog).map((l) => l.text).join(' ');
+    expect(earthText).toContain("Earth is drawn at its own centre: the barycentre position minus the Moon's share (μ = 0.01215).");
+    expect(earthText).toContain("the Earth–Moon barycentre's path");
+  });
+  it('gives a planet with no modelled moons no barycentre line', () => {
+    const uranus = { ...structuredClone(jupiter), id: 'uranus', name: 'Uranus' };
+    if (uranus.orbit.type !== 'planet-approx') throw new Error('fixture');
+    uranus.orbit = { ...uranus.orbit, represents: 'planet', centreCheck: undefined };
+    const u = accuracyLines(uranus, jc).map((l) => l.text).join(' ');
+    expect(u).not.toContain('drawn at its own centre');
+    expect(u).not.toContain('barycentre');
   });
 });

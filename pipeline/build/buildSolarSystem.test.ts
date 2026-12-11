@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RAD } from '../../src/core/math/angles';
-import { angleBetween } from '../../src/core/math/vec3';
+import { add, angleBetween, scale, sub, type Vec3 } from '../../src/core/math/vec3';
+import { systemState } from '../../src/core/ephemeris/system';
 import { orbitNormal } from '../../src/core/ephemeris/conic';
 import { elementsAt } from '../../src/core/ephemeris/planetApprox';
 import { poleEcliptic } from '../../src/core/frames/rotation';
@@ -15,7 +16,7 @@ import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
 import { SATELLITE_SYNC_NOTE } from '../sources/nssdcSatelliteSheet';
 import { parseGmKernel } from '../sources/naifGm';
 import type { EphemerisCheck } from '../lib/tableCheck';
-import { buildSolarSystem } from './buildSolarSystem';
+import { buildSolarSystem, centreCheck } from './buildSolarSystem';
 import { MOON_SPECS } from './moonSpecs';
 import { validateOutput } from './validate';
 
@@ -177,13 +178,48 @@ describe('buildSolarSystem', () => {
     expect(check.sourceId).toBe('jpl-horizons');
   });
 
-  it("Earth carries a centre check against Horizons' Earth centre, inside the Table 1 distance error", () => {
+  it("Earth carries a 3-D centre check against Horizons' Earth centre, no smaller than the radial-only figure (2,190 km)", () => {
     const orbit = body('earth').orbit;
     if (orbit.type !== 'planet-approx') throw new Error('expected planet-approx');
     const check = orbit.centreCheck!;
     expect(check.sampleCount).toBe(6);
     expect(check.sourceId).toBe('jpl-horizons');
-    expect(check.maxDistanceErrorKm).toBeLessThan(orbit.tables[0]!.nominalError.distanceKm);
+    expect(check.maxDistanceErrorKm).toBeGreaterThanOrEqual(2190);
+    expect(check.maxDistanceErrorKm).toBeLessThan(2 * orbit.tables[0]!.nominalError.distanceKm);
+  });
+
+  it('draws Mars, Jupiter, Saturn and Neptune as system barycentres, each with a centre check; Uranus stays a planet', () => {
+    for (const id of ['mars', 'jupiter', 'saturn', 'neptune']) {
+      const orbit = body(id).orbit;
+      if (orbit.type !== 'planet-approx') throw new Error(id);
+      expect(orbit.represents, id).toBe('system-barycentre');
+      expect(orbit.centreCheck?.sampleCount, id).toBe(6);
+      expect(orbit.centreCheck?.sourceId, id).toBe('jpl-horizons');
+    }
+    const uranus = body('uranus').orbit;
+    if (uranus.type !== 'planet-approx') throw new Error('uranus');
+    expect(uranus.represents).toBe('planet');
+    expect(uranus.centreCheck).toBeUndefined();
+  });
+
+  it('measures the centre distance in 3-D, so a sideways offset at the same heliocentric distance counts in full', () => {
+    const jupiter = body('jupiter');
+    const bodies = out.bodies.bodies.filter((b) => b.id !== 'jupiter').concat(jupiter);
+    const sample = horizons.samples.find((s) => s.body === 'jupiter-centre' && s.jdTdb === 2451545.0)!;
+    const p = systemState(bodies, new Map([...moonTables, ['moon', moonTable]]), sample.jdTdb).get('jupiter')!.positionKm;
+    // A reference 100 km sideways of the composed centre, at the same distance from the Sun.
+    const r = Math.hypot(...p);
+    const side: Vec3 = [-p[1], p[0], 0];
+    const sideLen = Math.hypot(...side);
+    const off = scale(side, 100 / sideLen);
+    const moved = add(p, off);
+    const ref = [...scale(moved, r / Math.hypot(...moved))] as [number, number, number];
+    const sideways = Math.hypot(...sub(p, ref));
+    expect(sideways).toBeGreaterThan(99.9);
+    const custom = { ...horizons, samples: [{ ...sample, positionKm: ref }] };
+    const check = centreCheck(bodies, new Map([...moonTables, ['moon', moonTable]]), custom, 'jupiter', 'jupiter-centre');
+    expect(check.sampleCount).toBe(1);
+    expect(check.maxDistanceErrorKm).toBe(Math.round(sideways));
   });
 
   it('fails the build when the committed table does not match its held-out summary', () => {

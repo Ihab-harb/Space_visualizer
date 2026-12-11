@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-10T23:50:39.308Z",
+  "generatedAt": "2026-12-11T00:01:20.470Z",
   "bodies": [
     {
       "id": "sun",
@@ -819,7 +819,7 @@
         "centreCheck": {
           "sampleCount": 6,
           "maxAngularErrorArcsec": 11.8,
-          "maxDistanceErrorKm": 2190,
+          "maxDistanceErrorKm": 8541,
           "sourceId": "jpl-horizons"
         }
       },
@@ -1030,7 +1030,7 @@
       "orbit": {
         "type": "planet-approx",
         "sourceId": "jpl-approx-pos",
-        "represents": "planet",
+        "represents": "system-barycentre",
         "tables": [
           {
             "id": "1800-2050",
@@ -1096,7 +1096,13 @@
               "sourceId": "jpl-horizons"
             }
           }
-        ]
+        ],
+        "centreCheck": {
+          "sampleCount": 6,
+          "maxAngularErrorArcsec": 65.8,
+          "maxDistanceErrorKm": 71563,
+          "sourceId": "jpl-horizons"
+        }
       },
       "rotation": {
         "sourceId": "naif-pck00011",
@@ -1468,7 +1474,7 @@
       "orbit": {
         "type": "planet-approx",
         "sourceId": "jpl-approx-pos",
-        "represents": "planet",
+        "represents": "system-barycentre",
         "tables": [
           {
             "id": "1800-2050",
@@ -1540,7 +1546,13 @@
               "sourceId": "jpl-horizons"
             }
           }
-        ]
+        ],
+        "centreCheck": {
+          "sampleCount": 6,
+          "maxAngularErrorArcsec": 309,
+          "maxDistanceErrorKm": 1149745,
+          "sourceId": "jpl-horizons"
+        }
       },
       "rotation": {
         "sourceId": "naif-pck00011",
@@ -1827,7 +1839,7 @@
       "orbit": {
         "type": "planet-approx",
         "sourceId": "jpl-approx-pos",
-        "represents": "planet",
+        "represents": "system-barycentre",
         "tables": [
           {
             "id": "1800-2050",
@@ -1899,7 +1911,13 @@
               "sourceId": "jpl-horizons"
             }
           }
-        ]
+        ],
+        "centreCheck": {
+          "sampleCount": 6,
+          "maxAngularErrorArcsec": 544.9,
+          "maxDistanceErrorKm": 4395426,
+          "sourceId": "jpl-horizons"
+        }
       },
       "rotation": {
         "sourceId": "naif-pck00011",
@@ -2335,7 +2353,7 @@
       "orbit": {
         "type": "planet-approx",
         "sourceId": "jpl-approx-pos",
-        "represents": "planet",
+        "represents": "system-barycentre",
         "tables": [
           {
             "id": "1800-2050",
@@ -2407,7 +2425,13 @@
               "sourceId": "jpl-horizons"
             }
           }
-        ]
+        ],
+        "centreCheck": {
+          "sampleCount": 6,
+          "maxAngularErrorArcsec": 45,
+          "maxDistanceErrorKm": 1463512,
+          "sourceId": "jpl-horizons"
+        }
       },
       "rotation": {
         "sourceId": "naif-pck00011",
