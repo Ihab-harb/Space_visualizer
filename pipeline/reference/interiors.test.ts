@@ -4,14 +4,26 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readCacheEntry } from '../lib/publishCache';
 import { pageText, verifyInteriors, type InteriorsFile } from '../sources/quotedReference';
+import { MOON_SPECS } from '../build/moonSpecs';
 
 const file = JSON.parse(readFileSync('pipeline/reference/interiors.json', 'utf8')) as InteriorsFile;
+const PLANETS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const MOONS = MOON_SPECS.map((m) => m.id);
 
 describe('curated interiors', () => {
-  it('covers the Sun, the Moon and the eight planets, or lists the omission', () => {
+  it('covers the Sun, the Moon, the eight planets and the major moons, or lists the omission', () => {
     const ids = Object.keys(file.bodies);
-    for (const id of ids) expect(['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']).toContain(id);
+    for (const id of ids) expect([...PLANETS, ...MOONS]).toContain(id);
     expect(ids).toEqual(expect.arrayContaining(['sun', 'mercury', 'earth', 'moon', 'mars'])); // the other five have no official numeric source: interior null
+  });
+  it('gives a quoted atmosphere to the moons whose official pages state one, and to no other body', () => {
+    const withAtmosphere = Object.entries(file.bodies).filter(([, b]) => b.atmosphere).map(([id]) => id).sort();
+    expect(withAtmosphere).toEqual(['callisto', 'europa', 'ganymede', 'io', 'titan', 'triton']);
+    expect(file.bodies.callisto?.atmosphere?.kind).toBe('exosphere');
+  });
+  it('keeps field sentences to the Moon (M3.1) and, among the major moons, to Ganymede, Europa and Callisto (Call 13 ruling)', () => {
+    const withField = Object.entries(file.bodies).filter(([, b]) => b.magneticField).map(([id]) => id).sort();
+    expect(withField).toEqual(['callisto', 'europa', 'ganymede', 'moon']);
   });
   it('passes the quote, kilometre and percent checks against the cached pages', async () => {
     const pages = new Map<string, string>();

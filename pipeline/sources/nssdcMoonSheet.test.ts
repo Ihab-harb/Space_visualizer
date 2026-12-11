@@ -55,3 +55,19 @@ describe('parseMoonExosphere', () => {
     expect(() => parseMoonExosphere('<pre>nothing here</pre>', 's')).toThrow(/Estimated Composition/);
   });
 });
+
+describe('parseMoonExosphere guards (carry-over row 159)', () => {
+  const html = readFileSync('pipeline/fixtures/moonfact.html', 'utf8');
+  it('throws when the caveat paragraph after the composition block is missing', () => {
+    const cut = html.replace(/Composition of the tenuous lunar atmosphere[\s\S]*?Apollo surface experiments\./, '');
+    expect(() => parseMoonExosphere(cut, 's')).toThrow(/caveat/);
+  });
+  it('throws when the caveat no longer says the numbers are upper limits', () => {
+    const changed = html.replace(/estimates of the upper limits of the nighttime/, 'estimates of the nighttime');
+    expect(() => parseMoonExosphere(changed, 's')).toThrow(/upper limit/);
+  });
+  it('throws on a gas with no formula on the sheet and none known, instead of using its name', () => {
+    const changed = html.replace('Methane - 1000', 'Unobtainium - 1000');
+    expect(() => parseMoonExosphere(changed, 's')).toThrow(/no formula for "Unobtainium"/);
+  });
+});

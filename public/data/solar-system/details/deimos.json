@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "deimos",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": null,
   "atmosphere": null,
   "magnetosphere": {
@@ -13,8 +13,37 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "mariner-9",
+      "name": "Mariner 9",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1971-05-30",
+      "arrivalDate": null,
+      "endDate": "1972-10-27",
+      "outcome": "success",
+      "sourceId": "nasa-mission-mariner-9"
+    },
+    {
+      "id": "viking-2",
+      "name": "Viking 2",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1975-09-09",
+      "arrivalDate": null,
+      "endDate": "1978-07-24",
+      "outcome": "success",
+      "sourceId": "nasa-mission-viking-2"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Asaph Hall",
+    "date": "1877-08-11",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-deimos"
+  },
   "features": {
     "totalApproved": {
       "value": 2,
@@ -45,6 +74,47 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "voltaire",
+      "name": "Voltaire",
+      "type": "Crater",
+      "latDeg": 22,
+      "lonDegE": 356.5,
+      "diameterKm": 1.9,
+      "origin": "Francios-Marie Arouet; French writer (1694-1778).",
+      "approvedYear": 1973,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-deimos",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-deimos",
+      "quote": {
+        "text": "The two craters, Voltaire and Swift, are presently the only craters with names on all of Deimos.",
+        "sourceId": "nasa-photojournal-pj-deimos"
+      }
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "type": "Crater",
+      "latDeg": 12.5,
+      "lonDegE": 1.8,
+      "diameterKm": 1,
+      "origin": "Jonathan; British writer (1667-1745).",
+      "approvedYear": 1973,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-deimos",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-deimos",
+      "quote": {
+        "text": "The two craters, Voltaire and Swift, are presently the only craters with names on all of Deimos.",
+        "sourceId": "nasa-photojournal-pj-deimos"
+      }
+    }
+  ],
   "featureTypes": {}
 }

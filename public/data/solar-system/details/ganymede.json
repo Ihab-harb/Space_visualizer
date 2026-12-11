@@ -1,11 +1,77 @@
 {
   "schemaVersion": 1,
   "bodyId": "ganymede",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
-  "interior": null,
-  "atmosphere": null,
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 2631.2,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "ice-shell",
+        "name": "Ice shell",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Mostly ice",
+          "sourceId": "nasa-science-ganymede-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "ocean",
+        "name": "Ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-science-ganymede-facts",
+        "composition": null,
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "mantle",
+        "name": "Rock mantle",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Rock",
+          "sourceId": "nasa-science-ganymede-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Iron core",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Metallic iron",
+          "sourceId": "nasa-science-ganymede-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Astronomers using the Hubble Space Telescope have found evidence of a thin oxygen atmosphere on Ganymede.",
+      "sourceId": "nasa-science-ganymede-facts"
+    }
+  },
   "magnetosphere": {
-    "kind": "unstated"
+    "kind": "other",
+    "note": {
+      "text": "Ganymede is the only moon known to have its own magnetic field - a discovery made by NASA's Galileo spacecraft in 1996.",
+      "sourceId": "nasa-science-ganymede-facts"
+    }
   },
   "fields": {
     "magnetopause": null,
@@ -13,8 +79,92 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1972-03-02",
+      "arrivalDate": null,
+      "endDate": "2003-01-23",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-10"
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1989-10-18",
+      "arrivalDate": null,
+      "endDate": "2003-09-21",
+      "outcome": "success",
+      "sourceId": "nasa-mission-galileo"
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "2006-01-19",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-new-horizons"
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "2011-08-05",
+      "arrivalDate": "2021-06-07",
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juno"
+    },
+    {
+      "id": "juice",
+      "name": "Juice",
+      "agency": "ESA",
+      "type": "orbiter",
+      "launchDate": "2023-04-14",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juice"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Galileo Galilei",
+    "date": "1610-01-07",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-ganymede-facts"
+  },
   "features": {
     "totalApproved": {
       "value": 196,
@@ -1985,7 +2135,48 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "galileo-regio",
+      "name": "Galileo Regio",
+      "type": "Regio",
+      "latDeg": 45,
+      "lonDegE": 233,
+      "diameterKm": 4439,
+      "origin": "Italian astronomer (1564-1642).",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-ganymede",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-ganymede",
+      "quote": {
+        "text": "This view of a part of the Galileo Regio region on Jupiter's moon Ganymede shows fine details of the dark terrain that makes up about half of the surface of the planet-sized moon.",
+        "sourceId": "nasa-photojournal-ganymede-galileo-regio"
+      }
+    },
+    {
+      "id": "enki-catena",
+      "name": "Enki Catena",
+      "type": "Catena",
+      "latDeg": 38.8371,
+      "lonDegE": 346.1438,
+      "diameterKm": 160,
+      "origin": "Principal water god of the Apsu.",
+      "approvedYear": 1997,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-ganymede",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-ganymede",
+      "quote": {
+        "text": "View of a chain of craters named Enki Catena on Jupiter's moon, Ganymede.",
+        "sourceId": "nasa-photojournal-anatomy-torn-comet"
+      }
+    }
+  ],
   "featureTypes": {
     "Sulcus": {
       "meaning": "Subparallel furrows and ridges",

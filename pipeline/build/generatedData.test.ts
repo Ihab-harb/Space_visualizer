@@ -81,4 +81,21 @@ describe('generated data', () => {
     expect(earth.orbit.type === 'planet-approx' && earth.orbit.centreCheck?.sampleCount).toBeGreaterThan(0);
     expect(bodies.length).toBe(10 + MOON_SPECS.length);
   });
+  it('gives every major moon at least one quoted landmark, unless it is listed with a reason', () => {
+    for (const { id } of MOON_SPECS) {
+      const d = details.find((x) => x.bodyId === id)!;
+      if (id in NO_LANDMARK) expect(d.landmarks, `${id}: ${NO_LANDMARK[id]}`).toEqual([]);
+      else expect(d.landmarks.length, `${id} has no landmark`).toBeGreaterThan(0);
+    }
+  });
+  it('lists every landmark in the search index', () => {
+    const { places } = read<{ places: Array<{ name: string; bodyId: string }> }>('solar-system/search.json');
+    for (const d of details) for (const l of d.landmarks) expect(places.some((p) => p.bodyId === d.bodyId && p.name === l.name), `${d.bodyId}/${l.name}`).toBe(true);
+  });
 });
+
+/** Moons with no landmark, each with the reason. */
+const NO_LANDMARK: Record<string, string> = {
+  triton: 'No official page found that names a Gazetteer feature of Triton in a sentence (searched NASA Science, JPL, Photojournal and the NSSDCA image pages).',
+};
+

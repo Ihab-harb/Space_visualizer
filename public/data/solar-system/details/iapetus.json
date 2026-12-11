@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "iapetus",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": null,
   "atmosphere": null,
   "magnetosphere": {
@@ -13,8 +13,37 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": "1981-08-22",
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "cassini-huygens",
+      "name": "Cassini-Huygens",
+      "agency": "NASA/ESA/ASI",
+      "type": "orbiter",
+      "launchDate": "1997-10-15",
+      "arrivalDate": null,
+      "endDate": "2017-09-15",
+      "outcome": "success",
+      "sourceId": "nasa-cassini-timeline"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Giovanni Cassini",
+    "date": "1671-10-25",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-iapetus"
+  },
   "features": {
     "totalApproved": {
       "value": 70,
@@ -715,7 +744,28 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "cassini-regio",
+      "name": "Cassini Regio",
+      "type": "Regio",
+      "latDeg": -28.1,
+      "lonDegE": 267.4,
+      "diameterKm": null,
+      "origin": "Italian-French astronomer who discovered Iapetus in 1671, Rhea in 1672, Tethys and Dione in 1684 (1625-1712).",
+      "approvedYear": 1982,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-iapetus",
+        "text": null
+      },
+      "sizeSourceId": null,
+      "quote": {
+        "text": "The scene is dominated by a dark, heavily-cratered region, called Cassini Regio, that covers nearly an entire hemisphere of Iapetus.",
+        "sourceId": "nasa-photojournal-encountering-iapetus"
+      }
+    }
+  ],
   "featureTypes": {
     "Terra": {
       "meaning": "Extensive land mass",
@@ -723,6 +773,10 @@
     },
     "Mons": {
       "meaning": "Mountain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
       "sourceId": "usgs-gazetteer-descriptor-terms"
     }
   }

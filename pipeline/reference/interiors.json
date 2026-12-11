@@ -140,6 +140,69 @@
       "doi": "10.1038/s41550-021-01448-3",
       "journal": "Nature Astronomy",
       "quoteUrl": "https://arxiv.org/abs/2104.13385"
+    },
+    {
+      "id": "nasa-science-europa-europa-facts",
+      "title": "Europa: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-ganymede-facts",
+      "title": "Ganymede: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-callisto-facts",
+      "title": "Callisto: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "jpl-news-callisto-salty-ocean",
+      "title": "Jupiter's Moon Callisto May Hide Salty Ocean",
+      "publisher": "NASA Jet Propulsion Laboratory",
+      "url": "https://www.jpl.nasa.gov/news/jupiters-moon-callisto-may-hide-salty-ocean/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-enceladus",
+      "title": "Enceladus - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/saturn/moons/enceladus/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-resource-enceladus-global-ocean",
+      "title": "Global Ocean on Enceladus (Artist's Rendering)",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/resource/global-ocean-on-enceladus-artists-rendering/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-titan-facts",
+      "title": "Titan: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/saturn/moons/titan/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-triton",
+      "title": "Triton - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/neptune/moons/triton/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-io-facts",
+      "title": "Io: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
     }
   ],
   "bodies": {
@@ -827,6 +890,405 @@
           "uncertain": true
         }
       ]
+    },
+    "europa": {
+      "layers": [
+        {
+          "id": "ice-shell",
+          "name": "Ice shell",
+          "from": "depth",
+          "outer": {
+            "min": 0,
+            "max": 0,
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Unlike Earth, however, Europa's ocean lies below a shell of ice probably 10 to 15 miles (15 to 25 kilometers) thick, and has an estimated depth of 40 to 100 miles (60 to 150 kilometers)."
+          },
+          "inner": {
+            "min": 15,
+            "max": 25,
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Unlike Earth, however, Europa's ocean lies below a shell of ice probably 10 to 15 miles (15 to 25 kilometers) thick, and has an estimated depth of 40 to 100 miles (60 to 150 kilometers)."
+          },
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Unlike Earth, however, Europa's ocean lies below a shell of ice probably 10 to 15 miles (15 to 25 kilometers) thick, and has an estimated depth of 40 to 100 miles (60 to 150 kilometers).",
+            "text": "Ice"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "ocean",
+          "name": "Ocean",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "liquid",
+          "composition": {
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Like our planet, Europa is thought to have an iron core, a rocky mantle, and an ocean of salty water.",
+            "text": "Salty water"
+          },
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Like our planet, Europa is thought to have an iron core, a rocky mantle, and an ocean of salty water."
+          }
+        },
+        {
+          "id": "mantle",
+          "name": "Rocky mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Like our planet, Europa is thought to have an iron core, a rocky mantle, and an ocean of salty water.",
+            "text": "Rock"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Iron core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "sourceId": "nasa-science-europa-europa-facts",
+            "quote": "Like our planet, Europa is thought to have an iron core, a rocky mantle, and an ocean of salty water.",
+            "text": "Iron"
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-europa-europa-facts",
+        "quote": "Europa has only a tenuous atmosphere of oxygen, but in 2013, NASA announced that researchers using the Hubble Space Telescope found evidence that Europa might be actively venting water into space."
+      },
+      "magneticField": {
+        "sourceId": "nasa-science-europa-europa-facts",
+        "quote": "The measurement strongly implied that a special type of magnetic field is being created (induced) within Europa by a deep layer of some electrically conductive fluid beneath the surface.",
+        "text": "The measurement strongly implied that a special type of magnetic field is being created (induced) within Europa by a deep layer of some electrically conductive fluid beneath the surface."
+      }
+    },
+    "ganymede": {
+      "layers": [
+        {
+          "id": "ice-shell",
+          "name": "Ice shell",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-ganymede-facts",
+            "quote": "Ganymede has three main layers : A metallic iron core at its center, a spherical shell of rock (mantle) surrounding the core, and a spherical shell of mostly ice surrounding the rock shell.",
+            "text": "Mostly ice"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "ocean",
+          "name": "Ocean",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "liquid",
+          "composition": null,
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-science-ganymede-facts",
+            "quote": "Ganymede's ocean is estimated to be 60 miles (100 kilometers) thick - 10 times deeper than Earth's ocean - and is thought to be buried under a 95-mile- (150-kilometer-) thick crust of mostly ice."
+          }
+        },
+        {
+          "id": "mantle",
+          "name": "Rock mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-ganymede-facts",
+            "quote": "Ganymede has three main layers : A metallic iron core at its center, a spherical shell of rock (mantle) surrounding the core, and a spherical shell of mostly ice surrounding the rock shell.",
+            "text": "Rock"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Iron core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "sourceId": "nasa-science-ganymede-facts",
+            "quote": "Ganymede has three main layers : A metallic iron core at its center, a spherical shell of rock (mantle) surrounding the core, and a spherical shell of mostly ice surrounding the rock shell.",
+            "text": "Metallic iron"
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-ganymede-facts",
+        "quote": "Astronomers using the Hubble Space Telescope have found evidence of a thin oxygen atmosphere on Ganymede."
+      },
+      "magneticField": {
+        "sourceId": "nasa-science-ganymede-facts",
+        "quote": "Ganymede is the only moon known to have its own magnetic field - a discovery made by NASA's Galileo spacecraft in 1996.",
+        "text": "Ganymede is the only moon known to have its own magnetic field - a discovery made by NASA's Galileo spacecraft in 1996."
+      }
+    },
+    "callisto": {
+      "layers": [
+        {
+          "id": "crust",
+          "name": "Icy crust",
+          "from": "depth",
+          "outer": {
+            "min": 0,
+            "max": 0,
+            "sourceId": "nasa-science-callisto-facts",
+            "quote": "Data gathered by the Galileo spacecraft indicate Callisto may have a subsurface ocean, and scientists estimate it may be 155 miles (250 kilometers) below the surface."
+          },
+          "inner": {
+            "min": 250,
+            "max": 250,
+            "sourceId": "nasa-science-callisto-facts",
+            "quote": "Data gathered by the Galileo spacecraft indicate Callisto may have a subsurface ocean, and scientists estimate it may be 155 miles (250 kilometers) below the surface."
+          },
+          "state": "solid",
+          "composition": null,
+          "uncertain": true
+        },
+        {
+          "id": "ocean",
+          "name": "Possible ocean",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "liquid",
+          "composition": null,
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-science-callisto-facts",
+            "quote": "Data gathered by the Galileo spacecraft indicate Callisto may have a subsurface ocean, and scientists estimate it may be 155 miles (250 kilometers) below the surface."
+          }
+        },
+        {
+          "id": "interior",
+          "name": "Rock and ice interior",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-callisto-facts",
+            "quote": "Callisto's interior may have layers of ice mixed with rock and metal, possibly extending to its center.",
+            "text": "Ice mixed with rock and metal"
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "exosphere",
+        "sourceId": "nasa-science-callisto-facts",
+        "quote": "Scientists announced in 1999 that the Galileo spacecraft detected a very thin carbon dioxide exosphere-an extremely thin atmosphere-on Callisto during its observations in 1997."
+      },
+      "magneticField": {
+        "sourceId": "jpl-news-callisto-salty-ocean",
+        "quote": "Kivelson and her colleagues found signs that Callisto's magnetic field, like Europa's, is variable, which can be explained by the presence of varying electrical currents associated with Jupiter that flow near Callisto's surface.",
+        "text": "Kivelson and her colleagues found signs that Callisto's magnetic field, like Europa's, is variable, which can be explained by the presence of varying electrical currents associated with Jupiter that flow near Callisto's surface."
+      }
+    },
+    "enceladus": {
+      "layers": [
+        {
+          "id": "ice-shell",
+          "name": "Ice shell",
+          "from": "depth",
+          "outer": {
+            "min": 0,
+            "max": 0,
+            "sourceId": "nasa-science-enceladus",
+            "quote": "The average global thickness of the ice is thought to be about 12 to 16 miles (20 to 25 kilometers)."
+          },
+          "inner": {
+            "min": 20,
+            "max": 25,
+            "about": true,
+            "note": "average global thickness",
+            "sourceId": "nasa-science-enceladus",
+            "quote": "The average global thickness of the ice is thought to be about 12 to 16 miles (20 to 25 kilometers)."
+          },
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-resource-enceladus-global-ocean",
+            "quote": "This illustration is a representation of the interior of Saturn's moon Enceladus with a global liquid water ocean between its rocky core and icy crust.",
+            "text": "Ice"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "ocean",
+          "name": "Global ocean",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "liquid",
+          "composition": {
+            "sourceId": "nasa-resource-enceladus-global-ocean",
+            "quote": "This illustration is a representation of the interior of Saturn's moon Enceladus with a global liquid water ocean between its rocky core and icy crust.",
+            "text": "Liquid water"
+          },
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-resource-enceladus-global-ocean",
+            "quote": "This illustration is a representation of the interior of Saturn's moon Enceladus with a global liquid water ocean between its rocky core and icy crust."
+          }
+        },
+        {
+          "id": "core",
+          "name": "Rocky core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-resource-enceladus-global-ocean",
+            "quote": "This illustration is a representation of the interior of Saturn's moon Enceladus with a global liquid water ocean between its rocky core and icy crust.",
+            "text": "Rock"
+          },
+          "uncertain": true
+        }
+      ]
+    },
+    "titan": {
+      "layers": [
+        {
+          "id": "crust",
+          "name": "Ice crust",
+          "from": "depth",
+          "outer": {
+            "min": 0,
+            "max": 0,
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The European Space Agency's Huygens probe also measured radio signals during its descent to the surface, in 2005, that strongly suggested the presence of an ocean 35 to 50 miles (55 to 80 kilometers) below the icy ground."
+          },
+          "inner": {
+            "min": 55,
+            "max": 80,
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The European Space Agency's Huygens probe also measured radio signals during its descent to the surface, in 2005, that strongly suggested the presence of an ocean 35 to 50 miles (55 to 80 kilometers) below the icy ground."
+          },
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The high-pressure ice is surrounded by a layer of salty liquid water, on top of which sits an outer crust of water ice.",
+            "text": "Water ice"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "ocean",
+          "name": "Ocean",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "liquid",
+          "composition": {
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The high-pressure ice is surrounded by a layer of salty liquid water, on top of which sits an outer crust of water ice.",
+            "text": "Salty liquid water"
+          },
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The high-pressure ice is surrounded by a layer of salty liquid water, on top of which sits an outer crust of water ice."
+          }
+        },
+        {
+          "id": "high-pressure-ice",
+          "name": "High-pressure ice",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "Surrounding the core is a shell of water ice-a special type called ice-VI that is only found at extremely high-pressures.",
+            "text": "Ice VI (water ice)"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Rock core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-titan-facts",
+            "quote": "The innermost layer is a core of rock (specifically, water-bearing silicate rock) about 2,500 miles (4,000 kilometers) in diameter.",
+            "text": "Water-bearing silicate rock"
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-titan-facts",
+        "quote": "Titan's atmosphere is mostly nitrogen (about 95 percent) and methane (about 5 percent), with small amounts of other carbon-rich compounds."
+      }
+    },
+    "triton": {
+      "layers": [
+        {
+          "id": "crust",
+          "name": "Crust",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-triton",
+            "quote": "Triton consists of a crust of frozen nitrogen over an icy mantle believed to cover a core of rock and metal.",
+            "text": "Frozen nitrogen"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "mantle",
+          "name": "Icy mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": {
+            "sourceId": "nasa-science-triton",
+            "quote": "Triton consists of a crust of frozen nitrogen over an icy mantle believed to cover a core of rock and metal.",
+            "text": "Ice"
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "sourceId": "nasa-science-triton",
+            "quote": "Triton consists of a crust of frozen nitrogen over an icy mantle believed to cover a core of rock and metal.",
+            "text": "Rock and metal"
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-triton",
+        "quote": "Triton's thin atmosphere is composed mainly of nitrogen with small amounts of methane."
+      }
+    },
+    "io": {
+      "layers": [],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-io-facts",
+        "quote": "Sulfur dioxide is the primary constituent of a thin atmosphere on Io."
+      }
     }
   }
 }

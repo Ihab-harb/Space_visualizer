@@ -47,11 +47,22 @@ export interface CuratedLayer {
 export const GRADUAL_WORDS = ['gradual', 'dilute', 'diffuse', 'fuzzy', 'no clear separation', 'no sharp'] as const;
 export interface CuratedMission { id: string; name: string; agency: string; type: MissionType; launchDate: string; arrivalDate: string | null; endDate: string | null; outcome: MissionOutcome; sourceId: string; quotes: string[] }
 export type CuratedDiscovery = (Quoted & { kind: 'antiquity' }) | (Quoted & { kind: 'discovered'; by: string; date: string; method: string });
+/** A sentence that says a moon has an atmosphere or an exosphere. It is shown as the atmosphere's note, with no gas list. */
+export interface CuratedAtmosphere extends Quoted { kind: 'atmosphere' | 'exosphere' }
 export interface InteriorsFile {
   sources: CuratedSource[];
-  /** `magneticField`: a sentence about the body's field (shown in the Magnetic field section), kept here with the other quoted body facts. */
-  bodies: Record<string, { layers: CuratedLayer[]; magneticField?: Quoted & { text: string } }>;
+  /**
+   * `magneticField`: a sentence about the body's field (shown in the Magnetic field section), kept here with the other quoted body facts.
+   * Used for the Moon and the major moons only. `atmosphere`: a quoted atmosphere sentence, for the major moons only.
+   */
+  bodies: Record<string, { layers: CuratedLayer[]; magneticField?: Quoted & { text: string }; atmosphere?: CuratedAtmosphere }>;
 }
+
+/** Words that make "about" true for a bound: the sentence must say one of them. */
+const ABOUT_WORDS = /\b(about|approximately|roughly|nearly|around)\b|~/i;
+const MONTH_NAMES = 'January|February|March|April|May|June|July|August|September|October|November|December';
+/** A quote that opens with a day-first date ("16 November 2022 - ..."): on its own it could be any line of a list page. */
+const DAY_FIRST_START = new RegExp(`^\\d{1,2} (?:${MONTH_NAMES}) \\d{4}`, 'i');
 export interface MissionsFile { sources: CuratedSource[]; bodies: Record<string, { discovery: CuratedDiscovery | null; missions: CuratedMission[] }> }
 
 /** Straight quotes, hyphen dashes, plain spaces, collapsed whitespace. */
@@ -344,11 +355,16 @@ export function verifyInteriors(file: InteriorsFile, pages: Map<string, string>)
   const errors: string[] = [];
   checkSources(file.sources, errors);
   const paperIds = new Set(file.sources.filter(isPaper).map((s) => s.id));
-  for (const [body, { layers, magneticField }] of Object.entries(file.bodies)) {
+  for (const [body, { layers, magneticField, atmosphere }] of Object.entries(file.bodies)) {
     if (magneticField) {
       const where = `${body} magneticField`;
       const page = pageFor(pages, file.sources, magneticField.sourceId, where, errors);
       if (page !== null) checkQuote(magneticField.quote, page, magneticField.sourceId, where, errors);
+    }
+    if (atmosphere) {
+      const where = `${body} atmosphere`;
+      const page = pageFor(pages, file.sources, atmosphere.sourceId, where, errors);
+      if (page !== null) checkQuote(atmosphere.quote, page, atmosphere.sourceId, where, errors);
     }
     for (const [index, layer] of layers.entries()) {
       const where = `${body}/${layer.id}`;
@@ -375,6 +391,9 @@ export function verifyInteriors(file: InteriorsFile, pages: Map<string, string>)
       for (const [label, r] of ranges) {
         const w = `${where} ${label}`;
         if (r.min > r.max) errors.push(`${where}: ${label} min ${r.min} is over max ${r.max}`);
+        // "about" and the note are shown beside the bound, so the sentence must say them.
+        if (r.about && !ABOUT_WORDS.test(normaliseQuote(r.quote))) errors.push(`${w}: "about" is set but the quote has no word like about or approximately: "${r.quote}"`);
+        if (r.note !== undefined && !normaliseQuote(r.quote).toLowerCase().includes(normaliseQuote(r.note).toLowerCase())) errors.push(`${w}: note "${r.note}" is not in the quote: "${r.quote}"`);
         const page = pageFor(pages, file.sources, r.sourceId, w, errors);
         if (page === null) continue;
         checkQuote(r.quote, page, r.sourceId, w, errors);
@@ -407,6 +426,27 @@ export function verifyInteriors(file: InteriorsFile, pages: Map<string, string>)
   return errors;
 }
 
+/**
+ * A quote that opens with a day-first date is tied to its mission only through another quote of the same mission: that quote must
+ * hold the date, and the two read on as one passage of the page ("Venera 7 - 17 August 1970 - Venus Lander" then
+ * "17 August 1970 - Venus Lander Cosmos 359"). Quotes that do not open with such a date pass.
+ */
+function dateQuoteContinues(quote: string, quotes: string[], page: string): boolean {
+  const q = normaliseQuote(quote);
+  const date = DAY_FIRST_START.exec(q)?.[0];
+  if (date === undefined) return true;
+  return quotes.some((other) => {
+    const o = normaliseQuote(other);
+    if (o === q) return false;
+    for (let i = o.indexOf(date); i >= 0; i = o.indexOf(date, i + 1)) {
+      const tail = o.slice(i);
+      if (tail.startsWith(q)) return true; // the quote is inside the other one
+      if (q.startsWith(tail) && quoteOnPage(o.slice(0, i) + q, page)) return true; // the quote carries the other one on
+    }
+    return false;
+  });
+}
+
 export function verifyMissions(file: MissionsFile, pages: Map<string, string>): string[] {
   const errors: string[] = [];
   checkSources(file.sources, errors);
@@ -426,6 +466,7 @@ export function verifyMissions(file: MissionsFile, pages: Map<string, string>): 
       const page = pageFor(pages, file.sources, m.sourceId, where, errors);
       if (page !== null) {
         for (const q of m.quotes) checkQuote(q, page, m.sourceId, where, errors);
+        for (const q of m.quotes) if (!dateQuoteContinues(q, m.quotes, page)) errors.push(`${where}: quote "${q}" starts with a date: it must be the end of another quote of the mission, or carry it on in the page text`);
       }
       const dates: [string, string | null][] = [['launch', m.launchDate], ['arrival', m.arrivalDate], ['end', m.endDate]];
       for (const [label, date] of dates) {

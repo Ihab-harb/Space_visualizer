@@ -138,6 +138,27 @@ describe('buildDetails for a satellite', () => {
     const fields: FieldsFile = { sources: [], bodies: { ghost: {} } };
     expect(build({ fields }).errors).toContain('fields.json: ghost is not a body in the catalogue');
   });
+
+  it("gives a moon its curated atmosphere as a quoted note, with no gases, and a curated field sentence", () => {
+    const AQ = 'Sulfur dioxide is the primary constituent of a thin atmosphere on Io.';
+    const FQ = 'This sentence says that Io has a field of some kind.';
+    const pageSrc = { id: 'io-page', title: 'Io', publisher: 'NASA', url: 'https://science.nasa.gov/io-test', license: 'NASA public domain' };
+    const interiorsFile: InteriorsFile = { sources: [src, pageSrc], bodies: { ...interiors().bodies, io: { layers: [], atmosphere: { kind: 'atmosphere', sourceId: 'io-page', quote: AQ }, magneticField: { sourceId: 'io-page', quote: FQ, text: FQ } } } };
+    const { details, errors } = withIo({ interiors: interiorsFile, curatedPages: new Map([['test-page', fetched(PAGE)], ['io-page', fetched(`<p>${AQ} ${FQ}</p>`)]]) });
+    expect(errors).toEqual([]);
+    const d = details.find((x) => x.bodyId === 'io')!;
+    expect(d.atmosphere).toEqual({ basis: 'quoted', kind: 'atmosphere', major: [], minor: [], note: { text: AQ, sourceId: 'io-page' } });
+    expect(d.magnetosphere).toEqual({ kind: 'other', note: { text: FQ, sourceId: 'io-page' } });
+    expect(d.interior).toBeNull();
+  });
+
+  it('reports a curated atmosphere or field sentence on a body whose sheet already gives them', () => {
+    const FQ = 'The crust and mantle of Mars extend about 1,566 kilometres deep according to this page text';
+    const file: InteriorsFile = { sources: [src], bodies: { mars: { ...interiors().bodies.mars!, magneticField: { sourceId: 'test-page', quote: FQ, text: FQ }, atmosphere: { kind: 'atmosphere', sourceId: 'test-page', quote: FQ } } } };
+    const { errors } = build({ interiors: file });
+    expect(errors).toContain('interiors.json: mars magneticField is used only for a moon; this body takes its field from its fact sheet');
+    expect(errors).toContain('interiors.json: mars atmosphere is used only for a moon; this body takes its atmosphere from its fact sheet');
+  });
 });
 
 describe('buildDetails', () => {

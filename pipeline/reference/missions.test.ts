@@ -4,16 +4,19 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MISSION_OUTCOMES, MISSION_TYPES } from '../../src/core/details/schema';
 import { readCacheEntry } from '../lib/publishCache';
-import { pageText, verifyMissions, type MissionsFile } from '../sources/quotedReference';
+import { normaliseQuote, pageText, verifyMissions, type MissionsFile } from '../sources/quotedReference';
+import { MOON_SPECS } from '../build/moonSpecs';
 
 const file = JSON.parse(readFileSync('pipeline/reference/missions.json', 'utf8')) as MissionsFile;
 
-const BODIES = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const PLANETS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const MOONS = MOON_SPECS.map((m) => m.id);
+const BODIES = [...PLANETS, ...MOONS];
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const RAW_DIR = 'pipeline/raw';
 
 describe('curated missions', () => {
-  it('covers the Sun, the Moon and the eight planets and nothing else', () => {
+  it('covers the Sun, the Moon, the eight planets and the major moons, and nothing else', () => {
     expect(Object.keys(file.bodies).sort()).toEqual([...BODIES].sort());
   });
   it('uses schema types and outcomes, ISO dates in order, and unique kebab-case ids', () => {
@@ -45,6 +48,18 @@ describe('curated missions', () => {
     expect(file.bodies['neptune']!.discovery?.kind).toBe('discovered');
     expect(file.bodies['earth']!.discovery).toBeNull();
     expect(file.bodies['sun']!.discovery).toBeNull();
+  });
+  it('gives the Moon an antiquity entry and every major moon a dated discovery', () => {
+    expect(file.bodies['moon']!.discovery?.kind).toBe('antiquity');
+    for (const id of MOONS) expect(file.bodies[id]?.discovery?.kind, id).toBe('discovered');
+  });
+  it('lists a mission under a moon only when one of its quotes names that moon (Call 13)', () => {
+    for (const spec of MOON_SPECS) {
+      const name = new RegExp(`\\b${spec.name}\\b`, 'i');
+      for (const m of file.bodies[spec.id]?.missions ?? []) {
+        expect(m.quotes.some((q) => name.test(normaliseQuote(q))), `${spec.id}/${m.id} names ${spec.name}`).toBe(true);
+      }
+    }
   });
   it('passes the quote and date checks against the cached pages', async () => {
     if (!existsSync(RAW_DIR)) return; // CI without the cache: run.ts performs the same check at build time

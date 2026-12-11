@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "mimas",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": null,
   "atmosphere": null,
   "magnetosphere": {
@@ -13,8 +13,37 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "cassini-huygens",
+      "name": "Cassini-Huygens",
+      "agency": "NASA/ESA/ASI",
+      "type": "orbiter",
+      "launchDate": "1997-10-15",
+      "arrivalDate": null,
+      "endDate": "2017-09-15",
+      "outcome": "success",
+      "sourceId": "nasa-cassini-timeline"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "William Herschel",
+    "date": "1789-09-17",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-mimas"
+  },
   "features": {
     "totalApproved": {
       "value": 42,
@@ -445,7 +474,28 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "herschel",
+      "name": "Herschel",
+      "type": "Crater",
+      "latDeg": -1.38,
+      "lonDegE": 248.24,
+      "diameterKm": 139,
+      "origin": "William; German-British astronomer; discovered Mimas and Enceladus (1738-1822).",
+      "approvedYear": 1982,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-mimas",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-mimas",
+      "quote": {
+        "text": "Shock waves from the Herschel impact may have caused the fractures, also called chasmata, on the opposite side of Mimas.",
+        "sourceId": "nasa-science-mimas"
+      }
+    }
+  ],
   "featureTypes": {
     "Chasma": {
       "meaning": "A deep, elongated, steep-sided depression",

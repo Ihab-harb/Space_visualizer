@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "phobos",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": null,
   "atmosphere": null,
   "magnetosphere": {
@@ -13,8 +13,26 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "mariner-9",
+      "name": "Mariner 9",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1971-05-30",
+      "arrivalDate": null,
+      "endDate": "1972-10-27",
+      "outcome": "success",
+      "sourceId": "nasa-mission-mariner-9"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Asaph Hall",
+    "date": "1877-08-17",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-phobos"
+  },
   "features": {
     "totalApproved": {
       "value": 20,
@@ -225,7 +243,28 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "stickney",
+      "name": "Stickney",
+      "type": "Crater",
+      "latDeg": 1,
+      "lonDegE": 311,
+      "diameterKm": 9,
+      "origin": "Angeline; wife of American astronomer A. Hall (1830-1892).",
+      "approvedYear": 1973,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-phobos",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-phobos",
+      "quote": {
+        "text": "The most prominent feature on Mars' moon Phobos is Stickney crater.",
+        "sourceId": "nasa-science-phobos"
+      }
+    }
+  ],
   "featureTypes": {
     "Dorsum": {
       "meaning": "Ridge",

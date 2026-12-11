@@ -1,11 +1,81 @@
 {
   "schemaVersion": 1,
   "bodyId": "callisto",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
-  "interior": null,
-  "atmosphere": null,
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 2410.3,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "crust",
+        "name": "Icy crust",
+        "outerRadiusKm": {
+          "min": 2410.3,
+          "max": 2410.3,
+          "sourceId": "nasa-science-callisto-facts",
+          "from": "depth",
+          "stated": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "innerRadiusKm": {
+          "min": 2160.3,
+          "max": 2160.3,
+          "sourceId": "nasa-science-callisto-facts",
+          "from": "depth",
+          "stated": {
+            "min": 250,
+            "max": 250
+          }
+        },
+        "from": "depth",
+        "state": "solid",
+        "composition": null,
+        "uncertain": true
+      },
+      {
+        "id": "ocean",
+        "name": "Possible ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-science-callisto-facts",
+        "composition": null,
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "interior",
+        "name": "Rock and ice interior",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice mixed with rock and metal",
+          "sourceId": "nasa-science-callisto-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "exosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Scientists announced in 1999 that the Galileo spacecraft detected a very thin carbon dioxide exosphere-an extremely thin atmosphere-on Callisto during its observations in 1997.",
+      "sourceId": "nasa-science-callisto-facts"
+    }
+  },
   "magnetosphere": {
-    "kind": "unstated"
+    "kind": "other",
+    "note": {
+      "text": "Kivelson and her colleagues found signs that Callisto's magnetic field, like Europa's, is variable, which can be explained by the presence of varying electrical currents associated with Jupiter that flow near Callisto's surface.",
+      "sourceId": "jpl-news-callisto-salty-ocean"
+    }
   },
   "fields": {
     "magnetopause": null,
@@ -13,8 +83,70 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1972-03-02",
+      "arrivalDate": null,
+      "endDate": "2003-01-23",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-10"
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1989-10-18",
+      "arrivalDate": null,
+      "endDate": "2003-09-21",
+      "outcome": "success",
+      "sourceId": "nasa-mission-galileo"
+    },
+    {
+      "id": "juice",
+      "name": "Juice",
+      "agency": "ESA",
+      "type": "orbiter",
+      "launchDate": "2023-04-14",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juice"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Galileo Galilei",
+    "date": "1610-01-07",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-callisto-facts"
+  },
   "features": {
     "totalApproved": {
       "value": 154,
@@ -1565,7 +1697,48 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "valhalla",
+      "name": "Valhalla",
+      "type": "Large ringed feature",
+      "latDeg": 14.7,
+      "lonDegE": 304,
+      "diameterKm": 3000,
+      "origin": "Norse; Odin's hall, where he received the souls of slain warriors.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-callisto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-callisto",
+      "quote": {
+        "text": "Valhalla's outer rings are clearly seen to consist of troughs which could be fractures in the crust which resulted from the impact.",
+        "sourceId": "nasa-photojournal-valhalla-callisto"
+      }
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard",
+      "type": "Large ringed feature",
+      "latDeg": 32.2,
+      "lonDegE": 220.1,
+      "diameterKm": 1400,
+      "origin": "Norse; the home of the gods.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-callisto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-callisto",
+      "quote": {
+        "text": "Previous analysis of Asgard identified three major zones: 1) interior bright plains in the center, 2) a zone of inward facing cliffs and, 3) a zone of discontinuous concentric troughs.",
+        "sourceId": "nasa-photojournal-asgard-callisto"
+      }
+    }
+  ],
   "featureTypes": {
     "Catena": {
       "meaning": "Chain of craters",

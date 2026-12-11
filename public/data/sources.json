@@ -754,6 +754,62 @@
       "retrievedAt": "2026-12-11"
     },
     {
+      "id": "nasa-science-europa-europa-facts",
+      "title": "Europa: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-science-ganymede-facts",
+      "title": "Ganymede: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-science-callisto-facts",
+      "title": "Callisto: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "jpl-news-callisto-salty-ocean",
+      "title": "Jupiter's Moon Callisto May Hide Salty Ocean",
+      "publisher": "NASA Jet Propulsion Laboratory",
+      "url": "https://www.jpl.nasa.gov/news/jupiters-moon-callisto-may-hide-salty-ocean/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-resource-enceladus-global-ocean",
+      "title": "Global Ocean on Enceladus (Artist's Rendering)",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/resource/global-ocean-on-enceladus-artists-rendering/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-science-titan-facts",
+      "title": "Titan: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/saturn/moons/titan/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-science-io-facts",
+      "title": "Io: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
       "id": "nasa-spaceplace-mercury",
       "title": "All About Mercury (NASA Space Place)",
       "publisher": "NASA Space Place",
@@ -1118,6 +1174,54 @@
       "title": "Lunar Reconnaissance Orbiter (LRO)",
       "publisher": "NASA Science",
       "url": "https://science.nasa.gov/mission/lro/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-mission-viking-2",
+      "title": "Viking 2",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/viking-2/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-voyager-fact-sheet",
+      "title": "Voyager Mission Fact Sheet",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-mission-new-horizons",
+      "title": "New Horizons",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/new-horizons/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-europa-clipper-exploration-history",
+      "title": "Europa Exploration History",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/europa-clipper/europa-exploration-history/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-cassini-timeline",
+      "title": "Cassini Timeline",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/cassini/the-journey/timeline/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-spaceplace-moon",
+      "title": "All About the Moon (NASA Space Place)",
+      "publisher": "NASA Space Place",
+      "url": "https://spaceplace.nasa.gov/all-about-the-moon/en/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
     },
@@ -1954,18 +2058,114 @@
       "retrievedAt": "2026-12-11"
     },
     {
-      "id": "nasa-image-earths-magnetosphere",
-      "title": "Earth's Magnetosphere",
-      "publisher": "NASA",
-      "url": "https://www.nasa.gov/image-article/earths-magnetosphere/",
+      "id": "nasa-photojournal-pj-deimos",
+      "title": "Deimos!",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/pj-deimos/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
     },
     {
-      "id": "nasa-voyager-fact-sheet",
-      "title": "Voyager Mission Fact Sheet",
+      "id": "nasa-science-io-exploration",
+      "title": "Io: Exploration",
       "publisher": "NASA Science",
-      "url": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/exploration/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "jpl-pia02588-two-giant-plumes-io",
+      "title": "Galileo and Cassini Image Two Giant Plumes on Io",
+      "publisher": "NASA Jet Propulsion Laboratory",
+      "url": "https://www.jpl.nasa.gov/images/pia02588-galileo-and-cassini-image-two-giant-plumes-on-io/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "jpl-pia01403-closer-look-chaos-europa",
+      "title": "A Closer Look at Chaos on Europa",
+      "publisher": "NASA Jet Propulsion Laboratory",
+      "url": "https://www.jpl.nasa.gov/images/pia01403-a-closer-look-at-chaos-on-europa/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-europas-pwyll-crater",
+      "title": "Europa's Pwyll Crater",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/europas-pwyll-crater-2/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-ganymede-galileo-regio",
+      "title": "Ganymede - Dark Terrain in Galileo Regio",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/ganymede-dark-terrain-in-galileo-regio/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-anatomy-torn-comet",
+      "title": "Anatomy of a Torn Comet",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/anatomy-of-a-torn-comet/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-valhalla-callisto",
+      "title": "The Valhalla Multi-ring Structure on Callisto",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/the-valhalla-multi-ring-structure-on-callisto/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-asgard-callisto",
+      "title": "Asgard Multi-Ring Structure on Callisto",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/asgard-multi-ring-structure-on-callisto/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-resource-baghdad-cairo-sulci",
+      "title": "Baghdad and Cairo Sulci on Enceladus",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/resource/baghdad-and-cairo-sulci-on-enceladus/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "jpl-news-cassini-clues-saturn-moon",
+      "title": "NASA's Cassini Spacecraft Reveals Clues About Saturn Moon",
+      "publisher": "NASA Jet Propulsion Laboratory",
+      "url": "https://www.jpl.nasa.gov/news/nasas-cassini-spacecraft-reveals-clues-about-saturn-moon/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-mission-dragonfly",
+      "title": "Dragonfly",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/dragonfly/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-photojournal-encountering-iapetus",
+      "title": "Encountering Iapetus",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/photojournal/encountering-iapetus/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-image-earths-magnetosphere",
+      "title": "Earth's Magnetosphere",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/image-article/earths-magnetosphere/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
     },

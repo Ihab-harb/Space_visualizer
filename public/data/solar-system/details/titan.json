@@ -1,9 +1,93 @@
 {
   "schemaVersion": 1,
   "bodyId": "titan",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
-  "interior": null,
-  "atmosphere": null,
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 2574.76,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "crust",
+        "name": "Ice crust",
+        "outerRadiusKm": {
+          "min": 2574.76,
+          "max": 2574.76,
+          "sourceId": "nasa-science-titan-facts",
+          "from": "depth",
+          "stated": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "innerRadiusKm": {
+          "min": 2494.76,
+          "max": 2519.76,
+          "sourceId": "nasa-science-titan-facts",
+          "from": "depth",
+          "stated": {
+            "min": 55,
+            "max": 80
+          }
+        },
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Water ice",
+          "sourceId": "nasa-science-titan-facts"
+        },
+        "uncertain": true
+      },
+      {
+        "id": "ocean",
+        "name": "Ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-science-titan-facts",
+        "composition": {
+          "text": "Salty liquid water",
+          "sourceId": "nasa-science-titan-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "high-pressure-ice",
+        "name": "High-pressure ice",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice VI (water ice)",
+          "sourceId": "nasa-science-titan-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Rock core",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Water-bearing silicate rock",
+          "sourceId": "nasa-science-titan-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Titan's atmosphere is mostly nitrogen (about 95 percent) and methane (about 5 percent), with small amounts of other carbon-rich compounds.",
+      "sourceId": "nasa-science-titan-facts"
+    }
+  },
   "magnetosphere": {
     "kind": "unstated"
   },
@@ -13,8 +97,59 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "pioneer-11",
+      "name": "Pioneer 11",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1973-04-06",
+      "arrivalDate": null,
+      "endDate": "1995-11-24",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-11"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "cassini-huygens",
+      "name": "Cassini-Huygens",
+      "agency": "NASA/ESA/ASI",
+      "type": "orbiter",
+      "launchDate": "1997-10-15",
+      "arrivalDate": null,
+      "endDate": "2017-09-15",
+      "outcome": "success",
+      "sourceId": "nasa-cassini-timeline"
+    },
+    {
+      "id": "huygens",
+      "name": "Huygens",
+      "agency": "ESA",
+      "type": "lander",
+      "launchDate": "1997-10-15",
+      "arrivalDate": "2005-01-14",
+      "endDate": null,
+      "outcome": "success",
+      "sourceId": "nasa-jpl-cassini"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Christiaan Huygens",
+    "date": "1655-03-25",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-titan-facts"
+  },
   "features": {
     "totalApproved": {
       "value": 304,
@@ -2025,7 +2160,68 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "kraken-mare",
+      "name": "Kraken Mare",
+      "type": "Mare",
+      "latDeg": 68,
+      "lonDegE": 50,
+      "diameterKm": 1170,
+      "origin": "Fabulous sea monster in the Norwegian seas, said to be a mile \r\nand a half in circumference and to cause a whirlpool when it dives.",
+      "approvedYear": 2008,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-titan",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-titan",
+      "quote": {
+        "text": "Some of the flybys tracked over areas that previously were seen at a different angle, so researchers have been able to create a flyover of the area around Titan's largest and second largest seas, known as Kraken Mare and Ligeia Mare, respectively, and some of the nearby lakes.",
+        "sourceId": "jpl-news-cassini-clues-saturn-moon"
+      }
+    },
+    {
+      "id": "ligeia-mare",
+      "name": "Ligeia Mare",
+      "type": "Mare",
+      "latDeg": 79.7,
+      "lonDegE": 112.1,
+      "diameterKm": 500,
+      "origin": "One of the sirens in Greek mythology.",
+      "approvedYear": 2008,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-titan",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-titan",
+      "quote": {
+        "text": "A creative application of a method previously used to analyze data at Mars also revealed that Ligeia Mare is about 560 feet (170 meters) deep.",
+        "sourceId": "jpl-news-cassini-clues-saturn-moon"
+      }
+    },
+    {
+      "id": "selk",
+      "name": "Selk",
+      "type": "Crater",
+      "latDeg": 7,
+      "lonDegE": 161,
+      "diameterKm": 80,
+      "origin": "Egyptian goddess of knowledge, writing, education, and reptiles.",
+      "approvedYear": 2008,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-titan",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-titan",
+      "quote": {
+        "text": "Instead of being limited to just the region around its landing site, Dragonfly's rotors will carry it for miles across Titan during its planned 3.3-year mission, stopping to explore a variety of geologically interesting areas along the way, including dunes and Selk Crater.",
+        "sourceId": "nasa-mission-dragonfly"
+      }
+    }
+  ],
   "featureTypes": {
     "Planitia": {
       "meaning": "Low plain",

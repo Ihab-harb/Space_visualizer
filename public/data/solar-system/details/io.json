@@ -1,9 +1,18 @@
 {
   "schemaVersion": 1,
   "bodyId": "io",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": null,
-  "atmosphere": null,
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Sulfur dioxide is the primary constituent of a thin atmosphere on Io.",
+      "sourceId": "nasa-science-io-facts"
+    }
+  },
   "magnetosphere": {
     "kind": "unstated"
   },
@@ -13,8 +22,81 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1972-03-02",
+      "arrivalDate": null,
+      "endDate": "2003-01-23",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-10"
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1989-10-18",
+      "arrivalDate": null,
+      "endDate": "2003-09-21",
+      "outcome": "success",
+      "sourceId": "nasa-mission-galileo"
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "2006-01-19",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-new-horizons"
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "2011-08-05",
+      "arrivalDate": "2023-12-30",
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juno"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Galileo Galilei",
+    "date": "1610-01-08",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-io-facts"
+  },
   "features": {
     "totalApproved": {
       "value": 261,
@@ -2025,7 +2107,68 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "loki-patera",
+      "name": "Loki Patera",
+      "type": "Patera",
+      "latDeg": 13.0083,
+      "lonDegE": 51.2136,
+      "diameterKm": 226.575,
+      "origin": "Norse blacksmith, trickster god.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-io",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-io",
+      "quote": {
+        "text": "The craft's JIRAM instrument (Jovian InfraRed Auroral Mapper), designed by the Italian Space Agency to monitor auroras on Jupiter, is also used to study heat sources on Io, including a possible active volcano at the 125-mile-wide (202-kilometer-wide) Loki Patera, the largest volcanic depression on Io.",
+        "sourceId": "nasa-science-io-exploration"
+      }
+    },
+    {
+      "id": "pele",
+      "name": "Pele",
+      "type": "Eruptive center",
+      "latDeg": -18.71,
+      "lonDegE": 104.72,
+      "diameterKm": null,
+      "origin": "Hawaiian goddess of the volcano.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-io",
+        "text": null
+      },
+      "sizeSourceId": null,
+      "quote": {
+        "text": "A plume near Io's equator comes from the volcano Pele.",
+        "sourceId": "jpl-pia02588-two-giant-plumes-io"
+      }
+    },
+    {
+      "id": "tvashtar-paterae",
+      "name": "Tvashtar Paterae",
+      "type": "Patera",
+      "latDeg": 62.76,
+      "lonDegE": 236.47,
+      "diameterKm": 305,
+      "origin": "Indian sun god and smith who forged the thunderbolt of the thunder god Indra.",
+      "approvedYear": 2000,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-io",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-io",
+      "quote": {
+        "text": "The new ring shows that Tvashtar must be the vent for the north polar plume imaged by Cassini from the other side of Io!",
+        "sourceId": "jpl-pia02588-two-giant-plumes-io"
+      }
+    }
+  ],
   "featureTypes": {
     "Regio": {
       "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",

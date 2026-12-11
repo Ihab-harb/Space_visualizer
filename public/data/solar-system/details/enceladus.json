@@ -1,8 +1,73 @@
 {
   "schemaVersion": 1,
   "bodyId": "enceladus",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
-  "interior": null,
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 252.1,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "ice-shell",
+        "name": "Ice shell",
+        "outerRadiusKm": {
+          "min": 252.1,
+          "max": 252.1,
+          "sourceId": "nasa-science-enceladus",
+          "from": "depth",
+          "stated": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "innerRadiusKm": {
+          "min": 227.1,
+          "max": 232.1,
+          "sourceId": "nasa-science-enceladus",
+          "from": "depth",
+          "stated": {
+            "min": 20,
+            "max": 25
+          },
+          "about": true,
+          "note": "average global thickness"
+        },
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice",
+          "sourceId": "nasa-resource-enceladus-global-ocean"
+        },
+        "uncertain": true
+      },
+      {
+        "id": "ocean",
+        "name": "Global ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-resource-enceladus-global-ocean",
+        "composition": {
+          "text": "Liquid water",
+          "sourceId": "nasa-resource-enceladus-global-ocean"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Rocky core",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Rock",
+          "sourceId": "nasa-resource-enceladus-global-ocean"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
   "atmosphere": null,
   "magnetosphere": {
     "kind": "unstated"
@@ -13,8 +78,48 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "cassini-huygens",
+      "name": "Cassini-Huygens",
+      "agency": "NASA/ESA/ASI",
+      "type": "orbiter",
+      "launchDate": "1997-10-15",
+      "arrivalDate": null,
+      "endDate": "2017-09-15",
+      "outcome": "success",
+      "sourceId": "nasa-cassini-timeline"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "William Herschel",
+    "date": "1789-08-28",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-enceladus"
+  },
   "features": {
     "totalApproved": {
       "value": 87,
@@ -895,7 +1000,88 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "baghdad-sulcus",
+      "name": "Baghdad Sulcus",
+      "type": "Sulcus",
+      "latDeg": -86.91,
+      "lonDegE": 129.46,
+      "diameterKm": 176,
+      "origin": "City where the hunchback did his tailoring in \"The Hunchback’s Tale\" from Richard F. Burton's Arabian Nights.",
+      "approvedYear": 2006,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-enceladus",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-enceladus",
+      "quote": {
+        "text": "Features on Enceladus are named for characters and places from \"The Arabian Nights,\" and the four most prominent sulci are named Alexandria, Cairo, Baghdad and Damascus.",
+        "sourceId": "nasa-resource-baghdad-cairo-sulci"
+      }
+    },
+    {
+      "id": "damascus-sulcus",
+      "name": "Damascus Sulcus",
+      "type": "Sulcus",
+      "latDeg": -80.59,
+      "lonDegE": 74.13,
+      "diameterKm": 125,
+      "origin": "Home city of the merchant Ayyub, father of Ghanim and Fitnah in the \"Tale of Ghanim Bin Ayyub, the Distraught, the Thrall O’ Love.\"",
+      "approvedYear": 2006,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-enceladus",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-enceladus",
+      "quote": {
+        "text": "Features on Enceladus are named for characters and places from \"The Arabian Nights,\" and the four most prominent sulci are named Alexandria, Cairo, Baghdad and Damascus.",
+        "sourceId": "nasa-resource-baghdad-cairo-sulci"
+      }
+    },
+    {
+      "id": "cairo-sulcus",
+      "name": "Cairo Sulcus",
+      "type": "Sulcus",
+      "latDeg": -81.62,
+      "lonDegE": 205.52,
+      "diameterKm": 165,
+      "origin": "City in the \"Tale of Nur Al-Din Ali and his son Badr Al-Din Hassan.\"",
+      "approvedYear": 2006,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-enceladus",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-enceladus",
+      "quote": {
+        "text": "Features on Enceladus are named for characters and places from \"The Arabian Nights,\" and the four most prominent sulci are named Alexandria, Cairo, Baghdad and Damascus.",
+        "sourceId": "nasa-resource-baghdad-cairo-sulci"
+      }
+    },
+    {
+      "id": "alexandria-sulcus",
+      "name": "Alexandria Sulcus",
+      "type": "Sulcus",
+      "latDeg": -75.63,
+      "lonDegE": 222.44,
+      "diameterKm": 111,
+      "origin": "City in the tale \"The Sharper of Alexandria and the Chief of Police\" from Richard F. Burton's Arabian Nights.",
+      "approvedYear": 2006,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-enceladus",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-enceladus",
+      "quote": {
+        "text": "Features on Enceladus are named for characters and places from \"The Arabian Nights,\" and the four most prominent sulci are named Alexandria, Cairo, Baghdad and Damascus.",
+        "sourceId": "nasa-resource-baghdad-cairo-sulci"
+      }
+    }
+  ],
   "featureTypes": {
     "Sulcus": {
       "meaning": "Subparallel furrows and ridges",

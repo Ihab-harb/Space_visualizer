@@ -16,6 +16,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 - **M2c** covers Exhibit appearance, labels and staging. Rows 10, 13, 47, 48, 54, 61, 162, 168, 169, 171, 174, 178, 180, 181, 182, 184, 185, 186, 210, 211, 220, 253, 274, 275, 276, 277.
 - **M3** starts with Earth’s hidden overview label (90) and startup texture cost in Step 8 (12). Rows 90, 12, 9, 21, 22, 23, 24, 31, 38, 42, 43, 87, 88, 89, 112, 118, 119, 120, 121, 122, 123, 124, 125, 126, 128, 131, 145, 147, 150, 153, 154, 155, 156, 157, 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 217, 221, 235, 236, 255.
 - **M3.1 closed** rows 38, 87, 88, 89, 90, 217 and 221 on 2026-12-11. Row 157 stays open for M3.2 Task 10. [[2026-12-11-session-m3-1]]
+- **M3.2 Task 6 closed** row 159 on 2026-12-11. Row 236 stays open: no official sentence was found.
 
 | Label | Items |
 |---|---:|
@@ -213,7 +214,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 156 | M2b.2 T1-5 | `states.get(id)!` can crash on empty tables; `systemState` allocates a Map every frame | M3.0 closed | the ephemeris grows with the moons  See [[2026-12-10-session-m3-0-foundations]]. |
 | 157 | M2b.2 T6-7 | Declutter hidden flag, raycast on the main mesh only, `bodyHidden`, label datum lag | M3 | moons' labels and visibility |
 | 158 | M2b.2 T6-7 | Phase chip and `liveStats` tests; Header Moon tests; the duplicated parent check | M3 | moons get headers; the parent check generalises there |
-| 159 | M2b.2 T8 | Moon details gaps (Discovery, `upperLimit`, gas fallback, `magneticField`, caveat, date-only quotes) | M3 | the details schema for moons |
+| 159 | M2b.2 T8 | Moon details gaps (Discovery, `upperLimit`, gas fallback, `magneticField`, caveat, date-only quotes) | M3.2 closed | M3.2 Task 6: the Moon's discovery is `antiquity` (NASA Space Place); the exosphere parser fails if the caveat is missing, no longer says "upper limits", or a gas has no formula; `magneticField` and the new `atmosphere` fail on a planet or the Sun; a quote that starts with a date must end or carry on another quote of the mission. |
 | 160 | M2b.2 T9 | `rasters.ts` probe assertion, duplicated 16-bit check, `unsigned16` band, big-endian, Moon flip | M3 | with rows 21 to 23 |
 | 161 | M2b.2 T10 | `eclipseLight` floor brightens the penumbra; mu clamp; one-sample shell shade; Earth tint; no GLSL tests | M3 | moons' shadows on the giants and Mars' moons |
 | 162 | M2b.2 T10 | A bright atmosphere and bloom haze over Earth's day side at close range (golden 6d) | M2c | a shell and bloom tuning pass |
@@ -305,7 +306,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 |---:|---|---|---|---|
 | 234 | M2b.4b | The Fields framing | done | 2026-11-20 fix wave (note) |
 | 235 | M2b.4b review | The Explore `ready` gate needs interior layers | M3 | a moon with a field and no layers (Ganymede) would hit it |
-| 236 | M2b.4b review | Exact quotes that read oddly; Jupiter's tilt does not say west | M3 | needs new source research; M3's design step checks sources |
+| 236 | M2b.4b review | Exact quotes that read oddly; Jupiter's tilt does not say west | M3 | needs new source research; M3's design step checks sources. M3.2 Task 6 found no official sentence that gives the direction of Jupiter's tilt: still open. |
 | 237 | M2b.4b T2 | `buildDetails.test.ts` "only when"; the 5-word case; the `fields.json` alias | drop | test gaps in a passing path; `DEGREE_UNIT` was fixed |
 | 238 | M2b.4b data | No magnetopause distance for four planets; no auroral latitude for the giants | drop | no official sentence; stated on screen |
 | 239 | M2b.4b T3 | `sectionVisible` repeats a literal view union | drop | `core` must not import the state's type; `featureTurnPlan` now uses `ExploreView` |

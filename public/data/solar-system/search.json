@@ -682,6 +682,111 @@
       "id": "shackleton",
       "name": "Shackleton",
       "bodyId": "moon"
+    },
+    {
+      "id": "stickney",
+      "name": "Stickney",
+      "bodyId": "phobos"
+    },
+    {
+      "id": "voltaire",
+      "name": "Voltaire",
+      "bodyId": "deimos"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "bodyId": "deimos"
+    },
+    {
+      "id": "loki-patera",
+      "name": "Loki Patera",
+      "bodyId": "io"
+    },
+    {
+      "id": "pele",
+      "name": "Pele",
+      "bodyId": "io"
+    },
+    {
+      "id": "tvashtar-paterae",
+      "name": "Tvashtar Paterae",
+      "bodyId": "io"
+    },
+    {
+      "id": "conamara-chaos",
+      "name": "Conamara Chaos",
+      "bodyId": "europa"
+    },
+    {
+      "id": "pwyll",
+      "name": "Pwyll",
+      "bodyId": "europa"
+    },
+    {
+      "id": "galileo-regio",
+      "name": "Galileo Regio",
+      "bodyId": "ganymede"
+    },
+    {
+      "id": "enki-catena",
+      "name": "Enki Catena",
+      "bodyId": "ganymede"
+    },
+    {
+      "id": "valhalla",
+      "name": "Valhalla",
+      "bodyId": "callisto"
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard",
+      "bodyId": "callisto"
+    },
+    {
+      "id": "herschel",
+      "name": "Herschel",
+      "bodyId": "mimas"
+    },
+    {
+      "id": "baghdad-sulcus",
+      "name": "Baghdad Sulcus",
+      "bodyId": "enceladus"
+    },
+    {
+      "id": "damascus-sulcus",
+      "name": "Damascus Sulcus",
+      "bodyId": "enceladus"
+    },
+    {
+      "id": "cairo-sulcus",
+      "name": "Cairo Sulcus",
+      "bodyId": "enceladus"
+    },
+    {
+      "id": "alexandria-sulcus",
+      "name": "Alexandria Sulcus",
+      "bodyId": "enceladus"
+    },
+    {
+      "id": "kraken-mare",
+      "name": "Kraken Mare",
+      "bodyId": "titan"
+    },
+    {
+      "id": "ligeia-mare",
+      "name": "Ligeia Mare",
+      "bodyId": "titan"
+    },
+    {
+      "id": "selk",
+      "name": "Selk",
+      "bodyId": "titan"
+    },
+    {
+      "id": "cassini-regio",
+      "name": "Cassini Regio",
+      "bodyId": "iapetus"
     }
   ]
 }

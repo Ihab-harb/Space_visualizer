@@ -245,12 +245,16 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
     // The Sun and Moon sheets are registered by the catalogue build; the planet sheets are registered here.
     if (info.kind === 'planet') addSource(planetSheetSpec(id, body.name), sheet!.retrievedAt);
     // A satellite's atmosphere is a curated sentence or none (the curated reference files add it).
+    // Its note is the quoted sentence; the gases are not split out, since the sentence carries no table of them.
     const atmosphere = isSatellite
-      ? null
+      ? (curated?.atmosphere ? { basis: 'quoted', kind: curated.atmosphere.kind, major: [], minor: [], note: { text: curated.atmosphere.quote, sourceId: curated.atmosphere.sourceId } } : null)
       : isMoon
         ? parseMoonExosphere(sheet!.text, sheetSourceId)
         : parseComposition(text, isSun ? SUN_COMPOSITION_HEADING : PLANET_ATMOSPHERE_HEADING, sheetSourceId);
 
+    // The planets and the Sun take these from their fact sheets: a curated sentence there would be silently ignored.
+    if (!isMoon && !isSatellite && curated?.magneticField) errors.push(`interiors.json: ${id} magneticField is used only for a moon; this body takes its field from its fact sheet`);
+    if (!isSatellite && curated?.atmosphere) errors.push(`interiors.json: ${id} atmosphere is used only for a moon; this body takes its atmosphere from its fact sheet`);
     let magnetosphere: Magnetosphere | null = null;
     const field = body.facts.hasGlobalMagneticField;
     if (info.kind === 'planet') magnetosphere = parseMagnetosphere(text, sheetSourceId);

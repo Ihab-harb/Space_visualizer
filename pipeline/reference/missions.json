@@ -342,6 +342,118 @@
       "publisher": "NASA Science",
       "url": "https://science.nasa.gov/mission/lro/",
       "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-phobos",
+      "title": "Phobos - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/mars/moons/phobos/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-deimos",
+      "title": "Deimos - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/mars/moons/deimos/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-mission-viking-2",
+      "title": "Viking 2",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/viking-2/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-io-facts",
+      "title": "Io: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-voyager-fact-sheet",
+      "title": "Voyager Mission Fact Sheet",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/fact-sheet/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-mission-new-horizons",
+      "title": "New Horizons",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/new-horizons/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-europa-clipper-exploration-history",
+      "title": "Europa Exploration History",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/europa-clipper/europa-exploration-history/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-ganymede-facts",
+      "title": "Ganymede: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-callisto-facts",
+      "title": "Callisto: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-mimas",
+      "title": "Mimas - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/saturn/moons/mimas/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-cassini-timeline",
+      "title": "Cassini Timeline",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/cassini/the-journey/timeline/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-enceladus",
+      "title": "Enceladus - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/saturn/moons/enceladus/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-titan-facts",
+      "title": "Titan: Facts",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/saturn/moons/titan/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-iapetus",
+      "title": "Iapetus - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/saturn/moons/iapetus/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-triton",
+      "title": "Triton - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/neptune/moons/triton/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-spaceplace-moon",
+      "title": "All About the Moon (NASA Space Place)",
+      "publisher": "NASA Space Place",
+      "url": "https://spaceplace.nasa.gov/all-about-the-moon/en/",
+      "license": "NASA public domain (NASA media usage guidelines)"
     }
   ],
   "bodies": {
@@ -1053,7 +1165,11 @@
       ]
     },
     "moon": {
-      "discovery": null,
+      "discovery": {
+        "kind": "antiquity",
+        "sourceId": "nasa-spaceplace-moon",
+        "quote": "Even thousands of years ago, humans drew pictures to track the changes of the Moon."
+      },
       "missions": [
         {
           "id": "luna-2",
@@ -1226,6 +1342,766 @@
           "quotes": [
             "Chang'e 6 - 3 May 2024 - CNSA (China) Lunar Sample Return Mission",
             "3 May 2024 - CNSA (China) Lunar Sample Return Mission"
+          ]
+        }
+      ]
+    },
+    "phobos": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-phobos",
+        "by": "Asaph Hall",
+        "date": "1877-08-17",
+        "method": "telescopic observation",
+        "quote": "Phobos was discovered on Aug. 17, 1877 by Asaph Hall."
+      },
+      "missions": [
+        {
+          "id": "mariner-9",
+          "name": "Mariner 9",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1971-05-30",
+          "arrivalDate": null,
+          "endDate": "1972-10-27",
+          "outcome": "success",
+          "sourceId": "nasa-mission-mariner-9",
+          "quotes": [
+            "Type Orbiter Launch May 30, 1971 Target Mars entered mars orbit Nov. 14, 1971",
+            "By the time of last contact at 22:32 UT Oct. 27, 1972, when it exhausted gaseous nitrogen for attitude control",
+            "Mariner 9 mapped 85% of the Martian surface and sent back more than 7,000 pictures, including images of Olympus Mons, Valles Marineris, and the moons Phobos and Deimos."
+          ]
+        }
+      ]
+    },
+    "deimos": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-deimos",
+        "by": "Asaph Hall",
+        "date": "1877-08-11",
+        "method": "telescopic observation",
+        "quote": "Deimos was discovered on Aug. 11, 1877 by Asaph Hall."
+      },
+      "missions": [
+        {
+          "id": "mariner-9",
+          "name": "Mariner 9",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1971-05-30",
+          "arrivalDate": null,
+          "endDate": "1972-10-27",
+          "outcome": "success",
+          "sourceId": "nasa-mission-mariner-9",
+          "quotes": [
+            "Type Orbiter Launch May 30, 1971 Target Mars entered mars orbit Nov. 14, 1971",
+            "By the time of last contact at 22:32 UT Oct. 27, 1972, when it exhausted gaseous nitrogen for attitude control",
+            "Mariner 9 mapped 85% of the Martian surface and sent back more than 7,000 pictures, including images of Olympus Mons, Valles Marineris, and the moons Phobos and Deimos."
+          ]
+        },
+        {
+          "id": "viking-2",
+          "name": "Viking 2",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1975-09-09",
+          "arrivalDate": null,
+          "endDate": "1978-07-24",
+          "outcome": "success",
+          "sourceId": "nasa-mission-viking-2",
+          "quotes": [
+            "Key Dates Sept. 9, 1975: Launch Aug. 7, 1976: Viking 2 entered orbit around Mars Sept. 3, 1976: Lander touches down safely on the surface of Mars July 24, 1978: End of orbiter operations April 12, 1980: End of lander mission",
+            "The orbiter continued its successful imaging mission, coming within 17 miles (28 kilometers) of the Martian moon Deimos in May 1977, nearly a century after it was discovered, on Aug. 11, 1877 ."
+          ]
+        }
+      ]
+    },
+    "io": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-io-facts",
+        "by": "Galileo Galilei",
+        "date": "1610-01-08",
+        "method": "telescopic observation",
+        "quote": "Io was discovered on Jan. 8, 1610, by Galileo Galilei."
+      },
+      "missions": [
+        {
+          "id": "pioneer-10",
+          "name": "Pioneer 10",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1972-03-02",
+          "arrivalDate": null,
+          "endDate": "2003-01-23",
+          "outcome": "success",
+          "sourceId": "nasa-mission-pioneer-10",
+          "quotes": [
+            "Key Dates March 2, 1972: Launch July 15, 1972: Spacecraft entered the asteroid belt Dec. 4, 1973: Pioneer 10's closest approach to Jupiter",
+            "Jan. 23, 2003: Pioneer 10's last signal is received on Earth",
+            "Controllers carried out two course corrections, on March 7 and March 26, the latter to ensure an occultation experiment with Jupiter's moon Io."
+          ]
+        },
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "During its encounter, it relayed back spectacular photos of the entire Jovian system, including its moons Callisto, Ganymede, Europa (at a range of about 127,830 miles or 205,720 kilometers, much closer than Voyager 1), Io, and Amalthea, all of which had already been surveyed by Voyager 1."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Together, the Voyagers observed the eruption of nine volcanoes on Io, and there is evidence that other eruptions occurred between the Voyager encounters."
+          ]
+        },
+        {
+          "id": "galileo",
+          "name": "Galileo",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1989-10-18",
+          "arrivalDate": null,
+          "endDate": "2003-09-21",
+          "outcome": "success",
+          "sourceId": "nasa-mission-galileo",
+          "quotes": [
+            "Mission Launch: Oct. 18, 1989 from Kennedy Space Center, Florida, on space shuttle Atlantis",
+            "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003.",
+            "Galileo had 35 encounters of Jupiter's major moons - 11 with Europa, eight with Callisto, eight with Ganymede, seven with Io and one with Amalthea."
+          ]
+        },
+        {
+          "id": "new-horizons",
+          "name": "New Horizons",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "2006-01-19",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-new-horizons",
+          "quotes": [
+            "Type Flyby Launch Jan. 19, 2006 Location Outer edge of our solar system Objective Pluto Flyby, Kuiper Belt Object Flyby",
+            "Also during its long trek, the spacecraft captured impressive pictures of Jupiter's moons Io, Europa, and Ganymede, and remained healthy as it flew toward the frontier of our solar system at 300 million miles per year."
+          ]
+        },
+        {
+          "id": "juno",
+          "name": "Juno",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2011-08-05",
+          "arrivalDate": "2023-12-30",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juno",
+          "quotes": [
+            "Type Orbiter Launch Aug. 5, 2011 Target Jupiter Objective Explore the Jovian system",
+            "Jupiter's turbulent moon, Io, captured during a close approach by NASA's Juno spacecraft on Dec. 30, 2023."
+          ]
+        }
+      ]
+    },
+    "europa": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-europa-clipper-exploration-history",
+        "by": "Galileo Galilei",
+        "date": "1610-01-08",
+        "method": "telescopic observation",
+        "quote": "Europa was discovered by Italian astronomer Galileo Galilei with a homemade telescope on Jan. 8, 1610."
+      },
+      "missions": [
+        {
+          "id": "pioneer-10",
+          "name": "Pioneer 10",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1972-03-02",
+          "arrivalDate": null,
+          "endDate": "2003-01-23",
+          "outcome": "success",
+          "sourceId": "nasa-mission-pioneer-10",
+          "quotes": [
+            "Key Dates March 2, 1972: Launch July 15, 1972: Spacecraft entered the asteroid belt Dec. 4, 1973: Pioneer 10's closest approach to Jupiter",
+            "Jan. 23, 2003: Pioneer 10's last signal is received on Earth",
+            "The spacecraft passed by a series of Jovian moons, obtaining photos of Callisto, Ganymede, and Europa (but not of Io, as the photopolarimeter succumbed to radiation by that time)."
+          ]
+        },
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "During its encounter, it relayed back spectacular photos of the entire Jovian system, including its moons Callisto, Ganymede, Europa (at a range of about 127,830 miles or 205,720 kilometers, much closer than Voyager 1), Io, and Amalthea, all of which had already been surveyed by Voyager 1."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Europa displayed a large number of intersecting linear features in the low-resolution photos from Voyager 1."
+          ]
+        },
+        {
+          "id": "galileo",
+          "name": "Galileo",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1989-10-18",
+          "arrivalDate": null,
+          "endDate": "2003-09-21",
+          "outcome": "success",
+          "sourceId": "nasa-mission-galileo",
+          "quotes": [
+            "Mission Launch: Oct. 18, 1989 from Kennedy Space Center, Florida, on space shuttle Atlantis",
+            "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003.",
+            "Galileo had 35 encounters of Jupiter's major moons - 11 with Europa, eight with Callisto, eight with Ganymede, seven with Io and one with Amalthea."
+          ]
+        },
+        {
+          "id": "new-horizons",
+          "name": "New Horizons",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "2006-01-19",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-new-horizons",
+          "quotes": [
+            "Type Flyby Launch Jan. 19, 2006 Location Outer edge of our solar system Objective Pluto Flyby, Kuiper Belt Object Flyby",
+            "Also during its long trek, the spacecraft captured impressive pictures of Jupiter's moons Io, Europa, and Ganymede, and remained healthy as it flew toward the frontier of our solar system at 300 million miles per year."
+          ]
+        },
+        {
+          "id": "juno",
+          "name": "Juno",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2011-08-05",
+          "arrivalDate": "2022-09-29",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juno",
+          "quotes": [
+            "Type Orbiter Launch Aug. 5, 2011 Target Jupiter Objective Explore the Jovian system",
+            "This highly stylized view of Jupiter's icy moon Europa is based on an image captured by JunoCam, the public engagement camera aboard NASA's Juno spacecraft, during the mission's close flyby on Sept. 29, 2022."
+          ]
+        },
+        {
+          "id": "juice",
+          "name": "Juice",
+          "agency": "ESA",
+          "type": "orbiter",
+          "launchDate": "2023-04-14",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juice",
+          "quotes": [
+            "Type Flyby, Orbiter Launch April 14, 2023 Target Jupiter and its Moons",
+            "The Jupiter Icy Moons Explorer, Juice, will study Jupiter and its three large moons - Ganymede, Callisto, and Europa."
+          ]
+        },
+        {
+          "id": "europa-clipper",
+          "name": "Europa Clipper",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2024-10-14",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-europa-clipper",
+          "quotes": [
+            "Type Orbiter/Flyby LaunchED Oct. 14, 2024 Target Europa: Arrives 2030"
+          ]
+        }
+      ]
+    },
+    "ganymede": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-ganymede-facts",
+        "by": "Galileo Galilei",
+        "date": "1610-01-07",
+        "method": "telescopic observation",
+        "quote": "Ganymede was discovered by Italian astronomer Galileo Galilei on Jan. 7, 1610."
+      },
+      "missions": [
+        {
+          "id": "pioneer-10",
+          "name": "Pioneer 10",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1972-03-02",
+          "arrivalDate": null,
+          "endDate": "2003-01-23",
+          "outcome": "success",
+          "sourceId": "nasa-mission-pioneer-10",
+          "quotes": [
+            "Key Dates March 2, 1972: Launch July 15, 1972: Spacecraft entered the asteroid belt Dec. 4, 1973: Pioneer 10's closest approach to Jupiter",
+            "Jan. 23, 2003: Pioneer 10's last signal is received on Earth",
+            "The spacecraft passed by a series of Jovian moons, obtaining photos of Callisto, Ganymede, and Europa (but not of Io, as the photopolarimeter succumbed to radiation by that time)."
+          ]
+        },
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "During its encounter, it relayed back spectacular photos of the entire Jovian system, including its moons Callisto, Ganymede, Europa (at a range of about 127,830 miles or 205,720 kilometers, much closer than Voyager 1), Io, and Amalthea, all of which had already been surveyed by Voyager 1."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Ganymede turned out to be the largest moon in the solar system, with a diameter measuring 5,276 kilometers (3,280 miles)."
+          ]
+        },
+        {
+          "id": "galileo",
+          "name": "Galileo",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1989-10-18",
+          "arrivalDate": null,
+          "endDate": "2003-09-21",
+          "outcome": "success",
+          "sourceId": "nasa-mission-galileo",
+          "quotes": [
+            "Mission Launch: Oct. 18, 1989 from Kennedy Space Center, Florida, on space shuttle Atlantis",
+            "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003.",
+            "Galileo had 35 encounters of Jupiter's major moons - 11 with Europa, eight with Callisto, eight with Ganymede, seven with Io and one with Amalthea."
+          ]
+        },
+        {
+          "id": "new-horizons",
+          "name": "New Horizons",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "2006-01-19",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-new-horizons",
+          "quotes": [
+            "Type Flyby Launch Jan. 19, 2006 Location Outer edge of our solar system Objective Pluto Flyby, Kuiper Belt Object Flyby",
+            "Also during its long trek, the spacecraft captured impressive pictures of Jupiter's moons Io, Europa, and Ganymede, and remained healthy as it flew toward the frontier of our solar system at 300 million miles per year."
+          ]
+        },
+        {
+          "id": "juno",
+          "name": "Juno",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2011-08-05",
+          "arrivalDate": "2021-06-07",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juno",
+          "quotes": [
+            "Type Orbiter Launch Aug. 5, 2011 Target Jupiter Objective Explore the Jovian system",
+            "On June 7, 2021, during orbit 34, Juno flew within 652 miles of Ganymede, Jupiter's largest moon (in fact, the largest moon in the solar system)."
+          ]
+        },
+        {
+          "id": "juice",
+          "name": "Juice",
+          "agency": "ESA",
+          "type": "orbiter",
+          "launchDate": "2023-04-14",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juice",
+          "quotes": [
+            "Type Flyby, Orbiter Launch April 14, 2023 Target Jupiter and its Moons",
+            "The Jupiter Icy Moons Explorer, Juice, will study Jupiter and its three large moons - Ganymede, Callisto, and Europa."
+          ]
+        }
+      ]
+    },
+    "callisto": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-callisto-facts",
+        "by": "Galileo Galilei",
+        "date": "1610-01-07",
+        "method": "telescopic observation",
+        "quote": "Callisto was discovered Jan. 7, 1610, by Italian scientist Galileo Galilei along with Jupiter's three other largest moons: Ganymede, Europa and Io."
+      },
+      "missions": [
+        {
+          "id": "pioneer-10",
+          "name": "Pioneer 10",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1972-03-02",
+          "arrivalDate": null,
+          "endDate": "2003-01-23",
+          "outcome": "success",
+          "sourceId": "nasa-mission-pioneer-10",
+          "quotes": [
+            "Key Dates March 2, 1972: Launch July 15, 1972: Spacecraft entered the asteroid belt Dec. 4, 1973: Pioneer 10's closest approach to Jupiter",
+            "Jan. 23, 2003: Pioneer 10's last signal is received on Earth",
+            "The spacecraft passed by a series of Jovian moons, obtaining photos of Callisto, Ganymede, and Europa (but not of Io, as the photopolarimeter succumbed to radiation by that time)."
+          ]
+        },
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "During its encounter, it relayed back spectacular photos of the entire Jovian system, including its moons Callisto, Ganymede, Europa (at a range of about 127,830 miles or 205,720 kilometers, much closer than Voyager 1), Io, and Amalthea, all of which had already been surveyed by Voyager 1."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Callisto has a very old, heavily cratered crust showing remnant rings of enormous impact craters."
+          ]
+        },
+        {
+          "id": "galileo",
+          "name": "Galileo",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "1989-10-18",
+          "arrivalDate": null,
+          "endDate": "2003-09-21",
+          "outcome": "success",
+          "sourceId": "nasa-mission-galileo",
+          "quotes": [
+            "Mission Launch: Oct. 18, 1989 from Kennedy Space Center, Florida, on space shuttle Atlantis",
+            "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003.",
+            "Galileo had 35 encounters of Jupiter's major moons - 11 with Europa, eight with Callisto, eight with Ganymede, seven with Io and one with Amalthea."
+          ]
+        },
+        {
+          "id": "juice",
+          "name": "Juice",
+          "agency": "ESA",
+          "type": "orbiter",
+          "launchDate": "2023-04-14",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-juice",
+          "quotes": [
+            "Type Flyby, Orbiter Launch April 14, 2023 Target Jupiter and its Moons",
+            "The Jupiter Icy Moons Explorer, Juice, will study Jupiter and its three large moons - Ganymede, Callisto, and Europa."
+          ]
+        }
+      ]
+    },
+    "mimas": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-mimas",
+        "by": "William Herschel",
+        "date": "1789-09-17",
+        "method": "telescopic observation",
+        "quote": "Mimas was discovered on Sept. 17, 1789, by English astronomer William Herschel, using his 40-foot reflector telescope."
+      },
+      "missions": [
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Voyager 1 found the moon Mimas scarred with a crater so huge that the impact that caused it nearly broke the satellite apart."
+          ]
+        },
+        {
+          "id": "cassini-huygens",
+          "name": "Cassini-Huygens",
+          "agency": "NASA/ESA/ASI",
+          "type": "orbiter",
+          "launchDate": "1997-10-15",
+          "arrivalDate": null,
+          "endDate": "2017-09-15",
+          "outcome": "success",
+          "sourceId": "nasa-cassini-timeline",
+          "quotes": [
+            "October 15, 1997 Launch from Cape Canaveral A nearly seven-year journey to the ringed planet Saturn began with the liftoff of a Titan IVB/Centaur carrying the Cassini orbiter and the European Space Agency's Huygens probe.",
+            "September 15, 2017 The Grand Finale Just a month shy of 20 years in space, Cassini makes a final plunge into Saturn's atmosphere.",
+            "February 12, 2010 Mimas Up Close The highest-resolution-yet temperature map and images of Saturn's icy moon Mimas revealed surprising patterns on the surface of the small moon, including unexpected hot regions that resembled \"Pac-Man\" eating a dot, and striking bands of light and dark in crater walls."
+          ]
+        }
+      ]
+    },
+    "enceladus": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-enceladus",
+        "by": "William Herschel",
+        "date": "1789-08-28",
+        "method": "telescopic observation",
+        "quote": "British astronomer William Herschel spotted Enceladus orbiting Saturn on Aug. 28, 1789."
+      },
+      "missions": [
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "During the encounter, Voyager 2 also photographed the Saturn moons Hyperion (the \"hamburger moon\"), Enceladus, Tethys, and Phoebe, as well as the more recently discovered Helene, Telesto and Calypso."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "The most active surface of any moon seen in the Saturn system was that of Enceladus."
+          ]
+        },
+        {
+          "id": "cassini-huygens",
+          "name": "Cassini-Huygens",
+          "agency": "NASA/ESA/ASI",
+          "type": "orbiter",
+          "launchDate": "1997-10-15",
+          "arrivalDate": null,
+          "endDate": "2017-09-15",
+          "outcome": "success",
+          "sourceId": "nasa-cassini-timeline",
+          "quotes": [
+            "October 15, 1997 Launch from Cape Canaveral A nearly seven-year journey to the ringed planet Saturn began with the liftoff of a Titan IVB/Centaur carrying the Cassini orbiter and the European Space Agency's Huygens probe.",
+            "September 15, 2017 The Grand Finale Just a month shy of 20 years in space, Cassini makes a final plunge into Saturn's atmosphere.",
+            "July 13, 2005 A Big Surprise at a Small Moon During this pivotal flyby, the Cassini cameras obtain new, detailed images of the south polar region of Enceladus."
+          ]
+        }
+      ]
+    },
+    "titan": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-titan-facts",
+        "by": "Christiaan Huygens",
+        "date": "1655-03-25",
+        "method": "telescopic observation",
+        "quote": "Dutch astronomer Christiaan Huygens discovered Titan on March 25, 1655."
+      },
+      "missions": [
+        {
+          "id": "pioneer-11",
+          "name": "Pioneer 11",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1973-04-06",
+          "arrivalDate": null,
+          "endDate": "1995-11-24",
+          "outcome": "success",
+          "sourceId": "nasa-mission-pioneer-11",
+          "quotes": [
+            "Key Dates April 6, 1973: Launch Mid-March, 1974 : Flew through the asteroid belt Dec. 3, 1974: Jupiter flyby Sept. 1, 1979: Saturn flyby Feb. 23, 1990: Crossed the orbit of Neptune Sept. 30, 1995: NASA Ames Research Center made last contact with the spacecraft Nov. 24, 1995: Scientists received last engineering data from Pioneer 11",
+            "The images of Saturn's moon Titan (at a resolution of 112 miles or 180 kilometers) showed a featureless orange fuzzy satellite."
+          ]
+        },
+        {
+          "id": "voyager-1",
+          "name": "Voyager 1",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-09-05",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-voyager-fact-sheet",
+          "quotes": [
+            "From the NASA Kennedy Space Center at Cape Canaveral, Florida, Voyager 2 was launched first, on August 20, 1977; Voyager 1 was launched on a faster, shorter trajectory on September 5, 1977.",
+            "Voyager 1's trajectory, designed to send the spacecraft closely past the large moon Titan and behind Saturn's rings, bent the spacecraft's path inexorably northward out of the ecliptic plane -- the plane in which most of the planets orbit the Sun."
+          ]
+        },
+        {
+          "id": "cassini-huygens",
+          "name": "Cassini-Huygens",
+          "agency": "NASA/ESA/ASI",
+          "type": "orbiter",
+          "launchDate": "1997-10-15",
+          "arrivalDate": null,
+          "endDate": "2017-09-15",
+          "outcome": "success",
+          "sourceId": "nasa-cassini-timeline",
+          "quotes": [
+            "October 15, 1997 Launch from Cape Canaveral A nearly seven-year journey to the ringed planet Saturn began with the liftoff of a Titan IVB/Centaur carrying the Cassini orbiter and the European Space Agency's Huygens probe.",
+            "September 15, 2017 The Grand Finale Just a month shy of 20 years in space, Cassini makes a final plunge into Saturn's atmosphere.",
+            "October 24, 2004 First Close Encounter with Titan The Cassini-Huygens spacecraft beamed back information and pictures after successfully skimming the hazy atmosphere of Saturn's moon Titan."
+          ]
+        },
+        {
+          "id": "huygens",
+          "name": "Huygens",
+          "agency": "ESA",
+          "type": "lander",
+          "launchDate": "1997-10-15",
+          "arrivalDate": "2005-01-14",
+          "endDate": null,
+          "outcome": "success",
+          "sourceId": "nasa-jpl-cassini",
+          "quotes": [
+            "Mission Statistics Launch Date Oct. 15, 1997 Type Orbiter, Flyby Spacecraft Target Saturn",
+            "Jan. 14, 2005 The Huygens probe makes its descent through Titan's atmosphere to sample the chemical composition and surface properties of the Saturnian moon."
+          ]
+        }
+      ]
+    },
+    "iapetus": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-iapetus",
+        "by": "Giovanni Cassini",
+        "date": "1671-10-25",
+        "method": "telescopic observation",
+        "quote": "Giovanni Cassini discovered Iapetus on Oct. 25, 1671."
+      },
+      "missions": [
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": "1981-08-22",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "Its encounter with the sixth planet began Aug. 22, 1981, two years after leaving the Jovian system, with imaging of the moon Iapetus."
+          ]
+        },
+        {
+          "id": "cassini-huygens",
+          "name": "Cassini-Huygens",
+          "agency": "NASA/ESA/ASI",
+          "type": "orbiter",
+          "launchDate": "1997-10-15",
+          "arrivalDate": null,
+          "endDate": "2017-09-15",
+          "outcome": "success",
+          "sourceId": "nasa-cassini-timeline",
+          "quotes": [
+            "October 15, 1997 Launch from Cape Canaveral A nearly seven-year journey to the ringed planet Saturn began with the liftoff of a Titan IVB/Centaur carrying the Cassini orbiter and the European Space Agency's Huygens probe.",
+            "September 15, 2017 The Grand Finale Just a month shy of 20 years in space, Cassini makes a final plunge into Saturn's atmosphere.",
+            "September 9, 2007 Iapetus Up Close Cassini's flyby of the odd moon Iapetus revealed new details about the moon's yin and yang surface -- a white hemisphere resembling snow, and the other as black as tar."
+          ]
+        }
+      ]
+    },
+    "triton": {
+      "discovery": {
+        "kind": "discovered",
+        "sourceId": "nasa-science-triton",
+        "by": "William Lassell",
+        "date": "1846-10-10",
+        "method": "telescopic observation",
+        "quote": "Triton was discovered on Oct. 10, 1846 by British astronomer William Lassell, just 17 days after Neptune itself was discovered."
+      },
+      "missions": [
+        {
+          "id": "voyager-2",
+          "name": "Voyager 2",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "1977-08-20",
+          "arrivalDate": null,
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-voyager-2",
+          "quotes": [
+            "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT Key Dates July 9, 1979: Jupiter Flyby Aug 25, 1981: Saturn Flyby Jan 24, 1986: Uranus Flyby Aug 25, 1989: Neptune Flyby",
+            "Voyager photographed two-thirds of Neptune's largest moon Triton, revealing the coldest known planetary body in the solar system and a nitrogen ice \"volcano\" on its surface."
           ]
         }
       ]

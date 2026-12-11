@@ -1,11 +1,99 @@
 {
   "schemaVersion": 1,
   "bodyId": "europa",
-  "generatedAt": "2026-12-11T00:22:00.136Z",
-  "interior": null,
-  "atmosphere": null,
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 1560.8,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "ice-shell",
+        "name": "Ice shell",
+        "outerRadiusKm": {
+          "min": 1560.8,
+          "max": 1560.8,
+          "sourceId": "nasa-science-europa-europa-facts",
+          "from": "depth",
+          "stated": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "innerRadiusKm": {
+          "min": 1535.8,
+          "max": 1545.8,
+          "sourceId": "nasa-science-europa-europa-facts",
+          "from": "depth",
+          "stated": {
+            "min": 15,
+            "max": 25
+          }
+        },
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice",
+          "sourceId": "nasa-science-europa-europa-facts"
+        },
+        "uncertain": true
+      },
+      {
+        "id": "ocean",
+        "name": "Ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-science-europa-europa-facts",
+        "composition": {
+          "text": "Salty water",
+          "sourceId": "nasa-science-europa-europa-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "mantle",
+        "name": "Rocky mantle",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Rock",
+          "sourceId": "nasa-science-europa-europa-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Iron core",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Iron",
+          "sourceId": "nasa-science-europa-europa-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Europa has only a tenuous atmosphere of oxygen, but in 2013, NASA announced that researchers using the Hubble Space Telescope found evidence that Europa might be actively venting water into space.",
+      "sourceId": "nasa-science-europa-europa-facts"
+    }
+  },
   "magnetosphere": {
-    "kind": "unstated"
+    "kind": "other",
+    "note": {
+      "text": "The measurement strongly implied that a special type of magnetic field is being created (induced) within Europa by a deep layer of some electrically conductive fluid beneath the surface.",
+      "sourceId": "nasa-science-europa-europa-facts"
+    }
   },
   "fields": {
     "magnetopause": null,
@@ -13,8 +101,103 @@
     "auroraLatitude": null,
     "note": null
   },
-  "missions": [],
-  "discovery": null,
+  "missions": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1972-03-02",
+      "arrivalDate": null,
+      "endDate": "2003-01-23",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-10"
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1989-10-18",
+      "arrivalDate": null,
+      "endDate": "2003-09-21",
+      "outcome": "success",
+      "sourceId": "nasa-mission-galileo"
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "2006-01-19",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-new-horizons"
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "2011-08-05",
+      "arrivalDate": "2022-09-29",
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juno"
+    },
+    {
+      "id": "juice",
+      "name": "Juice",
+      "agency": "ESA",
+      "type": "orbiter",
+      "launchDate": "2023-04-14",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juice"
+    },
+    {
+      "id": "europa-clipper",
+      "name": "Europa Clipper",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "2024-10-14",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-europa-clipper"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Galileo Galilei",
+    "date": "1610-01-08",
+    "method": "telescopic observation",
+    "sourceId": "nasa-europa-clipper-exploration-history"
+  },
   "features": {
     "totalApproved": {
       "value": 129,
@@ -1315,7 +1498,48 @@
       }
     ]
   },
-  "landmarks": [],
+  "landmarks": [
+    {
+      "id": "conamara-chaos",
+      "name": "Conamara Chaos",
+      "type": "Chaos",
+      "latDeg": 9.7,
+      "lonDegE": 87.3,
+      "diameterKm": 143.7,
+      "origin": "Rugged part of western Ireland named for Conmac, son of the Queen of Connacht.",
+      "approvedYear": 1997,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-europa",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-europa",
+      "quote": {
+        "text": "This mosaic of the Conamara Chaos region on Jupiter's moon, Europa, clearly indicates relatively recent resurfacing of Europa's surface.",
+        "sourceId": "jpl-pia01403-closer-look-chaos-europa"
+      }
+    },
+    {
+      "id": "pwyll",
+      "name": "Pwyll",
+      "type": "Crater",
+      "latDeg": -25.2,
+      "lonDegE": 88.6,
+      "diameterKm": 45,
+      "origin": "Celtic god of the underworld.",
+      "approvedYear": 1997,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-europa",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-europa",
+      "quote": {
+        "text": "Bright rays seen radiating from Pwyll in the global image indicate that this crater is geologically young.",
+        "sourceId": "nasa-photojournal-europas-pwyll-crater"
+      }
+    }
+  ],
   "featureTypes": {
     "Linea": {
       "meaning": "A dark or bright elongate marking, may be curved or straight",

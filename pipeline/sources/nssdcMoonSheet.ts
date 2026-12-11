@@ -48,7 +48,9 @@ export function parseMoonExosphere(html: string, sourceId: string): Atmosphere {
       const m = /^(.+?)\s*(?:\(([^)]+)\))?\s*-\s*([\d,]+(?:\.\d+)?)$/.exec(entry);
       if (!m) throw new Error(`Moon fact sheet: unrecognised exosphere entry "${entry}"`);
       const name = m[1]!.trim();
-      numberDensity.push({ name, formula: m[2] ?? KNOWN_FORMULAS[name] ?? name, amount: Number(m[3]!.replace(/,/g, '')), unit: 'cm⁻³', upperLimit: true, sourceId });
+      const formula = m[2] ?? KNOWN_FORMULAS[name];
+      if (formula === undefined) throw new Error(`Moon fact sheet: no formula for "${name}" on the sheet or in KNOWN_FORMULAS`);
+      numberDensity.push({ name, formula, amount: Number(m[3]!.replace(/,/g, '')), unit: 'cm⁻³', upperLimit: true, sourceId });
     }
   }
   if (numberDensity.length === 0) throw new Error('Moon fact sheet: no exosphere densities found');
@@ -57,6 +59,9 @@ export function parseMoonExosphere(html: string, sourceId: string): Atmosphere {
   while (p < lines.length && lines[p] === '') p++;
   const caveat: string[] = [];
   for (; p < lines.length && lines[p] !== ''; p++) caveat.push(lines[p]!);
+  // Every density is marked as an upper limit, so the sheet must still say so.
+  if (caveat.length === 0) throw new Error('Moon fact sheet: no caveat paragraph after the composition block');
+  if (!/upper limits?/i.test(caveat.join(' '))) throw new Error('Moon fact sheet: the caveat after the composition block does not say the numbers are upper limits');
   const text = [caveat.join(' '), ...extras].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   return { basis, kind: 'exosphere', major: [], minor: [], numberDensity, note: text ? { text, sourceId } : null };
 }

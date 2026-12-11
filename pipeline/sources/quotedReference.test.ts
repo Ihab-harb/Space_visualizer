@@ -479,3 +479,46 @@ describe('stricter quote checks (M3.2 Task 5, rows 123 to 131)', () => {
     expect(kmIn('Core radius (km) 40 degrees north')).toEqual([]);
   });
 });
+
+describe('curated atmospheres, bound wording and date-only quotes (M3.2 Task 6)', () => {
+  const src = [{ id: 'p', title: 't', publisher: 'NASA', url: 'https://science.nasa.gov/titan', license: 'l' }];
+  const PAGE = 'Titan has a thick atmosphere of nitrogen and some methane. The ice shell is about 20 km thick on global average.';
+  const pages = new Map([['p', PAGE]]);
+  const shell = (outer: Record<string, unknown>) => ({
+    id: 'shell', name: 'Ice shell', from: 'depth' as const,
+    outer: { min: 0, max: 0, sourceId: 'p', quote: 'The ice shell is about 20 km thick on global average.' },
+    inner: { min: 20, max: 20, sourceId: 'p', quote: 'The ice shell is about 20 km thick on global average.', ...outer },
+    state: 'solid' as const, composition: null, uncertain: false,
+  });
+
+  it('checks a curated atmosphere quote against its page', () => {
+    const ok = { kind: 'atmosphere' as const, sourceId: 'p', quote: 'Titan has a thick atmosphere of nitrogen and some methane.' };
+    expect(verifyInteriors({ sources: src, bodies: { titan: { layers: [], atmosphere: ok } } }, pages)).toEqual([]);
+    const off = { ...ok, quote: 'Titan has a thin atmosphere of pure argon gas.' };
+    expect(verifyInteriors({ sources: src, bodies: { titan: { layers: [], atmosphere: off } } }, pages).join()).toMatch(/titan atmosphere: quote not on page/);
+    const short = { ...ok, quote: 'a thick atmosphere' };
+    expect(verifyInteriors({ sources: src, bodies: { titan: { layers: [], atmosphere: short } } }, new Map([['p', 'a thick atmosphere']])).join()).toMatch(/titan atmosphere: quote too short/);
+    const unregistered = { ...ok, sourceId: 'zzz' };
+    expect(verifyInteriors({ sources: src, bodies: { titan: { layers: [], atmosphere: unregistered } } }, pages).join()).toMatch(/titan atmosphere: source zzz is not registered/);
+  });
+
+  it('accepts "about" and a note only when the quote says them', () => {
+    expect(verifyInteriors({ sources: src, bodies: { titan: { layers: [shell({ about: true, note: 'global average' })] } } }, pages)).toEqual([]);
+    const noAbout = 'The ice shell is 20 km thick in this page text.';
+    const p2 = new Map([['p', noAbout]]);
+    const bad = shell({ quote: noAbout, about: true });
+    const out = verifyInteriors({ sources: src, bodies: { titan: { layers: [{ ...bad, outer: { ...bad.outer, quote: noAbout } }] } } }, p2).join('\n');
+    expect(out).toMatch(/titan\/shell inner: "about" is set but the quote has no word like about or approximately/);
+    const badNote = verifyInteriors({ sources: src, bodies: { titan: { layers: [shell({ note: 'at the south pole' })] } } }, pages).join('\n');
+    expect(badNote).toMatch(/titan\/shell inner: note "at the south pole" is not in the quote/);
+  });
+
+  it('accepts a quote that starts with a day-first date only as the end of a fuller quote of the same mission', () => {
+    const line = 'Artemis 1 - 16 November 2022 - Lunar test Flight';
+    const tail = '16 November 2022 - Lunar test Flight';
+    const p = new Map([['p', `${line} and more. 16 November 2022 - Lunar test Flight of another kind`]]);
+    const mission = (quotes: string[]) => ({ sources: src, bodies: { moon: { discovery: null, missions: [{ id: 'a', name: 'A', agency: 'NASA', type: 'orbiter' as const, launchDate: '2022-11-16', arrivalDate: null, endDate: null, outcome: 'success' as const, sourceId: 'p', quotes }] } } });
+    expect(verifyMissions(mission([line, tail]), p)).toEqual([]);
+    expect(verifyMissions(mission([tail]), p).join()).toMatch(/moon\/a: quote ".*" starts with a date: it must be the end of another quote of the mission/);
+  });
+});
