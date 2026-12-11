@@ -56,4 +56,35 @@ describe('readDbf', () => {
     const rows = readDbf(makeDbf(fields, [['Jürgen', '5']]));
     expect(rows[0].name).toBe('Jürgen');
   });
+
+  it('reads numbers padded with leading spaces, and a version-0x83 file with a memo flag', () => {
+    const buf = makeDbf(fields, [['A', '      12.5'], ['   B', '3']]);
+    buf[0] = 0x83;
+    expect(readDbf(buf)).toEqual([{ name: 'A', diameter: '12.5' }, { name: 'B', diameter: '3' }]);
+  });
+
+  it('keeps a full-width field value that has no padding', () => {
+    expect(readDbf(makeDbf([{ name: 'n', type: 'C', len: 3 }], [['abc']]))).toEqual([{ n: 'abc' }]);
+  });
+
+  it('rejects a buffer shorter than the 32-byte header', () => {
+    expect(() => readDbf(Buffer.alloc(10))).toThrow('dbf: truncated header');
+    expect(() => readDbf(Buffer.alloc(0))).toThrow('dbf: truncated header');
+  });
+
+  it('rejects a header that is cut off before its stated length', () => {
+    const buf = makeDbf(fields, [['A', '1']]);
+    expect(() => readDbf(buf.subarray(0, 40))).toThrow('dbf: truncated header');
+  });
+
+  it('rejects a version byte that is not dBASE', () => {
+    const buf = makeDbf(fields, [['A', '1']]);
+    buf[0] = 0x50;
+    expect(() => readDbf(buf)).toThrow('dbf: unsupported version 0x50');
+  });
+
+  it('rejects truncated record data with a specific message', () => {
+    const buf = makeDbf(fields, [['A', '1'], ['B', '2']]);
+    expect(() => readDbf(buf.subarray(0, buf.length - 20))).toThrow('dbf: truncated record data');
+  });
 });

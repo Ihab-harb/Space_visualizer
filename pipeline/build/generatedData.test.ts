@@ -4,14 +4,20 @@ import { describe, expect, it } from 'vitest';
 import { BodiesFileSchema, ChebyshevFileSchema, type Source } from '../../src/core/catalog/schema';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { BodyDetails } from '../../src/core/details/schema';
-import { DETAIL_BODY_IDS } from './buildDetails';
 import { EXHIBIT_PENDING, MOON_SPECS } from './moonSpecs';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
 const sources = read<{ sources: Source[] }>('sources.json').sources;
-const details = DETAIL_BODY_IDS.map((id) => read<BodyDetails>(`solar-system/details/${id}.json`));
+const catalogue = BodiesFileSchema.parse(read('solar-system/bodies.json')).bodies;
+// One details file for every catalogue body (carry-over row 255).
+const details = catalogue.map((b) => read<BodyDetails>(`solar-system/details/${b.id}.json`));
 
 describe('generated data', () => {
+  it('has a details file for every catalogue body, named for it', () => {
+    expect(catalogue.length).toBe(21);
+    expect(details.map((d) => d.bodyId)).toEqual(catalogue.map((b) => b.id));
+  });
+
   it('ships every Exhibit model at the path and SHA-256 in the catalogue, except the moons still pending', () => {
     for (const body of BodiesFileSchema.parse(read('solar-system/bodies.json')).bodies) {
       if (EXHIBIT_PENDING.has(body.id)) continue;

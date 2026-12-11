@@ -519,86 +519,6 @@
       "bodyId": "earth"
     },
     {
-      "id": "tycho",
-      "name": "Tycho",
-      "bodyId": "moon"
-    },
-    {
-      "id": "clavius",
-      "name": "Clavius",
-      "bodyId": "moon"
-    },
-    {
-      "id": "oceanus-procellarum",
-      "name": "Oceanus Procellarum",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-imbrium",
-      "name": "Mare Imbrium",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-tranquillitatis",
-      "name": "Mare Tranquillitatis",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-serenitatis",
-      "name": "Mare Serenitatis",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-crisium",
-      "name": "Mare Crisium",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-humorum",
-      "name": "Mare Humorum",
-      "bodyId": "moon"
-    },
-    {
-      "id": "mare-orientale",
-      "name": "Mare Orientale",
-      "bodyId": "moon"
-    },
-    {
-      "id": "vallis-schroteri",
-      "name": "Vallis Schroteri",
-      "bodyId": "moon"
-    },
-    {
-      "id": "rima-hadley",
-      "name": "Rima Hadley",
-      "bodyId": "moon"
-    },
-    {
-      "id": "plato",
-      "name": "Plato",
-      "bodyId": "moon"
-    },
-    {
-      "id": "copernicus",
-      "name": "Copernicus",
-      "bodyId": "moon"
-    },
-    {
-      "id": "aristarchus",
-      "name": "Aristarchus",
-      "bodyId": "moon"
-    },
-    {
-      "id": "taurus-littrow-valley",
-      "name": "Taurus Littrow Valley",
-      "bodyId": "moon"
-    },
-    {
-      "id": "shackleton",
-      "name": "Shackleton",
-      "bodyId": "moon"
-    },
-    {
       "id": "valles-marineris",
       "name": "Valles Marineris",
       "bodyId": "mars"
@@ -682,6 +602,86 @@
       "id": "jezero",
       "name": "Jezero",
       "bodyId": "mars"
+    },
+    {
+      "id": "tycho",
+      "name": "Tycho",
+      "bodyId": "moon"
+    },
+    {
+      "id": "clavius",
+      "name": "Clavius",
+      "bodyId": "moon"
+    },
+    {
+      "id": "oceanus-procellarum",
+      "name": "Oceanus Procellarum",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-imbrium",
+      "name": "Mare Imbrium",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-tranquillitatis",
+      "name": "Mare Tranquillitatis",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-serenitatis",
+      "name": "Mare Serenitatis",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-crisium",
+      "name": "Mare Crisium",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-humorum",
+      "name": "Mare Humorum",
+      "bodyId": "moon"
+    },
+    {
+      "id": "mare-orientale",
+      "name": "Mare Orientale",
+      "bodyId": "moon"
+    },
+    {
+      "id": "vallis-schroteri",
+      "name": "Vallis Schroteri",
+      "bodyId": "moon"
+    },
+    {
+      "id": "rima-hadley",
+      "name": "Rima Hadley",
+      "bodyId": "moon"
+    },
+    {
+      "id": "plato",
+      "name": "Plato",
+      "bodyId": "moon"
+    },
+    {
+      "id": "copernicus",
+      "name": "Copernicus",
+      "bodyId": "moon"
+    },
+    {
+      "id": "aristarchus",
+      "name": "Aristarchus",
+      "bodyId": "moon"
+    },
+    {
+      "id": "taurus-littrow-valley",
+      "name": "Taurus Littrow Valley",
+      "bodyId": "moon"
+    },
+    {
+      "id": "shackleton",
+      "name": "Shackleton",
+      "bodyId": "moon"
     }
   ]
 }

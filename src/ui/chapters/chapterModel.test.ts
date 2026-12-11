@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { BodyDetails, Mission } from '../../core/details/schema';
+import type { Body } from '../../core/catalog/schema';
+import { makeEllipseMoon } from '../../test/fixtures';
+import { makeMarsDetails } from '../../test/detailsFixtures';
 import { realCatalog, realDetails } from '../../test/realData';
 import { citationModel } from '../citations';
 import {
@@ -158,7 +161,7 @@ describe('the caption rule over every committed details file', () => {
     const parts: CaptionPart[] = [{ kind: 'text', text: 'St.' }, { kind: 'text', text: '. ' }, quote, { kind: 'text', text: ' ' }];
     expect(closeSentence(parts)).toEqual([parts[0], { kind: 'text', text: ' ' }, quote]);
   });
-  for (const id of ['earth', 'jupiter', 'mars', 'mercury', 'moon', 'neptune', 'saturn', 'sun', 'uranus', 'venus']) {
+  for (const { id } of catalog.bodies) {
     it.each(['realistic', 'exhibit'] as const)(`holds for ${id} in %s`, style => {
       const body = catalog.bodyById.get(id)!;
       const details = realDetails(id);
@@ -228,5 +231,37 @@ describe('positions', () => {
     expect(beatAt(mars, { chapterId: 'overview', beatIndex: 0 })?.id).toBe('overview');
     expect(beatAt(mars, { chapterId: 'overview', beatIndex: 99 })).toBeNull();
     expect(beatAt(jupiter, { chapterId: 'surface', beatIndex: 0 })).toBeNull();
+  });
+});
+
+describe('a thin moon still gets a chapter', () => {
+  const base = makeEllipseMoon('deimos', 'mars');
+  const thinDetails: BodyDetails = {
+    ...makeMarsDetails(), bodyId: 'deimos', interior: null, atmosphere: null, magnetosphere: { kind: 'unstated' },
+    missions: [], discovery: null, features: null, landmarks: [], featureTypes: {},
+  };
+  const moon = (over: Partial<Body>): Body => ({ ...base, name: 'Deimos', facts: {}, description: null, ...over });
+  const REAL = 'nasa-science-mars-facts';
+  const chaptersFor = (b: Body) => buildChapters(catalog, b, thinDetails);
+
+  it('tells the overview from the orbit facts and has no chapter for a missing section', () => {
+    const b = moon({ facts: { orbitalPeriodDays: { value: 1.26244, sourceId: 'nssdca-mars-fact-sheet' }, meanDistanceFromParentKm: { value: 23459, sourceId: 'nssdca-mars-fact-sheet' } } });
+    const chapters = chaptersFor(b);
+    expect(ids(chapters)).toEqual(['overview']);
+    expect(captionText(chapters[0]!.beats[0]!.caption)).toMatch(/^Deimos orbits Mars every /);
+  });
+
+  it('falls back to the description when there is no cited fact to build a sentence from', () => {
+    const chapters = chaptersFor(moon({ description: { text: 'Deimos is the smaller moon.', sourceId: REAL } }));
+    expect(ids(chapters)).toEqual(['overview']);
+    expect(chapters[0]!.beats[0]!.caption).toEqual([{ kind: 'quote', text: 'Deimos is the smaller moon.', sourceId: REAL }]);
+  });
+
+  it('falls back to the cited radius when there is neither', () => {
+    const chapters = chaptersFor(moon({}));
+    expect(ids(chapters)).toEqual(['overview']);
+    const caption = chapters[0]!.beats[0]!.caption;
+    expect(caption.some((p) => p.kind === 'value' && p.sourceId === base.shape.sourceId)).toBe(true);
+    for (const p of caption) if (p.kind === 'text') expect(p.text).not.toMatch(/\d/);
   });
 });

@@ -5,6 +5,7 @@ import type { ExploreView } from '../../state/exploreStore';
 import type { BodyStyle } from '../../state/viewStore';
 import { tidyQuote } from '../explore/featureModel';
 import { fieldsRows, fieldsSentences } from '../explore/fieldsModel';
+import { formatNumber } from '../format';
 import { layerLabelText } from '../interiorText';
 import type { LiveStats } from '../liveStats';
 import { buildNarrative, type NarrativePart } from '../narrative';
@@ -73,8 +74,20 @@ export function closeSentence(parts: CaptionPart[]): CaptionPart[] {
 
 const scene = (over: Partial<BeatScene> = {}): BeatScene => ({ view: 'whole', featureId: null, layerId: null, missionsOpen: false, missionId: null, ...over });
 
+/**
+ * The overview's lead beat. The narrative when its facts allow a sentence; else the body's own description, quoted; else the
+ * cited radius. Every catalogue body has a description or a shape, so it always has an overview (a thin moon included).
+ */
+const overviewLead = (body: Body, details: BodyDetails, parent: Body | undefined): CaptionPart[] => {
+  const narrative = buildNarrative(body, NO_LIVE_STATS, { details, parent });
+  if (narrative.some((part) => part.kind !== 'text')) return narrative;
+  if (body.description) return [quote(body.description.text, body.description.sourceId)];
+  const radius = body.shape.equatorialRadiusKm;
+  return [text(`${body.name} has an equatorial radius of `), value(`${formatNumber(radius)} km`, body.shape.sourceId)];
+};
+
 const overviewBeats = (body: Body, details: BodyDetails, parent: Body | undefined): Beat[] => {
-  const beats: Beat[] = [{ id: 'overview', scene: scene(), caption: buildNarrative(body, NO_LIVE_STATS, { details, parent }) }];
+  const beats: Beat[] = [{ id: 'overview', scene: scene(), caption: overviewLead(body, details, parent) }];
   const d = details.discovery;
   if (d?.kind === 'discovered') {
     beats.push({

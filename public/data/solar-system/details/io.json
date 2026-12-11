@@ -1,0 +1,2063 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "io",
+  "generatedAt": "2026-12-11T00:11:36.817Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": {
+    "totalApproved": {
+      "value": 261,
+      "sourceId": "usgs-gazetteer-io"
+    },
+    "thresholdKm": 50.071,
+    "sourceId": "usgs-gazetteer-io",
+    "items": [
+      {
+        "id": "colchis-regio",
+        "name": "Colchis Regio",
+        "type": "Regio",
+        "latDeg": 2.4719,
+        "lonDegE": 151.5829,
+        "diameterKm": 2860,
+        "origin": "Greek; Io passed through this part of Asia Minor in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "media-regio",
+        "name": "Media Regio",
+        "type": "Regio",
+        "latDeg": 10.6237,
+        "lonDegE": 300.0966,
+        "diameterKm": 2627.925,
+        "origin": "Greek; Io passed through this part of Iran in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bosphorus-regio",
+        "name": "Bosphorus Regio",
+        "type": "Regio",
+        "latDeg": -2.3002,
+        "lonDegE": 239.4327,
+        "diameterKm": 1607.214,
+        "origin": "\"Ford of the Cow\"; Io wandered through here while trying to escape from the gadfly.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tarsus-regio",
+        "name": "Tarsus Regio",
+        "type": "Regio",
+        "latDeg": -36.6943,
+        "lonDegE": 306.5978,
+        "diameterKm": 1498.585,
+        "origin": "Io passed through here in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "illyrikon-regio",
+        "name": "Illyrikon Regio",
+        "type": "Regio",
+        "latDeg": -70.878,
+        "lonDegE": 182.2267,
+        "diameterKm": 1000.506,
+        "origin": "Io passed by here in her wanderings.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "nemea-planum",
+        "name": "Nemea Planum",
+        "type": "Planum",
+        "latDeg": -72.3327,
+        "lonDegE": 94.1766,
+        "diameterKm": 888.496,
+        "origin": "Greek; where Io was turned into a cow by Zeus and given to Hera.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "chalybes-regio",
+        "name": "Chalybes Regio",
+        "type": "Regio",
+        "latDeg": 56.8762,
+        "lonDegE": 275.3342,
+        "diameterKm": 760.288,
+        "origin": "Greek; Io passed through here in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bactria-regio",
+        "name": "Bactria Regio",
+        "type": "Regio",
+        "latDeg": -48.2485,
+        "lonDegE": 236.4678,
+        "diameterKm": 663.103,
+        "origin": "Io passed through this area of ancient Iran in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "mycenae-regio",
+        "name": "Mycenae Regio",
+        "type": "Regio",
+        "latDeg": -36.6024,
+        "lonDegE": 195.0469,
+        "diameterKm": 594.005,
+        "origin": "Greek; in some legends, Io was transformed there.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "lerna-regio",
+        "name": "Lerna Regio",
+        "type": "Regio",
+        "latDeg": -61.8046,
+        "lonDegE": 67.9187,
+        "diameterKm": 580.944,
+        "origin": "Greek; meadows of Lyrcea.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dorian-montes",
+        "name": "Dorian Montes",
+        "type": "Mons",
+        "latDeg": -25.101,
+        "lonDegE": 163.3123,
+        "diameterKm": 566.212,
+        "origin": "Region in ancient Greece.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "cocytus-montes",
+        "name": "Cocytus Montes",
+        "type": "Mons",
+        "latDeg": 60.98,
+        "lonDegE": 28.33,
+        "diameterKm": 542,
+        "origin": "Name for the frozen lake which is the ninth and final circle of Hell in Dante’s “The Inferno.”",
+        "approvedYear": 2025
+      },
+      {
+        "id": "boosaule-montes",
+        "name": "Boosaule Montes",
+        "type": "Mons",
+        "latDeg": -3.7492,
+        "lonDegE": 90.8944,
+        "diameterKm": 540,
+        "origin": "Cave where Io bore Epaphus.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "dodona-planum",
+        "name": "Dodona Planum",
+        "type": "Planum",
+        "latDeg": -59.0708,
+        "lonDegE": 11.7665,
+        "diameterKm": 514.996,
+        "origin": "Greek; where Io went after the death of Argus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bulicame-regio",
+        "name": "Bulicame Regio",
+        "type": "Regio",
+        "latDeg": 34.7918,
+        "lonDegE": 170.0601,
+        "diameterKm": 514.243,
+        "origin": "Hot sulfur spring, the water of which sinful women were permitted to use in \"The Inferno.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "masubi",
+        "name": "Masubi",
+        "type": "Eruptive center",
+        "latDeg": -50.2862,
+        "lonDegE": 302.7048,
+        "diameterKm": 509.098,
+        "origin": "Japanese fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hi-iaka-montes",
+        "name": "Hi iaka Montes",
+        "type": "Mons",
+        "latDeg": -4.6774,
+        "lonDegE": 278.0357,
+        "diameterKm": 500,
+        "origin": "Sister of Hawaiian volcano goddess Pele.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "masubi-fluctus",
+        "name": "Masubi Fluctus",
+        "type": "Fluctus",
+        "latDeg": -50.8887,
+        "lonDegE": 302.2328,
+        "diameterKm": 499.939,
+        "origin": "Japanese fire god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tung-yo-fluctus",
+        "name": "Tung Yo Fluctus",
+        "type": "Fluctus",
+        "latDeg": -17.3172,
+        "lonDegE": 3.4938,
+        "diameterKm": 457.948,
+        "origin": "Chinese fire god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "prometheus",
+        "name": "Prometheus",
+        "type": "Eruptive center",
+        "latDeg": -1.5244,
+        "lonDegE": 206.061,
+        "diameterKm": 438.794,
+        "origin": "Greek fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "donar-fluctus",
+        "name": "Donar Fluctus",
+        "type": "Fluctus",
+        "latDeg": 20.2878,
+        "lonDegE": 173.0123,
+        "diameterKm": 436.358,
+        "origin": "Teutonic god of thunder.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "zal-montes",
+        "name": "Zal Montes",
+        "type": "Mons",
+        "latDeg": 38.4294,
+        "lonDegE": 282.8243,
+        "diameterKm": 436,
+        "origin": "Iranian sun god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "tohil-mons",
+        "name": "Tohil Mons",
+        "type": "Mons",
+        "latDeg": -28.4214,
+        "lonDegE": 198.4345,
+        "diameterKm": 433.439,
+        "origin": "Central American god who gave fire to man.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "volund",
+        "name": "Volund",
+        "type": "Eruptive center",
+        "latDeg": 29.3311,
+        "lonDegE": 188.249,
+        "diameterKm": 427.261,
+        "origin": "Germanic supreme smith of the gods.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "lyrcea-planum",
+        "name": "Lyrcea Planum",
+        "type": "Planum",
+        "latDeg": -41.9881,
+        "lonDegE": 90.5733,
+        "diameterKm": 424.947,
+        "origin": "Plain where Io was born.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nile-montes",
+        "name": "Nile Montes",
+        "type": "Mons",
+        "latDeg": 53.6467,
+        "lonDegE": 109.5447,
+        "diameterKm": 417,
+        "origin": "Where Zeus restored Io to her human form.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "acala-fluctus",
+        "name": "Acala Fluctus",
+        "type": "Fluctus",
+        "latDeg": 9.0297,
+        "lonDegE": 25.4038,
+        "diameterKm": 415.325,
+        "origin": "Japanese fire god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "amirani",
+        "name": "Amirani",
+        "type": "Eruptive center",
+        "latDeg": 25.0187,
+        "lonDegE": 244.8206,
+        "diameterKm": 415.233,
+        "origin": "Georgian god of fire.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "fjorgynn-fluctus",
+        "name": "Fjorgynn Fluctus",
+        "type": "Fluctus",
+        "latDeg": 10.921,
+        "lonDegE": 1.2002,
+        "diameterKm": 413.841,
+        "origin": "Norse thunder god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "marduk",
+        "name": "Marduk",
+        "type": "Eruptive center",
+        "latDeg": -29.6375,
+        "lonDegE": 150.099,
+        "diameterKm": 370.151,
+        "origin": "Sumero-Akkadian fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "uta-fluctus",
+        "name": "Uta Fluctus",
+        "type": "Fluctus",
+        "latDeg": -33.1201,
+        "lonDegE": 343.862,
+        "diameterKm": 366.673,
+        "origin": "Sumerian sun god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "lei-kung-fluctus",
+        "name": "Lei Kung Fluctus",
+        "type": "Fluctus",
+        "latDeg": 40.1341,
+        "lonDegE": 153.5618,
+        "diameterKm": 347.455,
+        "origin": "Chinese thunder god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "haemus-montes",
+        "name": "Haemus Montes",
+        "type": "Mons",
+        "latDeg": -70.1198,
+        "lonDegE": 313.3853,
+        "diameterKm": 331.255,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "telegonus-mensae",
+        "name": "Telegonus Mensae",
+        "type": "Mensa",
+        "latDeg": -52.3682,
+        "lonDegE": 244.6261,
+        "diameterKm": 329.498,
+        "origin": "Egyptian king whom Io married.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ethiopia-planum",
+        "name": "Ethiopia Planum",
+        "type": "Planum",
+        "latDeg": -45.4805,
+        "lonDegE": 335.5489,
+        "diameterKm": 328.015,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "tvashtar-paterae",
+        "name": "Tvashtar Paterae",
+        "type": "Patera",
+        "latDeg": 62.76,
+        "lonDegE": 236.47,
+        "diameterKm": 305,
+        "origin": "Indian sun god and smith who forged the thunderbolt of the thunder god Indra.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "monan-mons",
+        "name": "Monan Mons",
+        "type": "Mons",
+        "latDeg": 15.5382,
+        "lonDegE": 255.7996,
+        "diameterKm": 293.773,
+        "origin": "Brazilian god who destroyed the world with fire and flood.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tvashtar-mensae",
+        "name": "Tvashtar Mensae",
+        "type": "Mensa",
+        "latDeg": 61.6,
+        "lonDegE": 240.06,
+        "diameterKm": 293,
+        "origin": "Indian sun god and smith who forged the thunderbolt of the thunder god Indra.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "capaneus-mensa",
+        "name": "Capaneus Mensa",
+        "type": "Mensa",
+        "latDeg": -16.8187,
+        "lonDegE": 238.6035,
+        "diameterKm": 288.077,
+        "origin": "The great blasphemer in Dante's \"The Inferno.\"",
+        "approvedYear": 2000
+      },
+      {
+        "id": "pan-mensa",
+        "name": "Pan Mensa",
+        "type": "Mensa",
+        "latDeg": -51.7993,
+        "lonDegE": 329.1353,
+        "diameterKm": 287.477,
+        "origin": "Father of Iynx.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "euxine-mons",
+        "name": "Euxine Mons",
+        "type": "Mons",
+        "latDeg": 26.3224,
+        "lonDegE": 233.556,
+        "diameterKm": 282.126,
+        "origin": "Io passed by here in her wanderings.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "euboea-montes",
+        "name": "Euboea Montes",
+        "type": "Mons",
+        "latDeg": -47.9446,
+        "lonDegE": 24.2159,
+        "diameterKm": 274.909,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "kanehekili-fluctus",
+        "name": "Kanehekili Fluctus",
+        "type": "Fluctus",
+        "latDeg": -17.1761,
+        "lonDegE": 326.6323,
+        "diameterKm": 258.689,
+        "origin": "Hawaiian thunder god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "skythia-mons",
+        "name": "Skythia Mons",
+        "type": "Mons",
+        "latDeg": 26.3293,
+        "lonDegE": 262.1926,
+        "diameterKm": 249.615,
+        "origin": "Io passed by here in her wanderings.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "danube-planum",
+        "name": "Danube Planum",
+        "type": "Planum",
+        "latDeg": -22.5797,
+        "lonDegE": 101.992,
+        "diameterKm": 248.034,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "mixcoatl-fluctus",
+        "name": "Mixcoatl Fluctus",
+        "type": "Fluctus",
+        "latDeg": -46.32,
+        "lonDegE": 218.85,
+        "diameterKm": 246,
+        "origin": "Aztec cloud-serpent, a storm god who uses lightning arrows as his weapon.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "thor",
+        "name": "Thor",
+        "type": "Eruptive center",
+        "latDeg": 39.1951,
+        "lonDegE": 226.8805,
+        "diameterKm": 240.304,
+        "origin": "Norse god of thunder.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "iopolis-planum",
+        "name": "Iopolis Planum",
+        "type": "Planum",
+        "latDeg": -35.2875,
+        "lonDegE": 27.2896,
+        "diameterKm": 234.692,
+        "origin": "Town where Io was worshipped as moon goddess (present-day Antioch).",
+        "approvedYear": 1985
+      },
+      {
+        "id": "loki-patera",
+        "name": "Loki Patera",
+        "type": "Patera",
+        "latDeg": 13.0083,
+        "lonDegE": 51.2136,
+        "diameterKm": 226.575,
+        "origin": "Norse blacksmith, trickster god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "mazda-paterae",
+        "name": "Mazda Paterae",
+        "type": "Patera",
+        "latDeg": -8.2007,
+        "lonDegE": 46.9947,
+        "diameterKm": 223,
+        "origin": "Babylonian sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gish-bar-mons",
+        "name": "Gish Bar Mons",
+        "type": "Mons",
+        "latDeg": 18.5029,
+        "lonDegE": 271.0456,
+        "diameterKm": 218.542,
+        "origin": "Babylonian sun god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "egypt-mons",
+        "name": "Egypt Mons",
+        "type": "Mons",
+        "latDeg": -41.5578,
+        "lonDegE": 103.0333,
+        "diameterKm": 218.538,
+        "origin": "Io ended her wanderings here.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mongibello-mons",
+        "name": "Mongibello Mons",
+        "type": "Mons",
+        "latDeg": 22.6664,
+        "lonDegE": 292.9474,
+        "diameterKm": 214.569,
+        "origin": "Name for Mt. Etna, site of Vulcan's forge in Dante's \"The Inferno.\" Thunderbolts from here killed Capaneus, the great blasphemer.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "shamshu-mons",
+        "name": "Shamshu Mons",
+        "type": "Mons",
+        "latDeg": -12.0378,
+        "lonDegE": 288.5878,
+        "diameterKm": 210,
+        "origin": "Arabian sun goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "echo-mensa",
+        "name": "Echo Mensa",
+        "type": "Mensa",
+        "latDeg": -79.9219,
+        "lonDegE": 5.4727,
+        "diameterKm": 205.05,
+        "origin": "Mother of Iynx.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "pillan-mons",
+        "name": "Pillan Mons",
+        "type": "Mons",
+        "latDeg": -8.0215,
+        "lonDegE": 114.5877,
+        "diameterKm": 201.092,
+        "origin": "Araucanian thunder, fire, and volcano god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "marduk-fluctus",
+        "name": "Marduk Fluctus",
+        "type": "Fluctus",
+        "latDeg": -26.8014,
+        "lonDegE": 148.6685,
+        "diameterKm": 200,
+        "origin": "Sumero-Akkadian fire god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "apis-tholus",
+        "name": "Apis Tholus",
+        "type": "Tholus",
+        "latDeg": -11.9161,
+        "lonDegE": 12.3038,
+        "diameterKm": 199.161,
+        "origin": "Greek; name for Epaphus, son of Io and Zeus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "zamama",
+        "name": "Zamama",
+        "type": "Eruptive center",
+        "latDeg": 18.7034,
+        "lonDegE": 187.7138,
+        "diameterKm": 198,
+        "origin": "Babylonian sun, corn, and war god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "hybristes-planum",
+        "name": "Hybristes Planum",
+        "type": "Planum",
+        "latDeg": -54.3912,
+        "lonDegE": 341.6272,
+        "diameterKm": 195.839,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ionian-mons",
+        "name": "Ionian Mons",
+        "type": "Mons",
+        "latDeg": 9.0449,
+        "lonDegE": 123.7584,
+        "diameterKm": 193.332,
+        "origin": "Io crossed this sea in her wanderings.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "quzah-fluctus",
+        "name": "Quzah Fluctus",
+        "type": "Fluctus",
+        "latDeg": -31.76,
+        "lonDegE": 48.43,
+        "diameterKm": 189,
+        "origin": "Ancient Arabian god of thunder.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "huo-shen-patera",
+        "name": "Huo Shen Patera",
+        "type": "Patera",
+        "latDeg": -16.6893,
+        "lonDegE": 29.7003,
+        "diameterKm": 182.697,
+        "origin": "Chinese god of fire.",
+        "approvedYear": 1982
+      },
+      {
+        "id": "inachus-tholus",
+        "name": "Inachus Tholus",
+        "type": "Tholus",
+        "latDeg": -16.2063,
+        "lonDegE": 12.3543,
+        "diameterKm": 178.928,
+        "origin": "Greek; river god, father of Io.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "prometheus-mensa",
+        "name": "Prometheus Mensa",
+        "type": "Mensa",
+        "latDeg": -2.495,
+        "lonDegE": 207.8305,
+        "diameterKm": 178.695,
+        "origin": "Greek fire god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "lei-zi-fluctus",
+        "name": "Lei zi Fluctus",
+        "type": "Fluctus",
+        "latDeg": 13.4777,
+        "lonDegE": 315.0739,
+        "diameterKm": 176.916,
+        "origin": "Chinese goddess of thunder.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "argos-planum",
+        "name": "Argos Planum",
+        "type": "Planum",
+        "latDeg": -47.9017,
+        "lonDegE": 42.1944,
+        "diameterKm": 170.697,
+        "origin": "Where Io was captured by Zeus.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "creidne-patera",
+        "name": "Creidne Patera",
+        "type": "Patera",
+        "latDeg": -53.3066,
+        "lonDegE": 17.4487,
+        "diameterKm": 168.655,
+        "origin": "Celtic smith god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "zal-patera",
+        "name": "Zal Patera",
+        "type": "Patera",
+        "latDeg": 40.1362,
+        "lonDegE": 285.5409,
+        "diameterKm": 168.111,
+        "origin": "Iranian sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "rata-mons",
+        "name": "Rata Mons",
+        "type": "Mons",
+        "latDeg": -36.4045,
+        "lonDegE": 158.7378,
+        "diameterKm": 167.866,
+        "origin": "Māori sun hero.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ot-mons",
+        "name": "Ot Mons",
+        "type": "Mons",
+        "latDeg": 4.2827,
+        "lonDegE": 144.2365,
+        "diameterKm": 167.384,
+        "origin": "Mongolian fire and marriage goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "tawhaki-vallis",
+        "name": "Tawhaki Vallis",
+        "type": "Vallis",
+        "latDeg": 0.3141,
+        "lonDegE": 287.2367,
+        "diameterKm": 165.675,
+        "origin": "Māori lightning god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "horus-patera",
+        "name": "Horus Patera",
+        "type": "Patera",
+        "latDeg": -9.9069,
+        "lonDegE": 22.6325,
+        "diameterKm": 165.136,
+        "origin": "Egyptian falcon-headed solar god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "mafuike-patera",
+        "name": "Mafuike Patera",
+        "type": "Patera",
+        "latDeg": -13.5815,
+        "lonDegE": 100.5831,
+        "diameterKm": 153.931,
+        "origin": "Hawaiian demigoddess whose fingers held fire.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dis-mons",
+        "name": "Dis Mons",
+        "type": "Mons",
+        "latDeg": 70.89,
+        "lonDegE": 41.98,
+        "diameterKm": 150,
+        "origin": "Name for the walled city encompassing the sixth through ninth circles of Hell in Dante’s “The Inferno.”",
+        "approvedYear": 2025
+      },
+      {
+        "id": "caucasus-mons",
+        "name": "Caucasus Mons",
+        "type": "Mons",
+        "latDeg": -31.947,
+        "lonDegE": 121.5216,
+        "diameterKm": 146.599,
+        "origin": "Io passed by these mountains while trying to escape from the gadfly.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "reshet-patera",
+        "name": "Reshet Patera",
+        "type": "Patera",
+        "latDeg": 0.7928,
+        "lonDegE": 54.3802,
+        "diameterKm": 146.073,
+        "origin": "Aramaic sun god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "itzamna-patera",
+        "name": "Itzamna Patera",
+        "type": "Patera",
+        "latDeg": -15.812,
+        "lonDegE": 260.8187,
+        "diameterKm": 142.465,
+        "origin": "Mayan sun, sky, wind and rain god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "hi-iaka-patera",
+        "name": "Hi iaka Patera",
+        "type": "Patera",
+        "latDeg": -3.546,
+        "lonDegE": 280.5238,
+        "diameterKm": 141.959,
+        "origin": "Sister of Pele.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "crimea-mons",
+        "name": "Crimea Mons",
+        "type": "Mons",
+        "latDeg": -75.4034,
+        "lonDegE": 116.6527,
+        "diameterKm": 138.563,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "monan-patera",
+        "name": "Monan Patera",
+        "type": "Patera",
+        "latDeg": 19.8157,
+        "lonDegE": 255.19,
+        "diameterKm": 137.49,
+        "origin": "Brazilian god who destroyed the world with fire and flood.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "hermes-mensa",
+        "name": "Hermes Mensa",
+        "type": "Mensa",
+        "latDeg": -43.6532,
+        "lonDegE": 113.664,
+        "diameterKm": 133.301,
+        "origin": "Freed Io from Argus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "kane-patera",
+        "name": "Kane Patera",
+        "type": "Patera",
+        "latDeg": -48.4239,
+        "lonDegE": 348.2467,
+        "diameterKm": 132.219,
+        "origin": "Hawaiian god of sunlight.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "seth-mons",
+        "name": "Seth Mons",
+        "type": "Mons",
+        "latDeg": -10.756,
+        "lonDegE": 225.8739,
+        "diameterKm": 128.022,
+        "origin": "Egyptian thunder god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "nusku-patera",
+        "name": "Nusku Patera",
+        "type": "Patera",
+        "latDeg": -64.9638,
+        "lonDegE": 356.3914,
+        "diameterKm": 127.985,
+        "origin": "Assyrian fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tohil-patera",
+        "name": "Tohil Patera",
+        "type": "Patera",
+        "latDeg": -26.2453,
+        "lonDegE": 201.9127,
+        "diameterKm": 126.462,
+        "origin": "Central American god who gave fire to man.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "epaphus-mensa",
+        "name": "Epaphus Mensa",
+        "type": "Mensa",
+        "latDeg": -53.0548,
+        "lonDegE": 120.0549,
+        "diameterKm": 126.257,
+        "origin": "\"Child of touch,\" son of Io and Zeus.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "aganju-fluctus",
+        "name": "Aganju Fluctus",
+        "type": "Fluctus",
+        "latDeg": -14.19,
+        "lonDegE": 174.94,
+        "diameterKm": 126,
+        "origin": "Yoruba sun deity.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "svarog-patera",
+        "name": "Svarog Patera",
+        "type": "Patera",
+        "latDeg": -48.5092,
+        "lonDegE": 94.3466,
+        "diameterKm": 124.388,
+        "origin": "Russian smith god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "galai-patera",
+        "name": "Galai Patera",
+        "type": "Patera",
+        "latDeg": -10.8009,
+        "lonDegE": 71.8987,
+        "diameterKm": 122.025,
+        "origin": "Mongol fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "antenora-mons",
+        "name": "Antenora Mons",
+        "type": "Mons",
+        "latDeg": 84.9,
+        "lonDegE": 26.35,
+        "diameterKm": 122,
+        "origin": "Name for the second ring of Cocytus, the frozen lake that is the ninth circle of Hell in Dante’s “The Inferno.”",
+        "approvedYear": 2025
+      },
+      {
+        "id": "arinna-fluctus",
+        "name": "Arinna Fluctus",
+        "type": "Fluctus",
+        "latDeg": 31.6326,
+        "lonDegE": 210.8088,
+        "diameterKm": 121.659,
+        "origin": "Hittite sun goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "olafat-patera",
+        "name": "Olafat Patera",
+        "type": "Patera",
+        "latDeg": -62.66,
+        "lonDegE": 115.61,
+        "diameterKm": 119,
+        "origin": "Caroline Islands (Micronesia) fire-bringing demigod, the great trickster, similar to Polynesian Maui.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "dazhbog-patera",
+        "name": "Dazhbog Patera",
+        "type": "Patera",
+        "latDeg": 55.131,
+        "lonDegE": 58.4759,
+        "diameterKm": 118.852,
+        "origin": "Slavonic sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "asha-patera",
+        "name": "Asha Patera",
+        "type": "Patera",
+        "latDeg": -8.8434,
+        "lonDegE": 134.4231,
+        "diameterKm": 117.965,
+        "origin": "Persian spirit of fire.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "malik-patera",
+        "name": "Malik Patera",
+        "type": "Patera",
+        "latDeg": -34.1515,
+        "lonDegE": 230.3393,
+        "diameterKm": 117.853,
+        "origin": "Babylonian, Caananite sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "cataquil-patera",
+        "name": "Cataquil Patera",
+        "type": "Patera",
+        "latDeg": -24.2099,
+        "lonDegE": 343.3359,
+        "diameterKm": 117.66,
+        "origin": "Inca god of thunder and lightning.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "gish-bar-patera",
+        "name": "Gish Bar Patera",
+        "type": "Patera",
+        "latDeg": 16.1776,
+        "lonDegE": 269.7035,
+        "diameterKm": 117.126,
+        "origin": "Babylonian sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "iynx-mensa",
+        "name": "Iynx Mensa",
+        "type": "Mensa",
+        "latDeg": -62.2752,
+        "lonDegE": 56.0031,
+        "diameterKm": 116.965,
+        "origin": "Cast a spell on Zeus so he fell in love with Io.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "silpium-mons",
+        "name": "Silpium Mons",
+        "type": "Mons",
+        "latDeg": -52.6168,
+        "lonDegE": 87.6503,
+        "diameterKm": 114.499,
+        "origin": "Greek; where Io dies of grief in some legends.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "euboea-fluctus",
+        "name": "Euboea Fluctus",
+        "type": "Fluctus",
+        "latDeg": -44.8694,
+        "lonDegE": 8.8999,
+        "diameterKm": 113.001,
+        "origin": "Where Io passed by in her wanderings.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "upulevo-fluctus",
+        "name": "Upulevo Fluctus",
+        "type": "Fluctus",
+        "latDeg": -79.88,
+        "lonDegE": 45.08,
+        "diameterKm": 113,
+        "origin": "Timor Island (Indonesia) sun god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "shamash-patera",
+        "name": "Shamash Patera",
+        "type": "Patera",
+        "latDeg": -35.4935,
+        "lonDegE": 207.4681,
+        "diameterKm": 112.979,
+        "origin": "Assyro-Babylonian sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tiermes-patera",
+        "name": "Tiermes Patera",
+        "type": "Patera",
+        "latDeg": 22.2921,
+        "lonDegE": 9.8471,
+        "diameterKm": 112.561,
+        "origin": "Lapp thunder god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "manua-patera",
+        "name": "Manua Patera",
+        "type": "Patera",
+        "latDeg": 35.9079,
+        "lonDegE": 38.1764,
+        "diameterKm": 111.452,
+        "origin": "Hawaiian sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tsui-goab-fluctus",
+        "name": "Tsui Goab Fluctus",
+        "type": "Fluctus",
+        "latDeg": -1.2739,
+        "lonDegE": 196.5533,
+        "diameterKm": 111.379,
+        "origin": "Hottentot (southern Africa) supreme being, associated with thunder.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "babbar-patera",
+        "name": "Babbar Patera",
+        "type": "Patera",
+        "latDeg": -39.8135,
+        "lonDegE": 88.4052,
+        "diameterKm": 110.344,
+        "origin": "Sumerian; sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "shakuru-patera",
+        "name": "Shakuru Patera",
+        "type": "Patera",
+        "latDeg": 24.0045,
+        "lonDegE": 94.1039,
+        "diameterKm": 110.219,
+        "origin": "Pawnee (USA) sun god of the East; gives light and heat.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "maui",
+        "name": "Maui",
+        "type": "Eruptive center",
+        "latDeg": 19.6916,
+        "lonDegE": 237.7163,
+        "diameterKm": 109.887,
+        "origin": "Hawaiian demigod who sought fire from Mafuike.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gibil-patera",
+        "name": "Gibil Patera",
+        "type": "Patera",
+        "latDeg": -14.9136,
+        "lonDegE": 65.41,
+        "diameterKm": 107.629,
+        "origin": "Sumerian fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "shamshu-patera",
+        "name": "Shamshu Patera",
+        "type": "Patera",
+        "latDeg": -9.9487,
+        "lonDegE": 296.8282,
+        "diameterKm": 107.115,
+        "origin": "Arabian sun goddess.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "yeloje-patera",
+        "name": "Yeloje Patera",
+        "type": "Patera",
+        "latDeg": 20.1,
+        "lonDegE": 227.6,
+        "diameterKm": 107,
+        "origin": "Yukaghir (NE Siberia, Asiatic Russia) sun god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "savitr-patera",
+        "name": "Savitr Patera",
+        "type": "Patera",
+        "latDeg": 48.5126,
+        "lonDegE": 236.8148,
+        "diameterKm": 104.805,
+        "origin": "Hindu sun god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "fo-patera",
+        "name": "Fo Patera",
+        "type": "Patera",
+        "latDeg": 41.7797,
+        "lonDegE": 168.7487,
+        "diameterKm": 104.373,
+        "origin": "Chinese fire and sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ababinili-patera",
+        "name": "Ababinili Patera",
+        "type": "Patera",
+        "latDeg": 12.7819,
+        "lonDegE": 217.8284,
+        "diameterKm": 103.627,
+        "origin": "Chickasaw fire and sun god.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "tabiti-patera",
+        "name": "Tabiti Patera",
+        "type": "Patera",
+        "latDeg": -6.75,
+        "lonDegE": 84.1,
+        "diameterKm": 103,
+        "origin": "Scythian goddess of fire.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "rarog-patera",
+        "name": "Rarog Patera",
+        "type": "Patera",
+        "latDeg": -41.6295,
+        "lonDegE": 55.7024,
+        "diameterKm": 102.935,
+        "origin": "Czech fire deity.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "mentu-patera",
+        "name": "Mentu Patera",
+        "type": "Patera",
+        "latDeg": 7.0087,
+        "lonDegE": 220.6117,
+        "diameterKm": 101.651,
+        "origin": "Egyptian god of the rising sun.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "vivasvant-patera",
+        "name": "Vivasvant Patera",
+        "type": "Patera",
+        "latDeg": 75.5873,
+        "lonDegE": 66.4827,
+        "diameterKm": 98.668,
+        "origin": "Hindu god of the morning sun.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "asis-patera",
+        "name": "Asis Patera",
+        "type": "Patera",
+        "latDeg": 44.33,
+        "lonDegE": 268.86,
+        "diameterKm": 98,
+        "origin": "Nandi (Kenya) supreme god, personified by the Sun.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "michabo-patera",
+        "name": "Michabo Patera",
+        "type": "Patera",
+        "latDeg": 1.1349,
+        "lonDegE": 192.4369,
+        "diameterKm": 96.704,
+        "origin": "Algonquin lord of eastern light, thunder, and wind.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "khalla-patera",
+        "name": "Khalla Patera",
+        "type": "Patera",
+        "latDeg": 6.177,
+        "lonDegE": 56.7334,
+        "diameterKm": 95.793,
+        "origin": "Bushman sun in form of man often referred to as the hunter.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "taranis-patera",
+        "name": "Taranis Patera",
+        "type": "Patera",
+        "latDeg": -71.119,
+        "lonDegE": 332.0263,
+        "diameterKm": 95.761,
+        "origin": "Celtic thunder god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "estan-patera",
+        "name": "Estan Patera",
+        "type": "Patera",
+        "latDeg": 21.5269,
+        "lonDegE": 272.4122,
+        "diameterKm": 95.6,
+        "origin": "Hittite sun god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "chaac-patera",
+        "name": "Chaac Patera",
+        "type": "Patera",
+        "latDeg": 11.9627,
+        "lonDegE": 202.5627,
+        "diameterKm": 95.547,
+        "origin": "Mayan thunder and rain god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "amaterasu-patera",
+        "name": "Amaterasu Patera",
+        "type": "Patera",
+        "latDeg": 38.2074,
+        "lonDegE": 53.4456,
+        "diameterKm": 95.268,
+        "origin": "Japanese sun goddess.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "vahagn-patera",
+        "name": "Vahagn Patera",
+        "type": "Patera",
+        "latDeg": -24.1876,
+        "lonDegE": 9.2725,
+        "diameterKm": 95.24,
+        "origin": "Armenian fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "pillan-fluctus",
+        "name": "Pillan Fluctus",
+        "type": "Fluctus",
+        "latDeg": -10.58,
+        "lonDegE": 116.64,
+        "diameterKm": 95,
+        "origin": "Araucanian (Chile/Argentina) thunder, fire, and volcano god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "wayland-patera",
+        "name": "Wayland Patera",
+        "type": "Patera",
+        "latDeg": -32.5469,
+        "lonDegE": 134.1706,
+        "diameterKm": 94.466,
+        "origin": "Anglo-Saxon legendary smith.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "kanlaon-patera",
+        "name": "Kanlaon Patera",
+        "type": "Patera",
+        "latDeg": -31.06,
+        "lonDegE": 22.04,
+        "diameterKm": 94,
+        "origin": "Visayan (Philippines) supreme god that resides on the Kanlaon/Malaspina Volcano of Negros island.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "hiruko-patera",
+        "name": "Hiruko Patera",
+        "type": "Patera",
+        "latDeg": -65.0934,
+        "lonDegE": 31.1338,
+        "diameterKm": 92.827,
+        "origin": "Japanese sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "guaraci-fluctus",
+        "name": "Guaraci Fluctus",
+        "type": "Fluctus",
+        "latDeg": -17.57,
+        "lonDegE": 337.36,
+        "diameterKm": 92,
+        "origin": "Guarani (Brazil) sun god.",
+        "approvedYear": 2025
+      },
+      {
+        "id": "shango-patera",
+        "name": "Shango Patera",
+        "type": "Patera",
+        "latDeg": 32.4587,
+        "lonDegE": 259.4891,
+        "diameterKm": 90.797,
+        "origin": "Yoruba thunder god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "bila-patera",
+        "name": "Bila Patera",
+        "type": "Patera",
+        "latDeg": -48.87,
+        "lonDegE": 40.48,
+        "diameterKm": 90,
+        "origin": "Adnyamathanha (Australian Aboriginal) sun goddess.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "grian-patera",
+        "name": "Grian Patera",
+        "type": "Patera",
+        "latDeg": -11.3027,
+        "lonDegE": 348.1495,
+        "diameterKm": 87.799,
+        "origin": "Celtic solar goddess.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "tol-ava-patera",
+        "name": "Tol Ava Patera",
+        "type": "Patera",
+        "latDeg": 1.7519,
+        "lonDegE": 37.9565,
+        "diameterKm": 87.217,
+        "origin": "Mordvinian (Russia) goddess of fire.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "odqan-patera",
+        "name": "Odqan Patera",
+        "type": "Patera",
+        "latDeg": -42.33,
+        "lonDegE": 185.64,
+        "diameterKm": 86,
+        "origin": "Mongolian fire-spirit.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "hatchawa-patera",
+        "name": "Hatchawa Patera",
+        "type": "Patera",
+        "latDeg": -59.5129,
+        "lonDegE": 328.0306,
+        "diameterKm": 85.3,
+        "origin": "Yaroro (Slavic) god who, in form of a boy, gave fire to mankind.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "goibniu-patera",
+        "name": "Goibniu Patera",
+        "type": "Patera",
+        "latDeg": -47.31,
+        "lonDegE": 251.23,
+        "diameterKm": 85,
+        "origin": "The divine smith of the Tuatha Da Danann (Celtic Ireland) for whom he forged arms.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "ah-peku-patera",
+        "name": "Ah Peku Patera",
+        "type": "Patera",
+        "latDeg": 10.3623,
+        "lonDegE": 253.0197,
+        "diameterKm": 84.914,
+        "origin": "Mayan thunder god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "ninurta-patera",
+        "name": "Ninurta Patera",
+        "type": "Patera",
+        "latDeg": -16.7939,
+        "lonDegE": 44.812,
+        "diameterKm": 82.858,
+        "origin": "Babylonian god of the spring sun.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "kurdalagon-patera",
+        "name": "Kurdalagon Patera",
+        "type": "Patera",
+        "latDeg": -50.565,
+        "lonDegE": 141.7744,
+        "diameterKm": 81.121,
+        "origin": "Ossetian celestial smith.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "atar-patera",
+        "name": "Atar Patera",
+        "type": "Patera",
+        "latDeg": 30.8672,
+        "lonDegE": 81.3451,
+        "diameterKm": 80.009,
+        "origin": "Iranian personification of fire.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tupan-patera",
+        "name": "Tupan Patera",
+        "type": "Patera",
+        "latDeg": -18.6758,
+        "lonDegE": 218.8485,
+        "diameterKm": 78.552,
+        "origin": "Thunder god of the Tupi-Guarani Indians of Brazil.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "heiseb-patera",
+        "name": "Heiseb Patera",
+        "type": "Patera",
+        "latDeg": 29.9456,
+        "lonDegE": 115.5058,
+        "diameterKm": 78.477,
+        "origin": "Bushman devil who represents fire.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "tiwaz-patera",
+        "name": "Tiwaz Patera",
+        "type": "Patera",
+        "latDeg": -70.44,
+        "lonDegE": 80.25,
+        "diameterKm": 78,
+        "origin": "Luvian (ancient people in Anatolia, present-day Turkey) sun god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "reiden-patera",
+        "name": "Reiden Patera",
+        "type": "Patera",
+        "latDeg": -13.3,
+        "lonDegE": 124.5282,
+        "diameterKm": 77.669,
+        "origin": "Japanese thunder god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "emakong-patera",
+        "name": "Emakong Patera",
+        "type": "Patera",
+        "latDeg": -3.3654,
+        "lonDegE": 240.1475,
+        "diameterKm": 77.424,
+        "origin": "Sulca (New Britain) man who brought fire.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "inti-patera",
+        "name": "Inti Patera",
+        "type": "Patera",
+        "latDeg": -68.3675,
+        "lonDegE": 12.4954,
+        "diameterKm": 76.265,
+        "origin": "Inca sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "daedalus-patera",
+        "name": "Daedalus Patera",
+        "type": "Patera",
+        "latDeg": 19.4993,
+        "lonDegE": 85.6909,
+        "diameterKm": 74.67,
+        "origin": "Greek hero, smith; father of Icarus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sethlaus-patera",
+        "name": "Sethlaus Patera",
+        "type": "Patera",
+        "latDeg": -52.2879,
+        "lonDegE": 166.1313,
+        "diameterKm": 74.54,
+        "origin": "Etruscan celestial smith.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "cuchi-patera",
+        "name": "Cuchi Patera",
+        "type": "Patera",
+        "latDeg": -0.8336,
+        "lonDegE": 215.3489,
+        "diameterKm": 74.138,
+        "origin": "Australian snake demon whose growl is thunder.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "llew-patera",
+        "name": "Llew Patera",
+        "type": "Patera",
+        "latDeg": 12.165,
+        "lonDegE": 117.6598,
+        "diameterKm": 73.292,
+        "origin": "Celtic sun god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "heno-patera",
+        "name": "Heno Patera",
+        "type": "Patera",
+        "latDeg": -57.0933,
+        "lonDegE": 48.3629,
+        "diameterKm": 71.652,
+        "origin": "Iroquois god of thunder.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "kanassa-patera",
+        "name": "Kanassa Patera",
+        "type": "Patera",
+        "latDeg": -25.41,
+        "lonDegE": 102.62,
+        "diameterKm": 71,
+        "origin": "Kuikuro (group from Xingu River area of Brazil) creator god who “got fire from the sky by capturing a vulture and forcing him to bring down a burning ember.”",
+        "approvedYear": 2026
+      },
+      {
+        "id": "podja-patera",
+        "name": "Podja Patera",
+        "type": "Patera",
+        "latDeg": -18.4966,
+        "lonDegE": 55.2517,
+        "diameterKm": 69.607,
+        "origin": "Tungu spirit who keeps the fire.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "arusha-patera",
+        "name": "Arusha Patera",
+        "type": "Patera",
+        "latDeg": -38.9921,
+        "lonDegE": 258.5102,
+        "diameterKm": 69.505,
+        "origin": "Hindu god of the rising sun.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "aramazd-patera",
+        "name": "Aramazd Patera",
+        "type": "Patera",
+        "latDeg": -73.5708,
+        "lonDegE": 23.3924,
+        "diameterKm": 69.329,
+        "origin": "Armenian thunder god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "chors-patera",
+        "name": "Chors Patera",
+        "type": "Patera",
+        "latDeg": 68.4192,
+        "lonDegE": 110.0899,
+        "diameterKm": 68.925,
+        "origin": "Slavic sun god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "pillan-patera",
+        "name": "Pillan Patera",
+        "type": "Patera",
+        "latDeg": -12.2995,
+        "lonDegE": 116.7104,
+        "diameterKm": 68.918,
+        "origin": "Araucanian thunder, fire, and volcano god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "girru-patera",
+        "name": "Girru Patera",
+        "type": "Patera",
+        "latDeg": 22.8341,
+        "lonDegE": 119.9968,
+        "diameterKm": 67.321,
+        "origin": "Babylonian fire god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "kotar-patera",
+        "name": "Kotar Patera",
+        "type": "Patera",
+        "latDeg": 11.18,
+        "lonDegE": 298.63,
+        "diameterKm": 67,
+        "origin": "Old Syrian blacksmith god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "pajonn-patera",
+        "name": "Pajonn Patera",
+        "type": "Patera",
+        "latDeg": 83.38,
+        "lonDegE": 269.25,
+        "diameterKm": 67,
+        "origin": "Lapp/Sami god of thunder.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "lu-huo-patera",
+        "name": "Lu Huo Patera",
+        "type": "Patera",
+        "latDeg": -38.5647,
+        "lonDegE": 6.9044,
+        "diameterKm": 66.62,
+        "origin": "Stove fire associated with Chinese god of the hearth fire.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "fuchi-patera",
+        "name": "Fuchi Patera",
+        "type": "Patera",
+        "latDeg": 28.4079,
+        "lonDegE": 32.3963,
+        "diameterKm": 66.437,
+        "origin": "Ainu fire goddess.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sengen-patera",
+        "name": "Sengen Patera",
+        "type": "Patera",
+        "latDeg": -32.8559,
+        "lonDegE": 56.2051,
+        "diameterKm": 65.99,
+        "origin": "Japanese; deity of Mt. Fujiyama.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "catha-patera",
+        "name": "Catha Patera",
+        "type": "Patera",
+        "latDeg": -53.7189,
+        "lonDegE": 258.4226,
+        "diameterKm": 65.708,
+        "origin": "Etruscan sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "dusura-patera",
+        "name": "Dusura Patera",
+        "type": "Patera",
+        "latDeg": 37.5285,
+        "lonDegE": 240.9651,
+        "diameterKm": 65.622,
+        "origin": "Nabataean sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mulungu-patera",
+        "name": "Mulungu Patera",
+        "type": "Patera",
+        "latDeg": 17.2945,
+        "lonDegE": 142.1217,
+        "diameterKm": 64.784,
+        "origin": "African thunder god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "kibero-patera",
+        "name": "Kibero Patera",
+        "type": "Patera",
+        "latDeg": -11.8332,
+        "lonDegE": 54.8938,
+        "diameterKm": 63.129,
+        "origin": "Yaroro toad who lives in underworld giving mankind fire.",
+        "approvedYear": 1982
+      },
+      {
+        "id": "kava-patera",
+        "name": "Kava Patera",
+        "type": "Patera",
+        "latDeg": -16.8206,
+        "lonDegE": 18.5922,
+        "diameterKm": 63.003,
+        "origin": "Persian blacksmith.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "verbti-patera",
+        "name": "Verbti Patera",
+        "type": "Patera",
+        "latDeg": 37.99,
+        "lonDegE": 272.08,
+        "diameterKm": 62,
+        "origin": "Albanian god of fire.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "masaya-patera",
+        "name": "Masaya Patera",
+        "type": "Patera",
+        "latDeg": -22.6173,
+        "lonDegE": 15.4171,
+        "diameterKm": 61.857,
+        "origin": "Nicaraguan smith god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "viracocha-patera",
+        "name": "Viracocha Patera",
+        "type": "Patera",
+        "latDeg": -61.7476,
+        "lonDegE": 79.9268,
+        "diameterKm": 60.614,
+        "origin": "Qechua sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "altjirra-patera",
+        "name": "Altjirra Patera",
+        "type": "Patera",
+        "latDeg": -34.3996,
+        "lonDegE": 251.177,
+        "diameterKm": 60.271,
+        "origin": "Australian sky god whose voice is thunder.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "kagutsuchi-patera",
+        "name": "Kagutsuchi Patera",
+        "type": "Patera",
+        "latDeg": 43,
+        "lonDegE": 4.19,
+        "diameterKm": 60,
+        "origin": "Shinto (Japanese) god of fire.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "reshef-patera",
+        "name": "Reshef Patera",
+        "type": "Patera",
+        "latDeg": 27.6995,
+        "lonDegE": 201.9479,
+        "diameterKm": 59.176,
+        "origin": "Phoenician god of lightning, sun, and thunder.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "isum-patera",
+        "name": "Isum Patera",
+        "type": "Patera",
+        "latDeg": 29.8622,
+        "lonDegE": 151.4734,
+        "diameterKm": 59.129,
+        "origin": "Assyrian fire god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mihr-patera",
+        "name": "Mihr Patera",
+        "type": "Patera",
+        "latDeg": -16.4566,
+        "lonDegE": 54.5769,
+        "diameterKm": 58.713,
+        "origin": "Armenian fire god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "laki-oi-patera",
+        "name": "Laki oi Patera",
+        "type": "Patera",
+        "latDeg": -40.0004,
+        "lonDegE": 301.6353,
+        "diameterKm": 58.405,
+        "origin": "Bornean hero who invented fire.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "paive-patera",
+        "name": "Paive Patera",
+        "type": "Patera",
+        "latDeg": -45.6931,
+        "lonDegE": 1.4528,
+        "diameterKm": 57.421,
+        "origin": "Saami-Lapp sun god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "pyerun-patera",
+        "name": "Pyerun Patera",
+        "type": "Patera",
+        "latDeg": -55.6487,
+        "lonDegE": 108.9372,
+        "diameterKm": 56.934,
+        "origin": "Slavonic god of thunder.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nyambe-patera",
+        "name": "Nyambe Patera",
+        "type": "Patera",
+        "latDeg": 0.3216,
+        "lonDegE": 16.8373,
+        "diameterKm": 56.64,
+        "origin": "Zambezi sun god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "camaxtli-patera",
+        "name": "Camaxtli Patera",
+        "type": "Patera",
+        "latDeg": 15.2819,
+        "lonDegE": 223.2038,
+        "diameterKm": 55.987,
+        "origin": "Aztec thunder, tornado, and war god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "surya-patera",
+        "name": "Surya Patera",
+        "type": "Patera",
+        "latDeg": 21.5307,
+        "lonDegE": 208.6447,
+        "diameterKm": 55.773,
+        "origin": "Hindu sun god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "susanoo-patera",
+        "name": "Susanoo Patera",
+        "type": "Patera",
+        "latDeg": 22.4568,
+        "lonDegE": 140.2505,
+        "diameterKm": 55.219,
+        "origin": "Japanese storm and thunder god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "thomagata-patera",
+        "name": "Thomagata Patera",
+        "type": "Patera",
+        "latDeg": 25.6528,
+        "lonDegE": 194.0307,
+        "diameterKm": 55.197,
+        "origin": "Chibcha storm god, a terrifying fire spirit who flew through the air changing men into animals.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "sed-patera",
+        "name": "Sed Patera",
+        "type": "Patera",
+        "latDeg": -2.9415,
+        "lonDegE": 56.2752,
+        "diameterKm": 55.117,
+        "origin": "Phoenician chariot rider of the Sun.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "antu-patera",
+        "name": "Antu Patera",
+        "type": "Patera",
+        "latDeg": -62.06,
+        "lonDegE": 163.06,
+        "diameterKm": 55,
+        "origin": "Mapuche (Chile/Argentina) main spirit (pillan) of sun and light.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "bochica-patera",
+        "name": "Bochica Patera",
+        "type": "Patera",
+        "latDeg": -61.5038,
+        "lonDegE": 341.1157,
+        "diameterKm": 54.135,
+        "origin": "Chibcha sky god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "janus-patera",
+        "name": "Janus Patera",
+        "type": "Patera",
+        "latDeg": -4.5589,
+        "lonDegE": 320.9793,
+        "diameterKm": 53.218,
+        "origin": "Italian sun god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "kisosen-patera",
+        "name": "Kisosen Patera",
+        "type": "Patera",
+        "latDeg": -48.86,
+        "lonDegE": 288.22,
+        "diameterKm": 53,
+        "origin": "Abenaki (Canada/NE USA) solar deity, an eagle whose wings open to create the day.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "sigurd-patera",
+        "name": "Sigurd Patera",
+        "type": "Patera",
+        "latDeg": -5.7693,
+        "lonDegE": 261.9505,
+        "diameterKm": 52.866,
+        "origin": "Norse sun hero.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "siun-patera",
+        "name": "Siun Patera",
+        "type": "Patera",
+        "latDeg": -49.7496,
+        "lonDegE": 359.6845,
+        "diameterKm": 52.488,
+        "origin": "Nanai (Siberia) sun god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "haokah-patera",
+        "name": "Haokah Patera",
+        "type": "Patera",
+        "latDeg": -20.8527,
+        "lonDegE": 173.3651,
+        "diameterKm": 52.04,
+        "origin": "Sioux thunder god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ekhi-patera",
+        "name": "Ekhi Patera",
+        "type": "Patera",
+        "latDeg": -28.3553,
+        "lonDegE": 271.5083,
+        "diameterKm": 51.683,
+        "origin": "Basque sun goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ruwa-patera",
+        "name": "Ruwa Patera",
+        "type": "Patera",
+        "latDeg": 0.1958,
+        "lonDegE": 358.3543,
+        "diameterKm": 51.389,
+        "origin": "African sun god associated Mt. Kilimanjaro.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gurzil-patera",
+        "name": "Gurzil Patera",
+        "type": "Patera",
+        "latDeg": 50.4,
+        "lonDegE": 311.74,
+        "diameterKm": 51,
+        "origin": "Huwwara (Berbers of Libya) sun god.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "gabija-patera",
+        "name": "Gabija Patera",
+        "type": "Patera",
+        "latDeg": -51.9022,
+        "lonDegE": 157.4676,
+        "diameterKm": 50.598,
+        "origin": "Lithuanian fire and household goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ot-patera",
+        "name": "Ot Patera",
+        "type": "Patera",
+        "latDeg": -1.1429,
+        "lonDegE": 142.6218,
+        "diameterKm": 50.071,
+        "origin": "Mongolian fire and marriage goddess.",
+        "approvedYear": 2000
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Planum": {
+      "meaning": "Plateau or high plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mons": {
+      "meaning": "Mountain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fluctus": {
+      "meaning": "Flow terrain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mensa": {
+      "meaning": "A flat-topped prominence with cliff-like edges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Patera": {
+      "meaning": "An irregular crater, or a complex one with scalloped edges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Tholus": {
+      "meaning": "Small domical mountain or hill",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Vallis": {
+      "meaning": "Valley",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

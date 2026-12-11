@@ -9,7 +9,7 @@ import { DetailsSections } from './DetailsSections';
 
 const cite = (id: string) => <sup>[{id}]</sup>;
 const ready = (details: BodyDetails): DetailsEntry => ({ status: 'ready', details });
-const show = (id: string, entry: DetailsEntry | undefined) => render(<DetailsSections body={{ id }} entry={entry} cite={cite} />);
+const show = (id: string, entry: DetailsEntry | undefined, name = id) => render(<DetailsSections body={{ id, name }} entry={entry} cite={cite} />);
 const heading = (name: string) => screen.queryByRole('heading', { name });
 
 afterEach(() => vi.restoreAllMocks());
@@ -30,6 +30,13 @@ describe('DetailsSections', () => {
     expect(screen.getByText('Details unavailable')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(retry).toHaveBeenCalledWith('mars');
+  });
+
+  it('says plainly that no source states whether a moon has a magnetic field', () => {
+    show('deimos', ready({ ...makeMarsDetails(), bodyId: 'deimos', interior: null, atmosphere: null, magnetosphere: { kind: 'unstated' } }), 'Deimos');
+    expect(heading('Magnetic field')).toBeInTheDocument();
+    expect(screen.getByText('No official source used here says whether Deimos has a magnetic field.')).toBeInTheDocument();
+    expect(screen.queryByText('No global magnetic field')).not.toBeInTheDocument();
   });
 
   it('renders every Mars section with cited values', () => {

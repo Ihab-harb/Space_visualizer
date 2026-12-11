@@ -1,0 +1,1345 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "europa",
+  "generatedAt": "2026-12-11T00:11:36.817Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": {
+    "totalApproved": {
+      "value": 129,
+      "sourceId": "usgs-gazetteer-europa"
+    },
+    "thresholdKm": 1.1,
+    "sourceId": "usgs-gazetteer-europa",
+    "items": [
+      {
+        "id": "cadmus-linea",
+        "name": "Cadmus Linea",
+        "type": "Linea",
+        "latDeg": 38.7,
+        "lonDegE": 168.3,
+        "diameterKm": 3548,
+        "origin": "Greek; brother of Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "kennet-linea",
+        "name": "Kennet Linea",
+        "type": "Linea",
+        "latDeg": -41,
+        "lonDegE": 48,
+        "diameterKm": 3200,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "hyperenor-linea",
+        "name": "Hyperenor Linea",
+        "type": "Linea",
+        "latDeg": -12.1,
+        "lonDegE": 35.6,
+        "diameterKm": 2996,
+        "origin": "Survivor of the men Cadmus sowed with dragon's teeth, a founder of Thebes.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "balgatan-regio",
+        "name": "Balgatan Regio",
+        "type": "Regio",
+        "latDeg": -50,
+        "lonDegE": 330,
+        "diameterKm": 2500,
+        "origin": "In Celtic mythology, pass to which the Tuatha Dé Dannan retreated before the battle with the Fir Bolgs.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "falga-regio",
+        "name": "Falga Regio",
+        "type": "Regio",
+        "latDeg": 30,
+        "lonDegE": 150,
+        "diameterKm": 2500,
+        "origin": "In Celtic mythology, island where Midir had a stronghold.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "belus-linea",
+        "name": "Belus Linea",
+        "type": "Linea",
+        "latDeg": 9.3,
+        "lonDegE": 128.6,
+        "diameterKm": 2437,
+        "origin": "Greek; Agenor's twin brother.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "annwn-regio",
+        "name": "Annwn Regio",
+        "type": "Regio",
+        "latDeg": 20,
+        "lonDegE": 40,
+        "diameterKm": 2300,
+        "origin": "Traditional name of the Welsh Otherworld where sparkling wine is the normal beverage, and age and sickness are unknown.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "chthonius-linea",
+        "name": "Chthonius Linea",
+        "type": "Linea",
+        "latDeg": -1.4,
+        "lonDegE": 55.8,
+        "diameterKm": 2180,
+        "origin": "Survivor of the men Cadmus sowed with dragon's teeth, a founder of Thebes.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "minos-linea",
+        "name": "Minos Linea",
+        "type": "Linea",
+        "latDeg": 47.2,
+        "lonDegE": 164.8,
+        "diameterKm": 2170,
+        "origin": "Greek; son of Europa and Zeus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tectamus-linea",
+        "name": "Tectamus Linea",
+        "type": "Linea",
+        "latDeg": 26.9,
+        "lonDegE": 160.8,
+        "diameterKm": 2096,
+        "origin": "Father of Asterius.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "udaeus-linea",
+        "name": "Udaeus Linea",
+        "type": "Linea",
+        "latDeg": 48.6,
+        "lonDegE": 120.6,
+        "diameterKm": 2050,
+        "origin": "In Greek mythology, survivors of the men Cadmus sowed with dragon's teeth.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "phineus-linea",
+        "name": "Phineus Linea",
+        "type": "Linea",
+        "latDeg": -29.8,
+        "lonDegE": 40.1,
+        "diameterKm": 2004,
+        "origin": "Greek; brother of Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "powys-regio",
+        "name": "Powys Regio",
+        "type": "Regio",
+        "latDeg": 0,
+        "lonDegE": 215,
+        "diameterKm": 2000,
+        "origin": "In Celtic mythology, ancient kingdom of mid-Wales.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "asterius-linea",
+        "name": "Asterius Linea",
+        "type": "Linea",
+        "latDeg": 14.9,
+        "lonDegE": 89.2,
+        "diameterKm": 1943,
+        "origin": "Greek; Europa's husband after Zeus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "argadnel-regio",
+        "name": "Argadnel Regio",
+        "type": "Regio",
+        "latDeg": -14.6,
+        "lonDegE": 151.5,
+        "diameterKm": 1900,
+        "origin": "In Celtic mythology, one of the islands of Earthly paradise seen during Bran's voyage.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "butterdon-linea",
+        "name": "Butterdon Linea",
+        "type": "Linea",
+        "latDeg": -44.7,
+        "lonDegE": 359.9,
+        "diameterKm": 1900,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "tara-regio",
+        "name": "Tara Regio",
+        "type": "Regio",
+        "latDeg": -10,
+        "lonDegE": 285,
+        "diameterKm": 1780,
+        "origin": "In Celtic mythology, the main royal residence of the High Kings.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "dyfed-regio",
+        "name": "Dyfed Regio",
+        "type": "Regio",
+        "latDeg": 10,
+        "lonDegE": 110,
+        "diameterKm": 1750,
+        "origin": "In Welsh mythology, the southwestern kingdom of Wales just east of Annwn, containing a mysterious realm.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "rhadamanthys-linea",
+        "name": "Rhadamanthys Linea",
+        "type": "Linea",
+        "latDeg": 19.3,
+        "lonDegE": 159.5,
+        "diameterKm": 1747,
+        "origin": "Son of Europa and Zeus.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "sharpitor-linea",
+        "name": "Sharpitor Linea",
+        "type": "Linea",
+        "latDeg": 65.4,
+        "lonDegE": 188.3,
+        "diameterKm": 1650,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "phoenix-linea",
+        "name": "Phoenix Linea",
+        "type": "Linea",
+        "latDeg": 16.6,
+        "lonDegE": 171.2,
+        "diameterKm": 1621,
+        "origin": "Brother of Europa.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "merrivale-linea",
+        "name": "Merrivale Linea",
+        "type": "Linea",
+        "latDeg": -41,
+        "lonDegE": 60.5,
+        "diameterKm": 1600,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "sparti-linea",
+        "name": "Sparti Linea",
+        "type": "Linea",
+        "latDeg": 59.3,
+        "lonDegE": 114.5,
+        "diameterKm": 1600,
+        "origin": "In Greek mythology, warriors who sprouted from the dragon's teeth sewn by Athene, ancestors of the Thebans.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "adonis-linea",
+        "name": "Adonis Linea",
+        "type": "Linea",
+        "latDeg": -61,
+        "lonDegE": 237.4,
+        "diameterKm": 1560,
+        "origin": "Greek; son of Phoenix, nephew of Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "pelorus-linea",
+        "name": "Pelorus Linea",
+        "type": "Linea",
+        "latDeg": -19.8,
+        "lonDegE": 171.7,
+        "diameterKm": 1535,
+        "origin": "Greek; survivor of the men Cadmus sowed with the dragon's teeth; a founder of Thebes.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "staldon-linea",
+        "name": "Staldon Linea",
+        "type": "Linea",
+        "latDeg": -0.8,
+        "lonDegE": 332.6,
+        "diameterKm": 1525,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "ino-linea",
+        "name": "Ino Linea",
+        "type": "Linea",
+        "latDeg": -1.7,
+        "lonDegE": 185.4,
+        "diameterKm": 1515,
+        "origin": "Daughter of Harmonia and Cadmus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "drizzlecomb-linea",
+        "name": "Drizzlecomb Linea",
+        "type": "Linea",
+        "latDeg": 7.7,
+        "lonDegE": 248.3,
+        "diameterKm": 1500,
+        "origin": "Stone row in England.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "mehen-linea",
+        "name": "Mehen Linea",
+        "type": "Linea",
+        "latDeg": 56,
+        "lonDegE": 123.3,
+        "diameterKm": 1500,
+        "origin": "Stone row in Brittany, France.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "agenor-linea",
+        "name": "Agenor Linea",
+        "type": "Linea",
+        "latDeg": -43.8,
+        "lonDegE": 146.5,
+        "diameterKm": 1496,
+        "origin": "Greek; Europa's father.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "agave-linea",
+        "name": "Agave Linea",
+        "type": "Linea",
+        "latDeg": 12.8,
+        "lonDegE": 86.9,
+        "diameterKm": 1440,
+        "origin": "Daughter of Harmonia and Cadmus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "alphesiboea-linea",
+        "name": "Alphesiboea Linea",
+        "type": "Linea",
+        "latDeg": -25.1,
+        "lonDegE": 184.1,
+        "diameterKm": 1438,
+        "origin": "Son of Phoenix, nephew of Europa.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "glaukos-linea",
+        "name": "Glaukos Linea",
+        "type": "Linea",
+        "latDeg": 57.8,
+        "lonDegE": 129.1,
+        "diameterKm": 1400,
+        "origin": "Son of Minos in Greek mythology.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "drumskinny-linea",
+        "name": "Drumskinny Linea",
+        "type": "Linea",
+        "latDeg": 48.3,
+        "lonDegE": 199,
+        "diameterKm": 1375,
+        "origin": "Stone row in Ireland.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "cilicia-flexus",
+        "name": "Cilicia Flexus",
+        "type": "Flexus",
+        "latDeg": -59.5,
+        "lonDegE": 188.3,
+        "diameterKm": 1312,
+        "origin": "Land named for Cilix on his search for Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "pasiphae-linea",
+        "name": "Pasiphae Linea",
+        "type": "Linea",
+        "latDeg": 41.08,
+        "lonDegE": 351.94,
+        "diameterKm": 1306,
+        "origin": "Daughter-in-law of Europa, wife of King Minos (Europa’s son by Zeus), mother of the Minotaur.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "corick-linea",
+        "name": "Corick Linea",
+        "type": "Linea",
+        "latDeg": 17.8,
+        "lonDegE": 341.7,
+        "diameterKm": 1300,
+        "origin": "Stone row in Ireland.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "euphemus-linea",
+        "name": "Euphemus Linea",
+        "type": "Linea",
+        "latDeg": -11.4,
+        "lonDegE": 314.3,
+        "diameterKm": 1250,
+        "origin": "In Greek mythology, son of Europa and Poseidon who could walk on water.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "harmonia-linea",
+        "name": "Harmonia Linea",
+        "type": "Linea",
+        "latDeg": 28,
+        "lonDegE": 188.3,
+        "diameterKm": 1154,
+        "origin": "Wife of Cadmus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "sidon-flexus",
+        "name": "Sidon Flexus",
+        "type": "Flexus",
+        "latDeg": -66.4,
+        "lonDegE": 176.6,
+        "diameterKm": 1133,
+        "origin": "Another name for Tyre; where Europa was born.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "echion-linea",
+        "name": "Echion Linea",
+        "type": "Linea",
+        "latDeg": -11.6,
+        "lonDegE": 174.8,
+        "diameterKm": 1026,
+        "origin": "Survivor of the men Cadmus sowed with the dragon's teeth; a founder of Thebes.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "arachne-linea",
+        "name": "Arachne Linea",
+        "type": "Linea",
+        "latDeg": -8.82,
+        "lonDegE": 140.04,
+        "diameterKm": 954,
+        "origin": "Daughter of Idmon of Colophon in Greek mythology, who challenged the goddess Athena in a weaving contest.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "acacallis-linea",
+        "name": "Acacallis Linea",
+        "type": "Linea",
+        "latDeg": -5.27,
+        "lonDegE": 134.44,
+        "diameterKm": 940,
+        "origin": "Granddaughter of Europa and sibling of Phaedra and Katreus.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "gortyna-flexus",
+        "name": "Gortyna Flexus",
+        "type": "Flexus",
+        "latDeg": -42.1,
+        "lonDegE": 215.4,
+        "diameterKm": 940,
+        "origin": "Place on Crete where Zeus brought Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "maughanasilly-fossa",
+        "name": "Maughanasilly Fossa",
+        "type": "Fossa",
+        "latDeg": -34.24,
+        "lonDegE": 204.81,
+        "diameterKm": 920,
+        "origin": "Stone row in County Cork, Ireland.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "sarpedon-linea",
+        "name": "Sarpedon Linea",
+        "type": "Linea",
+        "latDeg": -49.5,
+        "lonDegE": 267.1,
+        "diameterKm": 900,
+        "origin": "Greek; son of Europa and Zeus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "beenalaght-fossa",
+        "name": "Beenalaght Fossa",
+        "type": "Fossa",
+        "latDeg": 1.2,
+        "lonDegE": 277.92,
+        "diameterKm": 882,
+        "origin": "Stone row in County Cork, Ireland.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "tormsdale-linea",
+        "name": "Tormsdale Linea",
+        "type": "Linea",
+        "latDeg": 47.7,
+        "lonDegE": 102,
+        "diameterKm": 875,
+        "origin": "Stone row in Ireland.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "onga-linea",
+        "name": "Onga Linea",
+        "type": "Linea",
+        "latDeg": -38.7,
+        "lonDegE": 148.7,
+        "diameterKm": 870,
+        "origin": "Phoenician name for Athene.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "astypalaea-linea",
+        "name": "Astypalaea Linea",
+        "type": "Linea",
+        "latDeg": -75.8,
+        "lonDegE": 147.9,
+        "diameterKm": 817,
+        "origin": "Sister of Europa.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "delphi-flexus",
+        "name": "Delphi Flexus",
+        "type": "Flexus",
+        "latDeg": -68.2,
+        "lonDegE": 185.9,
+        "diameterKm": 793,
+        "origin": "Where the cow led Cadmus before it stopped at the site of Thebes.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "telephassa-linea",
+        "name": "Telephassa Linea",
+        "type": "Linea",
+        "latDeg": -0.8,
+        "lonDegE": 182.8,
+        "diameterKm": 777,
+        "origin": "Europa's mother.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "autonoe-linea",
+        "name": "Autonoe Linea",
+        "type": "Linea",
+        "latDeg": 18.2,
+        "lonDegE": 194.9,
+        "diameterKm": 760,
+        "origin": "Daughter of Harmonia and Cadmus in Greek mythology.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "androgeos-linea",
+        "name": "Androgeos Linea",
+        "type": "Linea",
+        "latDeg": 11.7,
+        "lonDegE": 80.7,
+        "diameterKm": 723,
+        "origin": "Son of Minos in Greek mythology.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "argiope-linea",
+        "name": "Argiope Linea",
+        "type": "Linea",
+        "latDeg": -1.7,
+        "lonDegE": 164.4,
+        "diameterKm": 689,
+        "origin": "Greek; another name for Telephassa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "thasus-linea",
+        "name": "Thasus Linea",
+        "type": "Linea",
+        "latDeg": -66.1,
+        "lonDegE": 176,
+        "diameterKm": 669.3,
+        "origin": "Greek; brother of Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "pelagon-linea",
+        "name": "Pelagon Linea",
+        "type": "Linea",
+        "latDeg": 35.5,
+        "lonDegE": 186.4,
+        "diameterKm": 616.7,
+        "origin": "King who sold Cadmus the cow with a white full moon on each flank.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "moytura-regio",
+        "name": "Moytura Regio",
+        "type": "Regio",
+        "latDeg": -50,
+        "lonDegE": 65.7,
+        "diameterKm": 483,
+        "origin": "Location of battles between the Fomorians and the Tautha de Danann.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "goirias-chaos",
+        "name": "Goirias Chaos",
+        "type": "Chaos",
+        "latDeg": 10.77,
+        "lonDegE": 179.25,
+        "diameterKm": 470,
+        "origin": "In Celtic mythology, one of the four cities of the Tuatha Dé Danann (Dana) people.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "rathcroghan-chaos",
+        "name": "Rathcroghan Chaos",
+        "type": "Chaos",
+        "latDeg": -10.08,
+        "lonDegE": 178.08,
+        "diameterKm": 430,
+        "origin": "In Celtic mythology, the seat or palace of Maev, warrior queen.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "leix-chaos",
+        "name": "Leix Chaos",
+        "type": "Chaos",
+        "latDeg": -39.39,
+        "lonDegE": 223.8,
+        "diameterKm": 415,
+        "origin": "In Celtic mythology, the city to which Maeldūn voyaged to avenge his father, Ailill Edge-of-Battle.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "thynia-linea",
+        "name": "Thynia Linea",
+        "type": "Linea",
+        "latDeg": -59.2,
+        "lonDegE": 205.5,
+        "diameterKm": 412.6,
+        "origin": "Peninsula between Black and Marmara Seas, where Phineus sought Europa.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "kerlescan-fossae",
+        "name": "Kerlescan Fossae",
+        "type": "Fossa",
+        "latDeg": 3.34,
+        "lonDegE": 121.76,
+        "diameterKm": 410,
+        "origin": "Stone rows in France (Carnac, Brittany).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "eightercua-fossa",
+        "name": "Eightercua Fossa",
+        "type": "Fossa",
+        "latDeg": 6.68,
+        "lonDegE": 19.29,
+        "diameterKm": 407,
+        "origin": "Stone row in County Kerry, Ireland.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "libya-linea",
+        "name": "Libya Linea",
+        "type": "Linea",
+        "latDeg": -54,
+        "lonDegE": 179,
+        "diameterKm": 366,
+        "origin": "Greek; Agenor's mother.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dinrigh-chaos",
+        "name": "Dinrigh Chaos",
+        "type": "Chaos",
+        "latDeg": -46.48,
+        "lonDegE": 227.84,
+        "diameterKm": 335,
+        "origin": "In Celtic mythology, the location where Maon slew Covac.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "phocis-flexus",
+        "name": "Phocis Flexus",
+        "type": "Flexus",
+        "latDeg": -44.5,
+        "lonDegE": 161.6,
+        "diameterKm": 242,
+        "origin": "Where the cow lead Cadmus before it stopped at the site of Thebes.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "katreus-linea",
+        "name": "Katreus Linea",
+        "type": "Linea",
+        "latDeg": -38.8,
+        "lonDegE": 146.7,
+        "diameterKm": 195,
+        "origin": "Son of Minos in Greek mythology.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "kermario-fossae",
+        "name": "Kermario Fossae",
+        "type": "Fossa",
+        "latDeg": 44.69,
+        "lonDegE": 5.64,
+        "diameterKm": 191,
+        "origin": "Stone rows in France (Carnac, Brittany).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "yelland-linea",
+        "name": "Yelland Linea",
+        "type": "Linea",
+        "latDeg": -16.7,
+        "lonDegE": 164,
+        "diameterKm": 186,
+        "origin": "Stone row in England.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "thrace-macula",
+        "name": "Thrace Macula",
+        "type": "Macula",
+        "latDeg": -45.9,
+        "lonDegE": 187.9,
+        "diameterKm": 180.2,
+        "origin": "Place in northern Greece where Cadmus stopped in his search for Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tyre",
+        "name": "Tyre",
+        "type": "Large ringed feature",
+        "latDeg": 33.6,
+        "lonDegE": 213.4,
+        "diameterKm": 149,
+        "origin": "Greek; the seashore from which Zeus abducted Europa. Changed from Tyre Macula.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ancaeus-linea",
+        "name": "Ancaeus Linea",
+        "type": "Linea",
+        "latDeg": 57.82,
+        "lonDegE": 177.54,
+        "diameterKm": 145,
+        "origin": "The nephew of Europa, in Greek mythology.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "moyle-cavus",
+        "name": "Moyle Cavus",
+        "type": "Cavus",
+        "latDeg": -25,
+        "lonDegE": 192,
+        "diameterKm": 145,
+        "origin": "In Celtic mythology, a cold sea where the children of Lir (Llyr), transformed into swans, were forced to spend three hundred years.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "conamara-chaos",
+        "name": "Conamara Chaos",
+        "type": "Chaos",
+        "latDeg": 9.7,
+        "lonDegE": 87.3,
+        "diameterKm": 143.7,
+        "origin": "Rugged part of western Ireland named for Conmac, son of the Queen of Connacht.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "murias-chaos",
+        "name": "Murias Chaos",
+        "type": "Chaos",
+        "latDeg": 22.4,
+        "lonDegE": 276.2,
+        "diameterKm": 116,
+        "origin": "One of the four great cities of the Tuatha Dé Danann (the people of the goddess Danu, the wizards) in Irish Celtic myths.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "callanish",
+        "name": "Callanish",
+        "type": "Large ringed feature",
+        "latDeg": -16.7,
+        "lonDegE": 25.5,
+        "diameterKm": 107,
+        "origin": "Stone circle in the Outer Hebrides, Scotland.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "cyclades-macula",
+        "name": "Cyclades Macula",
+        "type": "Macula",
+        "latDeg": -62.5,
+        "lonDegE": 168.7,
+        "diameterKm": 107,
+        "origin": "Islands where Rhadamanthys reigned.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "thera-macula",
+        "name": "Thera Macula",
+        "type": "Macula",
+        "latDeg": -46.7,
+        "lonDegE": 178.8,
+        "diameterKm": 95,
+        "origin": "Greek; place where Cadmus stopped in his search for Europa.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "rathmore-chaos",
+        "name": "Rathmore Chaos",
+        "type": "Chaos",
+        "latDeg": 25.4,
+        "lonDegE": 285,
+        "diameterKm": 57,
+        "origin": "Seat of Mongan, a son of the sea god Manannán.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "taliesin",
+        "name": "Taliesin",
+        "type": "Crater",
+        "latDeg": -22.8,
+        "lonDegE": 222,
+        "diameterKm": 50,
+        "origin": "Celtic, son of Bran; magician.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "borvo-mensa",
+        "name": "Borvo Mensa",
+        "type": "Mensa",
+        "latDeg": -0.45,
+        "lonDegE": 134.69,
+        "diameterKm": 49.721,
+        "origin": "Romano-Celtic (Gallic) god of healing identified with several therapeutic springs and mineral baths.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "pwyll",
+        "name": "Pwyll",
+        "type": "Crater",
+        "latDeg": -25.2,
+        "lonDegE": 88.6,
+        "diameterKm": 45,
+        "origin": "Celtic god of the underworld.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "grannus-mensa",
+        "name": "Grannus Mensa",
+        "type": "Mensa",
+        "latDeg": -2.51,
+        "lonDegE": 134.2,
+        "diameterKm": 42,
+        "origin": "Romano-Celtic (Continental Europe) god of healing associated with medicinal hot springs and hot mineral waters.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "midir",
+        "name": "Midir",
+        "type": "Crater",
+        "latDeg": 3.65,
+        "lonDegE": 21.25,
+        "diameterKm": 37.4,
+        "origin": "Gaelic fate and underworld deity.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "castalia-macula",
+        "name": "Castalia Macula",
+        "type": "Macula",
+        "latDeg": -1.6,
+        "lonDegE": 134.3,
+        "diameterKm": 35,
+        "origin": "Greek; spring where Cadmus, brother of Europa, killed the dragon.",
+        "approvedYear": 2003
+      },
+      {
+        "id": "belenos-mensa",
+        "name": "Belenos Mensa",
+        "type": "Mensa",
+        "latDeg": 42.75,
+        "lonDegE": 284.92,
+        "diameterKm": 34,
+        "origin": "Celtic sun god, equated with Apollo in that character; found mainly in Aquileia (now at NE Italy).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "menec-fossae",
+        "name": "Menec Fossae",
+        "type": "Fossa",
+        "latDeg": -51.98,
+        "lonDegE": 182.13,
+        "diameterKm": 33,
+        "origin": "Stone rows in France (Carnac, Brittany).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "boeotia-macula",
+        "name": "Boeotia Macula",
+        "type": "Macula",
+        "latDeg": -53.6,
+        "lonDegE": 193.2,
+        "diameterKm": 30,
+        "origin": "Place where Cadmus led cow before it stopped at site of Thebes.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "manannan",
+        "name": "Manannan",
+        "type": "Crater",
+        "latDeg": 3.1,
+        "lonDegE": 120.3,
+        "diameterKm": 30,
+        "origin": "Irish sea and fertility god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tegid",
+        "name": "Tegid",
+        "type": "Crater",
+        "latDeg": 0.8,
+        "lonDegE": 195.6,
+        "diameterKm": 29.7,
+        "origin": "Celtic hero who lived in Bula Lake.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "arran-chaos",
+        "name": "Arran Chaos",
+        "type": "Chaos",
+        "latDeg": 13.4,
+        "lonDegE": 279.5,
+        "diameterKm": 26,
+        "origin": "Island where Manannán had a palace.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "gwern",
+        "name": "Gwern",
+        "type": "Crater",
+        "latDeg": 9.14,
+        "lonDegE": 15.46,
+        "diameterKm": 22.2,
+        "origin": "Son of Branwen in Celtic mythology.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "maeve",
+        "name": "Maeve",
+        "type": "Crater",
+        "latDeg": 58.8,
+        "lonDegE": 281.1,
+        "diameterKm": 21.3,
+        "origin": "Mythological Irish queen of Connacht province.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "narberth-chaos",
+        "name": "Narberth Chaos",
+        "type": "Chaos",
+        "latDeg": -26,
+        "lonDegE": 87,
+        "diameterKm": 20,
+        "origin": "Chief court of Pwyll; he first saw his future wife Rhiannon at a nearby mound.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "luchtar",
+        "name": "Luchtar",
+        "type": "Crater",
+        "latDeg": -40.2,
+        "lonDegE": 102.43,
+        "diameterKm": 19.9,
+        "origin": "Celtic god of carpentry.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "amergin",
+        "name": "Amergin",
+        "type": "Crater",
+        "latDeg": -14.7,
+        "lonDegE": 129.4,
+        "diameterKm": 17,
+        "origin": "Legendary Irish druid and poet.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "rhiannon",
+        "name": "Rhiannon",
+        "type": "Crater",
+        "latDeg": -80.9,
+        "lonDegE": 165.1,
+        "diameterKm": 15.9,
+        "origin": "Celtic heroine.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "tuag",
+        "name": "Tuag",
+        "type": "Crater",
+        "latDeg": 59.92,
+        "lonDegE": 187.64,
+        "diameterKm": 15.2,
+        "origin": "Irish dawn goddess.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "cilix",
+        "name": "Cilix",
+        "type": "Crater",
+        "latDeg": 2.6,
+        "lonDegE": 178.1,
+        "diameterKm": 15,
+        "origin": "Brother of Europa.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "morvran",
+        "name": "Morvran",
+        "type": "Crater",
+        "latDeg": -4.9,
+        "lonDegE": 207.4,
+        "diameterKm": 15,
+        "origin": "Celtic; ugly son of Tegid.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "grainne",
+        "name": "Grainne",
+        "type": "Crater",
+        "latDeg": -59.7,
+        "lonDegE": 260.6,
+        "diameterKm": 13.5,
+        "origin": "Daughter of Cormac Mac Art, the mythical High King of Ulster, and wife of Diarmuid.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "govannan",
+        "name": "Govannan",
+        "type": "Crater",
+        "latDeg": -37.3,
+        "lonDegE": 57.2,
+        "diameterKm": 11.5,
+        "origin": "One of the Children of Don, a smith and brewer.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "lug",
+        "name": "Lug",
+        "type": "Crater",
+        "latDeg": 27.99,
+        "lonDegE": 315.69,
+        "diameterKm": 11,
+        "origin": "Irish omnicompetent god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "math",
+        "name": "Math",
+        "type": "Crater",
+        "latDeg": -25.6,
+        "lonDegE": 176.3,
+        "diameterKm": 10.8,
+        "origin": "Celtic god of wealth and treasure.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "eochaid",
+        "name": "Eochaid",
+        "type": "Crater",
+        "latDeg": -50.48,
+        "lonDegE": 126.67,
+        "diameterKm": 10.6,
+        "origin": "King of the Fir Bolgs in Celtic mythology.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "avagddu",
+        "name": "Avagddu",
+        "type": "Crater",
+        "latDeg": 1.4,
+        "lonDegE": 190.5,
+        "diameterKm": 10,
+        "origin": "Celtic storm deity, ill-fated son of Tegid the Bald.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "bress",
+        "name": "Bress",
+        "type": "Crater",
+        "latDeg": 37.64,
+        "lonDegE": 261.34,
+        "diameterKm": 10,
+        "origin": "Beautiful son of Elatha in Celtic mythology.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "dagda",
+        "name": "Dagda",
+        "type": "Crater",
+        "latDeg": 37.35,
+        "lonDegE": 191.26,
+        "diameterKm": 9.8,
+        "origin": "One of the chief deities of the Tuatha de Danann in Irish mythology.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "brigid",
+        "name": "Brigid",
+        "type": "Crater",
+        "latDeg": 10.8,
+        "lonDegE": 278.7,
+        "diameterKm": 9.5,
+        "origin": "Celtic goddess of healing, smiths, fertility and poetry.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "diarmuid",
+        "name": "Diarmuid",
+        "type": "Crater",
+        "latDeg": -61.3,
+        "lonDegE": 258,
+        "diameterKm": 8.2,
+        "origin": "Handsome Irish mythological warrior, husband of Gráinne.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "uaithne",
+        "name": "Uaithne",
+        "type": "Crater",
+        "latDeg": -48.5,
+        "lonDegE": 269.3,
+        "diameterKm": 6.5,
+        "origin": "The harpist for Dagda, the father of all gods in Celtic myths.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "oisin",
+        "name": "Oisin",
+        "type": "Crater",
+        "latDeg": -52.3,
+        "lonDegE": 146.6,
+        "diameterKm": 6.2,
+        "origin": "Mythical Irish warrior, son of Fionn Mac Cumhail and Sadb.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "dylan",
+        "name": "Dylan",
+        "type": "Crater",
+        "latDeg": -55.3,
+        "lonDegE": 275.6,
+        "diameterKm": 5.3,
+        "origin": "Celtic sea god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "aine",
+        "name": "Aine",
+        "type": "Crater",
+        "latDeg": -43,
+        "lonDegE": 182.5,
+        "diameterKm": 5,
+        "origin": "Celtic goddess of love and fertility.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "gwydion",
+        "name": "Gwydion",
+        "type": "Crater",
+        "latDeg": -60.5,
+        "lonDegE": 278.4,
+        "diameterKm": 5,
+        "origin": "Celtic poet, one of the children of the mother goddess Don.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "niamh",
+        "name": "Niamh",
+        "type": "Crater",
+        "latDeg": 21.1,
+        "lonDegE": 143.1,
+        "diameterKm": 5,
+        "origin": "Golden-haired daughter of the Celtic sea and fertility god Manannán.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ogma",
+        "name": "Ogma",
+        "type": "Crater",
+        "latDeg": 87.45,
+        "lonDegE": 72.14,
+        "diameterKm": 5,
+        "origin": "Celtic god of eloquence and literature, a son of Dagda.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "balor",
+        "name": "Balor",
+        "type": "Crater",
+        "latDeg": -52.8,
+        "lonDegE": 262.2,
+        "diameterKm": 4.8,
+        "origin": "Celtic god of the night whose evil eye caused the death of those on whom it glanced.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "angus",
+        "name": "Angus",
+        "type": "Crater",
+        "latDeg": -12.6,
+        "lonDegE": 284.9,
+        "diameterKm": 4.5,
+        "origin": "Beautiful Celtic god of love.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "camulus",
+        "name": "Camulus",
+        "type": "Crater",
+        "latDeg": -26.5,
+        "lonDegE": 278.9,
+        "diameterKm": 4.5,
+        "origin": "Gaelic war god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "deirdre",
+        "name": "Deirdre",
+        "type": "Crater",
+        "latDeg": -65.4,
+        "lonDegE": 152.7,
+        "diameterKm": 4.5,
+        "origin": "The most beautiful woman in Irish myths.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "cormac",
+        "name": "Cormac",
+        "type": "Crater",
+        "latDeg": -36.9,
+        "lonDegE": 271.9,
+        "diameterKm": 4,
+        "origin": "Cormac Mac Art, High King of Ulster in Irish myths.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "cliodhna",
+        "name": "Cliodhna",
+        "type": "Crater",
+        "latDeg": -2.5,
+        "lonDegE": 283.6,
+        "diameterKm": 3,
+        "origin": "Celtic goddess of beauty who was lured asleep by music, then swept away by a great wave.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "elathan",
+        "name": "Elathan",
+        "type": "Crater",
+        "latDeg": -31.9,
+        "lonDegE": 280.2,
+        "diameterKm": 2.5,
+        "origin": "Handsome Celtic king, father of sun god Bres.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "mael-duin",
+        "name": "Mael Duin",
+        "type": "Crater",
+        "latDeg": -16.8,
+        "lonDegE": 162.1,
+        "diameterKm": 2,
+        "origin": "Celtic hero.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "amaethon",
+        "name": "Amaethon",
+        "type": "Crater",
+        "latDeg": 13.82,
+        "lonDegE": 182.53,
+        "diameterKm": 1.7,
+        "origin": "Celtic god of agriculture.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "pryderi",
+        "name": "Pryderi",
+        "type": "Crater",
+        "latDeg": -66.1,
+        "lonDegE": 200.9,
+        "diameterKm": 1.7,
+        "origin": "Son of Pwyll, Celtic god of the underworld.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "llyr",
+        "name": "Llyr",
+        "type": "Crater",
+        "latDeg": -1.8,
+        "lonDegE": 138.2,
+        "diameterKm": 1.1,
+        "origin": "Celtic sea god.",
+        "approvedYear": 2000
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {
+    "Linea": {
+      "meaning": "A dark or bright elongate marking, may be curved or straight",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fossa": {
+      "meaning": "Long, narrow depression",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Chaos": {
+      "meaning": "Distinctive area of broken terrain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Cavus": {
+      "meaning": "Hollows, irregular steep-sided depressions",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mensa": {
+      "meaning": "A flat-topped prominence with cliff-like edges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

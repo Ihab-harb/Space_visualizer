@@ -20,9 +20,28 @@ import {
   pageText, verifyInteriors, verifyMissions,
   type CuratedLayer, type CuratedSource, type InteriorsFile, type MissionsFile, type QuotedRange,
 } from '../sources/quotedReference';
-import { planetSheetSpec, toSource, type SourceSpec } from '../sources/registry';
+import { planetSheetSpec, satelliteSheetSpec, toSource, type SourceSpec } from '../sources/registry';
+import { PLANET_SPECS } from './buildSolarSystem';
+import { MOON_SPECS } from './moonSpecs';
 
-export const DETAIL_BODY_IDS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
+export interface DetailsSheet {
+  kind: 'sun' | 'planet' | 'earth-moon' | 'satellite';
+  /** The sheet's key: `sun`, `moon`, a planet id, or the parent planet whose satellite page holds the moon's row. */
+  sheet: string;
+  /** The id of the registered source for that page. */
+  sourceId: string;
+}
+
+/** Each body's fact sheet, from the planet and moon tables. The Sun and the Moon are the two bodies with a sheet of their own. */
+const DETAILS_SHEETS: ReadonlyMap<string, DetailsSheet> = new Map<string, DetailsSheet>([
+  ['sun', { kind: 'sun', sheet: 'sun', sourceId: 'nssdca-sun-fact-sheet' }],
+  ['moon', { kind: 'earth-moon', sheet: 'moon', sourceId: 'nssdca-moon-fact-sheet' }],
+  ...PLANET_SPECS.map((p): [string, DetailsSheet] => [p.id, { kind: 'planet', sheet: p.id, sourceId: planetSheetSpec(p.id, p.name).id }]),
+  ...MOON_SPECS.map((m): [string, DetailsSheet] => [m.id, { kind: 'satellite', sheet: m.sheet, sourceId: satelliteSheetSpec(m.sheet, m.name).id }]),
+]);
+
+/** The fact sheet that holds a body's rows, or null for a body no table lists. */
+export const detailsSheet = (bodyId: string): DetailsSheet | null => DETAILS_SHEETS.get(bodyId) ?? null;
 
 export interface DetailsInputs {
   bodies: readonly Body[];
@@ -177,8 +196,9 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
   errors.push(...verifyInteriors(inputs.interiors, pages).map((e) => `interiors.json: ${e}`));
   errors.push(...verifyMissions(inputs.missions, pages).map((e) => `missions.json: ${e}`));
   errors.push(...verifyFields(inputs.fields, pages).map((e) => `fields.json: ${e}`));
+  const catalogueIds = new Set(inputs.bodies.map((b) => b.id));
   for (const id of Object.keys(inputs.fields.bodies)) {
-    if (!(DETAIL_BODY_IDS as readonly string[]).includes(id)) errors.push(`fields.json: ${id} is not a body with a details file`);
+    if (!catalogueIds.has(id)) errors.push(`fields.json: ${id} is not a body in the catalogue`);
   }
   const records = new Map([...inputs.earthPositions].map(([k, r]) => [k, {
     name: r.name, variants: r.variants, sourceUrl: r.source.url, featureClass: r.featureClass, ...(r.territory !== undefined ? { territory: r.territory } : {}),
@@ -198,21 +218,23 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
 
   const details: BodyDetails[] = [];
   const radii = new Map<string, number>();
-  for (const id of DETAIL_BODY_IDS) {
-    const body = inputs.bodies.find((b) => b.id === id);
-    if (!body) continue;
+  for (const body of inputs.bodies) {
+    const id = body.id;
     const p = `details/${id}.json`;
-    const isSun = id === 'sun';
-    const isMoon = id === 'moon';
-    const sheet = isSun ? inputs.sunSheet : isMoon ? inputs.moonSheet : inputs.planetSheets[id as (typeof PLANET_SHEET_IDS)[number]];
-    const text = sheetText(sheet.text);
-    const sheetSourceId = isSun ? 'nssdca-sun-fact-sheet' : `nssdca-${id}-fact-sheet`;
-    // The Sun and the Moon have no planet-sheet mean radius row to parse: use the catalogue's cited radius.
+    const info = detailsSheet(id);
+    if (!info) { errors.push(`${p}: no fact sheet for this body`); continue; }
+    const isSun = info.kind === 'sun';
+    const isMoon = info.kind === 'earth-moon';
+    const isSatellite = info.kind === 'satellite';
+    const sheet = isSun ? inputs.sunSheet : isMoon ? inputs.moonSheet : isSatellite ? null : inputs.planetSheets[info.sheet as (typeof PLANET_SHEET_IDS)[number]];
+    const text = sheet ? sheetText(sheet.text) : '';
+    const sheetSourceId = info.sourceId;
+    // The Sun, the Moon and the satellites have no planet-sheet mean radius row to parse: use the catalogue's cited radius.
     const catalogueRadius = (): { value: number; sourceId: string } => {
       const mean = body.facts.meanRadiusKm;
       return typeof mean?.value === 'number' ? { value: mean.value, sourceId: mean.sourceId } : { value: body.shape.equatorialRadiusKm, sourceId: body.shape.sourceId };
     };
-    const radius = isSun || isMoon
+    const radius = !sheet || isSun || isMoon
       ? catalogueRadius()
       : (() => { try { return { value: parseMeanRadiusKm(text), sourceId: sheetSourceId }; } catch (e) { inputs.log?.(`WARN ${id}: mean radius not parsed from the sheet (${e instanceof Error ? e.message : String(e)}); using the catalogue radius`); return catalogueRadius(); } })();
     const radiusKm = radius.value;
@@ -220,17 +242,22 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
     const curated = inputs.interiors.bodies[id];
     const interior = curated && curated.layers.length > 0 ? { radiusKm: radius, layers: curated.layers.map((l) => convertLayer(l, radiusKm)) } : null;
     // The Sun and Moon sheets are registered by the catalogue build; the planet sheets are registered here.
-    if (!isSun && !isMoon) addSource(planetSheetSpec(id, body.name), sheet.retrievedAt);
-    const atmosphere = isMoon
-      ? parseMoonExosphere(sheet.text, sheetSourceId)
-      : parseComposition(text, isSun ? SUN_COMPOSITION_HEADING : PLANET_ATMOSPHERE_HEADING, sheetSourceId);
+    if (info.kind === 'planet') addSource(planetSheetSpec(id, body.name), sheet!.retrievedAt);
+    // A satellite's atmosphere is a curated sentence or none (the curated reference files add it).
+    const atmosphere = isSatellite
+      ? null
+      : isMoon
+        ? parseMoonExosphere(sheet!.text, sheetSourceId)
+        : parseComposition(text, isSun ? SUN_COMPOSITION_HEADING : PLANET_ATMOSPHERE_HEADING, sheetSourceId);
 
     let magnetosphere: Magnetosphere | null = null;
     const field = body.facts.hasGlobalMagneticField;
-    if (!isSun && !isMoon) magnetosphere = parseMagnetosphere(text, sheetSourceId);
-    if (isMoon && curated?.magneticField) magnetosphere = { kind: 'other', note: { text: curated.magneticField.text, sourceId: curated.magneticField.sourceId } };
+    if (info.kind === 'planet') magnetosphere = parseMagnetosphere(text, sheetSourceId);
+    if ((isMoon || isSatellite) && curated?.magneticField) magnetosphere = { kind: 'other', note: { text: curated.magneticField.text, sourceId: curated.magneticField.sourceId } };
     if (!magnetosphere && field && field.value === false) magnetosphere = { kind: 'none', sourceId: field.sourceId };
     if (!magnetosphere && isSun) magnetosphere = parseSunField(text, sheetSourceId);
+    // A moon with no curated sentence: say that no source states it, rather than that it has no field.
+    if (!magnetosphere && isSatellite) magnetosphere = { kind: 'unstated' };
     if (!magnetosphere) { errors.push(`${p}: no magnetosphere source`); continue; }
 
     const m = inputs.missions.bodies[id];
@@ -248,9 +275,13 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
       else {
         const spec = gazetteerSpec(key, body.name);
         addSource(spec, g.retrievedAt);
-        features = selectFeatures(g.rows, spec.id);
-        gazetteerRows = g.rows;
-        gazetteerSourceId = spec.id;
+        try {
+          features = selectFeatures(g.rows, spec.id, 200, GAZETTEER_TARGETS[key]);
+          gazetteerRows = g.rows;
+          gazetteerSourceId = spec.id;
+        } catch (e) {
+          errors.push(`${p}: ${e instanceof Error ? e.message : String(e)}`);
+        }
       }
     }
 

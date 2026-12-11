@@ -12,6 +12,11 @@ describe('BodyDetailsSchema', () => {
     expect(BodyDetailsSchema.safeParse({ ...m, fields: { ...m.fields, magnetopause: { ...mp, unit: 'miles' } } }).success).toBe(false);
     expect(BodyDetailsSchema.safeParse({ ...m, fields: { ...m.fields, magnetopause: { ...mp, from: 0 } } }).success).toBe(false);
   });
+  it('accepts an unstated magnetic field and rejects an unknown kind', () => {
+    const m = makeMarsDetails();
+    expect(BodyDetailsSchema.safeParse({ ...m, magnetosphere: { kind: 'unstated' } }).success).toBe(true);
+    expect(BodyDetailsSchema.safeParse({ ...m, magnetosphere: { kind: 'unknown' } }).success).toBe(false);
+  });
   it('accepts a rocky planet, a giant and the Sun', () => {
     for (const d of [makeMarsDetails(), makeJupiterDetails(), makeSunDetails()]) expect(BodyDetailsSchema.safeParse(d).success).toBe(true);
   });

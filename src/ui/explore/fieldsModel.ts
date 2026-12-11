@@ -1,6 +1,9 @@
 import type { BodyDetails } from '../../core/details/schema';
 import { formatNumber } from '../format';
 
+/** The drawer's sentence for a body whose field no source states. */
+export const unstatedFieldText = (name: string) => `No official source used here says whether ${name} has a magnetic field.`;
+
 /** The fixed line under the Fields card: what is data and what is drawn for illustration. */
 export const FIELDS_NOTE = "The field's shape, the particles and the aurora are drawn for illustration. Only the numbers above are data.";
 

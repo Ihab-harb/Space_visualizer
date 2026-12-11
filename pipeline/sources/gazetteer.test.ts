@@ -114,3 +114,47 @@ describe('gazetteer source', () => {
     expect(gazetteerSpec('moon', 'Moon').id).toBe('usgs-gazetteer-moon');
   });
 });
+
+describe('moon targets', () => {
+  it('has the eleven major moons, named as the Gazetteer names them', () => {
+    expect(GAZETTEER_TARGETS).toMatchObject({
+      phobos: 'PHOBOS', deimos: 'DEIMOS', io: 'IO', europa: 'EUROPA', ganymede: 'GANYMEDE', callisto: 'CALLISTO',
+      mimas: 'MIMAS', enceladus: 'ENCELADUS', titan: 'TITAN', iapetus: 'IAPETUS', triton: 'TRITON',
+    });
+    expect(gazetteerUrl(GAZETTEER_TARGETS.io)).toBe('https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/IO_nomenclature_center_pts.zip');
+    expect(gazetteerSpec('io', 'Io')).toMatchObject({ id: 'usgs-gazetteer-io', url: 'https://planetarynames.wr.usgs.gov/Page/IO/target' });
+  });
+});
+
+describe('Gazetteer hardening', () => {
+  it('rounds latitude, longitude and diameter to 4, 4 and 3 decimals with no float noise', () => {
+    const f = selectFeatures([row({ center_lat: '-12.345649999999', center_lon: '200.123450000001', diameter: '0.30000000000000004' })], 's');
+    expect(f.items[0]).toMatchObject({ latDeg: -12.3456, lonDegE: 200.1235, diameterKm: 0.3 });
+    expect(String(f.items[0]!.latDeg)).toBe('-12.3456');
+    expect(String(f.items[0]!.diameterKm)).toBe('0.3');
+  });
+
+  it('names the target and the feature when its latitude or longitude is not a number', () => {
+    expect(() => selectFeatures([row({ clean_name: 'Lost', center_lat: 'NaN' })], 's', 200, 'IO')).toThrow('Gazetteer IO: feature "Lost" has no position');
+    expect(() => selectFeatures([row({ clean_name: 'Lost', center_lon: '' })], 's', 200, 'IO')).toThrow('Gazetteer IO: feature "Lost" has no position');
+  });
+
+  it('gives an approvedYear of "0000" as null', () => {
+    const f = selectFeatures([row({ approvaldt: '0000/00/00 00:00:00' })], 's');
+    expect(f.items[0]!.approvedYear).toBeNull();
+  });
+
+  it('never gives an empty id (a name with no letters or digits gets one from its type)', () => {
+    const f = selectFeatures([row({ clean_name: '?', diameter: '5' }), row({ clean_name: '??', diameter: '4' })], 's');
+    for (const i of f.items) expect(i.id).not.toBe('');
+    expect(new Set(f.items.map((i) => i.id)).size).toBe(2);
+  });
+
+  it('keeps ids stable when two features tie on diameter and name, whatever the input order', () => {
+    const a = row({ clean_name: 'T', diameter: '5', center_lat: '1', center_lon: '10', type: 'Crater, craters' });
+    const b = row({ clean_name: 'T', diameter: '5', center_lat: '2', center_lon: '20', type: 'Crater, craters' });
+    const ids = (rs: Array<Record<string, string>>) => Object.fromEntries(selectFeatures(rs, 's').items.map((i) => [i.id, i.latDeg]));
+    expect(ids([a, b])).toEqual(ids([b, a]));
+    expect(Object.keys(ids([a, b]))).toHaveLength(2);
+  });
+});

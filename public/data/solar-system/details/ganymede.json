@@ -1,0 +1,2015 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "ganymede",
+  "generatedAt": "2026-12-11T00:11:36.817Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": {
+    "totalApproved": {
+      "value": 196,
+      "sourceId": "usgs-gazetteer-ganymede"
+    },
+    "thresholdKm": 2.9,
+    "sourceId": "usgs-gazetteer-ganymede",
+    "items": [
+      {
+        "id": "mysia-sulci",
+        "name": "Mysia Sulci",
+        "type": "Sulcus",
+        "latDeg": -7,
+        "lonDegE": 352.2,
+        "diameterKm": 5066,
+        "origin": "Greek; where Ganymede was abducted by an eagle.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "marius-regio",
+        "name": "Marius Regio",
+        "type": "Regio",
+        "latDeg": 2.5,
+        "lonDegE": 172.3,
+        "diameterKm": 4940,
+        "origin": "Simon; German astronomer (1570-1624).",
+        "approvedYear": 1979
+      },
+      {
+        "id": "galileo-regio",
+        "name": "Galileo Regio",
+        "type": "Regio",
+        "latDeg": 45,
+        "lonDegE": 233,
+        "diameterKm": 4439,
+        "origin": "Italian astronomer (1564-1642).",
+        "approvedYear": 1979
+      },
+      {
+        "id": "melotte-regio",
+        "name": "Melotte Regio",
+        "type": "Regio",
+        "latDeg": -12,
+        "lonDegE": 115,
+        "diameterKm": 4100,
+        "origin": "Philibert Jacques; British astronomer (1880-1961).",
+        "approvedYear": 2013
+      },
+      {
+        "id": "nicholson-regio",
+        "name": "Nicholson Regio",
+        "type": "Regio",
+        "latDeg": -33.1,
+        "lonDegE": 353.6,
+        "diameterKm": 3900,
+        "origin": "Seth Barnes; American astronomer (1891-1963).",
+        "approvedYear": 1979
+      },
+      {
+        "id": "arbela-sulcus",
+        "name": "Arbela Sulcus",
+        "type": "Sulcus",
+        "latDeg": -34,
+        "lonDegE": 356,
+        "diameterKm": 3850,
+        "origin": "Assyrian town where Ishtar was worshipped.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "perrine-regio",
+        "name": "Perrine Regio",
+        "type": "Regio",
+        "latDeg": 34,
+        "lonDegE": 332,
+        "diameterKm": 3800,
+        "origin": "Charles D.; American astronomer (1867-1951).",
+        "approvedYear": 1979
+      },
+      {
+        "id": "lakhmu-fossae",
+        "name": "Lakhmu Fossae",
+        "type": "Fossa",
+        "latDeg": 50.4,
+        "lonDegE": 232,
+        "diameterKm": 3700,
+        "origin": "Dragon monster, or divine natural force produced by Apsu and Tiamat.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "phrygia-sulcus",
+        "name": "Phrygia Sulcus",
+        "type": "Sulcus",
+        "latDeg": 12,
+        "lonDegE": 339.4,
+        "diameterKm": 3700,
+        "origin": "Greek; kingdom in Asia Minor where Ganymede was born.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "borsippa-sulcus",
+        "name": "Borsippa Sulcus",
+        "type": "Sulcus",
+        "latDeg": -60,
+        "lonDegE": 0,
+        "diameterKm": 3300,
+        "origin": "Akkadian town, location of the Sumerian god Nabu's principal sanctuary.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "sippar-sulcus",
+        "name": "Sippar Sulcus",
+        "type": "Sulcus",
+        "latDeg": -19.9,
+        "lonDegE": 189.8,
+        "diameterKm": 3260,
+        "origin": "Ancient Babylonian town.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "barnard-regio",
+        "name": "Barnard Regio",
+        "type": "Regio",
+        "latDeg": -6.8,
+        "lonDegE": 348.4,
+        "diameterKm": 3200,
+        "origin": "Edward E.; American astronomer (1857-1923).",
+        "approvedYear": 1979
+      },
+      {
+        "id": "babylon-sulci",
+        "name": "Babylon Sulci",
+        "type": "Sulcus",
+        "latDeg": -22.5,
+        "lonDegE": 264.5,
+        "diameterKm": 3100,
+        "origin": "Assyro-Babylonian town in the land known as Akkad.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "mashu-sulcus",
+        "name": "Mashu Sulcus",
+        "type": "Sulcus",
+        "latDeg": 34,
+        "lonDegE": 150,
+        "diameterKm": 2960,
+        "origin": "Assyro-Babylonian; mountain with twin peaks where sun rose and set.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "zu-fossae",
+        "name": "Zu Fossae",
+        "type": "Fossa",
+        "latDeg": 38.5,
+        "lonDegE": 209.5,
+        "diameterKm": 2900,
+        "origin": "Dragon of chaos slain by Marduk.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "bubastis-sulci",
+        "name": "Bubastis Sulci",
+        "type": "Sulcus",
+        "latDeg": -81,
+        "lonDegE": 135,
+        "diameterKm": 2730,
+        "origin": "Town in Egypt where Bast was worshipped.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "shuruppak-sulcus",
+        "name": "Shuruppak Sulcus",
+        "type": "Sulcus",
+        "latDeg": -19.6183,
+        "lonDegE": 128.25,
+        "diameterKm": 2730,
+        "origin": "Assyro-Babylonian town on the banks of the Euphrates River where the gods planned the great flood.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "mummu-sulci",
+        "name": "Mummu Sulci",
+        "type": "Sulcus",
+        "latDeg": -39,
+        "lonDegE": 180,
+        "diameterKm": 2680,
+        "origin": "Assyro-Babylonian; the tumult of the waves at the place where the waters of primordial freshwater ocean Apsu and salt sea Tiamat are mingled.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "uruk-sulcus",
+        "name": "Uruk Sulcus",
+        "type": "Sulcus",
+        "latDeg": 3.4,
+        "lonDegE": 200,
+        "diameterKm": 2200,
+        "origin": "Babylonian city ruled by Gilgamesh.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "xibalba-sulcus",
+        "name": "Xibalba Sulcus",
+        "type": "Sulcus",
+        "latDeg": 43,
+        "lonDegE": 288.9,
+        "diameterKm": 2200,
+        "origin": "Mayan \"place of fright\"; destination of those who escaped violent death.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "hursag-sulcus",
+        "name": "Hursag Sulcus",
+        "type": "Sulcus",
+        "latDeg": -9.4939,
+        "lonDegE": 111.5381,
+        "diameterKm": 2183,
+        "origin": "Sumerian mountain where winds dwell.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "sicyon-sulcus",
+        "name": "Sicyon Sulcus",
+        "type": "Sulcus",
+        "latDeg": 33.7,
+        "lonDegE": 344.7,
+        "diameterKm": 2125,
+        "origin": "Greek; where Ganymede and Hebe were worshipped as rain-givers.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "apsu-sulci",
+        "name": "Apsu Sulci",
+        "type": "Sulcus",
+        "latDeg": -37.5,
+        "lonDegE": 134.8,
+        "diameterKm": 1950,
+        "origin": "Sumero-Akkadian; primordial ocean.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nineveh-sulcus",
+        "name": "Nineveh Sulcus",
+        "type": "Sulcus",
+        "latDeg": 23.2,
+        "lonDegE": 307,
+        "diameterKm": 1700,
+        "origin": "City where Ishtar was worshipped.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "lagash-sulcus",
+        "name": "Lagash Sulcus",
+        "type": "Sulcus",
+        "latDeg": -8.9896,
+        "lonDegE": 195.9889,
+        "diameterKm": 1575,
+        "origin": "Early Babylonian town.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "dardanus-sulcus",
+        "name": "Dardanus Sulcus",
+        "type": "Sulcus",
+        "latDeg": -31.5,
+        "lonDegE": 347.3,
+        "diameterKm": 1500,
+        "origin": "Greek; where Ganymede was abducted by Zeus disguised as an eagle.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "elam-sulci",
+        "name": "Elam Sulci",
+        "type": "Sulcus",
+        "latDeg": 60,
+        "lonDegE": 160,
+        "diameterKm": 1500,
+        "origin": "Ancient Babylonian seat of sun worship, in present-day Iran.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nun-sulci",
+        "name": "Nun Sulci",
+        "type": "Sulcus",
+        "latDeg": 49.5,
+        "lonDegE": 43.6,
+        "diameterKm": 1500,
+        "origin": "Egyptian; chaos; primordial ocean; held germ of all things.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nippur-sulcus",
+        "name": "Nippur Sulcus",
+        "type": "Sulcus",
+        "latDeg": 35.4057,
+        "lonDegE": 176.6466,
+        "diameterKm": 1425,
+        "origin": "Sumerian city.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "aquarius-sulcus",
+        "name": "Aquarius Sulcus",
+        "type": "Sulcus",
+        "latDeg": 52.4,
+        "lonDegE": 356,
+        "diameterKm": 1420,
+        "origin": "Greek; Zeus set Ganymede among the stars as the constellation of Aquarius, the water carrier.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "harpagia-sulcus",
+        "name": "Harpagia Sulcus",
+        "type": "Sulcus",
+        "latDeg": -11.8,
+        "lonDegE": 46.5,
+        "diameterKm": 1400,
+        "origin": "Greek; where Ganymede was abducted an eagle.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "anshar-sulcus",
+        "name": "Anshar Sulcus",
+        "type": "Sulcus",
+        "latDeg": 18.9,
+        "lonDegE": 161.3,
+        "diameterKm": 1372,
+        "origin": "Assyro-Babylonian; celestial-world home of Lakhmu and Lakhamu.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tiamat-sulcus",
+        "name": "Tiamat Sulcus",
+        "type": "Sulcus",
+        "latDeg": 4.14,
+        "lonDegE": 150.9,
+        "diameterKm": 1330,
+        "origin": "Assyro-Babylonian; tumultuous sea from which everything was generated.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "umma-sulcus",
+        "name": "Umma Sulcus",
+        "type": "Sulcus",
+        "latDeg": 4.1,
+        "lonDegE": 110.5,
+        "diameterKm": 1270,
+        "origin": "Sumerian town.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "kishar-sulcus",
+        "name": "Kishar Sulcus",
+        "type": "Sulcus",
+        "latDeg": -6.4,
+        "lonDegE": 143.4,
+        "diameterKm": 1187,
+        "origin": "Assyro-Babylonian; terrestrial-world home of Lakhmu and Lakhamu.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ur-sulcus",
+        "name": "Ur Sulcus",
+        "type": "Sulcus",
+        "latDeg": 49.5,
+        "lonDegE": 182.5,
+        "diameterKm": 1145,
+        "origin": "Ancient Sumerian seat of moon worship.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "larsa-sulci",
+        "name": "Larsa Sulci",
+        "type": "Sulcus",
+        "latDeg": 2,
+        "lonDegE": 100,
+        "diameterKm": 1130,
+        "origin": "Sumerian town.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "erech-sulcus",
+        "name": "Erech Sulcus",
+        "type": "Sulcus",
+        "latDeg": -7.3,
+        "lonDegE": 180.8,
+        "diameterKm": 953,
+        "origin": "Akkadian town that was built by Marduk.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "philae-sulcus",
+        "name": "Philae Sulcus",
+        "type": "Sulcus",
+        "latDeg": 68.4,
+        "lonDegE": 191.8,
+        "diameterKm": 900,
+        "origin": "Temple that was the chief sanctuary of Isis.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "byblus-sulcus",
+        "name": "Byblus Sulcus",
+        "type": "Sulcus",
+        "latDeg": 37.6,
+        "lonDegE": 160.3,
+        "diameterKm": 645,
+        "origin": "Ancient Phoenician city where Adonis was worshipped.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "philus-sulcus",
+        "name": "Philus Sulcus",
+        "type": "Sulcus",
+        "latDeg": 44.5,
+        "lonDegE": 150.1,
+        "diameterKm": 465,
+        "origin": "Greek; where Ganymede and Hebe were worshipped as rain-givers.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dukug-sulcus",
+        "name": "Dukug Sulcus",
+        "type": "Sulcus",
+        "latDeg": 83.7,
+        "lonDegE": 357.5,
+        "diameterKm": 385,
+        "origin": "Sumerian holy cosmic chamber of the gods.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "lakhamu-fossa",
+        "name": "Lakhamu Fossa",
+        "type": "Fossa",
+        "latDeg": -11.7,
+        "lonDegE": 132.8,
+        "diameterKm": 370,
+        "origin": "Dragon monster, or divine natural force produced by Apsu and Tiamat.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "busiris-facula",
+        "name": "Busiris Facula",
+        "type": "Facula",
+        "latDeg": 16,
+        "lonDegE": 144.7,
+        "diameterKm": 369,
+        "origin": "Town in lower Egypt where Osiris was first installed as local god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "akitu-sulcus",
+        "name": "Akitu Sulcus",
+        "type": "Sulcus",
+        "latDeg": 39,
+        "lonDegE": 166,
+        "diameterKm": 365,
+        "origin": "Where Marduk's statue was carried each year.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "memphis-facula",
+        "name": "Memphis Facula",
+        "type": "Facula",
+        "latDeg": 14.1,
+        "lonDegE": 228.09,
+        "diameterKm": 361,
+        "origin": "Ancient capitol of lower kingdom.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "thebes-facula",
+        "name": "Thebes Facula",
+        "type": "Facula",
+        "latDeg": 7.1,
+        "lonDegE": 157.8,
+        "diameterKm": 360,
+        "origin": "Ancient capitol of upper kingdom.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "epigeus",
+        "name": "Epigeus",
+        "type": "Crater",
+        "latDeg": 22.9614,
+        "lonDegE": 179.3496,
+        "diameterKm": 343,
+        "origin": "Phoenician god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "coptos-facula",
+        "name": "Coptos Facula",
+        "type": "Facula",
+        "latDeg": 10,
+        "lonDegE": 151,
+        "diameterKm": 329,
+        "origin": "Early town from which caravans departed.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "terah-catena",
+        "name": "Terah Catena",
+        "type": "Catena",
+        "latDeg": 7.1,
+        "lonDegE": 82.4,
+        "diameterKm": 283,
+        "origin": "Phoenician moon god who battled with Keret in Negeb.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "hermopolis-facula",
+        "name": "Hermopolis Facula",
+        "type": "Facula",
+        "latDeg": 22.3,
+        "lonDegE": 164.7,
+        "diameterKm": 260,
+        "origin": "Place where Unut was worshipped.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "akhmin-facula",
+        "name": "Akhmin Facula",
+        "type": "Facula",
+        "latDeg": 28.3,
+        "lonDegE": 170.2,
+        "diameterKm": 245,
+        "origin": "Egyptian town where Min was worshipped.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "buto-facula",
+        "name": "Buto Facula",
+        "type": "Facula",
+        "latDeg": 13.3,
+        "lonDegE": 156.8,
+        "diameterKm": 245,
+        "origin": "Swamp where Isis hid Osiris' body.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "bigeh-facula",
+        "name": "Bigeh Facula",
+        "type": "Facula",
+        "latDeg": 29,
+        "lonDegE": 265.7,
+        "diameterKm": 224,
+        "origin": "Island where Hapi, Egyptian Nile god, resided.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "siwah-facula",
+        "name": "Siwah Facula",
+        "type": "Facula",
+        "latDeg": 7,
+        "lonDegE": 217,
+        "diameterKm": 220,
+        "origin": "Oasis oracle of Zeus-Ammon; visited by Alexander.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "anzu",
+        "name": "Anzu",
+        "type": "Crater",
+        "latDeg": 63.5061,
+        "lonDegE": 297.2671,
+        "diameterKm": 210,
+        "origin": "Gigantic lion-headed bird-like figure, the Sumerian Thunderbird.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "nidaba",
+        "name": "Nidaba",
+        "type": "Crater",
+        "latDeg": 17.7489,
+        "lonDegE": 236.566,
+        "diameterKm": 199,
+        "origin": "Sumerian grain goddess.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ninki",
+        "name": "Ninki",
+        "type": "Crater",
+        "latDeg": -8.3659,
+        "lonDegE": 239.2099,
+        "diameterKm": 194,
+        "origin": "Consort to Ea, Babylonian god of water.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "damkina",
+        "name": "Damkina",
+        "type": "Crater",
+        "latDeg": -30.1682,
+        "lonDegE": 355.1175,
+        "diameterKm": 190,
+        "origin": "Babylonian sky and health deity, queen of the gods, and mother of Marduk in some accounts.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tettu-facula",
+        "name": "Tettu Facula",
+        "type": "Facula",
+        "latDeg": 37.6,
+        "lonDegE": 199.04,
+        "diameterKm": 189,
+        "origin": "Egyptian town where Hatmenit and Osiris were worshipped.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "teshub",
+        "name": "Teshub",
+        "type": "Crater",
+        "latDeg": -68.2973,
+        "lonDegE": 80.7153,
+        "diameterKm": 188,
+        "origin": "Elamite god of the tempest.",
+        "approvedYear": 1994
+      },
+      {
+        "id": "edfu-facula",
+        "name": "Edfu Facula",
+        "type": "Facula",
+        "latDeg": 25.7,
+        "lonDegE": 212.9,
+        "diameterKm": 184,
+        "origin": "Egyptian town where Horus was worshipped.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "abydos-facula",
+        "name": "Abydos Facula",
+        "type": "Facula",
+        "latDeg": 33.3263,
+        "lonDegE": 206.56,
+        "diameterKm": 180,
+        "origin": "Egyptian town where Osiris was worshipped.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ombos",
+        "name": "Ombos",
+        "type": "Crater",
+        "latDeg": 4.7516,
+        "lonDegE": 123.8357,
+        "diameterKm": 177,
+        "origin": "Egyptian town where Sebek's triad worshiped; present Kom Ombo.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "hathor",
+        "name": "Hathor",
+        "type": "Crater",
+        "latDeg": -66.9049,
+        "lonDegE": 91.261,
+        "diameterKm": 173,
+        "origin": "Egyptian goddess of joy and love.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "zakar",
+        "name": "Zakar",
+        "type": "Crater",
+        "latDeg": 31.2763,
+        "lonDegE": 26.3258,
+        "diameterKm": 170,
+        "origin": "Assyrian supreme deity.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "serapis",
+        "name": "Serapis",
+        "type": "Crater",
+        "latDeg": -12.4,
+        "lonDegE": 315.8868,
+        "diameterKm": 169,
+        "origin": "Egyptian healing god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "selket",
+        "name": "Selket",
+        "type": "Crater",
+        "latDeg": 15.0286,
+        "lonDegE": 254.2956,
+        "diameterKm": 168,
+        "origin": "Tutelary goddess who guarded intestines of the dead.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "enki-catena",
+        "name": "Enki Catena",
+        "type": "Catena",
+        "latDeg": 38.8371,
+        "lonDegE": 346.1438,
+        "diameterKm": 160,
+        "origin": "Principal water god of the Apsu.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "gilgamesh",
+        "name": "Gilgamesh",
+        "type": "Crater",
+        "latDeg": -62.8438,
+        "lonDegE": 235.1707,
+        "diameterKm": 153,
+        "origin": "Assyro-Babylonian; sought immortality after Enkidu died.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "menhit",
+        "name": "Menhit",
+        "type": "Crater",
+        "latDeg": -36.3121,
+        "lonDegE": 219.6796,
+        "diameterKm": 140,
+        "origin": "Egyptian lion and war goddess.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "punt",
+        "name": "Punt",
+        "type": "Crater",
+        "latDeg": -24.889,
+        "lonDegE": 120.1472,
+        "diameterKm": 135,
+        "origin": "Land east of Egypt where Bes originated. Changed from Punt Facula.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tashmetum",
+        "name": "Tashmetum",
+        "type": "Crater",
+        "latDeg": -39.7197,
+        "lonDegE": 95.4594,
+        "diameterKm": 135,
+        "origin": "Assyro-Babylonian goddess who invented writing with her husband Nabu.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "atra-hasis",
+        "name": "Atra hasis",
+        "type": "Crater",
+        "latDeg": 22.5439,
+        "lonDegE": 105.8912,
+        "diameterKm": 133,
+        "origin": "Exceedingly wise' hero of Akkadian myth, survived the great flood.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "lagamal",
+        "name": "Lagamal",
+        "type": "Crater",
+        "latDeg": 64.2951,
+        "lonDegE": 115.7861,
+        "diameterKm": 131,
+        "origin": "Son of Babylonian god Ea.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "enkidu",
+        "name": "Enkidu",
+        "type": "Crater",
+        "latDeg": -26.6061,
+        "lonDegE": 34.8747,
+        "diameterKm": 122,
+        "origin": "Friend of Gilgamesh.",
+        "approvedYear": 1982
+      },
+      {
+        "id": "hershef",
+        "name": "Hershef",
+        "type": "Crater",
+        "latDeg": 47.389,
+        "lonDegE": 90.6192,
+        "diameterKm": 120,
+        "origin": "Egyptian ram-headed god.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "irkalla",
+        "name": "Irkalla",
+        "type": "Crater",
+        "latDeg": -32.5176,
+        "lonDegE": 245.1605,
+        "diameterKm": 117,
+        "origin": "Sumerian goddess of underworld, seen by Enkidu in a dream.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "anubis",
+        "name": "Anubis",
+        "type": "Crater",
+        "latDeg": -84.4409,
+        "lonDegE": 231.3357,
+        "diameterKm": 114,
+        "origin": "Egyptian jackal-headed god who opened the underworld to the dead.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "harakhtes",
+        "name": "Harakhtes",
+        "type": "Crater",
+        "latDeg": 35.9494,
+        "lonDegE": 259.7423,
+        "diameterKm": 108,
+        "origin": "\"Horus of the Two Horizons\", form of Egyptian god Horus who represents the path of the sun.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "osiris",
+        "name": "Osiris",
+        "type": "Crater",
+        "latDeg": -38.0006,
+        "lonDegE": 193.6917,
+        "diameterKm": 107,
+        "origin": "Egyptian god of the dead.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hedetet",
+        "name": "Hedetet",
+        "type": "Crater",
+        "latDeg": -32.9066,
+        "lonDegE": 108.9857,
+        "diameterKm": 106,
+        "origin": "Egyptian scorpion goddess.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "melkart",
+        "name": "Melkart",
+        "type": "Crater",
+        "latDeg": -9.8582,
+        "lonDegE": 173.9286,
+        "diameterKm": 105,
+        "origin": "Phoenician; divinity of Tyre.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nanshe-catena",
+        "name": "Nanshe Catena",
+        "type": "Catena",
+        "latDeg": 15.4,
+        "lonDegE": 7.1,
+        "diameterKm": 103.8,
+        "origin": "Goddess of springs and canals, daughter of Enki.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "seker",
+        "name": "Seker",
+        "type": "Crater",
+        "latDeg": -39.1561,
+        "lonDegE": 14.6247,
+        "diameterKm": 103,
+        "origin": "Egyptian god of the dead at Memphis.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "amon",
+        "name": "Amon",
+        "type": "Crater",
+        "latDeg": 33.6939,
+        "lonDegE": 139.3857,
+        "diameterKm": 102,
+        "origin": "Theban king of gods.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "thoth",
+        "name": "Thoth",
+        "type": "Crater",
+        "latDeg": -43.222,
+        "lonDegE": 212.7484,
+        "diameterKm": 102,
+        "origin": "Egyptian moon god; invented all arts and sciences.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "mush",
+        "name": "Mush",
+        "type": "Crater",
+        "latDeg": -15.117,
+        "lonDegE": 245.2258,
+        "diameterKm": 99,
+        "origin": "Sumerian male deity; upper parts are human, lower parts a serpent.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "eshmun",
+        "name": "Eshmun",
+        "type": "Crater",
+        "latDeg": -17.45,
+        "lonDegE": 167.8813,
+        "diameterKm": 98,
+        "origin": "Phoenician; divinity of Sidon.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hapi",
+        "name": "Hapi",
+        "type": "Crater",
+        "latDeg": -30.572,
+        "lonDegE": 147.3374,
+        "diameterKm": 96,
+        "origin": "Egyptian god of the Nile.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "yaroun-patera",
+        "name": "Yaroun Patera",
+        "type": "Patera",
+        "latDeg": -46.6496,
+        "lonDegE": 217.8461,
+        "diameterKm": 96,
+        "origin": "Wadi in Lebanon, Neolithic archaeological site.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "sati",
+        "name": "Sati",
+        "type": "Crater",
+        "latDeg": 30.8368,
+        "lonDegE": 347.1978,
+        "diameterKm": 95,
+        "origin": "Wife of Khnum, Egyptian god of the Cataracts.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "ta-urt",
+        "name": "Ta urt",
+        "type": "Crater",
+        "latDeg": 27.6588,
+        "lonDegE": 55.8011,
+        "diameterKm": 94,
+        "origin": "Egyptian childbirth goddess.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "tros",
+        "name": "Tros",
+        "type": "Crater",
+        "latDeg": 11.1418,
+        "lonDegE": 332.7368,
+        "diameterKm": 94,
+        "origin": "Greek; father of Ganymede.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "kulla",
+        "name": "Kulla",
+        "type": "Crater",
+        "latDeg": 33.2192,
+        "lonDegE": 246.1341,
+        "diameterKm": 93,
+        "origin": "Sumerian god of brick making.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ninlil",
+        "name": "Ninlil",
+        "type": "Crater",
+        "latDeg": 6.2698,
+        "lonDegE": 241.6758,
+        "diameterKm": 91,
+        "origin": "Chief Assyrian goddess; Asshur's consort.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "halieus",
+        "name": "Halieus",
+        "type": "Crater",
+        "latDeg": 34.4494,
+        "lonDegE": 192.8594,
+        "diameterKm": 90,
+        "origin": "Tyre; fisherman god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ilus",
+        "name": "Ilus",
+        "type": "Crater",
+        "latDeg": -13.4555,
+        "lonDegE": 249.5682,
+        "diameterKm": 90,
+        "origin": "Ganymede's brother.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "neith",
+        "name": "Neith",
+        "type": "Crater",
+        "latDeg": 29.4549,
+        "lonDegE": 353.0263,
+        "diameterKm": 90,
+        "origin": "Egyptian warrior goddess; goddess of domestic arts.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "nut",
+        "name": "Nut",
+        "type": "Crater",
+        "latDeg": -54.2115,
+        "lonDegE": 90.7978,
+        "diameterKm": 90,
+        "origin": "Egyptian goddess of the sky.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "isimu",
+        "name": "Isimu",
+        "type": "Crater",
+        "latDeg": 8.5,
+        "lonDegE": 0,
+        "diameterKm": 89.5,
+        "origin": "Sumerian god of vegetation.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "misharu",
+        "name": "Misharu",
+        "type": "Crater",
+        "latDeg": -4.3055,
+        "lonDegE": 24.1082,
+        "diameterKm": 88,
+        "origin": "Assyro-Babylonian god of law.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ninsum",
+        "name": "Ninsum",
+        "type": "Crater",
+        "latDeg": -14.3451,
+        "lonDegE": 219.4478,
+        "diameterKm": 88,
+        "origin": "Minor Babylonian goddess of wisdom; Gilgamesh's mother.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "kadi",
+        "name": "Kadi",
+        "type": "Crater",
+        "latDeg": 47.6753,
+        "lonDegE": 181.4956,
+        "diameterKm": 87,
+        "origin": "Babylonian goddess of justice.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "wepwawet",
+        "name": "Wepwawet",
+        "type": "Crater",
+        "latDeg": -69.889,
+        "lonDegE": 300.1868,
+        "diameterKm": 86,
+        "origin": "Ancient Egyptian jackal deity.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ashima",
+        "name": "Ashima",
+        "type": "Crater",
+        "latDeg": -39.0478,
+        "lonDegE": 237.0198,
+        "diameterKm": 84,
+        "origin": "Semitic-Arab god of fate.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "dendera",
+        "name": "Dendera",
+        "type": "Crater",
+        "latDeg": -1.1165,
+        "lonDegE": 104.5368,
+        "diameterKm": 82,
+        "origin": "Town where Hathor was chief goddess. (Name changed from Dendera Facula.)",
+        "approvedYear": 2000
+      },
+      {
+        "id": "ninkasi",
+        "name": "Ninkasi",
+        "type": "Crater",
+        "latDeg": 59.2061,
+        "lonDegE": 311.1478,
+        "diameterKm": 81,
+        "origin": "Sumerian goddess of brewing.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "khonsu",
+        "name": "Khonsu",
+        "type": "Crater",
+        "latDeg": -37.5137,
+        "lonDegE": 169.1698,
+        "diameterKm": 80,
+        "origin": "Egyptian moon god.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "kingu",
+        "name": "Kingu",
+        "type": "Crater",
+        "latDeg": -34.6594,
+        "lonDegE": 132.9731,
+        "diameterKm": 78,
+        "origin": "Assyro-Babylonian; conquered leader of Tiamat's forces whose blood was used to create man.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "kishar",
+        "name": "Kishar",
+        "type": "Crater",
+        "latDeg": 72.6994,
+        "lonDegE": 10.5401,
+        "diameterKm": 78,
+        "origin": "Assyro-Babylonian; terrestrial progenitor goddess.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bau",
+        "name": "Bau",
+        "type": "Crater",
+        "latDeg": 23.0527,
+        "lonDegE": 311.3302,
+        "diameterKm": 77,
+        "origin": "Goddess who breathed into men the breath of life; daughter of Anu and patroness of Lagash.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "ilah",
+        "name": "Ilah",
+        "type": "Crater",
+        "latDeg": 22.0022,
+        "lonDegE": 199.3758,
+        "diameterKm": 76,
+        "origin": "First Sumerian sky god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "isis",
+        "name": "Isis",
+        "type": "Crater",
+        "latDeg": -67.278,
+        "lonDegE": 158.8027,
+        "diameterKm": 75,
+        "origin": "Egyptian goddess; wife of Osiris.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "agrotes",
+        "name": "Agrotes",
+        "type": "Crater",
+        "latDeg": 60.933,
+        "lonDegE": 167.3802,
+        "diameterKm": 74,
+        "origin": "Tyre; greatest god of Gebal; farmer god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "gir",
+        "name": "Gir",
+        "type": "Crater",
+        "latDeg": 34.0473,
+        "lonDegE": 214.2533,
+        "diameterKm": 73,
+        "origin": "Sumerian god of summer heat.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "gad",
+        "name": "Gad",
+        "type": "Crater",
+        "latDeg": -13.5643,
+        "lonDegE": 222.4417,
+        "diameterKm": 72,
+        "origin": "Semitic god of fate or good fortune.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "cisti",
+        "name": "Cisti",
+        "type": "Crater",
+        "latDeg": -31.5951,
+        "lonDegE": 295.7731,
+        "diameterKm": 70,
+        "origin": "Iranian healing god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "haroeris",
+        "name": "Haroeris",
+        "type": "Crater",
+        "latDeg": 28.5275,
+        "lonDegE": 63.1758,
+        "diameterKm": 70,
+        "origin": "Egyptian sky god whose eyes are the sun and the moon, a form of Horus.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "musa-patera",
+        "name": "Musa Patera",
+        "type": "Patera",
+        "latDeg": -31.349,
+        "lonDegE": 171.5374,
+        "diameterKm": 69,
+        "origin": "Wadi in Jordan, proximal to Petra archeological site.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ishkur",
+        "name": "Ishkur",
+        "type": "Crater",
+        "latDeg": 0.3659,
+        "lonDegE": 351.6286,
+        "diameterKm": 67,
+        "origin": "Sumerian god of rain.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "khnum-catena",
+        "name": "Khnum Catena",
+        "type": "Catena",
+        "latDeg": 32.902,
+        "lonDegE": 10.7312,
+        "diameterKm": 66,
+        "origin": "Egyptian creation god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "laomedon",
+        "name": "Laomedon",
+        "type": "Crater",
+        "latDeg": 20.9,
+        "lonDegE": 282.1,
+        "diameterKm": 64,
+        "origin": "In Greek mythology, legendary king of Troy, nephew (or possibly father) of Ganymede.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "lugalmeslam",
+        "name": "Lugalmeslam",
+        "type": "Crater",
+        "latDeg": 23.7198,
+        "lonDegE": 166.1148,
+        "diameterKm": 64,
+        "origin": "Sumerian god of the underworld.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "agreus",
+        "name": "Agreus",
+        "type": "Crater",
+        "latDeg": 15.8714,
+        "lonDegE": 127.3022,
+        "diameterKm": 63,
+        "origin": "Hunter god in Tyre.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "bes",
+        "name": "Bes",
+        "type": "Crater",
+        "latDeg": -25.4775,
+        "lonDegE": 179.0401,
+        "diameterKm": 63,
+        "origin": "Egyptian god of marriage.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "ammura",
+        "name": "Ammura",
+        "type": "Crater",
+        "latDeg": 31.7637,
+        "lonDegE": 17.6478,
+        "diameterKm": 61.5,
+        "origin": "Phoenician; god of the west.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sebek",
+        "name": "Sebek",
+        "type": "Crater",
+        "latDeg": 61.2544,
+        "lonDegE": 3.2241,
+        "diameterKm": 61,
+        "origin": "Egyptian crocodile god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "geb",
+        "name": "Geb",
+        "type": "Crater",
+        "latDeg": 56.4104,
+        "lonDegE": 177.3549,
+        "diameterKm": 60,
+        "origin": "Heliopolis Earth god.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "lumha",
+        "name": "Lumha",
+        "type": "Crater",
+        "latDeg": 36.011,
+        "lonDegE": 205.7665,
+        "diameterKm": 58,
+        "origin": "Title of Enki as patron of singers; also Babylonian priest.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "adapa",
+        "name": "Adapa",
+        "type": "Crater",
+        "latDeg": 73.0835,
+        "lonDegE": 328.6808,
+        "diameterKm": 57,
+        "origin": "Assyro-Babylonian; lost immortality when, at Ea's advice, he refused food of life.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "apophis",
+        "name": "Apophis",
+        "type": "Crater",
+        "latDeg": -8.1236,
+        "lonDegE": 83.8358,
+        "diameterKm": 57,
+        "origin": "Egyptian gigantic serpent symbolizing chaos or nonexistence.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "khumbam",
+        "name": "Khumbam",
+        "type": "Crater",
+        "latDeg": -24.1,
+        "lonDegE": 24.6478,
+        "diameterKm": 57,
+        "origin": "Assyro-Babylonian; Elamite creator god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "danel",
+        "name": "Danel",
+        "type": "Crater",
+        "latDeg": -4.3308,
+        "lonDegE": 338.7039,
+        "diameterKm": 56,
+        "origin": "Phoenician; mythical hero versed in art of divination.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "geinos",
+        "name": "Geinos",
+        "type": "Crater",
+        "latDeg": 18.6426,
+        "lonDegE": 140.5643,
+        "diameterKm": 56,
+        "origin": "Tyre; god of brick making.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nanna",
+        "name": "Nanna",
+        "type": "Crater",
+        "latDeg": -17.6061,
+        "lonDegE": 118.1302,
+        "diameterKm": 56,
+        "origin": "Sumerian moon god; god of wisdom.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "sapas",
+        "name": "Sapas",
+        "type": "Crater",
+        "latDeg": 57.4522,
+        "lonDegE": 326.0094,
+        "diameterKm": 56,
+        "origin": "Assyro-Babylonian; torch of the gods.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "anu",
+        "name": "Anu",
+        "type": "Crater",
+        "latDeg": 65.2363,
+        "lonDegE": 15.7527,
+        "diameterKm": 55,
+        "origin": "Sumerian-Akkadian god of power, of heavens.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "el",
+        "name": "El",
+        "type": "Crater",
+        "latDeg": 1.0055,
+        "lonDegE": 208.6423,
+        "diameterKm": 55,
+        "origin": "\"Father of Men\", existed before the birth of gods.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "neheh",
+        "name": "Neheh",
+        "type": "Crater",
+        "latDeg": 72.1275,
+        "lonDegE": 297.3374,
+        "diameterKm": 54,
+        "origin": "Egyptian god of eternity.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nigirsu",
+        "name": "Nigirsu",
+        "type": "Crater",
+        "latDeg": -58.2555,
+        "lonDegE": 39.4313,
+        "diameterKm": 53,
+        "origin": "Assyro-Babylonian; god of the fields, war god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "andjeti",
+        "name": "Andjeti",
+        "type": "Crater",
+        "latDeg": -52.75,
+        "lonDegE": 198.8951,
+        "diameterKm": 52,
+        "origin": "Egyptian; first god of Busirus.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "tammuz",
+        "name": "Tammuz",
+        "type": "Crater",
+        "latDeg": 13.45,
+        "lonDegE": 129.2401,
+        "diameterKm": 51,
+        "origin": "Akkadian youthful god of vegetation; Ishtar's son.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "heliopolis-facula",
+        "name": "Heliopolis Facula",
+        "type": "Facula",
+        "latDeg": 18.5,
+        "lonDegE": 213,
+        "diameterKm": 50,
+        "origin": "Sacred Egyptian city of the sun.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "namtar",
+        "name": "Namtar",
+        "type": "Crater",
+        "latDeg": -58.3412,
+        "lonDegE": 19.3022,
+        "diameterKm": 50,
+        "origin": "Assyro-Babylonian plague demon.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "khepri",
+        "name": "Khepri",
+        "type": "Crater",
+        "latDeg": 20.4137,
+        "lonDegE": 212.4423,
+        "diameterKm": 47,
+        "origin": "God of transformations for the Heliopitans.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mehit",
+        "name": "Mehit",
+        "type": "Crater",
+        "latDeg": 28.9547,
+        "lonDegE": 195.6135,
+        "diameterKm": 47,
+        "origin": "Egyptian lion-headed goddess; Anhur's wife.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "nah-hunte",
+        "name": "Nah Hunte",
+        "type": "Crater",
+        "latDeg": -17.7574,
+        "lonDegE": 274.7374,
+        "diameterKm": 47,
+        "origin": "Elamite god of light and justice.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "etana",
+        "name": "Etana",
+        "type": "Crater",
+        "latDeg": 74.7439,
+        "lonDegE": 19.6456,
+        "diameterKm": 46,
+        "origin": "Assyro-Babylonian; asked the eagle for an herb to give him an heir.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hammamat-patera",
+        "name": "Hammamat Patera",
+        "type": "Patera",
+        "latDeg": -24.2284,
+        "lonDegE": 41.8968,
+        "diameterKm": 45,
+        "origin": "Wadi in Egypt, associated with petroglyphs and ancient mining.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "shu",
+        "name": "Shu",
+        "type": "Crater",
+        "latDeg": 43.1602,
+        "lonDegE": 3.1588,
+        "diameterKm": 44,
+        "origin": "Egyptian god of air.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "ba-al",
+        "name": "Ba al",
+        "type": "Crater",
+        "latDeg": 24.9225,
+        "lonDegE": 30.0272,
+        "diameterKm": 43,
+        "origin": "Phoenician; Canaanite god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hamra-patera",
+        "name": "Hamra Patera",
+        "type": "Patera",
+        "latDeg": -77.3546,
+        "lonDegE": 188.6257,
+        "diameterKm": 43,
+        "origin": "Wadi in Jordan, associated with red sandstone cliffs and ancient copper mines.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "latpon",
+        "name": "Latpon",
+        "type": "Crater",
+        "latDeg": 58.7363,
+        "lonDegE": 188.7863,
+        "diameterKm": 43,
+        "origin": "One of the sons of El.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mor",
+        "name": "Mor",
+        "type": "Crater",
+        "latDeg": 30.5514,
+        "lonDegE": 32.6519,
+        "diameterKm": 41,
+        "origin": "Phoenician; spirit of the harvest.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gushkin",
+        "name": "Gushkin",
+        "type": "Crater",
+        "latDeg": 20.7477,
+        "lonDegE": 314.0244,
+        "diameterKm": 40.5,
+        "origin": "Gushkin-Banda, Sumerian patron god of goldsmiths.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "achelous",
+        "name": "Achelous",
+        "type": "Crater",
+        "latDeg": 61.9022,
+        "lonDegE": 348.2231,
+        "diameterKm": 40,
+        "origin": "Greek river god; father of Callirrhoe, Ganymede's mother.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "diment",
+        "name": "Diment",
+        "type": "Crater",
+        "latDeg": 23.1398,
+        "lonDegE": 8.2327,
+        "diameterKm": 40,
+        "origin": "Egyptian goddess of the dwelling place of the dead.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "humbaba",
+        "name": "Humbaba",
+        "type": "Crater",
+        "latDeg": -55.1459,
+        "lonDegE": 292.6909,
+        "diameterKm": 40,
+        "origin": "Babylonian terrifying guardian of the cedar forests.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "nabu",
+        "name": "Nabu",
+        "type": "Crater",
+        "latDeg": -45.3885,
+        "lonDegE": 358.8082,
+        "diameterKm": 40,
+        "origin": "Sumerian god of intellectual activity.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "saltu",
+        "name": "Saltu",
+        "type": "Crater",
+        "latDeg": -14.1527,
+        "lonDegE": 7.2264,
+        "diameterKm": 40,
+        "origin": "Babylonian goddess of discord and hostility.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "adad",
+        "name": "Adad",
+        "type": "Crater",
+        "latDeg": 57.4267,
+        "lonDegE": 1.9776,
+        "diameterKm": 39,
+        "origin": "Assyro-Babylonian god of thunder.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "aya",
+        "name": "Aya",
+        "type": "Crater",
+        "latDeg": 68.3412,
+        "lonDegE": 37.9769,
+        "diameterKm": 38,
+        "origin": "Assyro-Babylonian; wife of Shamash.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gula",
+        "name": "Gula",
+        "type": "Crater",
+        "latDeg": 64.1467,
+        "lonDegE": 347.7027,
+        "diameterKm": 38,
+        "origin": "Assyro-Babylonian; health god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "rum-patera",
+        "name": "Rum Patera",
+        "type": "Patera",
+        "latDeg": -30.6563,
+        "lonDegE": 177.1836,
+        "diameterKm": 38,
+        "origin": "Wadi in Jordan associated with travels of T. E. Lawrence, petroglyphs, and several Neolithic sites.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "seima",
+        "name": "Seima",
+        "type": "Crater",
+        "latDeg": 17.0945,
+        "lonDegE": 144.0253,
+        "diameterKm": 38,
+        "origin": "Mother goddess of the Arameans.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "natrun-patera",
+        "name": "Natrun Patera",
+        "type": "Patera",
+        "latDeg": -30.9327,
+        "lonDegE": 176.7446,
+        "diameterKm": 37.5,
+        "origin": "Wadi in Egypt, site of ancient monasteries, proximal to site of Antoine de Saint-Exupéry’s aircraft crash that inspired the novella “The Little Prince”.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "we-ila",
+        "name": "We ila",
+        "type": "Crater",
+        "latDeg": -12.3621,
+        "lonDegE": 69.6527,
+        "diameterKm": 36,
+        "origin": "Akkadian god from whom the hero Atra-hasis was created.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "enlil",
+        "name": "Enlil",
+        "type": "Crater",
+        "latDeg": 55.3637,
+        "lonDegE": 47.9041,
+        "diameterKm": 34.6,
+        "origin": "Assyro-Babylonian; nature god of the air, hurricanes, and nature.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "min",
+        "name": "Min",
+        "type": "Crater",
+        "latDeg": 29.2335,
+        "lonDegE": 358.7442,
+        "diameterKm": 33,
+        "origin": "Egyptian fertility god.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "zaqar",
+        "name": "Zaqar",
+        "type": "Crater",
+        "latDeg": 58.161,
+        "lonDegE": 322.5854,
+        "diameterKm": 33,
+        "origin": "Assyro-Babylonian; Sin's messenger who brought dreams to men.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ningishzida",
+        "name": "Ningishzida",
+        "type": "Crater",
+        "latDeg": 14.1061,
+        "lonDegE": 170.1615,
+        "diameterKm": 32,
+        "origin": "Sumerian vegetation god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "erichthonius",
+        "name": "Erichthonius",
+        "type": "Crater",
+        "latDeg": -15.3233,
+        "lonDegE": 184.7363,
+        "diameterKm": 31,
+        "origin": "Possible father of Ganymede.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "maa",
+        "name": "Maa",
+        "type": "Crater",
+        "latDeg": 1.2992,
+        "lonDegE": 156.369,
+        "diameterKm": 31,
+        "origin": "Egyptian god of the sense of sight.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ptah",
+        "name": "Ptah",
+        "type": "Crater",
+        "latDeg": -65.9,
+        "lonDegE": 142.9478,
+        "diameterKm": 30,
+        "origin": "Sovereign god of Memphis; patron of artisans.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "nefertum",
+        "name": "Nefertum",
+        "type": "Crater",
+        "latDeg": 44.35,
+        "lonDegE": 38.9629,
+        "diameterKm": 29,
+        "origin": "Original divine son of the Memphis triad, son of Ptah.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "hay-tau",
+        "name": "Hay tau",
+        "type": "Crater",
+        "latDeg": 14.4355,
+        "lonDegE": 226.8745,
+        "diameterKm": 27,
+        "origin": "Nega god, spirit of forest vegetation.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tanit",
+        "name": "Tanit",
+        "type": "Crater",
+        "latDeg": 57.4918,
+        "lonDegE": 323.3766,
+        "diameterKm": 26,
+        "origin": "Assyro-Babylonian; Carthaginian goddess.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "asshur",
+        "name": "Asshur",
+        "type": "Crater",
+        "latDeg": 54.1643,
+        "lonDegE": 26.517,
+        "diameterKm": 25.5,
+        "origin": "Assyro-Babylonian warrior god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "anhur",
+        "name": "Anhur",
+        "type": "Crater",
+        "latDeg": 32.6253,
+        "lonDegE": 167.6779,
+        "diameterKm": 25,
+        "origin": "Egyptian warrior god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mot",
+        "name": "Mot",
+        "type": "Crater",
+        "latDeg": 9.9335,
+        "lonDegE": 194.0505,
+        "diameterKm": 23,
+        "origin": "Spirit of the harvest, one of the sons of El.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ea",
+        "name": "Ea",
+        "type": "Crater",
+        "latDeg": 17.7165,
+        "lonDegE": 211.269,
+        "diameterKm": 20,
+        "origin": "Assyro-babylonian god of water, wisdom, and the earth.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "sin",
+        "name": "Sin",
+        "type": "Crater",
+        "latDeg": 52.9426,
+        "lonDegE": 2.5357,
+        "diameterKm": 19,
+        "origin": "Babylonian moon god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "khensu",
+        "name": "Khensu",
+        "type": "Crater",
+        "latDeg": 1.0225,
+        "lonDegE": 207.0705,
+        "diameterKm": 17,
+        "origin": "Egyptian moon god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "upuant",
+        "name": "Upuant",
+        "type": "Crater",
+        "latDeg": 46.4041,
+        "lonDegE": 40.4588,
+        "diameterKm": 17,
+        "origin": "Jackal-headed warrior god, god of the dead.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ruti",
+        "name": "Ruti",
+        "type": "Crater",
+        "latDeg": 13.2275,
+        "lonDegE": 51.3533,
+        "diameterKm": 16,
+        "origin": "Phoenician; Byblos god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "kittu",
+        "name": "Kittu",
+        "type": "Crater",
+        "latDeg": 0.4,
+        "lonDegE": 25.3951,
+        "diameterKm": 15,
+        "origin": "Assyro-Babylonian god of justice.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "mont",
+        "name": "Mont",
+        "type": "Crater",
+        "latDeg": 44.6205,
+        "lonDegE": 48.0471,
+        "diameterKm": 15,
+        "origin": "Theban war god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "antum",
+        "name": "Antum",
+        "type": "Crater",
+        "latDeg": 5.0876,
+        "lonDegE": 141.0636,
+        "diameterKm": 14.753,
+        "origin": "Babylonian; wife of Anu.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "aleyin",
+        "name": "Aleyin",
+        "type": "Crater",
+        "latDeg": 15.139,
+        "lonDegE": 225.9197,
+        "diameterKm": 12.4,
+        "origin": "Son of Ba'al, spirit of springs.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "amset",
+        "name": "Amset",
+        "type": "Crater",
+        "latDeg": -14.4074,
+        "lonDegE": 181.2464,
+        "diameterKm": 11,
+        "origin": "One of the four gods of the dead, son of Horus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "nergal",
+        "name": "Nergal",
+        "type": "Crater",
+        "latDeg": 38.5849,
+        "lonDegE": 159.6691,
+        "diameterKm": 9.6,
+        "origin": "Assyro-babylonian king of the underworld.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "mir",
+        "name": "Mir",
+        "type": "Crater",
+        "latDeg": -3.3007,
+        "lonDegE": 129.7018,
+        "diameterKm": 8,
+        "origin": "West Semitic god of wind.",
+        "approvedYear": 1985
+      },
+      {
+        "id": "chrysor",
+        "name": "Chrysor",
+        "type": "Crater",
+        "latDeg": 15.3,
+        "lonDegE": 225.6614,
+        "diameterKm": 7,
+        "origin": "Phoenician god; inventor of bait, fishing hooks and line, first to sail.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "en-zu",
+        "name": "En zu",
+        "type": "Crater",
+        "latDeg": 11.5949,
+        "lonDegE": 191.6001,
+        "diameterKm": 5,
+        "origin": "Babylonian moon god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "anat",
+        "name": "Anat",
+        "type": "Crater",
+        "latDeg": -4.1,
+        "lonDegE": 232,
+        "diameterKm": 2.9,
+        "origin": "Assyro-Babylonian goddess of dew.",
+        "approvedYear": 1985
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {
+    "Sulcus": {
+      "meaning": "Subparallel furrows and ridges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fossa": {
+      "meaning": "Long, narrow depression",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Facula": {
+      "meaning": "Bright spot",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Catena": {
+      "meaning": "Chain of craters",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Patera": {
+      "meaning": "An irregular crater, or a complex one with scalloped edges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

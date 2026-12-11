@@ -1,14 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Body } from '../../src/core/catalog/schema';
-import { makeCatalogFiles, makeEarth, makeMoon } from '../../src/test/fixtures';
+import { makeCatalogFiles, makeEarth, makeEllipseMoon, makeMoon } from '../../src/test/fixtures';
 import type { FetchedText } from '../lib/fetchCached';
 import { PLANET_SHEET_IDS } from '../sources/nssdcPlanetSheet';
 import type { LandmarksFile } from '../sources/landmarks';
 import { namesSourceSpec } from '../sources/namesDatabase';
 import type { FieldsFile } from '../sources/fields';
 import type { InteriorsFile, MissionsFile } from '../sources/quotedReference';
-import { buildDetails, type DetailsInputs } from './buildDetails';
+import { buildDetails, detailsSheet, type DetailsInputs } from './buildDetails';
+import { MOON_SPECS } from './moonSpecs';
+import { PLANET_SPECS } from './buildSolarSystem';
 
 const fetched = (text: string): FetchedText => ({ text, retrievedAt: '2026-10-10', fromCache: true });
 const planetSheets = Object.fromEntries(
@@ -68,6 +70,65 @@ function inputs(over: Partial<DetailsInputs> = {}): DetailsInputs {
   };
 }
 const build = (over?: Partial<DetailsInputs>) => buildDetails(inputs(over), '2026-10-10T00:00:00.000Z');
+
+describe('detailsSheet', () => {
+  it('maps every body to its fact sheet through a table', () => {
+    expect(detailsSheet('sun')).toEqual({ kind: 'sun', sheet: 'sun', sourceId: 'nssdca-sun-fact-sheet' });
+    expect(detailsSheet('moon')).toEqual({ kind: 'earth-moon', sheet: 'moon', sourceId: 'nssdca-moon-fact-sheet' });
+    for (const p of PLANET_SPECS) expect(detailsSheet(p.id)).toEqual({ kind: 'planet', sheet: p.id, sourceId: `nssdca-${p.id}-fact-sheet` });
+    expect(detailsSheet('phobos')).toEqual({ kind: 'satellite', sheet: 'mars', sourceId: 'nssdca-mars-fact-sheet' });
+    expect(detailsSheet('io')).toEqual({ kind: 'satellite', sheet: 'jupiter', sourceId: 'nssdca-jovian-satellite-fact-sheet' });
+    expect(detailsSheet('titan')?.sourceId).toBe('nssdca-saturnian-satellite-fact-sheet');
+    expect(detailsSheet('triton')?.sourceId).toBe('nssdca-neptunian-satellite-fact-sheet');
+    for (const m of MOON_SPECS) expect(detailsSheet(m.id)?.kind).toBe('satellite');
+    expect(detailsSheet('pluto')).toBeNull();
+  });
+});
+
+describe('buildDetails for a satellite', () => {
+  const io = { ...makeEllipseMoon('io', 'jupiter'), name: 'Io', facts: { meanRadiusKm: { value: 1821.49, sourceId: 'jpl-sats-phys', uncertainty: 0.5 } } } as Body;
+  const ioRows = [
+    row2('Loki Patera', '202', '12.4', '308.9'),
+    row2('Pele', '29', '-18.7', '255.2'),
+  ];
+  function row2(name: string, d: string, lat: string, lon: string) {
+    return { name, clean_name: name, approvaldt: '1997/01/01 00:00:00', origin: 'Named for a fire god', diameter: d, center_lon: lon, center_lat: lat, type: 'Patera, paterae', approval: 'Adopted by IAU' };
+  }
+  const withIo = (over: Partial<DetailsInputs> = {}) => build({ bodies: [...bodies, io], gazetteer: { mars: { rows, retrievedAt: '2026-10-09' }, io: { rows: ioRows, retrievedAt: '2026-12-11' } }, ...over });
+
+  it('gives a moon with no curated data an unstated field, no atmosphere, no interior and its Gazetteer features', () => {
+    const { details, sources, errors } = withIo();
+    const d = details.find((x) => x.bodyId === 'io')!;
+    expect(errors).toEqual([]);
+    expect(d.magnetosphere).toEqual({ kind: 'unstated' });
+    expect(d.atmosphere).toBeNull();
+    expect(d.interior).toBeNull();
+    expect(d.features!.items.map((i) => i.name)).toEqual(['Loki Patera', 'Pele']);
+    expect(d.features!.sourceId).toBe('usgs-gazetteer-io');
+    expect(d.missions).toEqual([]);
+    expect(d.landmarks).toEqual([]);
+    expect(sources.map((x) => x.id)).toContain('usgs-gazetteer-io');
+  });
+
+  it('reports a moon whose Gazetteer file is missing', () => {
+    const { errors } = withIo({ gazetteer: { mars: { rows, retrievedAt: '2026-10-09' } } });
+    expect(errors).toContain('details/io.json: no Gazetteer data');
+  });
+
+  it('writes one details file per catalogue body, in catalogue order', () => {
+    expect(withIo().details.map((x) => x.bodyId)).toEqual(['sun', 'jupiter', 'mars', 'io']);
+  });
+
+  it('reports a body with no fact sheet in the tables', () => {
+    const odd = { ...io, id: 'zork', name: 'Zork' } as Body;
+    expect(build({ bodies: [...bodies, odd] }).errors).toContain('details/zork.json: no fact sheet for this body');
+  });
+
+  it('reports a body in fields.json that is not in the catalogue', () => {
+    const fields: FieldsFile = { sources: [], bodies: { ghost: {} } };
+    expect(build({ fields }).errors).toContain('fields.json: ghost is not a body in the catalogue');
+  });
+});
 
 describe('buildDetails', () => {
   it('builds Mars: no field, parsed atmosphere, features and depth-converted interior', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { realDetails } from '../../test/realData';
-import { fieldsRows, fieldsSentences, FIELDS_NOTE } from './fieldsModel';
+import { makeMarsDetails } from '../../test/detailsFixtures';
+import { fieldsRows, fieldsSentences, hasDipole, unstatedFieldText, FIELDS_NOTE } from './fieldsModel';
 
 const rows = (id: string) => Object.fromEntries(fieldsRows(realDetails(id)).map((r) => [r.label, r]));
 
@@ -53,6 +54,13 @@ describe('fieldsSentences', () => {
     const s = fieldsSentences(realDetails('earth'));
     expect(s.lead).toBeNull();
     expect(s.aurora!.text).toContain('aurorae');
+  });
+  it('an unstated field has no rows, no dipole and no lead; the drawer sentence names the body', () => {
+    const d = { ...makeMarsDetails(), bodyId: 'deimos', magnetosphere: { kind: 'unstated' as const } };
+    expect(fieldsRows(d)).toEqual([]);
+    expect(hasDipole(d)).toBe(false);
+    expect(fieldsSentences(d).lead).toBeNull();
+    expect(unstatedFieldText('Deimos')).toBe('No official source used here says whether Deimos has a magnetic field.');
   });
   it('the fixed line', () => {
     expect(FIELDS_NOTE).toBe("The field's shape, the particles and the aurora are drawn for illustration. Only the numbers above are data.");

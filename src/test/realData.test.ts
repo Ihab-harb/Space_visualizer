@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DETAILS_PENDING, hasDetailsFile, realCatalog } from './realData';
+import { hasDetailsFile, realCatalog, realDetails } from './realData';
 
-describe('DETAILS_PENDING', () => {
-  it('lets only bodies without a details file skip the details checks', () => {
+describe('details files', () => {
+  it('has one for every catalogue body, named for it', () => {
     for (const { id } of realCatalog().bodies) {
-      expect(hasDetailsFile(id), id).toBe(!DETAILS_PENDING.has(id));
+      expect(hasDetailsFile(id), id).toBe(true);
+      expect(realDetails(id).bodyId, id).toBe(id);
     }
-    for (const id of DETAILS_PENDING) expect(realCatalog().bodies.some((b) => b.id === id), id).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Atmosphere, BodyDetails, Gas, InteriorLayer, Magnetosphere, Mission } from '../core/details/schema';
 import { useDetailsStore, type DetailsEntry } from '../state/detailsStore';
 import { formatNumber, subscripts } from './format';
+import { unstatedFieldText } from './explore/fieldsModel';
 import { layerExtent, layerLabelText } from './interiorText';
 
 type Cite = (sourceId: string) => ReactNode;
@@ -96,7 +97,8 @@ function AtmosphereBlock({ atmosphere, cite }: { atmosphere: Atmosphere; cite: C
   );
 }
 
-function MagneticField({ field, cite }: { field: Magnetosphere; cite: Cite }) {
+function MagneticField({ field, name, cite }: { field: Magnetosphere; name: string; cite: Cite }) {
+  if (field.kind === 'unstated') return <p className="details-row">{unstatedFieldText(name)}</p>;
   if (field.kind === 'none') {
     return (
       <p className="details-row">
@@ -165,7 +167,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
+function Ready({ details, name, cite }: { details: BodyDetails; name: string; cite: Cite }) {
   const { interior, atmosphere, missions, discovery, features } = details;
   const shown = features ? [...features.items].sort((a, b) => b.diameterKm - a.diameterKm).slice(0, MAX_FEATURES) : [];
   return (
@@ -181,7 +183,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
         </Section>
       )}
       <Section id="magnetosphere" title="Magnetic field">
-        <MagneticField field={details.magnetosphere} cite={cite} />
+        <MagneticField field={details.magnetosphere} name={name} cite={cite} />
       </Section>
       {missions.length > 0 && (
         <Section id="missions" title="Key missions">
@@ -226,7 +228,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
 }
 
 /** The drawer's per-body details: loading, unavailable-with-retry, or the cited sections. A null part of the data renders no section. */
-export function DetailsSections({ body, entry, cite }: { body: { id: string }; entry: DetailsEntry | undefined; cite: Cite }) {
+export function DetailsSections({ body, entry, cite }: { body: { id: string; name: string }; entry: DetailsEntry | undefined; cite: Cite }) {
   if (!entry || entry.status === 'loading') {
     return (
       <p role="status" className="info-panel__note">
@@ -244,5 +246,5 @@ export function DetailsSections({ body, entry, cite }: { body: { id: string }; e
       </section>
     );
   }
-  return <Ready details={entry.details} cite={cite} />;
+  return <Ready details={entry.details} name={body.name} cite={cite} />;
 }

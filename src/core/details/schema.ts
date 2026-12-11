@@ -92,6 +92,8 @@ export const MagnetosphereSchema = z.discriminatedUnion('kind', [
     surfaceFieldGauss: SourcedRangeSchema.nullable(),
   }),
   z.object({ kind: z.literal('other'), note: Text }),
+  /** No official source used here says whether the body has a field (a moon with no curated sentence). */
+  z.object({ kind: z.literal('unstated') }),
 ]);
 
 export const MISSION_TYPES = ['flyby', 'orbiter', 'lander', 'rover', 'probe', 'sample-return', 'impactor', 'observatory'] as const;

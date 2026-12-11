@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "deimos",
+  "generatedAt": "2026-12-11T00:11:36.817Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": {
+    "totalApproved": {
+      "value": 2,
+      "sourceId": "usgs-gazetteer-deimos"
+    },
+    "thresholdKm": 1,
+    "sourceId": "usgs-gazetteer-deimos",
+    "items": [
+      {
+        "id": "voltaire",
+        "name": "Voltaire",
+        "type": "Crater",
+        "latDeg": 22,
+        "lonDegE": 356.5,
+        "diameterKm": 1.9,
+        "origin": "Francios-Marie Arouet; French writer (1694-1778).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "swift",
+        "name": "Swift",
+        "type": "Crater",
+        "latDeg": 12.5,
+        "lonDegE": 1.8,
+        "diameterKm": 1,
+        "origin": "Jonathan; British writer (1667-1745).",
+        "approvedYear": 1973
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {}
+}

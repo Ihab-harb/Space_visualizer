@@ -2,7 +2,11 @@ import type { FeatureItem, Features } from '../../src/core/details/schema';
 import { featureId } from '../../src/core/details/featureId';
 import type { SourceSpec } from './registry';
 
-export const GAZETTEER_TARGETS = { mercury: 'MERCURY', venus: 'VENUS', mars: 'MARS', moon: 'MOON' } as const;
+export const GAZETTEER_TARGETS = {
+  mercury: 'MERCURY', venus: 'VENUS', mars: 'MARS', moon: 'MOON',
+  phobos: 'PHOBOS', deimos: 'DEIMOS', io: 'IO', europa: 'EUROPA', ganymede: 'GANYMEDE', callisto: 'CALLISTO',
+  mimas: 'MIMAS', enceladus: 'ENCELADUS', titan: 'TITAN', iapetus: 'IAPETUS', triton: 'TRITON',
+} as const;
 export type GazetteerTarget = (typeof GAZETTEER_TARGETS)[keyof typeof GAZETTEER_TARGETS];
 
 export function gazetteerUrl(target: GazetteerTarget): string {
@@ -50,44 +54,61 @@ export function dedupeRows(rows: Row[]): Row[] {
   return out;
 }
 
+/** Rounds to `places` decimals; the division gives the nearest double to the decimal, so no float noise is left. */
 const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
 
-function toItem(r: Row): FeatureItem {
-  const lon = round(Number(r.center_lon), 4);
+/** Longitudes are east-positive in [0, 360); the Gazetteer writes 360 (or a negative west longitude) for some features. */
+const wrapLon = (lon: number) => round(((lon % 360) + 360) % 360, 4) % 360;
+
+function toItem(r: Row, target: string): FeatureItem {
+  const name = (r.clean_name || r.name || '').trim();
+  const lat = Number(r.center_lat);
+  const lon = Number(r.center_lon);
+  if (!r.center_lat?.trim() || !r.center_lon?.trim() || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    throw new Error(`Gazetteer ${target}: feature "${name}" has no position`);
+  }
   const year = /^\d{4}/.exec(r.approvaldt ?? '');
+  const approvedYear = year ? Number(year[0]) : 0;
   return {
     id: '',
-    name: (r.clean_name || r.name || '').trim(),
+    name,
     type: (r.type ?? '').split(',')[0].trim(),
-    latDeg: round(Number(r.center_lat), 4),
-    lonDegE: lon >= 0 && lon < 360 ? lon : (round((((lon % 360) + 360) % 360), 4)) % 360,
+    latDeg: round(lat, 4),
+    lonDegE: wrapLon(lon),
     diameterKm: round(Number(r.diameter), 3),
     origin: (r.origin ?? '').trim(),
-    approvedYear: year ? Number(year[0]) : null,
+    // A year of "0000" is the Gazetteer's blank, not the year 0.
+    approvedYear: approvedYear > 0 ? approvedYear : null,
   };
 }
 
-/** Every approved, deduped feature with a size, largest first, each with its id. Two features that share a name get `-<type>`. */
-function allFeatures(rows: Row[]): { approvedCount: number; items: FeatureItem[] } {
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * Every approved, deduped feature with a size, largest first, each with its id. Ties on diameter are broken by name, type,
+ * latitude and longitude, so the order (and with it the ids) never depends on the file's row order. Two features that share a
+ * name get `-<type>`; a name with nothing to make an id from becomes `feature`.
+ */
+function allFeatures(rows: Row[], target: string): { approvedCount: number; items: FeatureItem[] } {
   const approved = dedupeRows(rows.filter(isApproved));
   const sorted = approved
-    .map(toItem)
+    .map((r) => toItem(r, target))
     .filter((i) => i.diameterKm > 0)
-    .sort((a, b) => b.diameterKm - a.diameterKm || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    .sort((a, b) => b.diameterKm - a.diameterKm || compareText(a.name, b.name) || compareText(a.type, b.type) || a.latDeg - b.latDeg || a.lonDegE - b.lonDegE);
   const used = new Set<string>();
   for (const it of sorted) {
-    const base = featureId(it.name);
+    const base = featureId(it.name) || 'feature';
     let id = base;
-    if (used.has(id)) id = `${base}-${featureId(it.type)}`;
-    for (let n = 2; used.has(id); n++) id = `${base}-${featureId(it.type)}-${n}`;
+    if (used.has(id)) id = `${base}-${featureId(it.type) || 'feature'}`;
+    for (let n = 2; used.has(id); n++) id = `${base}-${featureId(it.type) || 'feature'}-${n}`;
     used.add(id);
     it.id = id;
   }
   return { approvedCount: approved.length, items: sorted };
 }
 
-export function selectFeatures(rows: Row[], sourceId: string, limit = 200): Features {
-  const { approvedCount, items: all } = allFeatures(rows);
+export function selectFeatures(rows: Row[], sourceId: string, limit = 200, target = 'target'): Features {
+  const { approvedCount, items: all } = allFeatures(rows, target);
   const items = all.slice(0, limit);
   return {
     totalApproved: { value: approvedCount, sourceId },
@@ -98,6 +119,6 @@ export function selectFeatures(rows: Row[], sourceId: string, limit = 200): Feat
 }
 
 /** A feature by exact, case-sensitive name, whatever its size (the 200 cut does not apply). */
-export function findFeature(rows: Row[], name: string): FeatureItem | null {
-  return allFeatures(rows).items.find((i) => i.name === name) ?? null;
+export function findFeature(rows: Row[], name: string, target = 'target'): FeatureItem | null {
+  return allFeatures(rows, target).items.find((i) => i.name === name) ?? null;
 }

@@ -1,0 +1,2079 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "titan",
+  "generatedAt": "2026-12-11T00:11:36.817Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": {
+    "totalApproved": {
+      "value": 304,
+      "sourceId": "usgs-gazetteer-titan"
+    },
+    "thresholdKm": 47,
+    "sourceId": "usgs-gazetteer-titan",
+    "items": [
+      {
+        "id": "xanadu",
+        "name": "Xanadu",
+        "type": "Albedo Feature",
+        "latDeg": -15,
+        "lonDegE": 260,
+        "diameterKm": 3400,
+        "origin": "An imaginary country in Coleridge's \"Kubla Khan.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "caladan-planitia",
+        "name": "Caladan Planitia",
+        "type": "Planitia",
+        "latDeg": 31,
+        "lonDegE": 134,
+        "diameterKm": 2800,
+        "origin": "Planet from the Dune series; the original home of the House Atriedes, a fictional noble family.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "paititi-terra",
+        "name": "Paititi Terra",
+        "type": "Terra",
+        "latDeg": 20.22,
+        "lonDegE": 110.61,
+        "diameterKm": 2100,
+        "origin": "Incan; legendary lost utopian city of rich land in the jungle east of the Andes.",
+        "approvedYear": 2024
+      },
+      {
+        "id": "poritrin-planitia",
+        "name": "Poritrin Planitia",
+        "type": "Planitia",
+        "latDeg": 48,
+        "lonDegE": 336,
+        "diameterKm": 1900,
+        "origin": "Planet from the Dune series; third planet of Epsilon Alangue, considered by many Zensunni Wanderers as their planet of origin.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "concordia-regio",
+        "name": "Concordia Regio",
+        "type": "Regio",
+        "latDeg": -20,
+        "lonDegE": 119,
+        "diameterKm": 1500,
+        "origin": "Roman abstract divinity of harmony.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "shiwanni-virgae",
+        "name": "Shiwanni Virgae",
+        "type": "Virga",
+        "latDeg": -25,
+        "lonDegE": 328,
+        "diameterKm": 1400,
+        "origin": "Zuni rain god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tui-regio",
+        "name": "Tui Regio",
+        "type": "Regio",
+        "latDeg": -24.5,
+        "lonDegE": 235.1,
+        "diameterKm": 1200,
+        "origin": "Chinese goddess of happiness, joy, and water.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "kraken-mare",
+        "name": "Kraken Mare",
+        "type": "Mare",
+        "latDeg": 68,
+        "lonDegE": 50,
+        "diameterKm": 1170,
+        "origin": "Fabulous sea monster in the Norwegian seas, said to be a mile \r\nand a half in circumference and to cause a whirlpool when it dives.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "hetpet-regio",
+        "name": "Hetpet Regio",
+        "type": "Regio",
+        "latDeg": -22,
+        "lonDegE": 68,
+        "diameterKm": 1080,
+        "origin": "Egyptian female personification of happiness.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "hobal-virga",
+        "name": "Hobal Virga",
+        "type": "Virga",
+        "latDeg": -35,
+        "lonDegE": 194,
+        "diameterKm": 1075,
+        "origin": "Arabian rain god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "perkunas-virgae",
+        "name": "Perkunas Virgae",
+        "type": "Virga",
+        "latDeg": -27,
+        "lonDegE": 198,
+        "diameterKm": 980,
+        "origin": "Lithuanian supreme god, ruler of rain, thunder, and lightning.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "yalaing-terra",
+        "name": "Yalaing Terra",
+        "type": "Terra",
+        "latDeg": -19.5,
+        "lonDegE": 36,
+        "diameterKm": 980,
+        "origin": "Australian spirit land filled with game and clean water for good souls.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "garotman-terra",
+        "name": "Garotman Terra",
+        "type": "Terra",
+        "latDeg": -13.5,
+        "lonDegE": 12,
+        "diameterKm": 970,
+        "origin": "Iranian paradise where the souls of faithful men dwell.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "ochumare-regio",
+        "name": "Ochumare Regio",
+        "type": "Regio",
+        "latDeg": 10.4,
+        "lonDegE": 11.9,
+        "diameterKm": 939,
+        "origin": "Puerto Rican goddess of happiness and weather.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "echoriath-montes",
+        "name": "Echoriath Montes",
+        "type": "Mons",
+        "latDeg": -7.4,
+        "lonDegE": 146.2,
+        "diameterKm": 930,
+        "origin": "Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "uanui-virgae",
+        "name": "Uanui Virgae",
+        "type": "Virga",
+        "latDeg": 45.2,
+        "lonDegE": 124.7,
+        "diameterKm": 917,
+        "origin": "Māori (New Zealand) \"Great Rain\" god.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "buzzell-planitia",
+        "name": "Buzzell Planitia",
+        "type": "Planitia",
+        "latDeg": -66.3,
+        "lonDegE": 97.3,
+        "diameterKm": 870,
+        "origin": "Planet from the Dune series; a cold planet, known for its lustrous Soostones, used as a “punishment planet” by the Bene Gesserit.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "ahmakiq-undae",
+        "name": "Ahmakiq Undae",
+        "type": "Unda",
+        "latDeg": 2.22,
+        "lonDegE": 157.3,
+        "diameterKm": 812,
+        "origin": "Mayan deity who locks up the crop-destroying winds.",
+        "approvedYear": 2026
+      },
+      {
+        "id": "tollan-terra",
+        "name": "Tollan Terra",
+        "type": "Terra",
+        "latDeg": 6.4,
+        "lonDegE": 37.3,
+        "diameterKm": 800,
+        "origin": "Aztec paradise where crops never fade.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "crete-facula",
+        "name": "Crete Facula",
+        "type": "Facula",
+        "latDeg": 9.4,
+        "lonDegE": 209.9,
+        "diameterKm": 680,
+        "origin": "Greek island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "kalseru-virga",
+        "name": "Kalseru Virga",
+        "type": "Virga",
+        "latDeg": -36,
+        "lonDegE": 223,
+        "diameterKm": 630,
+        "origin": "NW Australian rainbow serpent, bringer of rain.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "hotei-arcus",
+        "name": "Hotei Arcus",
+        "type": "Arcus",
+        "latDeg": -28,
+        "lonDegE": 281,
+        "diameterKm": 600,
+        "origin": "One of the seven gods of happiness in Japanese Buddhism. He is the god of contentment, good fortune, cheerfulness, and he is always smiling.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tlaloc-virgae",
+        "name": "Tlaloc Virgae",
+        "type": "Virga",
+        "latDeg": 23.7285,
+        "lonDegE": 152.2998,
+        "diameterKm": 600,
+        "origin": "Aztec rain god.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "nicobar-faculae",
+        "name": "Nicobar Faculae",
+        "type": "Facula",
+        "latDeg": 2,
+        "lonDegE": 201,
+        "diameterKm": 575,
+        "origin": "Indian archipelago.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tsiipiya-terra",
+        "name": "Tsiipiya Terra",
+        "type": "Terra",
+        "latDeg": 2.8301,
+        "lonDegE": 19.8805,
+        "diameterKm": 573.238,
+        "origin": "Hopi name for Mount Taylor (New Mexico, US), as a sacred\r\nmountain.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "grumman-labyrinthus",
+        "name": "Grumman Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -35.3,
+        "lonDegE": 253.2,
+        "diameterKm": 540,
+        "origin": "Planet from the Dune series; where Duncan Idaho first blooded his sword.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "notus-undae",
+        "name": "Notus Undae",
+        "type": "Unda",
+        "latDeg": -10,
+        "lonDegE": 148.9,
+        "diameterKm": 530,
+        "origin": "Greek god of the south or southwest wind.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "rossak-planitia",
+        "name": "Rossak Planitia",
+        "type": "Planitia",
+        "latDeg": -71.04,
+        "lonDegE": 5,
+        "diameterKm": 512,
+        "origin": "Planet from the Dune series; the source planet for the Bene Gesserit's original poison drug, or, the \"Water of Life\", and the origin of the Bene Gesserit order itself.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "elpis-macula",
+        "name": "Elpis Macula",
+        "type": "Macula",
+        "latDeg": 31.2,
+        "lonDegE": 333,
+        "diameterKm": 500,
+        "origin": "Greek goddess of happiness and hope.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "hotei-regio",
+        "name": "Hotei Regio",
+        "type": "Regio",
+        "latDeg": -26,
+        "lonDegE": 282,
+        "diameterKm": 500,
+        "origin": "One of the seven gods of happiness in Japanese Buddhism. He is the god of contentment, good fortune, and cheerfulness, and he is always smiling.",
+        "approvedYear": 2009
+      },
+      {
+        "id": "ligeia-mare",
+        "name": "Ligeia Mare",
+        "type": "Mare",
+        "latDeg": 79.7,
+        "lonDegE": 112.1,
+        "diameterKm": 500,
+        "origin": "One of the sirens in Greek mythology.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "aura-undae",
+        "name": "Aura Undae",
+        "type": "Unda",
+        "latDeg": 13.79,
+        "lonDegE": 133.14,
+        "diameterKm": 490,
+        "origin": "Greek Titanis goddess of the morning wind.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "bacab-virgae",
+        "name": "Bacab Virgae",
+        "type": "Virga",
+        "latDeg": -19,
+        "lonDegE": 209,
+        "diameterKm": 485,
+        "origin": "Mayan rain god.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "junction-labyrinthus",
+        "name": "Junction Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -47.7,
+        "lonDegE": 144.7,
+        "diameterKm": 484,
+        "origin": "Planet from the Dune series; once controlled by the Spacing Guild, taken over by the Honored Matres as a stronghold for their leader.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "oahu-facula",
+        "name": "Oahu Facula",
+        "type": "Facula",
+        "latDeg": 5,
+        "lonDegE": 193.3,
+        "diameterKm": 465,
+        "origin": "Hawaiian island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "lankiveil-labyrinthus",
+        "name": "Lankiveil Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -48.2,
+        "lonDegE": 210.5,
+        "diameterKm": 450,
+        "origin": "Planet from the Dune series; where Glossu Rabban, the nephew of Baron Harkonnen, is a Count.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "woytchugga-lacuna",
+        "name": "Woytchugga Lacuna",
+        "type": "Lacuna",
+        "latDeg": 68.88,
+        "lonDegE": 251,
+        "diameterKm": 449,
+        "origin": "Intermittent lake in Australia.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "lampadas-labyrinthus",
+        "name": "Lampadas Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -81.8,
+        "lonDegE": 236,
+        "diameterKm": 445,
+        "origin": "Planet from the Dune series; a center for Bene Gesserit education, also where Miles Teg is trained as a Mentat.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "hagal-planitia",
+        "name": "Hagal Planitia",
+        "type": "Planitia",
+        "latDeg": -60.5902,
+        "lonDegE": 15.0512,
+        "diameterKm": 435,
+        "origin": "Planet from the Dune series; a jewel planet known for its quality quartz, and which is mined out in the time of Shaddam I.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "dolmed-montes",
+        "name": "Dolmed Montes",
+        "type": "Mons",
+        "latDeg": -11.6,
+        "lonDegE": 143.2,
+        "diameterKm": 400,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "romo-planitia",
+        "name": "Romo Planitia",
+        "type": "Planitia",
+        "latDeg": -82.7913,
+        "lonDegE": 159.0421,
+        "diameterKm": 400,
+        "origin": "Planet from the Dune series; the planet on which the younger brother of Miles Teg was poisoned.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "menrva",
+        "name": "Menrva",
+        "type": "Crater",
+        "latDeg": 20.1,
+        "lonDegE": 272.8,
+        "diameterKm": 392,
+        "origin": "Etruscan goddess of wisdom.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "punga-mare",
+        "name": "Punga Mare",
+        "type": "Mare",
+        "latDeg": 85.1,
+        "lonDegE": 20.3,
+        "diameterKm": 380,
+        "origin": "Māori (New Zealand) supernatural being, the father of sharks and lizards. Son of the sea god Tangaroa.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "rerir-montes",
+        "name": "Rerir Montes",
+        "type": "Mons",
+        "latDeg": -4.8,
+        "lonDegE": 147.9,
+        "diameterKm": 370,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "harmonthep-labyrinthus",
+        "name": "Harmonthep Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -72.3,
+        "lonDegE": 258.6,
+        "diameterKm": 363,
+        "origin": "Planet from Dune series; sixth stop in the Zensunni migration.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "ecaz-labyrinthus",
+        "name": "Ecaz Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -83,
+        "lonDegE": 323.3,
+        "diameterKm": 360,
+        "origin": "Planet from the Dune series; useful for its agricultural contributions to the Imperium.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "mohini-fluctus",
+        "name": "Mohini Fluctus",
+        "type": "Fluctus",
+        "latDeg": -11.78,
+        "lonDegE": 321.47,
+        "diameterKm": 347,
+        "origin": "Indian goddess of beauty and magic.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "polaznik-macula",
+        "name": "Polaznik Macula",
+        "type": "Macula",
+        "latDeg": -41.1,
+        "lonDegE": 79.6,
+        "diameterKm": 346.9,
+        "origin": "Slavic god of New Year's happiness.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "mindolluin-montes",
+        "name": "Mindolluin Montes",
+        "type": "Mons",
+        "latDeg": -3.3,
+        "lonDegE": 151.04,
+        "diameterKm": 340,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "arrakis-planitia",
+        "name": "Arrakis Planitia",
+        "type": "Planitia",
+        "latDeg": -78.4,
+        "lonDegE": 243,
+        "diameterKm": 337.4,
+        "origin": "Planet from the Dune series; home of the Fremen, a group of fictional people whose culture revolves around preservation and conservation of water, which is a rare commodity on the planet.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "kokytos-flumina",
+        "name": "Kokytos Flumina",
+        "type": "Flumen",
+        "latDeg": 72.21,
+        "lonDegE": 105,
+        "diameterKm": 305,
+        "origin": "River of lamentations in the Greek underworld, Hades.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "giedi-planitia",
+        "name": "Giedi Planitia",
+        "type": "Planitia",
+        "latDeg": 5.2238,
+        "lonDegE": 2.9816,
+        "diameterKm": 303.255,
+        "origin": "Planet from the Dune series; Giedi Prime is the homeworld of\r\nHouse Harkonnen.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "gansireed-labyrinthus",
+        "name": "Gansireed Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -69.3,
+        "lonDegE": 120.7,
+        "diameterKm": 300,
+        "origin": "Planet from the Dune series; with a village named London.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "winia-fluctus",
+        "name": "Winia Fluctus",
+        "type": "Fluctus",
+        "latDeg": 49,
+        "lonDegE": 314,
+        "diameterKm": 300,
+        "origin": "Indonesian first woman, known for her great beauty.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "shikoku-facula",
+        "name": "Shikoku Facula",
+        "type": "Facula",
+        "latDeg": -10.4,
+        "lonDegE": 195.9,
+        "diameterKm": 285,
+        "origin": "Japanese island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "corrin-labyrinthus",
+        "name": "Corrin Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -66,
+        "lonDegE": 329,
+        "diameterKm": 280,
+        "origin": "Planet from the Dune series; site of Battle of Corrin.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "tishtrya-virgae",
+        "name": "Tishtrya Virgae",
+        "type": "Virga",
+        "latDeg": 23.836,
+        "lonDegE": 180.245,
+        "diameterKm": 276,
+        "origin": "Persian rain god.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kronin-labyrinthus",
+        "name": "Kronin Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -35.7,
+        "lonDegE": 263.73,
+        "diameterKm": 270,
+        "origin": "Planet from the Dune series; captured by the Honored Matres.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "antilia-faculae",
+        "name": "Antilia Faculae",
+        "type": "Facula",
+        "latDeg": -11,
+        "lonDegE": 173,
+        "diameterKm": 260,
+        "origin": "Archipelago corresponding to the mythical island of Antilia, once thought to lie midway between Europe and the Americas.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "boreas-undae",
+        "name": "Boreas Undae",
+        "type": "Unda",
+        "latDeg": -6,
+        "lonDegE": 145,
+        "diameterKm": 260,
+        "origin": "Greek god of the north wind.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "elivagar-flumina",
+        "name": "Elivagar Flumina",
+        "type": "Flumen",
+        "latDeg": 19.3,
+        "lonDegE": 281.5,
+        "diameterKm": 260,
+        "origin": "In Norse mythology, twelve poisonous ice-cold rivers.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "gram-montes",
+        "name": "Gram Montes",
+        "type": "Mons",
+        "latDeg": -9.9,
+        "lonDegE": 152.1,
+        "diameterKm": 260,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "walvis-sinus",
+        "name": "Walvis Sinus",
+        "type": "Sinus",
+        "latDeg": 58.2,
+        "lonDegE": 35.9,
+        "diameterKm": 253,
+        "origin": "Bay in Namibia.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "elba-facula",
+        "name": "Elba Facula",
+        "type": "Facula",
+        "latDeg": -10.8,
+        "lonDegE": 358.8,
+        "diameterKm": 250,
+        "origin": "Italian island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "hardin-fretum",
+        "name": "Hardin Fretum",
+        "type": "Fretum",
+        "latDeg": 57.3,
+        "lonDegE": 42.2,
+        "diameterKm": 246,
+        "origin": "Salvor Hardin, fictional character in Isaac Asimov's Foundation Series, first Mayor of the planet Terminus.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "jingpo-lacus",
+        "name": "Jingpo Lacus",
+        "type": "Lacus",
+        "latDeg": 73,
+        "lonDegE": 24,
+        "diameterKm": 240,
+        "origin": "Lake in China.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "ontario-lacus",
+        "name": "Ontario Lacus",
+        "type": "Lacus",
+        "latDeg": -72,
+        "lonDegE": 177,
+        "diameterKm": 235,
+        "origin": "Lake on the border between Canada and the United States.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "angmar-montes",
+        "name": "Angmar Montes",
+        "type": "Mons",
+        "latDeg": -10,
+        "lonDegE": 138.1,
+        "diameterKm": 230,
+        "origin": "Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "gihon-flumen",
+        "name": "Gihon Flumen",
+        "type": "Flumen",
+        "latDeg": 76.81,
+        "lonDegE": 144.45,
+        "diameterKm": 225,
+        "origin": "Biblical second River of Paradise, one of four rivers flowing from Eden.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "omacatl-macula",
+        "name": "Omacatl Macula",
+        "type": "Macula",
+        "latDeg": 17.6,
+        "lonDegE": 322.8,
+        "diameterKm": 225,
+        "origin": "Aztec god of good cheer and lord of banquets.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "niushe-labyrinthus",
+        "name": "Niushe Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 75.1,
+        "lonDegE": 271.9,
+        "diameterKm": 222,
+        "origin": "Planet from the Dune series; planet captured by the Honored Matres.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "eurus-undae",
+        "name": "Eurus Undae",
+        "type": "Unda",
+        "latDeg": -7.5,
+        "lonDegE": 149.7,
+        "diameterKm": 220,
+        "origin": "Greek personification of the east wind.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "bazaruto-facula",
+        "name": "Bazaruto Facula",
+        "type": "Facula",
+        "latDeg": 11.6,
+        "lonDegE": 343.9,
+        "diameterKm": 215,
+        "origin": "Mozambique island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "vis-facula",
+        "name": "Vis Facula",
+        "type": "Facula",
+        "latDeg": 7,
+        "lonDegE": 221.6,
+        "diameterKm": 215,
+        "origin": "Croatian island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "mindanao-facula",
+        "name": "Mindanao Facula",
+        "type": "Facula",
+        "latDeg": -6.6,
+        "lonDegE": 185.8,
+        "diameterKm": 210,
+        "origin": "Philippine island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "sambation-flumina",
+        "name": "Sambation Flumina",
+        "type": "Flumen",
+        "latDeg": 87.33,
+        "lonDegE": 269.88,
+        "diameterKm": 210,
+        "origin": "Legendary river in Jewish literature.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "tleilax-labyrinthus",
+        "name": "Tleilax Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -48,
+        "lonDegE": 344,
+        "diameterKm": 207,
+        "origin": "Planet from the Dune series; home world of the Bene Tleilax.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "moray-sinus",
+        "name": "Moray Sinus",
+        "type": "Sinus",
+        "latDeg": 76.6,
+        "lonDegE": 78.6,
+        "diameterKm": 204,
+        "origin": "Firth in Scotland.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "hammar-lacus",
+        "name": "Hammar Lacus",
+        "type": "Lacus",
+        "latDeg": 48.6,
+        "lonDegE": 51.71,
+        "diameterKm": 200,
+        "origin": "Lake in Iraq.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "lithui-montes",
+        "name": "Lithui Montes",
+        "type": "Mons",
+        "latDeg": 84.68,
+        "lonDegE": 247.44,
+        "diameterKm": 200,
+        "origin": "Name of a mountain range (Ered Lithui, Ash Mountains), the northern border of the land of Mordor from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "merlock-montes",
+        "name": "Merlock Montes",
+        "type": "Mons",
+        "latDeg": -8.9,
+        "lonDegE": 148.2,
+        "diameterKm": 200,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "muritan-labyrinthus",
+        "name": "Muritan Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -68.8,
+        "lonDegE": 140.8,
+        "diameterKm": 200,
+        "origin": "Planet from the Dune series; place where the son of a female supplicant to Alia Atreides was killed.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "richese-labyrinthus",
+        "name": "Richese Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 41.8,
+        "lonDegE": 161,
+        "diameterKm": 200,
+        "origin": "Planet from the Dune series; fourth planet of Eridani A, supreme in machine culture, noted for miniaturization.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "kaitain-labyrinthus",
+        "name": "Kaitain Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 52.37,
+        "lonDegE": 11.34,
+        "diameterKm": 196,
+        "origin": "Planet from the Dune series; the capital of the Imperium.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "irensaga-montes",
+        "name": "Irensaga Montes",
+        "type": "Mons",
+        "latDeg": -5.68,
+        "lonDegE": 147.29,
+        "diameterKm": 194,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "leilah-fluctus",
+        "name": "Leilah Fluctus",
+        "type": "Fluctus",
+        "latDeg": 50.5,
+        "lonDegE": 282.2,
+        "diameterKm": 190,
+        "origin": "Persian goddess of beauty and chastity.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "texel-facula",
+        "name": "Texel Facula",
+        "type": "Facula",
+        "latDeg": -11.5,
+        "lonDegE": 177.4,
+        "diameterKm": 190,
+        "origin": "Dutch island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "nakuru-lacuna",
+        "name": "Nakuru Lacuna",
+        "type": "Lacuna",
+        "latDeg": 65.81,
+        "lonDegE": 266,
+        "diameterKm": 188,
+        "origin": "Intermittent lake in Kenya.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "mackay-lacus",
+        "name": "Mackay Lacus",
+        "type": "Lacus",
+        "latDeg": 78.32,
+        "lonDegE": 262.47,
+        "diameterKm": 180,
+        "origin": "Lake in Australia.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "kutch-lacuna",
+        "name": "Kutch Lacuna",
+        "type": "Lacuna",
+        "latDeg": 88.4,
+        "lonDegE": 143,
+        "diameterKm": 175,
+        "origin": "Intermittent lake on the border of India and Pakistan.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "polelya-macula",
+        "name": "Polelya Macula",
+        "type": "Macula",
+        "latDeg": 50,
+        "lonDegE": 304,
+        "diameterKm": 175,
+        "origin": "East Slavic god of matrimonial happiness.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "sikun-labyrinthus",
+        "name": "Sikun Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -77.9,
+        "lonDegE": 331.1,
+        "diameterKm": 175,
+        "origin": "Planet from the Dune series, home to the useful plant akarso.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "trevize-fretum",
+        "name": "Trevize Fretum",
+        "type": "Fretum",
+        "latDeg": 74.4,
+        "lonDegE": 90.1,
+        "diameterKm": 173,
+        "origin": "Golan Trevize, fictional character in Isaac Asimov's Foundation Series, councilman of the planet Terminus.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "muggel-lacus",
+        "name": "Muggel Lacus",
+        "type": "Lacus",
+        "latDeg": 84.44,
+        "lonDegE": 156.5,
+        "diameterKm": 170,
+        "origin": "Lake in Germany.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "mayda-insula",
+        "name": "Mayda Insula",
+        "type": "Insula",
+        "latDeg": 79.1,
+        "lonDegE": 47.8,
+        "diameterKm": 168,
+        "origin": "Legendary island in the northeastern region of the Atlantic Ocean.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "lernaeus-labyrinthus",
+        "name": "Lernaeus Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -83.4,
+        "lonDegE": 222,
+        "diameterKm": 167,
+        "origin": "Planet from the Dune series; where Miles Teg retires, also the home planet of his Bene Gesserit mother, Lady Janet Roxbrough.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "bayta-fretum",
+        "name": "Bayta Fretum",
+        "type": "Fretum",
+        "latDeg": 73,
+        "lonDegE": 48.8,
+        "diameterKm": 165,
+        "origin": "Bayta Darell, fictional character in Isaac Asimov's Foundation Series, wife of the Trader Tran Darell and grandmother of famous author Arcadia “Arcady” Darell.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "bilbo-colles",
+        "name": "Bilbo Colles",
+        "type": "Collis",
+        "latDeg": -4.23,
+        "lonDegE": 321.44,
+        "diameterKm": 164,
+        "origin": "Hobbit, the main character in ‘The Hobbit’ novel; he traveled across Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "celadon-flumina",
+        "name": "Celadon Flumina",
+        "type": "Flumen",
+        "latDeg": -73.7,
+        "lonDegE": 331.2,
+        "diameterKm": 160,
+        "origin": "River in The Iliad.",
+        "approvedYear": 2014
+      },
+      {
+        "id": "ganesa-macula",
+        "name": "Ganesa Macula",
+        "type": "Macula",
+        "latDeg": 50,
+        "lonDegE": 272.7,
+        "diameterKm": 160,
+        "origin": "Hindu god of good fortune and wisdom.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "ginaz-labyrinthus",
+        "name": "Ginaz Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 83,
+        "lonDegE": 98.3,
+        "diameterKm": 160,
+        "origin": "Planet from the Dune series; home of House Ginaz.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "vid-flumina",
+        "name": "Vid Flumina",
+        "type": "Flumen",
+        "latDeg": 72.9,
+        "lonDegE": 117.75,
+        "diameterKm": 158,
+        "origin": "In Norse mythology, a broad river of the ice-cold poisonous Elivagar system.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "luin-montes",
+        "name": "Luin Montes",
+        "type": "Mons",
+        "latDeg": 81.98,
+        "lonDegE": 36.26,
+        "diameterKm": 156,
+        "origin": "Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "hufaidh-insulae",
+        "name": "Hufaidh Insulae",
+        "type": "Insula",
+        "latDeg": 67,
+        "lonDegE": 39.7,
+        "diameterKm": 152,
+        "origin": "Legendary island in the marshes of southern Iraq.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "gabes-sinus",
+        "name": "Gabes Sinus",
+        "type": "Sinus",
+        "latDeg": 67.6,
+        "lonDegE": 70.4,
+        "diameterKm": 147,
+        "origin": "Gulf in Tunisia.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "mithrim-montes",
+        "name": "Mithrim Montes",
+        "type": "Mons",
+        "latDeg": -2.16,
+        "lonDegE": 232.58,
+        "diameterKm": 147,
+        "origin": "Name of a mountain range from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "wakasa-sinus",
+        "name": "Wakasa Sinus",
+        "type": "Sinus",
+        "latDeg": 80.7,
+        "lonDegE": 90,
+        "diameterKm": 146,
+        "origin": "Bay in Japan.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "eir-macula",
+        "name": "Eir Macula",
+        "type": "Macula",
+        "latDeg": -24,
+        "lonDegE": 245.3,
+        "diameterKm": 145,
+        "origin": "Norse goddess of healing and peace.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "forseti",
+        "name": "Forseti",
+        "type": "Crater",
+        "latDeg": 25.5322,
+        "lonDegE": 349.5959,
+        "diameterKm": 145,
+        "origin": "Norse god, the wisest and most eloquent of the Aesir.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "sionascaig-lacus",
+        "name": "Sionascaig Lacus",
+        "type": "Lacus",
+        "latDeg": -41.52,
+        "lonDegE": 81.88,
+        "diameterKm": 143.2,
+        "origin": "Lake in Scotland.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "okahu-sinus",
+        "name": "Okahu Sinus",
+        "type": "Sinus",
+        "latDeg": 73.7,
+        "lonDegE": 78,
+        "diameterKm": 141,
+        "origin": "Bay in New Zealand.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "santorini-facula",
+        "name": "Santorini Facula",
+        "type": "Facula",
+        "latDeg": 2.4,
+        "lonDegE": 214.4,
+        "diameterKm": 140,
+        "origin": "Greek island also known as Thira.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "kerguelen-facula",
+        "name": "Kerguelen Facula",
+        "type": "Facula",
+        "latDeg": -5.4,
+        "lonDegE": 209,
+        "diameterKm": 135,
+        "origin": "French subantarctic island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "tunu-sinus",
+        "name": "Tunu Sinus",
+        "type": "Sinus",
+        "latDeg": 79.2,
+        "lonDegE": 60.2,
+        "diameterKm": 134,
+        "origin": "Fjord in Greenland.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "gamont-labyrinthus",
+        "name": "Gamont Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 56.8,
+        "lonDegE": 285,
+        "diameterKm": 130,
+        "origin": "Planet from the Dune series; third planet of Niushe, noted for its hedonistic culture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "nicoya-sinus",
+        "name": "Nicoya Sinus",
+        "type": "Sinus",
+        "latDeg": 74.8,
+        "lonDegE": 108.8,
+        "diameterKm": 130,
+        "origin": "Gulf in Costa Rica.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "taniquetil-montes",
+        "name": "Taniquetil Montes",
+        "type": "Mons",
+        "latDeg": -3.67,
+        "lonDegE": 146.74,
+        "diameterKm": 130,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "zephyrus-undae",
+        "name": "Zephyrus Undae",
+        "type": "Unda",
+        "latDeg": -8.5,
+        "lonDegE": 142.9,
+        "diameterKm": 130,
+        "origin": "Greek personification of the gentle west wind.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "salusa-labyrinthus",
+        "name": "Salusa Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 45.6,
+        "lonDegE": 95.8,
+        "diameterKm": 126,
+        "origin": "Planet from the Dune series; Salusa Secundus, used as the Imperial Prison Planet.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "chusuk-planitia",
+        "name": "Chusuk Planitia",
+        "type": "Planitia",
+        "latDeg": -5,
+        "lonDegE": 336.5,
+        "diameterKm": 125,
+        "origin": "Planet from the Dune series, known for its musical instruments.",
+        "approvedYear": 2009
+      },
+      {
+        "id": "genova-sinus",
+        "name": "Genova Sinus",
+        "type": "Sinus",
+        "latDeg": 80.11,
+        "lonDegE": 33.39,
+        "diameterKm": 125,
+        "origin": "Gulf in Italy.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "bermoothes-insula",
+        "name": "Bermoothes Insula",
+        "type": "Insula",
+        "latDeg": 67.1,
+        "lonDegE": 42.9,
+        "diameterKm": 124,
+        "origin": "An enchanted island in Shakespeare’s Tempest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kumbaru-sinus",
+        "name": "Kumbaru Sinus",
+        "type": "Sinus",
+        "latDeg": 56.8,
+        "lonDegE": 56.2,
+        "diameterKm": 122,
+        "origin": "Bay in India.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "anbus-labyrinthus",
+        "name": "Anbus Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 39.2,
+        "lonDegE": 145,
+        "diameterKm": 120,
+        "origin": "Planet from the Dune series; IV Anbus, home of Tibana, an apologist for Socratic Christianity.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "paxsi",
+        "name": "Paxsi",
+        "type": "Large ringed feature",
+        "latDeg": 5,
+        "lonDegE": 18.8,
+        "diameterKm": 120,
+        "origin": "Aymara (Peru, Bolivia) goddess of the moon, education and knowledge.",
+        "approvedYear": 2010
+      },
+      {
+        "id": "trold-sinus",
+        "name": "Trold Sinus",
+        "type": "Sinus",
+        "latDeg": 71.3,
+        "lonDegE": 67.3,
+        "diameterKm": 118,
+        "origin": "Fjord in Canada.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "afekan",
+        "name": "Afekan",
+        "type": "Crater",
+        "latDeg": 25.8,
+        "lonDegE": 159.7,
+        "diameterKm": 115,
+        "origin": "New Guinea goddess of creation and knowledge who teaches people how to live correctly.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "flensborg-sinus",
+        "name": "Flensborg Sinus",
+        "type": "Sinus",
+        "latDeg": 64.9,
+        "lonDegE": 64.7,
+        "diameterKm": 115,
+        "origin": "Fjord between Denmark and Germany.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "gammu-labyrinthus",
+        "name": "Gammu Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -77.9,
+        "lonDegE": 110,
+        "diameterKm": 115,
+        "origin": "Planet from the Dune series; the name for the planet Giedi Prime after the fall of House Harkonnen.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "naraj-labyrinthus",
+        "name": "Naraj Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -74.2,
+        "lonDegE": 324.2,
+        "diameterKm": 115,
+        "origin": "Planet from the Dune series; where the son of Farok lost his eyes.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "baffin-sinus",
+        "name": "Baffin Sinus",
+        "type": "Sinus",
+        "latDeg": 80.35,
+        "lonDegE": 15.38,
+        "diameterKm": 110,
+        "origin": "Bay in Canada.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "ladoga-lacus",
+        "name": "Ladoga Lacus",
+        "type": "Lacus",
+        "latDeg": 74.8,
+        "lonDegE": 333.9,
+        "diameterKm": 110,
+        "origin": "Lake in Russia.",
+        "approvedYear": 2013
+      },
+      {
+        "id": "moria-montes",
+        "name": "Moria Montes",
+        "type": "Mons",
+        "latDeg": 15.0538,
+        "lonDegE": 169.5488,
+        "diameterKm": 107,
+        "origin": "Name of three massive peaks, the Mountains of Moria, at the midpoint of the Misty Mountains range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "patos-sinus",
+        "name": "Patos Sinus",
+        "type": "Sinus",
+        "latDeg": 77.2,
+        "lonDegE": 135.2,
+        "diameterKm": 103,
+        "origin": "Fjord in Chile.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "rohe-fluctus",
+        "name": "Rohe Fluctus",
+        "type": "Fluctus",
+        "latDeg": 47.3,
+        "lonDegE": 322.25,
+        "diameterKm": 103,
+        "origin": "Beautiful Māori goddess, wife of Māui.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "royllo-insula",
+        "name": "Royllo Insula",
+        "type": "Insula",
+        "latDeg": 68.3,
+        "lonDegE": 62.8,
+        "diameterKm": 103,
+        "origin": "Island in Atlantic Ocean (15th Century maps) on verge of the unknown, near Antilla and St. Brandan.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "gandalf-colles",
+        "name": "Gandalf Colles",
+        "type": "Collis",
+        "latDeg": 14.6092,
+        "lonDegE": 150.4593,
+        "diameterKm": 102,
+        "origin": "Wizard, leader of the Fellowship of the Ring; character from Middle-earth, the fictional setting fantasy novels by J. R. R. Tolkien.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "arnar-sinus",
+        "name": "Arnar Sinus",
+        "type": "Sinus",
+        "latDeg": 72.6,
+        "lonDegE": 38,
+        "diameterKm": 101,
+        "origin": "Fjord in Iceland.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "bolsena-lacus",
+        "name": "Bolsena Lacus",
+        "type": "Lacus",
+        "latDeg": 75.75,
+        "lonDegE": 349.72,
+        "diameterKm": 101,
+        "origin": "Lake in Italy.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "handir-colles",
+        "name": "Handir Colles",
+        "type": "Collis",
+        "latDeg": 10,
+        "lonDegE": 3.32,
+        "diameterKm": 100,
+        "origin": "Son of Haldir, a ruler of the fictional Folk of Haleth; character from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "hano",
+        "name": "Hano",
+        "type": "Crater",
+        "latDeg": 40.3,
+        "lonDegE": 14.9,
+        "diameterKm": 100,
+        "origin": "Bella Coola (northwestern USA and western Canada) goddess of education, knowledge, and magic. She manifested as a shaman so she could teach the people.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "neagh-lacus",
+        "name": "Neagh Lacus",
+        "type": "Lacus",
+        "latDeg": 81.11,
+        "lonDegE": 327.84,
+        "diameterKm": 98,
+        "origin": "Lake in Northern Ireland, United Kingdom.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "cerknica-lacuna",
+        "name": "Cerknica Lacuna",
+        "type": "Lacuna",
+        "latDeg": 71.12,
+        "lonDegE": 175.56,
+        "diameterKm": 96,
+        "origin": "Intermittent lake in Slovenia.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "nath",
+        "name": "Nath",
+        "type": "Large ringed feature",
+        "latDeg": -30.5,
+        "lonDegE": 352.3,
+        "diameterKm": 95,
+        "origin": "Irish goddess of wisdom.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "penglai-insula",
+        "name": "Penglai Insula",
+        "type": "Insula",
+        "latDeg": 72.2,
+        "lonDegE": 51.3,
+        "diameterKm": 94,
+        "origin": "Mythological Chinese mountain island where immortals lived.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "puget-sinus",
+        "name": "Puget Sinus",
+        "type": "Sinus",
+        "latDeg": 82.4,
+        "lonDegE": 118.9,
+        "diameterKm": 93,
+        "origin": "Sound in state of Washington, USA.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "rombaken-sinus",
+        "name": "Rombaken Sinus",
+        "type": "Sinus",
+        "latDeg": 75.3,
+        "lonDegE": 127.1,
+        "diameterKm": 92.5,
+        "origin": "Fjord in Norway.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "maizuru-sinus",
+        "name": "Maizuru Sinus",
+        "type": "Sinus",
+        "latDeg": 78.9,
+        "lonDegE": 7.47,
+        "diameterKm": 92,
+        "origin": "Bay in Japan.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "fundy-sinus",
+        "name": "Fundy Sinus",
+        "type": "Sinus",
+        "latDeg": 83.26,
+        "lonDegE": 44.36,
+        "diameterKm": 91,
+        "origin": "Bay in Canada.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "nimloth-colles",
+        "name": "Nimloth Colles",
+        "type": "Collis",
+        "latDeg": 11.86,
+        "lonDegE": 208.7,
+        "diameterKm": 90,
+        "origin": "Second queen of Doriath, a fictional realm of Grey Elves; character from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "veliko-lacuna",
+        "name": "Veliko Lacuna",
+        "type": "Lacuna",
+        "latDeg": -76.8,
+        "lonDegE": 326.9,
+        "diameterKm": 90,
+        "origin": "Intermittent lake in Bosnia-Herzegovina.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "pielinen-lacus",
+        "name": "Pielinen Lacus",
+        "type": "Lacus",
+        "latDeg": 71.34,
+        "lonDegE": 179.66,
+        "diameterKm": 88,
+        "origin": "Lake in Finland.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "hubur-flumen",
+        "name": "Hubur Flumen",
+        "type": "Flumen",
+        "latDeg": -70.2411,
+        "lonDegE": 167.1504,
+        "diameterKm": 84,
+        "origin": "The river that flows at the gates of the netherworld in Mesopotamian mythology.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "tupile-labyrinthus",
+        "name": "Tupile Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -80.5,
+        "lonDegE": 327.8,
+        "diameterKm": 84,
+        "origin": "Planet from the Dune series; “sanctuary planet” for defeated houses of the Imperium.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "karesos-flumen",
+        "name": "Karesos Flumen",
+        "type": "Flumen",
+        "latDeg": -70.9003,
+        "lonDegE": 165.2476,
+        "diameterKm": 83,
+        "origin": "River in the Iliad.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "montego-sinus",
+        "name": "Montego Sinus",
+        "type": "Sinus",
+        "latDeg": 80.76,
+        "lonDegE": 130.92,
+        "diameterKm": 83,
+        "origin": "Named for Montego Bay, Jamaica.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "faramir-colles",
+        "name": "Faramir Colles",
+        "type": "Collis",
+        "latDeg": 4,
+        "lonDegE": 206.2,
+        "diameterKm": 82,
+        "origin": "Wise man of nobility; character from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "sparrow-lacus",
+        "name": "Sparrow Lacus",
+        "type": "Lacus",
+        "latDeg": 84.3,
+        "lonDegE": 295.3,
+        "diameterKm": 81.4,
+        "origin": "Lake in Canada.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "coats-facula",
+        "name": "Coats Facula",
+        "type": "Facula",
+        "latDeg": -11.1,
+        "lonDegE": 330.8,
+        "diameterKm": 80,
+        "origin": "Canadian island.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "dingle-sinus",
+        "name": "Dingle Sinus",
+        "type": "Sinus",
+        "latDeg": 81.36,
+        "lonDegE": 23.56,
+        "diameterKm": 80,
+        "origin": "Bay in Ireland.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "selk",
+        "name": "Selk",
+        "type": "Crater",
+        "latDeg": 7,
+        "lonDegE": 161,
+        "diameterKm": 80,
+        "origin": "Egyptian goddess of knowledge, writing, education, and reptiles.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "sinlap",
+        "name": "Sinlap",
+        "type": "Crater",
+        "latDeg": 11.3,
+        "lonDegE": 344,
+        "diameterKm": 80,
+        "origin": "Kachin (N. Burma) wise spirit who dwells in the sky and gives wisdom to his worshippers.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "xanthus-flumen",
+        "name": "Xanthus Flumen",
+        "type": "Flumen",
+        "latDeg": 83.4684,
+        "lonDegE": 117.237,
+        "diameterKm": 78,
+        "origin": "River in the Iliad.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kivu-lacus",
+        "name": "Kivu Lacus",
+        "type": "Lacus",
+        "latDeg": 87,
+        "lonDegE": 239,
+        "diameterKm": 77.5,
+        "origin": "Lake on the border between Rwanda and The Democratic Republic of the Congo.",
+        "approvedYear": 2008
+      },
+      {
+        "id": "ipyr-labyrinthus",
+        "name": "Ipyr Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 86.24,
+        "lonDegE": 71,
+        "diameterKm": 76.966,
+        "origin": "Planet from the Dune series; home of House Thorvald.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "soi",
+        "name": "Soi",
+        "type": "Crater",
+        "latDeg": 24.3,
+        "lonDegE": 219.1,
+        "diameterKm": 75,
+        "origin": "Melanesian (New Ireland Island, Papua New Guinea) god of wisdom.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "krocylea-insulae",
+        "name": "Krocylea Insulae",
+        "type": "Insula",
+        "latDeg": 69.1,
+        "lonDegE": 57.6,
+        "diameterKm": 74,
+        "origin": "Crocylea; Mythological Greek island in the Ionian Sea, near Ithaca.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "misty-montes",
+        "name": "Misty Montes",
+        "type": "Mons",
+        "latDeg": 56.8,
+        "lonDegE": 297.56,
+        "diameterKm": 73,
+        "origin": "Name of a mountain range from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "skelton-sinus",
+        "name": "Skelton Sinus",
+        "type": "Sinus",
+        "latDeg": 76.8,
+        "lonDegE": 45.1,
+        "diameterKm": 73,
+        "origin": "Inlet in Antarctica.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ara-fluctus",
+        "name": "Ara Fluctus",
+        "type": "Fluctus",
+        "latDeg": 39.8,
+        "lonDegE": 241.6,
+        "diameterKm": 70,
+        "origin": "Armenian god famous for his beauty, also known as a resurrected god who dies and is reborn periodically.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "tengiz-lacus",
+        "name": "Tengiz Lacus",
+        "type": "Lacus",
+        "latDeg": 73.2,
+        "lonDegE": 254.4,
+        "diameterKm": 70,
+        "origin": "Lake in Kazakhstan.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "palma-labyrinthus",
+        "name": "Palma Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": -72.4,
+        "lonDegE": 329,
+        "diameterKm": 69,
+        "origin": "Planet from the Dune series; home to a Bene Gesserit Keep, attacked by the Honored Matres.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "koitere-lacus",
+        "name": "Koitere Lacus",
+        "type": "Lacus",
+        "latDeg": 79.4,
+        "lonDegE": 323.86,
+        "diameterKm": 68,
+        "origin": "Lake in Finland.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "gatun-lacus",
+        "name": "Gatun Lacus",
+        "type": "Lacus",
+        "latDeg": 72.79,
+        "lonDegE": 178.04,
+        "diameterKm": 67,
+        "origin": "Lake in Panama.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "seldon-fretum",
+        "name": "Seldon Fretum",
+        "type": "Fretum",
+        "latDeg": 66,
+        "lonDegE": 43.4,
+        "diameterKm": 67,
+        "origin": "Hari Seldon, the fictional, intellectual hero of Isaac Asimov's Foundation Series, First Minister of the Galactic Empire.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "abaya-lacus",
+        "name": "Abaya Lacus",
+        "type": "Lacus",
+        "latDeg": 73.17,
+        "lonDegE": 314.45,
+        "diameterKm": 65,
+        "origin": "Lake in Ethiopia.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "tortola-facula",
+        "name": "Tortola Facula",
+        "type": "Facula",
+        "latDeg": 8.8,
+        "lonDegE": 216.9,
+        "diameterKm": 65,
+        "origin": "Island in the British Virgin Islands.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "apanohuaya-flumen",
+        "name": "Apanohuaya Flumen",
+        "type": "Flumen",
+        "latDeg": 84.29,
+        "lonDegE": 62.76,
+        "diameterKm": 64,
+        "origin": "Mythological river in the Aztec Underworld.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "arwen-colles",
+        "name": "Arwen Colles",
+        "type": "Collis",
+        "latDeg": -7.5,
+        "lonDegE": 100,
+        "diameterKm": 64,
+        "origin": "Daughter of Elrond; character from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "planctae-insulae",
+        "name": "Planctae Insulae",
+        "type": "Insula",
+        "latDeg": 77.5,
+        "lonDegE": 108.7,
+        "diameterKm": 64,
+        "origin": "In Greek mythology the “wandering rocks”, between which the sea was mercilessly violent. Only Argo was said to have successfully passed the rocks.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "rannoch-lacus",
+        "name": "Rannoch Lacus",
+        "type": "Lacus",
+        "latDeg": 74.2,
+        "lonDegE": 230.7,
+        "diameterKm": 63.5,
+        "origin": "Lake in Scotland.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "doom-mons",
+        "name": "Doom Mons",
+        "type": "Mons",
+        "latDeg": -14.65,
+        "lonDegE": 319.58,
+        "diameterKm": 63,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "sotonera-lacus",
+        "name": "Sotonera Lacus",
+        "type": "Lacus",
+        "latDeg": 76.75,
+        "lonDegE": 342.51,
+        "diameterKm": 63,
+        "origin": "Lake in Spain.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "winnipeg-lacus",
+        "name": "Winnipeg Lacus",
+        "type": "Lacus",
+        "latDeg": 78.0503,
+        "lonDegE": 206.6918,
+        "diameterKm": 60,
+        "origin": "Lake in Canada.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "tsomgo-lacus",
+        "name": "Tsomgo Lacus",
+        "type": "Lacus",
+        "latDeg": -86.3661,
+        "lonDegE": 197.5922,
+        "diameterKm": 59,
+        "origin": "Tsongmo, Changu; Lake in India.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "yojoa-lacus",
+        "name": "Yojoa Lacus",
+        "type": "Lacus",
+        "latDeg": 78.1,
+        "lonDegE": 305.9,
+        "diameterKm": 58.3,
+        "origin": "Lake in Honduras.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "xolotlan-lacus",
+        "name": "Xolotlan Lacus",
+        "type": "Lacus",
+        "latDeg": 82.3,
+        "lonDegE": 287.1,
+        "diameterKm": 57.4,
+        "origin": "Managua; lake in Nicaragua.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "bralgu-insulae",
+        "name": "Bralgu Insulae",
+        "type": "Insula",
+        "latDeg": 76.2,
+        "lonDegE": 108.5,
+        "diameterKm": 55,
+        "origin": "Baralku; In Yolngu culture (Arnhem Land, Australia), the island of the dead and the place where the Djanggawul, the three creator siblings, originated.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "guabonito",
+        "name": "Guabonito",
+        "type": "Large ringed feature",
+        "latDeg": -10.9,
+        "lonDegE": 209.2,
+        "diameterKm": 55,
+        "origin": "Taino Indian (Antilles) sea goddess who taught the use of amulets.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "myvatn-lacus",
+        "name": "Myvatn Lacus",
+        "type": "Lacus",
+        "latDeg": 78.19,
+        "lonDegE": 224.72,
+        "diameterKm": 55,
+        "origin": "Lake in Iceland.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "boni-sinus",
+        "name": "Boni Sinus",
+        "type": "Sinus",
+        "latDeg": 78.69,
+        "lonDegE": 14.62,
+        "diameterKm": 54,
+        "origin": "Bone; Gulf in Indonesia.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "waikare-lacus",
+        "name": "Waikare Lacus",
+        "type": "Lacus",
+        "latDeg": 81.6,
+        "lonDegE": 234,
+        "diameterKm": 52.5,
+        "origin": "Lake in New Zealand.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "avacha-sinus",
+        "name": "Avacha Sinus",
+        "type": "Sinus",
+        "latDeg": 82.87,
+        "lonDegE": 24.57,
+        "diameterKm": 51,
+        "origin": "Gulf and bay in NE Russia (Kamchatka Peninsula).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "oneida-lacus",
+        "name": "Oneida Lacus",
+        "type": "Lacus",
+        "latDeg": 76.14,
+        "lonDegE": 228.17,
+        "diameterKm": 51,
+        "origin": "Lake in New York, USA.",
+        "approvedYear": 2007
+      },
+      {
+        "id": "brienz-lacus",
+        "name": "Brienz Lacus",
+        "type": "Lacus",
+        "latDeg": 85.3,
+        "lonDegE": 316.2,
+        "diameterKm": 50.6,
+        "origin": "Lake in Switzerland",
+        "approvedYear": 2017
+      },
+      {
+        "id": "dridzis-lacus",
+        "name": "Dridzis Lacus",
+        "type": "Lacus",
+        "latDeg": 78.9,
+        "lonDegE": 228.7,
+        "diameterKm": 50,
+        "origin": "Lake in Latvia.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "erebor-mons",
+        "name": "Erebor Mons",
+        "type": "Mons",
+        "latDeg": -4.97,
+        "lonDegE": 323.77,
+        "diameterKm": 50,
+        "origin": "Name of a mountain from Middle-earth, the fictional setting\r\nin fantasy novels by J.R.R. Tolkien.",
+        "approvedYear": 2012
+      },
+      {
+        "id": "buyan-insula",
+        "name": "Buyan Insula",
+        "type": "Insula",
+        "latDeg": 77.3,
+        "lonDegE": 114.9,
+        "diameterKm": 48,
+        "origin": "A rocky island in Russian folk tales located on the south shore of the Baltic Sea.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "enriquillo-lacus",
+        "name": "Enriquillo Lacus",
+        "type": "Lacus",
+        "latDeg": 71.4,
+        "lonDegE": 237.59,
+        "diameterKm": 47,
+        "origin": "Lake in the Dominican Republic.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "feia-lacus",
+        "name": "Feia Lacus",
+        "type": "Lacus",
+        "latDeg": 73.7,
+        "lonDegE": 295.59,
+        "diameterKm": 47,
+        "origin": "Lake in Brazil.",
+        "approvedYear": 2007
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {
+    "Planitia": {
+      "meaning": "Low plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Terra": {
+      "meaning": "Extensive land mass",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mare": {
+      "meaning": "Sea",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mons": {
+      "meaning": "Mountain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Unda": {
+      "meaning": "Dunes",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Facula": {
+      "meaning": "Bright spot",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Labyrinthus": {
+      "meaning": "Complex of intersecting valleys or ridges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fluctus": {
+      "meaning": "Flow terrain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Sinus": {
+      "meaning": "Bay",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Lacus": {
+      "meaning": "Lake",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Collis": {
+      "meaning": "Small hills or knobs",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

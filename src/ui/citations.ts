@@ -62,7 +62,7 @@ export function detailsSourceOrder(details: BodyDetails | null | undefined): str
   const mag = details.magnetosphere;
   if (mag.kind === 'none') add(mag.sourceId);
   else if (mag.kind === 'other') add(mag.note.sourceId);
-  else {
+  else if (mag.kind === 'dipole') {
     add(mag.strengthGaussR3.sourceId);
     add(mag.tiltDeg?.sourceId);
     add(mag.tiltLongitudeDeg?.sourceId);
