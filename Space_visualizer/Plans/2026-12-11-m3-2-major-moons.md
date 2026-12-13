@@ -333,14 +333,14 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Labels: category priority already puts planets above moons (M3.1). Check that a moon label never hides its planet's label.
 - Carry-over row 157 (if open after the Refresh check): the declutter hidden flag, raycast on the main mesh only, `bodyHidden`, label datum lag.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `satelliteVisibility.test.ts`: `systemShown` at 23.9 and 24 px; a selected moon is shown.
   - `frameState.test.ts` (or a scene helper test): with the committed catalogue at the default overview camera, all eleven moons are in `bodyHidden`; with the camera 4 × 10⁶ km from Jupiter, the four Galilean moons are not.
   - `ellipsoidScale` test: Phobos gives [13, 11.4, 9.1] × k; Ganymede [2631.2, 2631.2, 2631.2] × k. With the committed rotation at JD 2461317.5, Phobos's axis 1 points within 5° of Mars (Review Focus: the long axis).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Screenshot the overview, Jupiter at 4 × 10⁶ km and Phobos close up; refine.
-- [ ] **Step 5: Commit** `git commit -m "feat(scene): triaxial moons and readable-scale hiding by system size" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Screenshot the overview, Jupiter at 4 × 10⁶ km and Phobos close up; refine.
+- [x] **Step 5: Commit** `git commit -m "feat(scene): triaxial moons and readable-scale hiding by system size" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 11: Moon shadows on the giants, and the rings
 
@@ -468,7 +468,7 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 | 7 | Done, reviewed | 8e22ff2 |
 | 8 | Done. Ten maps built offline, inspected and checked for placement. | efb8f23 |
 | 9 | Done. All 21 models built offline, verified against the catalogue and exercised in Chromium. | 378b5ca |
-| 10 | Next. Phobos long-axis direction checked against the committed orbit. | |
+| 10 | Done. Triaxial moons, visibility, picking, labels and body count verified. | 307f52c |
 | 11–14 | Not started | |
 
 - **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
@@ -485,4 +485,6 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 
 - **December 13, Task 8 complete.** Rebuilt ten official maps offline and inspected the 1k images. Each orientation test rejects a mirror and a half-turn. The tests for archived Mimas, filtered Enceladus, Triton and Phobos compare named terrain against independent source samples. Product qualifications and the projection table are in [[USGS moon and dwarf planet mosaics]]. Published textures total 23.1 MB. The regenerated catalogue contains 21 bodies and 284 sources. All 2,220 unit tests, typecheck and production build passed.
 - **December 13, Task 9 complete.** The 21 Exhibit files total 726,917 bytes (budget 1,310,720 bytes). The largest is 55,890 bytes (file budget 65,536). The ten mapped moons use colour from the same source products as Realistic, with no elevation. Deimos uses faceted shades of its illustrative colour with a no-map note. Inspected Io and Deimos close-ups and refined Deimos’s shading. The 2,218 unit tests, nine Exhibit browser tests, typecheck and production build passed. The two tests specific to the temporary pending list were retired.
-- **Task 10 preliminary measurement.** At JD 2461317.5, the positive body-fixed X axis of Phobos lies 2.285° from the direction toward Mars, within the planned 5° tolerance. This uses the committed rotation and orbit. Mesh scaling and visibility are the next implementation work.
+- **December 13, Task 10 complete.** At JD 2461317.5, the positive body-fixed X axis of Phobos lies 2.285° from the direction toward Mars, within the planned 5° tolerance. The regression test uses the published rotation and orbit tables. The Phobos mesh measured 13 × 11.4 × 9.1 km in radius. Its lighting, ground camera, horizon test and Surface pins now use the same axes.
+- **Task 10 decisions.** Use the instantaneous moon–parent distance divided by camera–parent distance, times pixels per radian. Call 11 uses the 24 CSS pixel **radius** in the Task 10 interface. It applies in Readable scale. A selected moon bypasses both size and overlap hiding when its position is known. The Top-down label exception from spec §18 still applies. Missing positions hide the mesh, picking, label and orbit even for a selection.
+- **Task 10 visual checks.** At JD 2461317.5 the default overview hid all eleven new moons and showed zero satellite lines. The overview count now excludes hidden bodies. At Jupiter, 4 million km, the first 1280 × 720 render hid all four Galilean labels. Reused the Surface label layout, gave crowded moons short leaders and reduced facts-panel spacing on short desktop windows. The second desktop render showed all four labels and orbit lines alongside Jupiter. At 390 × 844 Callisto is outside the same camera frame. The other three labels fit. Inspected Phobos and the Stickney pin, and checked that Io hides beyond the table dates. All 2,226 unit tests, four targeted Chromium tests, typecheck and production build passed. The full visual and performance suites belong to Task 13.
