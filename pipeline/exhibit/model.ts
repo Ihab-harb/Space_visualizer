@@ -1,10 +1,10 @@
 import { faceCentroidLonLat, vertexLonLat, vertexNeighbours, type Icosphere } from '../../src/core/exhibit/icosphere';
 import { sampleEquirect } from '../textures/derive';
-import { fillMissing, GRID, sampleBilinear, type RockyId } from './grids';
+import { fillMissing, GRID, sampleBilinear } from './grids';
 import { linearToSrgb8, oklabToHex, srgb8ToLinear, srgb8ToOklab } from './oklab';
 import { kmeansPalette } from './palette';
 
-export { UNMAPPED_LAT, rowColours, buildGiantModel, SUN_GRANULE_LEVEL, hash32, buildSunModel } from './atmosphericModels';
+export { UNMAPPED_LAT, rowColours, buildGiantModel, SUN_GRANULE_LEVEL, hash32, buildSunModel, buildIllustrativeModel } from './atmosphericModels';
 
 export const RELIEF_TARGET = 0.03;
 export const MIN_ROCKY_SPAN_M = 100;
@@ -78,9 +78,9 @@ export function quantizeFaces(lab: Float64Array, noData: Uint8Array, k: number, 
 }
 
 interface RockyInput {
-  bodyId: RockyId;
+  bodyId: string;
   radiusKm: number;
-  elevation: Float32Array;
+  elevation?: Float32Array;
   colour: { kind: 'rgb'; grid: Uint8Array } | { kind: 'radar'; grid: Float32Array; baseHex: string };
   sea?: Uint8Array;
 }
@@ -93,11 +93,10 @@ function radarTint(baseHex: string) {
 }
 
 export function buildRockyModel(input: RockyInput, sphere: Icosphere): ModelCore {
-  const { heightsM, filled } = vertexHeights(input.elevation, sphere, { sea: input.sea });
-  const range = heightRange(heightsM);
-  const span = range[1] - range[0];
-  if (span < MIN_ROCKY_SPAN_M) {
-    throw Error(`${input.bodyId}: relief span ${span} m is under ${MIN_ROCKY_SPAN_M} m; the elevation was probably misread`);
+  const terrain = input.elevation ? vertexHeights(input.elevation, sphere, { sea: input.sea }) : null;
+  const range = terrain && heightRange(terrain.heightsM);
+  if (range && range[1] - range[0] < MIN_ROCKY_SPAN_M) {
+    throw Error(`${input.bodyId}: relief span ${range[1] - range[0]} m is under ${MIN_ROCKY_SPAN_M} m; the elevation was probably misread`);
   }
   const { width, height } = GRID;
   const samples = new Float64Array(sphere.faces.length);
@@ -116,7 +115,7 @@ export function buildRockyModel(input: RockyInput, sphere: Icosphere): ModelCore
   }
   return {
     ...quantize(samples, noData, PALETTE_SIZE, colour.kind === 'radar' ? radarTint(colour.baseHex) : oklabToHex),
-    heightsM, heightRangeM: range, reliefExaggeration: reliefExaggeration(range, input.radiusKm),
-    filledVertices: filled, noDataFaces: noData.reduce((sum, n) => sum + n, 0), illustrative: colour.kind === 'radar',
+    heightsM: terrain?.heightsM ?? null, heightRangeM: range, reliefExaggeration: range && reliefExaggeration(range, input.radiusKm),
+    filledVertices: terrain?.filled ?? 0, noDataFaces: noData.reduce((sum, n) => sum + n, 0), illustrative: colour.kind === 'radar',
   };
 }

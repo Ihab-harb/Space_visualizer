@@ -9,8 +9,7 @@ import { tableRange, tableReferenceError } from '../../src/core/ephemeris/tables
 import { BodyDetailsSchema, type BodyDetails } from '../../src/core/details/schema';
 import type { PipelineOutput } from './buildSolarSystem';
 
-/** A body in `pending` may have no Exhibit ref yet (the build says so); one that has a ref is checked like any other. */
-export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<string, Buffer>, pending: ReadonlySet<string> = new Set()): string[] {
+export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<string, Buffer>): string[] {
   if (!files) return [];
   const errors: string[] = [];
   const known = new Set(output.sources.sources.map(s => s.id));
@@ -18,7 +17,7 @@ export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<stri
   for (const body of output.bodies.bodies) {
     const ref = body.exhibit;
     if (!ref) {
-      if (!pending.has(body.id)) errors.push(`${body.id}: missing Exhibit ref`);
+      errors.push(`${body.id}: missing Exhibit ref`);
       continue;
     }
     try {
@@ -31,9 +30,10 @@ export function validateExhibit(output: PipelineOutput, files?: ReadonlyMap<stri
       if (createHash('sha256').update(bytes).digest('hex') !== ref.sha256) throw Error('SHA-256 differs from index');
       const m = ExhibitModelSchema.parse(JSON.parse(bytes.toString('utf8')));
       if (m.bodyId !== body.id) throw Error('model belongs to ' + m.bodyId);
+      const hasNoMap = body.category !== 'star' && m.illustrative && m.provenance.colour.sourceId === null && !body.imagery?.color && !body.imagery?.radar;
       if (m.palette.length !== ref.paletteSize || m.reliefExaggeration !== ref.reliefExaggeration ||
         m.illustrative !== ref.illustrative || !isDeepStrictEqual(m.provenance.elevation, ref.elevation) ||
-        !isDeepStrictEqual(m.provenance.colour, ref.colour) || (ref.noData === null) !== (m.noDataIndex === null)) {
+        !isDeepStrictEqual(m.provenance.colour, ref.colour) || (ref.noData !== null) !== (hasNoMap || m.noDataIndex !== null)) {
         throw Error('model fields differ from index');
       }
       const faces = decodeUint8(m.faces, EXHIBIT_FACE_COUNT);

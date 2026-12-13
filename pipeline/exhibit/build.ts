@@ -7,15 +7,14 @@ import { BodiesFileSchema } from '../../src/core/catalog/schema';
 import { encodeInt16, encodeUint8 } from '../../src/core/exhibit/codec';
 import { exhibitSphere } from '../../src/core/exhibit/icosphere';
 import { EXHIBIT_BUDGET, ExhibitIndexSchema, ExhibitModelSchema, type ExhibitIndex, type ExhibitModelFile } from '../../src/core/exhibit/schema';
+import { LAYER_JOBS } from '../textures/build';
 import { toSource } from '../sources/registry';
 import { fetchBinaryCached } from '../textures/fetchBinary';
 import { imagerySpec, PRODUCTS, type ProductId } from '../textures/manifest';
-import { COLOUR_INPUTS, ELEVATION_INPUTS, GRID, readColourGrid, readElevationGrid, readRadarGrid, readSeaMask, type RockyId } from './grids';
-import { buildGiantModel, buildRockyModel, buildSunModel, type ModelCore } from './model';
+import { COLOUR_INPUTS, ELEVATION_INPUTS, GRID, readColourGrid, readElevationGrid, readRadarGrid, readSeaMask, type ColourInput, type GiantId, type RockyId } from './grids';
+import { buildGiantModel, buildIllustrativeModel, buildRockyModel, buildSunModel, type ModelCore } from './model';
 import { withExhibitPublication } from './publish';
 
-export const EXHIBIT_BODY_IDS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
-type BodyId = typeof EXHIBIT_BODY_IDS[number];
 type Provenance = ExhibitModelFile['provenance'];
 type RawInput = Provenance['inputs'][number];
 
@@ -25,13 +24,14 @@ export const DERIVATIONS = {
   radar: 'Shades of Magellan radar brightness in an illustrative warm tint.',
   giant: 'One colour per latitude, 8 colours from the Hubble map.',
   sun: '8 shades of the illustrative display colour; no official colour map.',
+  illustrative: 'No official global map: shades of an illustrative colour.',
   noData: {
     venus: 'Grey: areas Magellan did not map.',
     jupiter: "Grey: polar latitudes without imagery in the Hubble map.",
     uranus: 'Grey: latitudes Hubble could not see.',
     neptune: 'Grey: latitudes Hubble could not see.',
     saturn: "Grey: gaps in the map's equatorial band and polar imagery.",
-  } as Partial<Record<BodyId, string>>,
+  } as Partial<Record<string, string>>,
 };
 
 export async function sha256File(file: string): Promise<string> {
@@ -80,7 +80,9 @@ interface Options {
   log: (message: string) => void;
 }
 
-const isRocky = (id: BodyId): id is RockyId => Object.hasOwn(ELEVATION_INPUTS, id);
+const isRocky = (id: string): id is RockyId => Object.hasOwn(ELEVATION_INPUTS, id);
+
+const isGiant = (id: string): id is GiantId => Object.hasOwn(COLOUR_INPUTS, id) && !isRocky(id);
 
 export async function buildExhibit(opts: Options): Promise<ExhibitIndex> {
   return withExhibitPublication(path.resolve(opts.outDir), publish => buildModels(opts, publish), opts.log);
@@ -109,19 +111,25 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
     return entry;
   }
 
-  for (const id of EXHIBIT_BODY_IDS) {
-    const body = bodies.find(b => b.id === id);
-    if (!body) throw Error(`Missing Exhibit body ${id} in ${opts.bodiesFile}`);
+  for (const body of bodies) {
+    const { id } = body;
     opts.log(`Building Exhibit model for ${id}`);
     const inputs: RawInput[] = [];
     let elevation: Provenance['elevation'] = null;
     let colour: Provenance['colour'];
     let core: ModelCore;
+    const noMap = id !== 'sun' && !body.imagery?.color && !body.imagery?.radar;
     if (id === 'sun') {
       core = buildSunModel(body.display.color, sphere);
       colour = { sourceId: null, derivation: DERIVATIONS.sun };
+    } else if (noMap) {
+      core = buildIllustrativeModel(body.display.color, sphere);
+      colour = { sourceId: null, derivation: DERIVATIONS.illustrative };
     } else {
-      const c = COLOUR_INPUTS[id];
+      const job = LAYER_JOBS.find(layer => layer.body === id && layer.layer === 'color');
+      const c: ColourInput | undefined = isRocky(id) || isGiant(id) ? COLOUR_INPUTS[id]
+        : job && { product: job.product, kind: 'rgb', desaturate: job.desaturate };
+      if (!c) throw Error(`Missing Exhibit colour recipe for ${id}`);
       const map = await fetchProduct(c.product);
       if (isRocky(id)) {
         const e = ELEVATION_INPUTS[id];
@@ -142,9 +150,13 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
         }, sphere);
         elevation = { sourceId: dem.input.sourceId, derivation: DERIVATIONS.relief(core.reliefExaggeration!) };
         colour = { sourceId: map.input.sourceId, derivation: c.kind === 'radar' ? DERIVATIONS.radar : DERIVATIONS.map };
-      } else {
+      } else if (isGiant(id)) {
         core = buildGiantModel({ bodyId: id, colour: await readers.colour(map.path, c) }, sphere);
         colour = { sourceId: map.input.sourceId, derivation: DERIVATIONS.giant };
+      } else {
+        core = buildRockyModel({ bodyId: id, radiusKm: body.shape.equatorialRadiusKm,
+          colour: { kind: 'rgb', grid: await readers.colour(map.path, c) } }, sphere);
+        colour = { sourceId: map.input.sourceId, derivation: DERIVATIONS.map };
       }
       inputs.push(map.input);
     }
@@ -157,7 +169,7 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
     const name = id + '.json';
     files.set(name, contents);
     sizes.set(name, bytes);
-    const noData = core.noDataIndex === null ? null : DERIVATIONS.noData[id];
+    const noData = noMap ? DERIVATIONS.illustrative : core.noDataIndex === null ? null : DERIVATIONS.noData[id];
     if (noData === undefined) throw Error(`Unexpected unmapped faces on ${id}`);
     index.bodies[id] = {
       file: 'solar-system/exhibit/' + name, sha256: createHash('sha256').update(contents).digest('hex'), bytes,

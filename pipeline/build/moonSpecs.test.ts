@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DESCRIPTION_PAGES } from '../sources/nasaScience';
-import { EXHIBIT_PENDING, MOON_SPECS } from './moonSpecs';
+import { MOON_SPECS } from './moonSpecs';
 
 describe('MOON_SPECS', () => {
   it('lists the eleven moons of spec §3, in order, with unique ids', () => {
@@ -26,9 +26,5 @@ describe('MOON_SPECS', () => {
       expect(existsSync(`pipeline/reference/ephemeris-checks/${id}.json`), id).toBe(true);
       expect(DESCRIPTION_PAGES, id).toHaveProperty(id);
     }
-  });
-
-  it('starts with every moon Exhibit-pending', () => {
-    expect([...EXHIBIT_PENDING]).toEqual(MOON_SPECS.map((m) => m.id));
   });
 });

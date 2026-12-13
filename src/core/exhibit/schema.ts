@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ExhibitCitationSchema, ExhibitColourSchema, ExhibitRefSchema, SourceSchema } from '../catalog/schema';
 
-export const EXHIBIT_BUDGET = { fileBytes: 65_536, totalBytes: 655_360 } as const;
+export const EXHIBIT_BUDGET = { fileBytes: 65_536, totalBytes: 1_310_720 } as const;
 
 const InputSchema = z.strictObject({
   product: z.string().min(1), sourceId: z.string().min(1), cacheName: z.string().min(1),

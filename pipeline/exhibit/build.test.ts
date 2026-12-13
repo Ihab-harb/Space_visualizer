@@ -4,23 +4,26 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 import { ExhibitIndexSchema, ExhibitModelSchema } from '../../src/core/exhibit/schema';
+import { LAYER_JOBS } from '../textures/build';
 import { PRODUCTS } from '../textures/manifest';
-import { buildExhibit, checkBudget, EXHIBIT_BODY_IDS, serializeModel, type ExhibitReaders } from './build';
+import { buildExhibit, checkBudget, serializeModel, type ExhibitReaders } from './build';
 import { COLOUR_INPUTS, ELEVATION_INPUTS, GRID } from './grids';
 
 it('enforces the per-file and total byte budgets', () => {
-  const sizes = new Map<string, number>(EXHIBIT_BODY_IDS.map(id => [id + '.json', 60_000]));
+  const sizes = new Map<string, number>(Array.from({ length: 19 }, (_, i) => [i + '.json', 65_536]));
+  sizes.set('io.json', 32_768);
+  sizes.set('deimos.json', 32_768);
   expect(() => checkBudget(sizes)).not.toThrow();
   expect(() => checkBudget(new Map(sizes).set('mars.json', 70_000))).toThrow('mars.json is 70000 bytes, over the 65536-byte budget');
-  expect(() => checkBudget(sizes.set('extra.json', 60_000))).toThrow(/total.*660000/i);
+  expect(() => checkBudget(sizes.set('io.json', 32_769))).toThrow(/total.*1310721/i);
 });
 
-it('publishes ten deterministic models and preserves the last complete build after failure', async () => {
+it('publishes a deterministic model for every catalogue body and preserves the last complete build after failure', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'exhibit-build-'));
   try {
     const rawDir = path.join(root, 'raw');
     await mkdir(rawDir);
-    const products = [...Object.values(ELEVATION_INPUTS), ...Object.values(COLOUR_INPUTS), { product: 'earth-bathymetry' as const }];
+    const products = [...Object.values(ELEVATION_INPUTS), ...Object.values(COLOUR_INPUTS), ...LAYER_JOBS.filter(job => job.layer === 'color'), { product: 'earth-bathymetry' as const }];
     for (const { product } of products) {
       const { cacheName, url } = PRODUCTS[product];
       await writeFile(path.join(rawDir, cacheName), product);
@@ -39,9 +42,11 @@ it('publishes ten deterministic models and preserves the last complete build aft
     const snapshot = async () => Promise.all((await readdir(outDir)).sort().map(async name => [name, await readFile(path.join(outDir, name), 'utf8')]));
     const index = await buildExhibit(opts);
     const first = await snapshot();
-    expect(first).toHaveLength(11);
+    expect(first).toHaveLength(22);
     expect(ExhibitIndexSchema.parse(JSON.parse(await readFile(path.join(outDir, 'index.json'), 'utf8')))).toEqual(index);
-    expect(Object.keys(index.bodies)).toEqual(EXHIBIT_BODY_IDS);
+    expect(index.bodies.io).toMatchObject({ reliefExaggeration: null, elevation: null, illustrative: false, colour: { sourceId: 'usgs-io-ssi-voyager-color' } });
+    expect(index.bodies.io!.paletteSize).toBeLessThanOrEqual(8);
+    expect(index.bodies.deimos).toMatchObject({ reliefExaggeration: null, illustrative: true, noData: 'No official global map: shades of an illustrative colour.' });
     for (const [id, ref] of Object.entries(index.bodies)) {
       const data = await readFile(path.join(outDir, id + '.json'));
       expect(createHash('sha256').update(data).digest('hex')).toBe(ref.sha256);

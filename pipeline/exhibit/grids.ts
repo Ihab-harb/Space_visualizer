@@ -1,3 +1,7 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { extractZipEntry } from '../lib/zip';
 import { EARTH_LAND, EARTH_WATER } from '../textures/build';
 import { calibrateMask, rollColumns, thresholdMask } from '../textures/derive';
 import { PRODUCTS, type ProductId } from '../textures/manifest';
@@ -131,7 +135,20 @@ export async function readElevationGrid(file: string, input: ElevationInput): Pr
 
 export async function readColourGrid(file: string, input: ColourInput): Promise<Uint8Array> {
   const { width, height } = GRID;
-  const rgb = await readRgb8(file, width, height);
+  const entry = PRODUCTS[input.product].zipEntry;
+  let rgb: Uint8Array;
+  if (entry) {
+    const dir = await mkdtemp(path.join(tmpdir(), 'exhibit-raster-'));
+    try {
+      const raster = path.join(dir, path.basename(entry));
+      await extractZipEntry(await readFile(file), entry, raster);
+      rgb = await readRgb8(raster, width, height);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  } else {
+    rgb = await readRgb8(file, width, height);
+  }
   const colour = input.desaturate === undefined ? rgb : desaturateRgb(rgb, input.desaturate);
   return rollColumns(colour, width, height, 3, PRODUCTS[input.product].lonOffsetDeg);
 }

@@ -5,7 +5,7 @@ import { buildSearchIndex } from '../src/core/catalog/search';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
-import { EXHIBIT_PENDING, MOON_SPECS } from './build/moonSpecs';
+import { MOON_SPECS } from './build/moonSpecs';
 import { pruneDetailsFiles } from './build/pruneDetails';
 import { validateDetails, validateExhibit, validateOutput } from './build/validate';
 import { fetchCached, type FetchedText, type FetchOptions } from './lib/fetchCached';
@@ -140,7 +140,7 @@ try {
     }
   }
   const errors = [...validateOutput(output, ephemeris),
-    ...validateExhibit(output, files, EXHIBIT_PENDING), ...built.errors, ...validateDetails(built.details, output)];
+    ...validateExhibit(output, files), ...built.errors, ...validateDetails(built.details, output)];
   if (errors.length > 0) {
     console.error(`Validation failed; public/data was NOT changed:\n${errors.join('\n')}`);
     process.exit(1);

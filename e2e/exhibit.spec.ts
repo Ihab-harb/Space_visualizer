@@ -36,13 +36,29 @@ async function mountedFacets(page: Page) {
   });
 }
 
-test('an Exhibit link mounts all ten palette meshes and labels the selected body', async ({ page }) => {
+test('an Exhibit link mounts all 21 palette meshes and labels the selected body', async ({ page }) => {
   await open(page, 'target=mars&style=exhibit');
   await pressed(page, 'Exhibit');
   await ready(page);
   await expect(page.locator('.header .stylized-tag')).toHaveText('Stylized');
-  await expect.poll(() => mountedFacets(page)).toEqual({ models: 10, placeholders: 0 });
+  await expect.poll(() => mountedFacets(page)).toEqual({ models: 21, placeholders: 0 });
 });
+
+for (const body of ['io', 'deimos'] as const) {
+  test(`shows the ${body} Exhibit model and its colour provenance`, async ({ page }, testInfo) => {
+    await open(page, `target=${body}&style=exhibit&dist=${body === 'io' ? 12000 : 60}&azSun=45&el=12`);
+    await ready(page);
+    await pressed(page, 'Exhibit');
+    await page.keyboard.press('f');
+    const drawer = page.locator('.drawer');
+    if (body === 'io') {
+      await expect(drawer.locator('a[href="#source-usgs-io-ssi-voyager-color"]').first()).toBeVisible();
+    } else {
+      await expect(drawer.getByText('No official global map: shades of an illustrative colour.', { exact: true }).first()).toBeVisible();
+    }
+    await page.screenshot({ path: testInfo.outputPath(`${body}.png`) });
+  });
+}
 
 test('a link without a style opens in Realistic', async ({ page }) => {
   await open(page, 'target=mars');
@@ -115,5 +131,5 @@ test('a missing Venus model keeps its placeholder and reports the missing data',
   await pressed(page, 'Exhibit');
   await page.keyboard.press('f');
   await expect(page.locator('.drawer').getByText('No stylized model', { exact: true })).toBeVisible();
-  await expect.poll(() => mountedFacets(page), { timeout: 30_000 }).toEqual({ models: 9, placeholders: 1 });
+  await expect.poll(() => mountedFacets(page), { timeout: 30_000 }).toEqual({ models: 20, placeholders: 1 });
 });

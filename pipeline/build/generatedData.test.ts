@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BodiesFileSchema, ChebyshevFileSchema, type Source } from '../../src/core/catalog/schema';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { BodyDetails } from '../../src/core/details/schema';
-import { EXHIBIT_PENDING, MOON_SPECS } from './moonSpecs';
+import { MOON_SPECS } from './moonSpecs';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
 const sources = read<{ sources: Source[] }>('sources.json').sources;
@@ -18,20 +18,11 @@ describe('generated data', () => {
     expect(details.map((d) => d.bodyId)).toEqual(catalogue.map((b) => b.id));
   });
 
-  it('ships every Exhibit model at the path and SHA-256 in the catalogue, except the moons still pending', () => {
+  it('ships every Exhibit model at the path and SHA-256 in the catalogue', () => {
     for (const body of BodiesFileSchema.parse(read('solar-system/bodies.json')).bodies) {
-      if (EXHIBIT_PENDING.has(body.id)) continue;
       expect(body.exhibit, body.id).toBeDefined();
       const bytes = readFileSync('public/data/' + body.exhibit!.file);
       expect(createHash('sha256').update(bytes).digest('hex'), body.id).toBe(body.exhibit!.sha256);
-    }
-  });
-  it('lets the pending set skip only bodies that have no Exhibit model', () => {
-    const { bodies } = BodiesFileSchema.parse(read('solar-system/bodies.json'));
-    for (const id of EXHIBIT_PENDING) {
-      const body = bodies.find((b) => b.id === id);
-      expect(body, id).toBeDefined();
-      expect(body!.exhibit, id).toBeUndefined();
     }
   });
   it('has no body with the id sky', () => {

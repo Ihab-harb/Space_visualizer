@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-13T13:15:14.309Z",
+  "generatedAt": "2026-12-13T13:20:32.441Z",
   "bodies": [
     {
       "id": "sun",
@@ -3223,6 +3223,20 @@
       "display": {
         "color": "#8c8379",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/phobos.json",
+        "sha256": "a9e1832cc6e6687c5fc00ca0c006aff84d00dcddf460c67182da20be88f6d374",
+        "bytes": 28038,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-phobos-viking",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -3506,6 +3520,20 @@
       "display": {
         "color": "#a09688",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/deimos.json",
+        "sha256": "4ef41bc735c07b37291de02fc150ac39435f5955fa1ba0759c5a05df79c04490",
+        "bytes": 27816,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "No official global map: shades of an illustrative colour."
+        },
+        "illustrative": true,
+        "noData": "No official global map: shades of an illustrative colour."
       }
     },
     {
@@ -3727,6 +3755,20 @@
       "display": {
         "color": "#d8c35a",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/io.json",
+        "sha256": "0b2af100887bfe45e8906c723ca7284cd1e87fd9b3ebabc17a651f2d7b7de9c3",
+        "bytes": 28040,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-io-ssi-voyager-color",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -3957,6 +3999,20 @@
       "display": {
         "color": "#cdbfa8",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/europa.json",
+        "sha256": "2553b65583a2606aae8730cfc089c2b70bfbdef528389acef5f992e28e0a0362",
+        "bytes": 28048,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-europa-voyager-ssi",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -4179,6 +4235,20 @@
       "display": {
         "color": "#8f877b",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/ganymede.json",
+        "sha256": "3bcb0ede9155d32d5efd9f48af47819cce313548594a18c9e10e678ff233fe07",
+        "bytes": 28070,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-ganymede-voyager-ssi-color",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -4407,6 +4477,20 @@
       "display": {
         "color": "#6b625a",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/callisto.json",
+        "sha256": "eb0450f6831c54556d6900172c97b53db8ed1fc8f5d358fe7188cc3595a6608d",
+        "bytes": 28058,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-callisto-voyager-ssi",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -4605,6 +4689,20 @@
       "display": {
         "color": "#b4b1ad",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/mimas.json",
+        "sha256": "485ac6a145d0dde085a8471f06b5ecd94ea4b9f197d68bdf9657006c064df6c1",
+        "bytes": 28042,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-mimas-cassini-dlr",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -4735,6 +4833,20 @@
       "display": {
         "color": "#eeeeee",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/enceladus.json",
+        "sha256": "f3ba025b4994e8a18020426154f79718fb621ae0d12203c8f66f7005d9f8eeb1",
+        "bytes": 28071,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-enceladus-cassini-iss-hpf",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -4932,6 +5044,20 @@
       "display": {
         "color": "#c9a45c",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/titan.json",
+        "sha256": "7c9913cf0f35a7ad7430de01692797b75502537d3c4452268ea89b9c09410a60",
+        "bytes": 28041,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-titan-cassini-iss",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -5056,6 +5182,20 @@
       "display": {
         "color": "#9b948b",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/iapetus.json",
+        "sha256": "9b12c7e37d69fe8c46e659613315a96e741d1fe3c665a737d798d04b5bde26c6",
+        "bytes": 28060,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-iapetus-cassini-voyager",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     },
     {
@@ -5322,6 +5462,20 @@
       "display": {
         "color": "#cfc4be",
         "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/triton.json",
+        "sha256": "149128d671f557ccd0d6906ba74ccb25484103f1700c5aab96ab75dec8d04b1b",
+        "bytes": 28054,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": "usgs-triton-voyager2-color",
+          "derivation": "8 colours quantized from the map (k-means in OKLab)."
+        },
+        "illustrative": false,
+        "noData": null
       }
     }
   ]

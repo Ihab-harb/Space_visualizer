@@ -32,6 +32,3 @@ export const MOON_SPECS: readonly MoonSpec[] = [
   { id: 'iapetus', name: 'Iapetus', parentId: 'saturn', naifId: 608, systemNaifId: 6, sheet: 'saturn', sheetRow: 'Iapetus', color: '#9b948b', render: ROCKY },
   { id: 'triton', name: 'Triton', parentId: 'neptune', naifId: 801, systemNaifId: 8, sheet: 'neptune', sheetRow: 'Triton', color: '#cfc4be', render: ROCKY },
 ];
-
-/** Moons whose Exhibit model is not built yet (M3.2 Task 9 empties this). Validation and the shipped-model test skip a pending body that has none. */
-export const EXHIBIT_PENDING: ReadonlySet<string> = new Set(MOON_SPECS.map((m) => m.id));

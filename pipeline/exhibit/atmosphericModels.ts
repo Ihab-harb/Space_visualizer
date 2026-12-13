@@ -68,10 +68,26 @@ export function hash32(x: number): number {
   return ((x >>> 16) ^ x) >>> 0;
 }
 
-export function buildSunModel(baseHex: string, sphere: Icosphere): ModelCore {
+function illustrativePalette(baseHex: string): string[] {
   const [lightness, a, b] = hexToOklab(baseHex);
-  const palette = Array.from({ length: PALETTE_SIZE }, (_, shade) =>
+  return Array.from({ length: PALETTE_SIZE }, (_, shade) =>
     oklabToHex([lightness * (0.72 + 0.04 * shade), a, b]));
+}
+
+export function buildIllustrativeModel(baseHex: string, sphere: Icosphere): ModelCore {
+  const palette = illustrativePalette(baseHex);
+  // Colour the level-two facets as units so the illustrative shades do not resemble surface grain.
+  const facesPerFacet = 4 ** Math.max(0, sphere.level - 2);
+  const faces = Uint8Array.from({ length: sphere.faces.length / 3 }, (_, face) =>
+    hash32(Math.floor(face / facesPerFacet)) % palette.length);
+  return {
+    heightsM: null, faces, palette, noDataIndex: null, reliefExaggeration: null, heightRangeM: null,
+    filledVertices: 0, noDataFaces: 0, illustrative: true,
+  };
+}
+
+export function buildSunModel(baseHex: string, sphere: Icosphere): ModelCore {
+  const palette = illustrativePalette(baseHex);
   const { positions } = icosphere(SUN_GRANULE_LEVEL);
   const faces = new Uint8Array(sphere.faces.length / 3);
   for (let face = 0; face < faces.length; face++) {

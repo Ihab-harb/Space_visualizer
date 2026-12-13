@@ -78,7 +78,11 @@ export function illustrativeNotes(body: Body, { venusRadar = false, parent, styl
   if (radarShown(body, venusRadar, style)) return ['Radar view: Magellan radar backscatter of the surface under the clouds — brightness is radar roughness, not visible light.'];
   const notes: string[] = [];
   if (style === 'exhibit') {
-    notes.push('Exhibit style: a stylized model built from official data. No value is read from it.');
+    if (body.exhibit?.illustrative && !body.exhibit.colour.sourceId && body.exhibit.noData) {
+      notes.push('Exhibit style: an illustrative model.');
+    } else {
+      notes.push('Exhibit style: a stylized model built from official data. No value is read from it.');
+    }
     if (modelState === 'lines' && body.exhibit?.noData) notes.push(body.exhibit.noData);
     if (body.render.shader === 'sun') notes.push(modelState === 'lines' ? 'The solar granules and corona are illustrative.' : 'The solar corona is illustrative.');
   } else {
