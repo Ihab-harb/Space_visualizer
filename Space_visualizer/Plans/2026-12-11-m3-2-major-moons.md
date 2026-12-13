@@ -355,14 +355,14 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Row 9: ring opacity uses `1 − exp(−τ / μ)` with μ the |cosine| of the view angle to the ring normal (clamped at 0.05).
 - Row 43: Uranus's thin rings fade by pixel footprint instead of aliasing into dots (an analytic coverage term in `RingShell`).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `useBodyUniforms.test.ts`: for Jupiter with Io between it and the Sun, Io is first; a moon behind Jupiter (antisunward) is not picked; a moon in `unknown` is not picked; Earth still gets the Moon in the 2024 eclipse fixture.
   - `eclipseMath.test.ts`: at the shadow axis the visible fraction is 0 in the umbra; it rises monotonically through the penumbra with no value above 1 (row 161); an occluder off the Sun line gives 1.
   - `rings.test.ts`: opacity at μ = 1 equals `1 − e^(−τ)`; at μ = 0.1 it is higher; at μ = 0 it is clamped.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene/materials` → FAIL.
-- [ ] **Step 3: Implement.** Find a date in 2026 when Io's shadow falls on Jupiter's disc from the app's own positions (a test helper that scans hourly and checks the shadow axis hits Jupiter's ellipsoid with `rayHitsEllipsoid`); record it for Task 13.
-- [ ] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Screenshot the shadow transit, Saturn's rings at a low and a high sun angle, and Uranus's rings; refine.
-- [ ] **Step 5: Commit** `git commit -m "feat(render): moon shadows on the giants, sunward occluder ranking and ring opacity by slant" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/materials` → FAIL.
+- [x] **Step 3: Implement.** Find a date in 2026 when Io's shadow falls on Jupiter's disc from the app's own positions (a test helper that scans hourly and checks the shadow axis hits Jupiter's ellipsoid with `rayHitsEllipsoid`); record it for Task 13.
+- [x] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. Screenshot the shadow transit, Saturn's rings at a low and a high sun angle, and Uranus's rings; refine.
+- [x] **Step 5: Commit** `git commit -m "feat(render): moon shadows on the giants, sunward occluder ranking and ring opacity by slant" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 12: Startup load and textures by on-screen size
 
@@ -390,7 +390,7 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 
 **Goldens** (`quality=high&fx=1`, paused):
 - `14-jupiter-system`: `/?jd=2461317.5&pause=1&target=jupiter&dist=4000000&azSun=60&el=10` (four moons, labels, lines).
-- `14b-io-shadow`: Jupiter at the Task 11 date, framed on Io's shadow.
+- `14b-io-shadow`: `/?jd=2461044.8333333335&pause=1&target=jupiter&dist=320000&azSun=23&el=8&hide=labels,orbits,moon-orbits` (Task 11, shadow above the Great Red Spot).
 - `14c-saturn-system`: `/?jd=2461317.5&pause=1&target=saturn&dist=3000000&azSun=55&el=16` (Titan, Iapetus off frame, rings: carry-over row 9).
 - `14d-uranus-rings`: `/?jd=2461317.5&pause=1&target=uranus&dist=200000&azSun=40&el=20` (row 43).
 - `14e-io-surface`: `/?jd=2461317.5&pause=1&target=io&explore=1&feature=loki-patera` (one Explore on a moon; feature id from the details file).
@@ -469,7 +469,8 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 | 8 | Done. Ten maps built offline, inspected and checked for placement. | efb8f23 |
 | 9 | Done. All 21 models built offline, verified against the catalogue and exercised in Chromium. | 378b5ca |
 | 10 | Done. Triaxial moons, visibility, picking, labels and body count verified. | 307f52c |
-| 11–14 | Not started | |
+| 11 | Done. Io transit, eclipse lighting and ring coverage verified. | a71e7cd |
+| 12–14 | Not started | |
 
 - **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
 - **Rulings:**
@@ -488,3 +489,6 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 - **December 13, Task 10 complete.** At JD 2461317.5, the positive body-fixed X axis of Phobos lies 2.285° from the direction toward Mars, within the planned 5° tolerance. The regression test uses the published rotation and orbit tables. The Phobos mesh measured 13 × 11.4 × 9.1 km in radius. Its lighting, ground camera, horizon test and Surface pins now use the same axes.
 - **Task 10 decisions.** Use the instantaneous moon–parent distance divided by camera–parent distance, times pixels per radian. Call 11 uses the 24 CSS pixel **radius** in the Task 10 interface. It applies in Readable scale. A selected moon bypasses both size and overlap hiding when its position is known. The Top-down label exception from spec §18 still applies. Missing positions hide the mesh, picking, label and orbit even for a selection.
 - **Task 10 visual checks.** At JD 2461317.5 the default overview hid all eleven new moons and showed zero satellite lines. The overview count now excludes hidden bodies. At Jupiter, 4 million km, the first 1280 × 720 render hid all four Galilean labels. Reused the Surface label layout, gave crowded moons short leaders and reduced facts-panel spacing on short desktop windows. The second desktop render showed all four labels and orbit lines alongside Jupiter. At 390 × 844 Callisto is outside the same camera frame. The other three labels fit. Inspected Phobos and the Stickney pin, and checked that Io hides beyond the table dates. All 2,226 unit tests, four targeted Chromium tests, typecheck and production build passed. The full visual and performance suites belong to Task 13.
+- **December 13, Task 11 complete.** The first 2026 hourly sample with an Io shadow axis within 0.32 Jupiter radii is JD 2461044.8333333335 (4 January, 07:58:50 UTC on the app clock). The axis passes 0.162 equatorial radii from the centre. The regression checks the ray against the rotating ellipsoid and tests the first shadow slot at this transit and at the 2024 solar eclipse. Chromium showed the shadow above the Great Red Spot at the Task 13 view for `14b-io-shadow`.
+- **Task 11 ring checks.** At 460,000 km from Saturn the Sun was −3.61° above the ring plane at JD 2461041.5 and +26.73° at JD 2457900.5. Also checked Saturn at 3 million km and Uranus at the planned 200,000 km. On a black sky the Uranus close-up initially produced zero light in the sampled region. The generated albedo profile is linear. Removing the extra sRGB decode, integrating slant-corrected opacity over each pixel and allowing partial coverage at the outer edge gave a faint arc across all 320 sampled rows at 135,000 km. Peak red fell from 10 to 4 out of 255 at 240,000 km. The published ring widths and colours are unchanged.
+- **Task 11 verification.** All 2,232 tests passed across 205 files. Typecheck and production build passed. Chromium with SwiftShader at Medium, effects on, 1280 × 720 also showed the April 2024 solar eclipse and March 2025 copper Moon. Task 13 still needs the full visual suite and real GPU timings.

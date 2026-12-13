@@ -40,7 +40,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 6 | M2a.1 effects | Phone layout (drawer covers the body) | done | M2a.3 Tasks 6 and 11 (note) |
 | 7 | M2a.1 effects | Golden views (stars, Sun effects, Saturn date) | done | M2a.2 (note) |
 | 8 | M2a.1 look | Cinematic fill, unlit ring face, Sun-limb ring, ocean glint, cloud-shadow offset | done | M2a.2 Task 9 (note) |
-| 9 | M2a.1 look | Ring opacity has no slant correction (1 − e^(−τ/μ)) | M3 | Saturn's system goldens are an M3.2 deliverable; the ring model is checked there |
+| 9 | M2a.1 look | Ring opacity has no slant correction (1 − e^(−τ/μ)) | M3.2 closed | View slant corrects opacity per texel with a 0.05 lower limit on μ. `a71e7cd` |
 | 10 | M2a.1 look | Atmosphere over-brightens at grazing heights (pale day-limb line on Mars) | M2c | a look-tuning pass with the screenshot loop |
 | 11 | M2a.1 look | Black Marble lights get a warm tint with no "illustrative" label | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
 | 12 | M2a.1 effects | Startup cost (2k textures at start, about 200 MB) | M3 | a real cost in time to first image and GPU memory, and it grows with every map M3 adds. It moves to **Step 8 (M3.2 Major moons)**, which adds the most maps and must load by on-screen size (a body's tier only once it is more than a few pixels wide); KTX2 stays deferred ([[0006-webp-tiers-ktx2-deferred]]) |
@@ -62,7 +62,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 28 | M2a.1 pipeline tests | A test that `sky` is absent from `bodies.json` | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 29 | M2a.1 pipeline tests | Unit tests for `committedBytes` and the budget gate | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 30 | M2a.1 runtime | Uniforms mutated in the render body (Rocky, Sky) | drop | an idempotent write of the current texture; safe under StrictMode; no bug in eight sections |
-| 31 | M2a.1 runtime | `pickOccluders` allocates per frame and ranks by distance | M3 | allocation closed in H1 Task 6; ranking by angular size matters once moons occlude (the note says so) |
+| 31 | M2a.1 runtime | `pickOccluders` allocates per frame and ranks by distance | M3.2 closed | A reusable buffer ranks known sunward bodies by angular size. `a71e7cd` |
 | 32 | M2a.1 runtime | The `FRAG_HEADER` contract is undocumented | done | M2c.2 documents all three vertex varyings and log-depth chunks in `chunks.ts`. `fd7fcc4`. |
 | 33 | M2a.1 runtime | Earth has no fallback colour before its 1k tier loads; `uReady` is dead code | done | M2c.2 uses the catalogue colour while the Earth day map loads, removes `uReady`, and uses the ellipsoid normal until the relief texture is ready. `f86f71f`, `bd75db4`. |
 | 34 | M2a.1 runtime | Camera override: `azSun` falls back to `[0,0,0]` if a body position is missing | drop | only with a missing position; every catalogue body has one |
@@ -73,8 +73,8 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 39 | M2a.1 runtime tests | No GLSL/TS ring-shadow parity test | drop | needs a GPU read-back harness the project lacks; the ring goldens cover it |
 | 40 | M2a.1 runtime tests | No test for Saturn rings in the Imagery section | done | `imagery.test.ts:53` |
 | 41 | M2a.1 runtime tests | No negative test for the cloud-drift note | done | H2 Task 11, `5ee5440`. |
-| 42 | M2a.1 runtime | Gas-giant limb haze ignores eclipses and ring shadows | M3 | M3.2 draws the giants' moons and their shadows |
-| 43 | M2a.1 runtime | Uranus's sub-texel rings alias into dots | M3 | with Uranus's system in M3.2 |
+| 42 | M2a.1 runtime | Gas-giant limb haze ignores eclipses and ring shadows | M3.2 closed | Both shadows attenuate giant haze and diffuse light. `a71e7cd` |
+| 43 | M2a.1 runtime | Uranus's sub-texel rings alias into dots | M3.2 closed | Pixel coverage and linear profile sampling preserve a faint continuous arc. `a71e7cd` |
 | 44 | M2a.1 runtime docs | `pipeline.md` says 13.1 MB committed | done | `pipeline.md:34` now says 14.1 MB |
 
 ## M2a.3
@@ -217,7 +217,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 158 | M2b.2 T6-7 | Phase chip and `liveStats` tests; Header Moon tests; the duplicated parent check | M3 | moons get headers; the parent check generalises there |
 | 159 | M2b.2 T8 | Moon details gaps (Discovery, `upperLimit`, gas fallback, `magneticField`, caveat, date-only quotes) | M3.2 closed | M3.2 Task 6: the Moon's discovery is `antiquity` (NASA Space Place); the exosphere parser fails if the caveat is missing, no longer says "upper limits", or a gas has no formula; `magneticField` and the new `atmosphere` fail on a planet or the Sun; a quote that starts with a date must end or carry on another quote of the mission. |
 | 160 | M2b.2 T9 | `rasters.ts` probe assertion, duplicated 16-bit check, `unsigned16` band, big-endian, Moon flip | M3 | with rows 21 to 23 |
-| 161 | M2b.2 T10 | `eclipseLight` floor brightens the penumbra; mu clamp; one-sample shell shade; Earth tint; no GLSL tests | M3 | moons' shadows on the giants and Mars' moons |
+| 161 | M2b.2 T10 | `eclipseLight` floor brightens the penumbra; mu clamp; one-sample shell shade; Earth tint; no GLSL tests | M3.2 closed | CPU reference and Chromium checks cover the light floor, tint, μ clamp and per-sample atmospheric shade. `a71e7cd` |
 | 162 | M2b.2 T10 | A bright atmosphere and bloom haze over Earth's day side at close range (golden 6d) | M2c | a shell and bloom tuning pass |
 
 ## M2b.3
