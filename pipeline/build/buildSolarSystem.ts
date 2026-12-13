@@ -118,15 +118,15 @@ const PLANET_FACT_ROWS: Array<{ key: FactKey; row: string; scale?: number; note?
   { key: 'hasGlobalMagneticField', row: 'Global Magnetic Field?' },
 ];
 
-const MOON_SHEET_ROWS: Array<{ key: FactKey; row: string; scale?: number; note?: string }> = [
-  { key: 'massKg', row: 'Mass', scale: 1e24 },
+const MOON_SHEET_ROWS: Array<{ key: FactKey; row: string; note?: string }> = [
+  { key: 'massKg', row: 'Mass' },
   { key: 'meanRadiusKm', row: 'Volumetric mean radius' },
   { key: 'densityKgM3', row: 'Mean density' },
   { key: 'surfaceGravityMS2', row: 'Surface gravity' },
   { key: 'escapeVelocityKmS', row: 'Escape velocity' },
-  { key: 'meanDistanceFromParentKm', row: 'Semimajor axis', scale: 1e6 },
-  { key: 'periapsisKm', row: 'Perigee', scale: 1e6, note: 'Mean perigee (NSSDCA).' },
-  { key: 'apoapsisKm', row: 'Apogee', scale: 1e6, note: 'Mean apogee (NSSDCA).' },
+  { key: 'meanDistanceFromParentKm', row: 'Semimajor axis' },
+  { key: 'periapsisKm', row: 'Perigee', note: 'Mean perigee (NSSDCA).' },
+  { key: 'apoapsisKm', row: 'Apogee', note: 'Mean apogee (NSSDCA).' },
   { key: 'orbitalPeriodDays', row: 'Revolution period', note: 'About Earth.' },
   { key: 'synodicPeriodDays', row: 'Synodic period' },
   { key: 'meanOrbitalVelocityKmS', row: 'Mean orbital velocity', note: 'About Earth.' },
@@ -150,11 +150,10 @@ const MOON_PLANETARY_ROWS: Array<{ key: FactKey; row: string }> = [
 function moonFacts(planetSheet: PlanetFactSheet, moonSheet: Map<string, number>): Body['facts'] {
   const facts: Body['facts'] = {};
   const sheetId = planetSheetSpec('moon', 'Moon').id;
-  for (const { key, row, scale, note } of MOON_SHEET_ROWS) {
+  for (const { key, row, note } of MOON_SHEET_ROWS) {
     const v = moonSheet.get(row);
     if (v === undefined) throw new Error(`Moon fact sheet row "${row}" not found`);
-    // toPrecision removes float noise from the unit scaling (0.3844 * 1e6 -> 384400).
-    facts[key] = { value: scale ? Number((v * scale).toPrecision(12)) : v, sourceId: sheetId, ...(note ? { note } : {}) };
+    facts[key] = { value: v, sourceId: sheetId, ...(note ? { note } : {}) };
   }
   for (const { key, row } of MOON_PLANETARY_ROWS) {
     const cell = planetFact(planetSheet, row, 'MOON');
