@@ -3,6 +3,13 @@ import { LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, S
 import { TIERS, type TextureRef, type Tier } from '../../core/catalog/schema';
 import { availableRef } from './availableTiers';
 
+export function textureWanted(input: { drawnRadiusPx: number; selected: boolean; exploring: boolean }): boolean {
+  return input.selected || input.exploring || input.drawnRadiusPx >= 4;
+}
+
+// BodyMesh enables all its maps together. Standalone consumers such as the sky load immediately.
+export const TextureWantedContext = createContext(true);
+
 export interface TextureLoaderLike {
   loadAsync(url: string): Promise<Texture>;
   /** Called instead of texture.dispose() when a loaded texture is no longer wanted (shared loaders ref-count it). */
@@ -165,6 +172,7 @@ export async function loadBestTier(
 }
 
 export function useTieredTexture(ref: TextureRef | undefined, opts: { maxTier: Tier; srgb: boolean; mipmaps?: boolean }): Texture | null {
+  const wanted = useContext(TextureWantedContext);
   const cache = useContext(TextureCacheContext) ?? getSharedCache();
   const [texture, setTexture] = useState<Texture | null>(null);
   /** How many times this consumer acquired each texture from the cache. */
@@ -193,7 +201,7 @@ export function useTieredTexture(ref: TextureRef | undefined, opts: { maxTier: T
   );
 
   useEffect(() => {
-    if (!ref) {
+    if (!wanted || !ref) {
       shownFor.current = null;
       setTexture(null);
       return;
@@ -217,6 +225,6 @@ export function useTieredTexture(ref: TextureRef | undefined, opts: { maxTier: T
     return () => {
       cancelled = true; // the current texture stays on screen until a replacement arrives
     };
-  }, [ref, opts.maxTier, opts.srgb, opts.mipmaps, cache]);
+  }, [wanted, ref, opts.maxTier, opts.srgb, opts.mipmaps, cache]);
   return texture;
 }

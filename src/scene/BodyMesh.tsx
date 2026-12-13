@@ -1,12 +1,12 @@
 import { groundGeometry, groundMeshOffset, groundSite } from './groundGeometry';
 import { useLayers } from '../state/layers';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh, type ShaderMaterial } from 'three';
 import type { Body } from '../core/catalog/schema';
 import { exhibitMeshArrays, placeholderMeshArrays } from '../core/exhibit/mesh';
 import { ellipsoidScale } from '../core/frames/surfacePoint';
-import { sub } from '../core/math/vec3';
+import { length, sub } from '../core/math/vec3';
 import { exhibitPresetFor, PRESETS } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
 import { useExhibitModel } from '../state/exhibitStore';
@@ -20,6 +20,8 @@ import { StylizedMaterial } from './materials/StylizedMaterial';
 import { bodyGeometryChoice, exhibitGeometry } from './exhibitBody';
 import { stagedHides } from './exhibit/staging';
 import { useStage } from '../state/exhibitStage';
+import { pixelsPerRadian } from './scaleMode';
+import { textureWanted, TextureWantedContext } from './textures/useTieredTexture';
 import { updateBodyDisplay } from './frameState';
 import { writeMatrix4 } from './threeMath';
 import { bodyPickable } from './interior/exploreFrame';
@@ -76,6 +78,9 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
   const requestFocus = useViewStore((s) => s.requestFocus);
   const explored = useInteriorSession((s) => s.bodyId === body.id);
 
+  // Once requested, maps stay available through zoom-outs and subsequent selections.
+  const [mapsWanted, setMapsWanted] = useState(selected || explored);
+
   useFrame(() => {
     const position = frame.bodyPositionsKm.get(body.id);
     if (!position || !group.current || !mesh.current) return;
@@ -85,6 +90,12 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
       stagedHides(stage, body.id, useExploreStore.getState().bodyId));
     const shown = !frame.bodyHidden.has(body.id);
     group.current.visible = shown;
+    if (!mapsWanted) {
+      const drawnRadiusPx = shown
+        ? radius / Math.max(length(rel), 1e-9) * pixelsPerRadian(frame.viewportHeightPx, frame.fovRad)
+        : 0;
+      if (textureWanted({ drawnRadiusPx, selected, exploring: explored })) setMapsWanted(true);
+    }
     // Explore: the outer shell lifts with the outermost layer; while the body is open the interior model does the picking
     // (this sphere's own raycast would hit the cut-away part), and no other body takes clicks.
     const ex = frame.explore?.bodyId === body.id ? frame.explore : null;
@@ -132,10 +143,12 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
         }}
         onPointerOut={() => hover(null)}
       >
-        {style === 'exhibit' && !onGround
-          ? <StylizedMaterial body={body} bodies={bodies} castShadow={explored && castsShadow} />
-          : <BodyMaterial body={body} bodies={bodies} />}
-        <BodyExtras body={body} bodies={bodies} />
+        <TextureWantedContext.Provider value={mapsWanted}>
+          {style === 'exhibit' && !onGround
+            ? <StylizedMaterial body={body} bodies={bodies} castShadow={explored && castsShadow} />
+            : <BodyMaterial body={body} bodies={bodies} />}
+          <BodyExtras body={body} bodies={bodies} />
+        </TextureWantedContext.Provider>
       </mesh>
       {explored && <InteriorModel body={body} bodies={bodies} castShadow={castsShadow} />}
       {explored && <FieldsModel body={body} bodies={bodies} />}

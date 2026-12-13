@@ -35,6 +35,24 @@ for (const q of ['high', 'medium', 'low'] as const) {
   });
 }
 
+test('leaves hidden moon maps unloaded until a moon is selected', async ({ page }) => {
+  const moonMaps: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/textures\/(phobos|io|europa|ganymede|callisto|mimas|enceladus|titan|iapetus|triton)\//.test(path)) moonMaps.push(path);
+  });
+  await page.goto('/?jd=2461317.5&pause=1&quality=low');
+  await page.waitForSelector('.scene[data-textures-ready="true"]');
+  expect(moonMaps).toEqual([]);
+
+  const search = page.getByRole('combobox', { name: 'Search bodies and places' });
+  await search.fill('Io');
+  await search.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Io', exact: true })).toBeVisible();
+  await expect.poll(() => moonMaps.filter(path => path === '/textures/io/color_1k.webp')).toHaveLength(1);
+  expect(await page.evaluate(() => performance.getEntriesByName('first-frame').length)).toBe(1);
+});
+
 test('High only requests HD tiers that exist in the build', async ({ page }) => {
   await page.goto('/?pause=1&quality=high&target=earth&dist=36000&azSun=90&el=12');
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });

@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { TextureRef, Tier } from '../../core/catalog/schema';
-import { TextureCache, TextureCacheContext, useTieredTexture, type TextureLoaderLike } from './useTieredTexture';
+import { TextureCache, TextureCacheContext, TextureWantedContext, useTieredTexture, type TextureLoaderLike } from './useTieredTexture';
 
 // The HD tiers of the three-tier ref below count as present in the build.
 vi.mock('virtual:local-tiers', () => ({ LOCAL_HD_FILES: ['c_4k.webp'] }));
@@ -161,4 +161,25 @@ describe('useTieredTexture', () => {
     expect(cache.size).toBe(0);
     expect(d.disposed.has(mid)).toBe(true);
   });
+});
+
+it('makes no request before the body needs a map, then loads it once', async () => {
+  const d = deferredLoader();
+  const cache = new TextureCache(d.loader);
+  let wanted = false;
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <TextureCacheContext.Provider value={cache}>
+      <TextureWantedContext.Provider value={wanted}>{children}</TextureWantedContext.Provider>
+    </TextureCacheContext.Provider>
+  );
+  const { result, rerender } = renderHook(() => useTieredTexture(oneTier, { maxTier: '1k', srgb: true }), { wrapper });
+  await flush();
+  expect(result.current).toBeNull();
+  expect(d.requests).toEqual([]);
+  wanted = true;
+  rerender();
+  const first = await d.resolve('/a_1k.webp');
+  rerender();
+  expect(result.current).toBe(first);
+  expect(d.requests).toEqual(['/a_1k.webp']);
 });
