@@ -7,7 +7,7 @@ import { useTieredTexture } from '../textures/useTieredTexture';
 import { FRAG_OUTRO } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { RING_UNLIT_SCALE } from './illustrative';
-import { ringRadii, ringsVisible } from './rings';
+import { RING_TEXTURE_OPTIONS, MIN_RING_MU, ringRadii, ringsVisible } from './rings';
 import { useFrameState } from '../FrameStateContext';
 import { useBodyUniforms } from './useBodyUniforms';
 import { createStudioUniforms, STUDIO_GLSL, useStudioUniforms } from './useStudioUniforms';
@@ -28,24 +28,59 @@ float ringLight(vec3 lightDir, vec3 p, vec3 v, float alpha) {
   float forward = pow(max(dot(-lightDir, v), 0.0), 12.0) * (1.0 - alpha) * 1.5;
   return rayHitsEllipsoid(p, lightDir, uFlattening) ? 0.0 : brightness + forward;
 }
+// Profile alpha is 1 - exp(-tau). Correct each covered texel before averaging across gaps.
+float slantOpacity(float alpha, float mu) {
+  return 1.0 - pow(1.0 - alpha, 1.0 / max(mu, ${MIN_RING_MU.toFixed(4)}));
+}
+vec4 ringProfile(float x, float mu, out float opacity) {
+  int width = textureSize(uRingMap, 0).x;
+  float footprint = fwidth(x) * float(width);
+  if (footprint <= 1.0) {
+    opacity = 0.0;
+    if (x < 0.0 || x > 1.0) return vec4(0.0);
+    float edge = 0.5 / float(width);
+    vec4 ring = texture2D(uRingMap, vec2(clamp(x, edge, 1.0 - edge), 0.5));
+    opacity = slantOpacity(ring.a, mu);
+    return ring;
+  }
+
+  // Integrate each texel's overlap with the pixel. Divide by the entire footprint,
+  // including the empty space beyond the ring edges, even in edge-on views.
+  float centre = x * float(width);
+  float left = max(0.0, centre - 0.5 * footprint);
+  float right = min(float(width), centre + 0.5 * footprint);
+  opacity = 0.0;
+  vec4 sum = vec4(0.0);
+  for (int i = int(left); i < int(ceil(right)); i++) {
+    float coverage = min(right, float(i + 1)) - max(left, float(i));
+    vec4 sampleRing = texelFetch(uRingMap, ivec2(i, 0), 0);
+    if (sampleRing.a == 0.0) continue;
+    float weight = coverage * slantOpacity(sampleRing.a, mu);
+    sum += sampleRing * weight;
+    opacity += weight;
+  }
+  vec4 ring = sum / max(opacity, 1e-6);
+  opacity /= footprint;
+  return ring;
+}
 void main() {
   float r = length(vPlane);
   float x = (r - uRingRadii.x) / max(uRingRadii.y - uRingRadii.x, 1e-6);
-  if (x < 0.0 || x > 1.0) discard;
-  vec4 ring = texture2D(uRingMap, vec2(clamp(x, 0.0005, 0.9995), 0.5));
-  if (ring.a < 0.004) discard;
   vec3 p = vec3(vPlane, 0.0);
   vec3 v = normalize(uCamObj - p);
+  float opacity;
+  vec4 ring = ringProfile(x, abs(v.z), opacity);
+  if (opacity < 0.001) discard;
   float direct;
   if (uStudio > 0.5) {
     direct = ringLight(uKeyDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.key.intensity.toFixed(2)}
            + ringLight(uFillDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.fill.intensity.toFixed(2)}
            + ringLight(uRimDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.rim.intensity.toFixed(2)};
   } else {
-    direct = ringLight(uSunDirObj, p, v, ring.a) * uSunIntensity;
+    direct = ringLight(uSunDirObj, p, v, ring.a) * uSunIntensity * eclipseFactor(p);
   }
   vec3 color = ring.rgb * direct + ring.rgb * 0.01 * uFill;
-  gl_FragColor = vec4(color, ring.a);
+  gl_FragColor = vec4(color, opacity);
   ${FRAG_OUTRO}
 }`;
 
@@ -61,9 +96,13 @@ export function createRingMaterial(inner: number, outer: number) {
 
 export function RingShell({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
   const radii = ringRadii(body)!;
-  // No mipmaps: the fragment samples after a discard (ledger ruling).
-  const texture = useTieredTexture(body.imagery?.rings?.texture, { maxTier: '2k', srgb: true, mipmaps: false });
-  const geometry = useMemo(() => new RingGeometry(radii.inner, radii.outer, 256, 1), [radii.inner, radii.outer]);
+  // The shader integrates the full-resolution radial profile over each pixel.
+  const texture = useTieredTexture(body.imagery?.rings?.texture, RING_TEXTURE_OPTIONS);
+  // Leave room for pixels straddling an edge, especially the narrow outer ring of Uranus.
+  const geometry = useMemo(() => {
+    const margin = (radii.outer - radii.inner) * 0.05;
+    return new RingGeometry(Math.max(0, radii.inner - margin), radii.outer + margin, 256, 1);
+  }, [radii.inner, radii.outer]);
   const material = useMemo(() => createRingMaterial(radii.inner, radii.outer), [radii.inner, radii.outer]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);

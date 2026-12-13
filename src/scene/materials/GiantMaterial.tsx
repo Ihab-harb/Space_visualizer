@@ -7,7 +7,7 @@ import { useTieredTexture } from '../textures/useTieredTexture';
 import { FRAG_OUTRO, RING_SHADOW } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { fillsMapBand, mapCoverage } from './mapGaps';
-import { ringRadii, ringsVisible } from './rings';
+import { RING_TEXTURE_OPTIONS, ringRadii, ringsVisible } from './rings';
 import { useFrameState } from '../FrameStateContext';
 import { useBodyUniforms } from './useBodyUniforms';
 
@@ -55,10 +55,10 @@ void main() {
   float mu = max(dot(n, v), 0.05);
   // Minnaert limb darkening (k = 0.85), illustrative.
   float diffuse = pow(mu0, 0.85) * pow(mu, -0.15);
-  float light = diffuse * uSunIntensity * eclipseFactor(s) * ringTransmission(s);
+  float light = uSunIntensity * eclipseFactor(s) * ringTransmission(s);
   // Thin high haze brightening the sunlit limb.
   vec3 haze = uHazeColor * pow(clamp(1.0 - mu, 0.0, 1.0), 3.0) * smoothstep(-0.1, 0.3, dot(n, uSunDirObj)) * 0.35;
-  vec3 color = albedo * light + haze * uSunIntensity + cinematicFill(albedo, n, v);
+  vec3 color = (albedo * diffuse + haze) * light + cinematicFill(albedo, n, v);
   gl_FragColor = vec4(color, 1.0);
   ${FRAG_OUTRO}
 }`;
@@ -66,7 +66,7 @@ void main() {
 export function GiantMaterial({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
   const tier = useMaxTier();
   const color = useTieredTexture(body.imagery?.color, { maxTier: tier, srgb: true });
-  const rings = useTieredTexture(body.imagery?.rings?.texture, { maxTier: '2k', srgb: true, mipmaps: false });
+  const rings = useTieredTexture(body.imagery?.rings?.texture, RING_TEXTURE_OPTIONS);
   const radii = ringRadii(body);
   const material = useMemo(
     () =>

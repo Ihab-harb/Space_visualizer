@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import type { ShaderMaterial } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
 import { equatorialRatio, surfaceDirection } from '../../core/frames/surfacePoint';
-import { add, length, scale, sub, type Vec3 } from '../../core/math/vec3';
+import { add, scale, ZERO, type Vec3 } from '../../core/math/vec3';
 import { J2000_JD } from '../../core/units';
 import { useFrameState } from '../FrameStateContext';
 import { useRenderStore } from '../../state/renderStore';
@@ -18,17 +18,64 @@ import { NO_CLIP } from './createBodyMaterial';
 import { exploreShellUniforms } from '../interior/exploreFrame';
 import { prefersReducedMotion } from '../../state/reducedMotion';
 
-/** The nearest `max` non-star bodies, nearest first (true radii; `atmosphere` drives the eclipse tint). */
-export function pickOccluders(bodyId: string, bodies: readonly Body[], positions: ReadonlyMap<string, Vec3>, max = 4): Array<{ id: string; posKm: Vec3; radiusKm: number; atmosphere: boolean }> {
-  const self = positions.get(bodyId);
-  if (!self) return [];
-  return bodies
-    .filter((b) => b.id !== bodyId && b.category !== 'star' && positions.has(b.id))
-    .map((b) => ({ id: b.id, posKm: positions.get(b.id)!, radiusKm: b.shape.equatorialRadiusKm, atmosphere: b.render.atmosphere !== null }))
-    .sort((a, b) => length(sub(a.posKm, self)) - length(sub(b.posKm, self)))
-    .slice(0, max);
+interface Occluder {
+  id: string;
+  posKm: Vec3;
+  radiusKm: number;
+  atmosphere: boolean;
 }
 
+export function createOccluderBuffer(max = 4) {
+  const slots: Occluder[] = Array.from({ length: max }, () => ({ id: '', posKm: ZERO, radiusKm: 0, atmosphere: false }));
+  return { slots, scores: new Float64Array(slots.length), selected: [] as Occluder[] };
+}
+
+/** Keep the largest angular radii on the Sun's side of the receiver. The render loop reuses its own buffer. */
+export function pickOccluders(
+  bodyId: string, bodies: readonly Body[], positions: ReadonlyMap<string, Vec3>, sunPos: Vec3,
+  unknown: ReadonlySet<string>, max = 4, buffer = createOccluderBuffer(max),
+): Occluder[] {
+  const { slots, scores, selected } = buffer;
+  const limit = Math.min(Math.floor(max), slots.length);
+  const self = positions.get(bodyId);
+  if (!self || unknown.has(bodyId) || limit <= 0) {
+    selected.length = 0;
+    return selected;
+  }
+  let count = 0;
+  const sx = sunPos[0] - self[0], sy = sunPos[1] - self[1], sz = sunPos[2] - self[2];
+  for (let i = 0; i < bodies.length; i++) {
+    const body = bodies[i]!;
+    if (body.id === bodyId || body.category === 'star' || unknown.has(body.id)) continue;
+    const pos = positions.get(body.id);
+    if (!pos) continue;
+    const x = pos[0] - self[0], y = pos[1] - self[1], z = pos[2] - self[2];
+    if (x * sx + y * sy + z * sz <= 0) continue;
+    const radiusKm = body.shape.equatorialRadiusKm;
+    const score = radiusKm * radiusKm / (x * x + y * y + z * z);
+    let index = count;
+    while (index > 0 && scores[index - 1]! < score) index--;
+    if (index >= limit) continue;
+
+    // Insert in descending order, recycling the last slot when the shader's list is full.
+    const last = Math.min(count, limit - 1);
+    const slot = slots[last]!;
+    for (let j = last; j > index; j--) {
+      scores[j] = scores[j - 1]!;
+      slots[j] = slots[j - 1]!;
+    }
+    slot.id = body.id;
+    slot.posKm = pos;
+    slot.radiusKm = radiusKm;
+    slot.atmosphere = body.render.atmosphere !== null;
+    scores[index] = score;
+    slots[index] = slot;
+    if (count < limit) count++;
+  }
+  for (let i = 0; i < count; i++) selected[i] = slots[i]!;
+  selected.length = count;
+  return selected;
+}
 
 /**
  * The feature the feature light should fall on: the selected feature of the explored body, on the Surface tab, once its
@@ -43,6 +90,7 @@ export function spotFeature(bodyId: string, explore: { active: boolean; bodyId: 
 /** Writes object-space lighting uniforms into the given materials every frame (after BodyMesh positions, before render). */
 export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | null>, bodies: readonly Body[]): void {
   const frame = useFrameState();
+  const occluders = useMemo(() => createOccluderBuffer(), []);
   const sun = bodies.find((b) => b.category === 'star');
   const earthshineFrom = receivesEarthshine(body) ? body.parentId : null;
   // Feature light: the last feature lit (kept so the light fades out where it was) and its strength.
@@ -73,7 +121,7 @@ export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | nu
     // Explore: the explored body's outer shell is cut and may be lifted (shade it where it is drawn); other bodies dim.
     const shell = exploreShellUniforms(frame.explore, body.id);
     const pos = shell.liftRadii ? add(centre, scale(frame.explore!.upWorld, shell.liftRadii * renderRadiusKm)) : centre;
-    const sunPos = (sun && frame.bodyPositionsKm.get(sun.id)) ?? ([0, 0, 0] as Vec3);
+    const sunPos = (sun && frame.bodyPositionsKm.get(sun.id)) ?? ZERO;
     const u = computeBodyFrameUniforms({
       bodyPosKm: pos,
       cameraPosKm: frame.cameraPositionKm,
@@ -82,7 +130,7 @@ export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | nu
       renderRadiusKm,
       trueRadiusKm: body.shape.equatorialRadiusKm,
       sunRadiusKm: sun?.shape.equatorialRadiusKm ?? 695700,
-      occluders: body.category === 'star' ? [] : pickOccluders(body.id, bodies, frame.bodyPositionsKm),
+      occluders: pickOccluders(body.id, bodies, frame.bodyPositionsKm, sunPos, frame.bodyUnknown, 4, occluders),
       ...(earthshineFrom && frame.bodyPositionsKm.has(earthshineFrom) ? { earthPosKm: frame.bodyPositionsKm.get(earthshineFrom)! } : {}),
     });
     // The overlay labels the light while it shows. Only the body that is lit, or was just lit, reports.

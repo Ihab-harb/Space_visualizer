@@ -23,6 +23,17 @@ export function ringShadowCoord(point: Vec3, sunDir: Vec3, inner: number, outer:
   return (r - inner) / (outer - inner);
 }
 
+// The radial profile stores tint × relative albedo directly, without an sRGB transfer function.
+// Both the visible rings and their shadows share this full-resolution texture.
+export const RING_TEXTURE_OPTIONS = { maxTier: '2k', srgb: false, mipmaps: false } as const;
+
+export const MIN_RING_MU = 0.05;
+
+/** Optical depth is measured perpendicular to the ring plane. Mirrors the slant correction in RingShell. */
+export function ringOpacity(opticalDepth: number, mu: number): number {
+  return 1 - Math.exp(-opticalDepth / Math.max(Math.abs(mu), MIN_RING_MU));
+}
+
 /** The camera sees the lit face when it is on the same side of the ring plane as the Sun. */
 export function ringFaceLighting(sunDirObj: Vec3, camDirObj: Vec3): { litFace: boolean; mu0: number; mu: number } {
   return { litFace: sunDirObj[2] * camDirObj[2] >= 0, mu0: Math.abs(sunDirObj[2]), mu: Math.abs(camDirObj[2]) };

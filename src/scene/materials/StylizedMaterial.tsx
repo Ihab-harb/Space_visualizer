@@ -8,7 +8,7 @@ import { useTieredTexture } from '../textures/useTieredTexture';
 import { FRAG_OUTRO, FRAG_OUTRO_NO_TONEMAP, RING_SHADOW } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { EXHIBIT_LOOK } from './illustrative';
-import { ringRadii, ringsVisible } from './rings';
+import { RING_TEXTURE_OPTIONS, ringRadii, ringsVisible } from './rings';
 import { CutawayDepth } from '../interior/CutawayDepth';
 import { createStudioUniforms, STUDIO_GLSL, useStudioUniforms } from './useStudioUniforms';
 import { useBodyUniforms } from './useBodyUniforms';
@@ -86,7 +86,7 @@ export function StylizedMaterial({ body, bodies, castShadow = false }: { body: B
   useEffect(() => () => material.dispose(), [material]);
   useBodyUniforms(body, [material], bodies);
   useStudioUniforms(material, body);
-  const rings = useTieredTexture(body.imagery?.rings?.texture, { maxTier: '2k', srgb: true, mipmaps: false });
+  const rings = useTieredTexture(body.imagery?.rings?.texture, RING_TEXTURE_OPTIONS);
   const radii = ringRadii(body);
   const frame = useFrameState();
   useFrame(() => {

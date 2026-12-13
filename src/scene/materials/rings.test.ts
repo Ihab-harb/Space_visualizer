@@ -4,7 +4,7 @@ import { normalize, type Vec3 } from '../../core/math/vec3';
 import { rayHitsEllipsoid } from '../../core/shadows/eclipse';
 import { makeJupiter } from '../../test/fixtures';
 import { createRingMaterial } from './RingShell';
-import { ringFaceLighting, ringRadii, ringShadowCoord, ringsVisible } from './rings';
+import { RING_TEXTURE_OPTIONS, ringOpacity, ringFaceLighting, ringRadii, ringShadowCoord, ringsVisible } from './rings';
 
 const DEG = Math.PI / 180;
 const jupiter = makeJupiter();
@@ -35,7 +35,6 @@ it('lights staged rings with the three room lights and returns to solar illumina
     expect(studio![1]).toContain('ringLight(uSunDirObj');
     expect(studio![1]).toContain('uSunIntensity');
     expect(material.fragmentShader).toContain('rayHitsEllipsoid(p, lightDir, uFlattening)');
-    expect(material.fragmentShader).toContain('vec4(color, ring.a)');
   } finally {
     material.dispose();
   }
@@ -91,4 +90,26 @@ describe('ringsVisible', () => {
   it('keeps them on Fields, which opens like Surface', () => {
     expect(ringsVisible('saturn', { bodyId: 'saturn', progress: 1, view: 'fields' })).toBe(true);
   });
+});
+
+it('increases slant opacity with a grazing-angle limit and leaves gaps clear', () => {
+  const tau = 0.2;
+  expect(ringOpacity(tau, 1)).toBeCloseTo(1 - Math.exp(-tau), 12);
+  expect(ringOpacity(tau, 0.1)).toBeGreaterThan(ringOpacity(tau, 1));
+  expect(ringOpacity(tau, 0)).toBeCloseTo(1 - Math.exp(-tau / 0.05), 12);
+  expect(ringOpacity(0, 0)).toBe(0);
+});
+
+it('uses linear ring albedo and integrates the original profile across the pixel footprint', () => {
+  expect(RING_TEXTURE_OPTIONS.srgb).toBe(false);
+  expect(RING_TEXTURE_OPTIONS.mipmaps).toBe(false);
+  const material = createRingMaterial(1.63, 2.0);
+  try {
+    expect(material.fragmentShader).toContain('fwidth(x)');
+    expect(material.fragmentShader).toContain('texelFetch(uRingMap');
+    expect(material.fragmentShader).toContain('opacity /= footprint');
+    expect(material.fragmentShader).toContain('vec4(color, opacity)');
+  } finally {
+    material.dispose();
+  }
 });

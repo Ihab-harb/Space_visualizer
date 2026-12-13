@@ -25,7 +25,7 @@ void main() {
   float mu0 = max(dot(nb, uSunDirObj), 0.0);
   // The relief normal for both angles: Lommel-Seeliger then cancels the relief at zero phase (an evenly bright full Moon)
   // and keeps it where the light grazes (along the terminator).
-  float mu = max(dot(nb, v), 1e-3);
+  float mu = clamp(dot(nb, v), 0.05, 1.0);
   float brdf = mix(mu0 * step(0.0, geoMu0), lommelSeeliger(mu0, mu, geoMu0), uLommelSeeliger);
   vec3 albedo = uHasColor > 0.5 ? texture2D(uColorMap, vUv).rgb : uFallbackColor;
   // Earthshine (illustrative, Moon only; uEarthshine is 0 elsewhere): the same reflectance, lit from Earth.

@@ -146,6 +146,7 @@ float ggx(vec3 n, vec3 v, vec3 l, float roughness) {
 }
 `;
 
+// Keep visibility and atmospheric light in sync with eclipseMath.ts.
 export const ECLIPSE = /* glsl */ `
 float sunVisibleFraction(float rs, float ro, float d) {
   if (d >= rs + ro) return 1.0;
@@ -153,7 +154,7 @@ float sunVisibleFraction(float rs, float ro, float d) {
   float a1 = rs * rs * acos(clamp((d * d + rs * rs - ro * ro) / (2.0 * d * rs), -1.0, 1.0));
   float a2 = ro * ro * acos(clamp((d * d + ro * ro - rs * rs) / (2.0 * d * ro), -1.0, 1.0));
   float a3 = 0.5 * sqrt(max((-d + rs + ro) * (d + rs - ro) * (d - rs + ro) * (d + rs + ro), 0.0));
-  return 1.0 - (a1 + a2 - a3) / (PI * rs * rs);
+  return clamp(1.0 - (a1 + a2 - a3) / (PI * rs * rs), 0.0, 1.0);
 }
 /**
  * Visible solar fraction at p behind occluder i (true-radius units, body centre at origin); 1 when it is not in the way.
@@ -163,7 +164,7 @@ float occluderVisibility(int i, vec3 p, vec3 toSun, float dSun, float as, out fl
   umbra = 0.0;
   vec3 toOcc = uOccluders[i].xyz - p;
   float dOcc = length(toOcc);
-  if (dOcc >= dSun) return 1.0;
+  if (dOcc >= dSun || dOcc <= uOccluders[i].w) return 1.0;
   float ao = asin(clamp(uOccluders[i].w / dOcc, 0.0, 1.0));
   float sep = atan(length(cross(toSun / dSun, toOcc / dOcc)), dot(toSun / dSun, toOcc / dOcc));
   if (ao > as) umbra = clamp(1.0 - sep / (ao - as), 0.0, 1.0);
@@ -209,7 +210,7 @@ vec3 eclipseLight(vec3 p) {
   vec3 tint = mix(vec3(1.0), ${glslVec3(ECLIPSE_TINT.color)}, ${ECLIPSE_TINT.amount.toFixed(4)} * shadow);
   // The bent light is brightest at the umbra's edge and dimmest on its axis.
   float floorLight = ${ECLIPSE_TINT.floor.toFixed(4)} * (1.0 - ${ECLIPSE_TINT.centreDarkening.toFixed(4)} * umbraAir);
-  return visOther * (visAir + floorLight * shadow) * tint;
+  return visOther * max(visAir, floorLight) * tint;
 }
 /** Mirrors the TS rayHitsEllipsoid; float32 forces a 1e-4 tolerance (TS uses 1e-9). */
 bool rayHitsEllipsoid(vec3 o, vec3 d, float f) {
