@@ -455,3 +455,28 @@ These are the planner's calls. Each can be undone.
 - **M3.1 carry-over rows** (38, 87 to 90, 157, 217, 221) are not marked closed in the carry-over note. If any is open, Task 10 grows.
 
 ## Execution record
+In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944. Session: [[2026-12-11-session-m3-2]].
+
+| Task | Status | Commits |
+|---|---|---|
+| 1 | Done, reviewed (1 fix round) | e27324d, 1fb5495 |
+| 2 | Done, reviewed (1 fix round) | 33104ed, 427337f |
+| 3 | Done, reviewed | aba536a |
+| 4 | Done, reviewed (1 fix round) | 32a4bb1, daa5561 |
+| 5 | Done, reviewed | 35a0226 |
+| 6 | Done, reviewed | 281bf41 |
+| 7 | Done, reviewed | 8e22ff2 |
+| 8 | Stopped part-way: the agent reached its usage limit. The partial manifest and label files are uncommitted and unreviewed. | none yet |
+| 9–14 | Not started | |
+
+- **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
+- **Rulings:**
+  - **P-1:** Task 4 holds the fallback chapter.
+  - **P-2:** Task 13's system views are recorded only.
+  - **P-3:** the 20 calls stand.
+  - **F-1 and F-2:** run Vitest from PowerShell or a capital `C:` folder.
+  - **T5-1 to T5-3:** the quote-check details.
+  - The full wording is in the session note.
+- **For the final review:**
+  - Mars's drawer must show its centre check.
+  - `EXHIBIT_PENDING` must be empty after Task 9.

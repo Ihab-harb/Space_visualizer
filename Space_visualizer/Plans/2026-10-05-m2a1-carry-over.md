@@ -17,6 +17,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 - **M3** starts with Earth’s hidden overview label (90) and startup texture cost in Step 8 (12). Rows 90, 12, 9, 21, 22, 23, 24, 31, 38, 42, 43, 87, 88, 89, 112, 118, 119, 120, 121, 122, 123, 124, 125, 126, 128, 131, 145, 147, 150, 153, 154, 155, 156, 157, 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 217, 221, 235, 236, 255.
 - **M3.1 closed** rows 38, 87, 88, 89, 90, 217 and 221 on 2026-12-11. Row 157 stays open for M3.2 Task 10. [[2026-12-11-session-m3-1]]
 - **M3.2 Task 6 closed** row 159 on 2026-12-11. Row 236 stays open: no official sentence was found.
+- **M3.2 Task 3 closed** row 154: Earth's centre check is a 3-D distance. [[2026-12-11-session-m3-2]]
 
 | Label | Items |
 |---|---:|
@@ -209,7 +210,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 151 | M2b.2 T1-5 | The Horizons cache name lacks the step and chunk length | done | H2 Task 1, `9534dc9`, `720377b`. |
 | 152 | M2b.2 T1-5 | `roundTo` is wrong for steps like 0.5 | drop | only 0.001 is used |
 | 153 | M2b.2 T1-5 | `heldOutSummary.sampleCount` counts skipped samples; a silent 1 % tolerance | M3.0 closed | the moons' accuracy tests ([[0004-measured-accuracy]])  See [[2026-12-10-session-m3-0-foundations]]. |
-| 154 | M2b.2 T1-5 | Earth's `centreCheck` is radial | M3 | as row 153 |
+| 154 | M2b.2 T1-5 | Earth's `centreCheck` is radial | M3.2 closed | M3.2 Task 3 (aba536a): a full 3-D distance, now 8,541 km (was 2,190 km radial). See [[2026-12-11-session-m3-2]]. |
 | 155 | M2b.2 T1-5 | `jplSatElem.ts` turns an empty cell into 0; `nssdcMoonSheet` scales; hard-coded `moon.json` path | M3.0 closed for empty cells and table paths | The NSSDCA scale parsing remains for M3.2. [[2026-12-10-session-m3-0-foundations]] |
 | 156 | M2b.2 T1-5 | `states.get(id)!` can crash on empty tables; `systemState` allocates a Map every frame | M3.0 closed | the ephemeris grows with the moons  See [[2026-12-10-session-m3-0-foundations]]. |
 | 157 | M2b.2 T6-7 | Declutter hidden flag, raycast on the main mesh only, `bodyHidden`, label datum lag | M3 | moons' labels and visibility |

@@ -152,7 +152,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | 5 | `m2c3-exhibit-staging` | [[2026-11-28-m2c-exhibit-design]] | [[2026-11-28-m2c3-exhibit-staging]] | Complete locally. The 185-case browser run passed, followed by a context-restoration check. Medium met its budgets in all three staged views. [[2026-12-06-session-m2c3]] |
 | 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | Implemented locally. Eighteen position tables meet their targets in 7,560,495 bytes. [[2026-12-10-session-m3-0-foundations]] |
 | 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-10-m3-1-views-search]] | Complete locally. Reviewed, fixed and re-reviewed; Auto settles at Medium in all three new views. [[2026-12-11-session-m3-1]] |
-| 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-11-m3-2-major-moons]] | Planned. Started 2026-12-11. |
+| 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-11-m3-2-major-moons]] | In progress. Tasks 1 to 7 of 14 are done and reviewed; Task 8 (maps) stopped part-way. [[2026-12-11-session-m3-2]] |
 | 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
 | 10 | `m4-1-small-bodies` | not written | not planned | not planned |
 
