@@ -37,6 +37,13 @@ describe('pinPoints', () => {
       expect(point.facing).toBe(flat[i].facing);
     });
   });
+  it('places a 90 degree east pin on the second equatorial axis', () => {
+    const pin = { id: 'p', latDeg: 0, lonDegE: 90, rank: 0 };
+    const [point] = pinPoints([pin], IDENTITY, 9.1 / 13, [0, 1, 0], 3, undefined, 11.4 / 13);
+    expectCloseVec(point!.offsetWorld, [0, 11.4 / 13, 0]);
+    expect(point!.facing).toBe(1);
+  });
+
   it('places a pole pin on the flattened pole', () => {
     expectCloseVec(pinPoints([{ id: 'p', latDeg: 90, lonDegE: 0, rank: 0 }], IDENTITY, 0.9, [1, 0, 0], 3.4)[0]!.offsetWorld, [0, 0, 0.9]);
   });

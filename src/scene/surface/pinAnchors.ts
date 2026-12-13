@@ -2,7 +2,7 @@
  * Where the feature pins sit on the globe and how much of each is shown (Explore, Surface). Pure: world vectors are
  * ecliptic, lengths in body radii (the explored body's render equatorial radius).
  */
-import { surfaceDirection, surfacePoint } from '../../core/frames/surfacePoint';
+import { surfaceDirection, surfaceNormal, surfacePoint } from '../../core/frames/surfacePoint';
 import type { Body } from '../../core/catalog/schema';
 import { exhibitRadiusAt } from '../../core/exhibit/mesh';
 import { apply, type Mat3 } from '../../core/math/mat3';
@@ -58,14 +58,13 @@ export function pinRadiusAt(style: BodyStyle, entry: ExhibitEntry | undefined, b
  * normal, and near the limb at mid latitudes the two differ by up to the flattening.
  * `orientation` turns body-fixed into world; the camera is at `toCameraWorld * distanceRadii` from the body centre.
  */
-export function pinPoints(pins: readonly PinInput[], orientation: Mat3, flattening: number, toCameraWorld: Vec3, distanceRadii: number, radiusAt?: RadiusAt): PinPoint[] {
+export function pinPoints(pins: readonly PinInput[], orientation: Mat3, flattening: number, toCameraWorld: Vec3, distanceRadii: number, radiusAt?: RadiusAt, yRatio = 1): PinPoint[] {
   const camera = scale(toCameraWorld, distanceRadii);
   return pins.map((p) => {
     const d = surfaceDirection(p.latDeg, p.lonDegE);
-    const surface = apply(orientation, surfacePoint(p.latDeg, p.lonDegE, flattening));
+    const surface = apply(orientation, surfacePoint(p.latDeg, p.lonDegE, flattening, yRatio));
     const offsetWorld = radiusAt ? scale(surface, radiusAt(p.latDeg, p.lonDegE)) : surface;
-    // The gradient of x² + y² + (z/f)² at (d0, d1, f·d2) is along (d0, d1, d2/f).
-    const normalWorld = apply(orientation, [d[0], d[1], d[2] / flattening]);
+    const normalWorld = apply(orientation, surfaceNormal(d, flattening, yRatio));
     return { id: p.id, rank: p.rank, offsetWorld, facing: pinFacing(surface, normalWorld, camera) };
   });
 }

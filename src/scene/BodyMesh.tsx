@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Matrix4, Mesh as ThreeMesh, SphereGeometry, type Group, type Mesh, type ShaderMaterial } from 'three';
 import type { Body } from '../core/catalog/schema';
 import { exhibitMeshArrays, placeholderMeshArrays } from '../core/exhibit/mesh';
-import { cross, dot, length, sub } from '../core/math/vec3';
+import { ellipsoidScale } from '../core/frames/surfacePoint';
+import { sub } from '../core/math/vec3';
 import { exhibitPresetFor, PRESETS } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
 import { useExhibitModel } from '../state/exhibitStore';
@@ -19,8 +20,7 @@ import { StylizedMaterial } from './materials/StylizedMaterial';
 import { bodyGeometryChoice, exhibitGeometry } from './exhibitBody';
 import { stagedHides } from './exhibit/staging';
 import { useStage } from '../state/exhibitStage';
-import { minPixelsFor, pixelsPerRadian, renderRadiusKm } from './scaleMode';
-import { isInflated, satelliteHidden } from './satelliteVisibility';
+import { updateBodyDisplay } from './frameState';
 import { writeMatrix4 } from './threeMath';
 import { bodyPickable } from './interior/exploreFrame';
 import { InteriorModel } from './interior/InteriorModel';
@@ -54,8 +54,6 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
   const entry = useExhibitModel(body, style === 'exhibit');
   const choice = bodyGeometryChoice(style, entry);
   const model = choice === 'model' && entry?.status === 'ready' ? entry.model : undefined;
-  // A satellite of a planet is hidden while it sits inside the planet's drawn disc, but only when readable-scale
-  // inflation causes the overlap (spec §6). With true radii on both bodies it is never hidden.
   const parent = useMemo(() => {
     const p = body.parentId ? bodies.find((b) => b.id === body.parentId) : undefined;
     return p && p.category !== 'star' ? p : undefined;
@@ -83,40 +81,18 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     if (!position || !group.current || !mesh.current) return;
     const rel = sub(position, frame.cameraPositionKm);
     group.current.position.set(rel[0], rel[1], rel[2]);
-    const { equatorialRadiusKm, polarRadiusKm } = body.shape;
-    const scaleMode = useViewStore.getState().scaleMode;
-    const pxPerRad = pixelsPerRadian(frame.viewportHeightPx, frame.fovRad);
-    const distanceKm = length(rel);
-    const radius = renderRadiusKm(equatorialRadiusKm, distanceKm, scaleMode, minPixelsFor(body.category), pxPerRad);
-    frame.bodyRenderRadiusKm.set(body.id, radius);
-    const parentPosition = parent && frame.bodyPositionsKm.get(parent.id);
-    let shown = !stagedHides(stage, body.id, useExploreStore.getState().bodyId);
-    if (!stage && parent && parentPosition) {
-      // Computed inline (not from frame.bodyRenderRadiusKm) so the result does not depend on which BodyMesh runs first.
-      const parentRel = sub(parentPosition, frame.cameraPositionKm);
-      const parentDistance = length(parentRel);
-      const parentRadius = renderRadiusKm(parent.shape.equatorialRadiusKm, parentDistance, scaleMode, minPixelsFor(parent.category), pxPerRad);
-      const separationPx = Math.atan2(length(cross(rel, parentRel)), dot(rel, parentRel)) * pxPerRad;
-      shown = !satelliteHidden({
-        separationPx,
-        parentRadiusPx: (parentRadius / Math.max(parentDistance, 1e-9)) * pxPerRad,
-        selfRadiusPx: (radius / Math.max(distanceKm, 1e-9)) * pxPerRad,
-        selfInflated: isInflated(radius, equatorialRadiusKm),
-        parentInflated: isInflated(parentRadius, parent.shape.equatorialRadiusKm),
-      });
-    }
-    if (shown) frame.bodyHidden.delete(body.id);
-    else frame.bodyHidden.add(body.id);
+    const radius = updateBodyDisplay(frame, body, parent, rel, useViewStore.getState().scaleMode, selected,
+      stagedHides(stage, body.id, useExploreStore.getState().bodyId));
+    const shown = !frame.bodyHidden.has(body.id);
     group.current.visible = shown;
     // Explore: the outer shell lifts with the outermost layer; while the body is open the interior model does the picking
     // (this sphere's own raycast would hit the cut-away part), and no other body takes clicks.
     const ex = frame.explore?.bodyId === body.id ? frame.explore : null;
     const lift = ex ? (ex.offsets[0] ?? 0) * radius : 0;
     mesh.current.position.set(ex ? ex.upWorld[0] * lift : 0, ex ? ex.upWorld[1] * lift : 0, ex ? ex.upWorld[2] * lift : 0);
-    const pickable = bodyPickable(frame.explore, body.id, !parent || !frame.bodyHidden.has(body.id));
+    const pickable = bodyPickable(frame.explore, body.id, shown);
     mesh.current.raycast = pickable ? ThreeMesh.prototype.raycast : noRaycast;
-    const k = radius / equatorialRadiusKm;
-    mesh.current.scale.set(equatorialRadiusKm * k, equatorialRadiusKm * k, polarRadiusKm * k);
+    mesh.current.scale.set(...ellipsoidScale(body.shape, radius / body.shape.equatorialRadiusKm));
     const orientation = frame.bodyOrientation.get(body.id);
     if (orientation) mesh.current.quaternion.setFromRotationMatrix(writeMatrix4(orientation, matrix));
     // From-body: the cap is stored relative to the site, so the mesh moves there in float64 and the shader adds the site back.

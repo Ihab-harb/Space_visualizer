@@ -1,9 +1,9 @@
 import { useCatalogStore } from '../state/catalogStore';
 import { apply } from '../core/math/mat3';
-import { surfaceDirection } from '../core/frames/surfacePoint';
+import { equatorialRatio, surfaceDirection, surfaceNormal } from '../core/frames/surfacePoint';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Body } from '../core/catalog/schema';
 import { dot, length, normalize, sub } from '../core/math/vec3';
 import { SPEED_OF_LIGHT_KM_S } from '../core/units';
@@ -30,6 +30,10 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
   const datum = useRef<HTMLSpanElement>(null);
   const since = useRef(DATUM_INTERVAL_S);
 
+  useLayoutEffect(() => {
+    since.current = DATUM_INTERVAL_S;
+  }, [selected, hovered, body.id]);
+
   useFrame((_, delta) => {
     // Explore steps the pill labels aside (spec §3.2) until the session has fully closed.
     if (button.current) {
@@ -42,12 +46,14 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
         if (position && host && orientation) {
           const { latitude, longitude } = useViewStore.getState();
           const d = surfaceDirection(latitude, longitude);
-          const normal = normalize([d[0], d[1], d[2] * host.shape.equatorialRadiusKm / host.shape.polarRadiusKm]);
+          const normal = surfaceNormal(d, host.shape.polarRadiusKm / host.shape.equatorialRadiusKm, equatorialRatio(host.shape));
           const sinAltitude = dot(normalize(sub(position, frame.cameraPositionKm)), apply(orientation, normal));
           hidden = sinAltitude < -Math.sqrt(.004 / host.shape.equatorialRadiusKm);
         }
       }
+      if (button.current.hidden && !hidden) since.current = DATUM_INTERVAL_S;
       button.current.hidden = hidden;
+      if (hidden) return;
     }
     since.current += delta;
     if (since.current < DATUM_INTERVAL_S || !button.current || !datum.current) return;
@@ -78,6 +84,7 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
         type="button"
         aria-label={body.name}
         data-label-id={body.id}
+        data-moon-of={body.category === 'moon' ? body.parentId : undefined}
         className={selected ? 'body-label is-selected' : 'body-label'}
         onClick={() => select(body.id)}
         onDoubleClick={() => requestFocus(body.id)}

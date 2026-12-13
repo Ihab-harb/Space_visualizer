@@ -1,5 +1,5 @@
 import type { Body } from '../core/catalog/schema';
-import { surfaceDirection, surfacePoint } from '../core/frames/surfacePoint';
+import { equatorialRatio, surfaceDirection, surfaceNormal, surfacePoint } from '../core/frames/surfacePoint';
 import { apply, type Mat3 } from '../core/math/mat3';
 import { DEG } from '../core/math/angles';
 import { add, cross, dot, length, normalize, scale, sub, type Vec3 } from '../core/math/vec3';
@@ -41,10 +41,11 @@ export function groundPose(body: Body, centre: Vec3, rotation: Mat3, lat: number
   const a = body.shape.equatorialRadiusKm;
   const ratio = body.shape.polarRadiusKm / a;
   const d = surfaceDirection(lat, lon);
-  const up = normalize([d[0], d[1], d[2] / ratio]);
-  const east: Vec3 = [-Math.sin(lon * DEG), Math.cos(lon * DEG), 0];
+  const yRatio = equatorialRatio(body.shape);
+  const up = surfaceNormal(d, ratio, yRatio);
+  const east = normalize([-Math.sin(lon * DEG), yRatio * Math.cos(lon * DEG), 0]);
   const north = cross(up, east);
-  const location = add(scale(surfacePoint(lat, lon, ratio), a), scale(up, .002));
+  const location = add(scale(surfacePoint(lat, lon, ratio, yRatio), a), scale(up, .002));
   const positionKm = add(centre, apply(rotation, location));
   return { positionKm, lookAtKm: add(positionKm, apply(rotation, gaze(north, east, up, angles))), up: apply(rotation, up) };
 }

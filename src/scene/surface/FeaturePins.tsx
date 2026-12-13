@@ -3,6 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo } from 'react';
 import { Vector3 } from 'three';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { BodyDetails } from '../../core/details/schema';
+import { equatorialRatio } from '../../core/frames/surfacePoint';
 import { add, length, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
@@ -38,6 +39,7 @@ export interface PinBridge {
   sizes: Map<string, Size>;
   /** Polar over equatorial radius of the explored body. */
   flattening: number;
+  yRatio: number;
   radiusAt?: ReturnType<typeof pinRadiusAt>;
   narrow: boolean;
   /** The pin under the pointer or with keyboard focus: its name is placed first. */
@@ -45,7 +47,7 @@ export interface PinBridge {
 }
 
 export function createPinBridge(): PinBridge {
-  return { root: null, items: new Map(), pins: [], sizes: new Map(), flattening: 1, narrow: false, hoveredId: null };
+  return { root: null, items: new Map(), pins: [], sizes: new Map(), flattening: 1, yRatio: 1, narrow: false, hoveredId: null };
 }
 
 const item = (bridge: PinBridge, id: string): PinItem => {
@@ -126,7 +128,7 @@ export function FeaturePinProjector({ bridge }: { bridge: PinBridge }) {
     // Camera-relative world positions, km (the scene renders with the camera at the origin).
     const rel = sub(pos, frame.cameraPositionKm);
     const dist = Math.max(length(rel), 1e-9);
-    const points = pinPoints(bridge.pins, orientation, bridge.flattening, scale(rel, -1 / dist), dist / R, bridge.radiusAt)
+    const points = pinPoints(bridge.pins, orientation, bridge.flattening, scale(rel, -1 / dist), dist / R, bridge.radiusAt, bridge.yRatio)
       .map((p) => ({ ...p, ...toScreen(add(rel, scale(p.offsetWorld, R))) }));
     const c = toScreen(rel);
     const body = { x: c.x, y: c.y, r: (R / dist) * pixelsPerRadian(size.height, frame.fovRad) };
@@ -217,6 +219,7 @@ export function FeaturePins({ bridge, catalog }: { bridge: PinBridge; catalog: C
   const pins = useMemo(() => (active ? shownPins(details, selectedFeatureId) : []), [active, details, selectedFeatureId]);
   bridge.narrow = narrow;
   bridge.pins = pins;
+  bridge.yRatio = body ? equatorialRatio(body.shape) : 1;
   bridge.flattening = body ? body.shape.polarRadiusKm / body.shape.equatorialRadiusKm : 1;
 
   useLayoutEffect(() => {

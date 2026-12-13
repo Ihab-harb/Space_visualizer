@@ -17,6 +17,13 @@ it('places the observer two metres above the ellipsoid and faces north at longit
   expect(hasGround({ ...earth, rotation: null })).toBe(false);
 });
 
+it('places the observer two metres above the shorter equatorial axis of a triaxial body', () => {
+  const moon = makeEarth();
+  moon.shape = { ...moon.shape, equatorialRadiusKm: 13, polarRadiusKm: 9.1, triaxialRadiiKm: [13, 11.4, 9.1] };
+  const pose = groundPose(moon, [0, 0, 0], IDENTITY, 0, 90, { yaw: 0, pitch: 0 });
+  expect(pose.positionKm[1]).toBeCloseTo(11.402, 9);
+});
+
 it('stops forward flight at the near face and can back away', () => {
   const obstacle = { centre: [0, 0, 0] as const, radius: 10 };
   const fly = enterFly({ positionKm: [13,0,0], lookAtKm: [0,0,0], up: [0,0,1] });

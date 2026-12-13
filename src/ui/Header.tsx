@@ -98,9 +98,10 @@ export function Header({ catalog }: { catalog: Catalog }) {
   const temp = tempFact && typeof tempFact.value === 'number' ? { value: tempFact.value, sourceId: tempFact.sourceId } : null;
   const narrative = buildNarrative(body, stats, { details, parent });
   const expanded = expandedFor === body.id;
+  const hasMoons = catalog.bodies.some(child => child.parentId === body.id && child.category === 'moon');
 
   return (
-    <header ref={ref} className="glass header" aria-label="Selected body" style={{ ['--body-accent' as string]: body.display.color }}>
+    <header ref={ref} className="glass header" aria-label="Selected body" data-has-moons={hasMoons || undefined} style={{ ['--body-accent' as string]: body.display.color }}>
       <CatalogSearch catalog={catalog} />
       <p className="header__subtitle">
         {!stats.inRange

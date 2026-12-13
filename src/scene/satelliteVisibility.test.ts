@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInflated, satelliteHidden, satelliteShown } from './satelliteVisibility';
+import { isInflated, satelliteHidden, satelliteShown, systemShown } from './satelliteVisibility';
 
 describe('satelliteShown', () => {
   it('shows the satellite when it is clear of its parent', () => {
@@ -38,4 +38,10 @@ describe('isInflated', () => {
     expect(isInflated(1737.4 * (1 + 1e-7), 1737.4)).toBe(false);
     expect(isInflated(1737.4 * (1 + 1e-5), 1737.4)).toBe(true);
   });
+});
+
+it('resolves a satellite system at an orbital radius of 24 CSS pixels', () => {
+  expect(systemShown({ orbitRadiusPx: 23.9 })).toBe(false);
+  expect(systemShown({ orbitRadiusPx: 24 })).toBe(true);
+  expect(systemShown({ orbitRadiusPx: 24, minPx: 25 })).toBe(false);
 });

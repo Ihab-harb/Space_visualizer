@@ -6,6 +6,7 @@ export function createBaseUniforms(): Record<string, IUniform> {
     uSunDirObj: { value: new Vector3(1, 0, 0) },
     uCamObj: { value: new Vector3(0, 0, 3) },
     uFlattening: { value: 1 },
+    uEquatorialRatio: { value: 1 },
     uTime: { value: 0 },
     uSimDays: { value: 0 },
     uFill: { value: 1 },

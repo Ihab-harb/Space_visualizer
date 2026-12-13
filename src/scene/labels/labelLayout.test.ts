@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declutterLabels, labelPriority, resolveOverlaps, sceneHidesLabel, type LabelBox } from './labelLayout';
+import { declutterLabels, labelPriority, placeMoonLabels, resolveOverlaps, sceneHidesLabel, type LabelBox } from './labelLayout';
 
 const box = (id: string, left: number, top: number, priority: number): LabelBox => ({ id, left, top, width: 80, height: 22, priority });
 
@@ -13,6 +13,24 @@ describe('label decluttering', () => {
   });
   it('is deterministic for equal priorities', () => {
     expect([...resolveOverlaps([box('venus', 0, 0, 1), box('mars', 10, 0, 1)])]).toEqual(['mars']);
+  });
+  it('keeps the planet label when a moon overlaps it, even on hover', () => {
+    const planet = box('jupiter', 0, 0, labelPriority({ category: 'planet', selected: false, hovered: false, pixelRadius: 5 }));
+    const moon = box('io', 2, 0, labelPriority({ category: 'moon', selected: false, hovered: true, pixelRadius: 8 }));
+    expect([...resolveOverlaps([moon, planet])]).toEqual(['jupiter']);
+  });
+  it('places the Galilean moons clear of Jupiter and the header at the reference camera', () => {
+    const planet = { ...box('jupiter', 522, 364, 10), width: 236, pinned: true };
+    const moon = (id: string, x: number, y: number, width: number) =>
+      ({ ...box(id, x, y, 2), width, moonOf: 'jupiter' });
+    const boxes = [planet, moon('io', 528, 376, 116), moon('europa', 592, 347, 152),
+      moon('ganymede', 555, 339, 185), moon('callisto', 189, 374, 175)];
+    const cover = [{ ...box('header', 16, 16, 0), width: 520, height: 330 }];
+    const previous = new Set(['jupiter']);
+    const offsets = placeMoonLabels(boxes, cover, { width: 1280, height: 720 }, previous, 'orbit');
+    expect(offsets.size).toBe(5);
+    expect(declutterLabels(boxes, cover, previous, 'orbit')).toEqual(new Set(boxes.map(b => b.id)));
+    expect(planet.top).toBeGreaterThan(376);
   });
   it('ranks selected over hovered over size', () => {
     const sel = labelPriority({ selected: true, hovered: false, pixelRadius: 1 });

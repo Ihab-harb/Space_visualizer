@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import type { ShaderMaterial } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
-import { surfaceDirection } from '../../core/frames/surfacePoint';
+import { equatorialRatio, surfaceDirection } from '../../core/frames/surfacePoint';
 import { add, length, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { J2000_JD } from '../../core/units';
 import { useFrameState } from '../FrameStateContext';
@@ -105,6 +105,7 @@ export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | nu
       });
       un.uEarthshine!.value = u.earthshine?.strength ?? 0;
       if (u.earthshine) un.uEarthshineDir!.value.set(...u.earthshine.dirObj);
+      un.uEquatorialRatio!.value = equatorialRatio(body.shape);
       un.uFlattening!.value = body.shape.polarRadiusKm / body.shape.equatorialRadiusKm;
       un.uFill!.value = effects ? CINEMATIC_FILL : 0;
       un.uTime!.value = state.clock.elapsedTime;

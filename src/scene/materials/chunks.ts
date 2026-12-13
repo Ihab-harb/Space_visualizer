@@ -103,12 +103,13 @@ float fbm(vec3 p) {
 `;
 
 export const SURFACE_POINT = /* glsl */ `
-vec3 surfacePoint(vec3 unit) { return vec3(unit.xy, unit.z * uFlattening); }
+uniform float uEquatorialRatio;
+vec3 surfacePoint(vec3 unit) { return unit * vec3(1.0, uEquatorialRatio, uFlattening); }
 `;
 
 export const LIGHTING = /* glsl */ `
 ${SURFACE_POINT}
-vec3 surfaceNormal(vec3 unit) { return normalize(vec3(unit.xy, unit.z / uFlattening)); }
+vec3 surfaceNormal(vec3 unit) { return normalize(unit / vec3(1.0, uEquatorialRatio, uFlattening)); }
 /** Tangent-space normal map (x = east, y = north, z = up) applied around normal n (pole = +z). */
 vec3 perturbNormal(vec3 n, vec3 texel, float strength) {
   vec3 t = texel * 2.0 - 1.0;

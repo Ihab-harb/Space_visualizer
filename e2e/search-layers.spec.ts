@@ -24,5 +24,5 @@ test('a shared layer setting can be switched back on', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Stars' })).not.toBeChecked();
   await expect(page.locator('.body-label')).toHaveCount(0);
   await labels.check();
-  await expect(page.locator('.body-label')).toHaveCount(10);
+  await expect(page.locator('.body-label')).toHaveCount(21);
 });

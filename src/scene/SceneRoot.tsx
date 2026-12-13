@@ -57,7 +57,8 @@ function BodiesInView() {
     const v = scratch.current;
     const cam = frame.cameraPositionKm;
     let count = 0;
-    for (const p of frame.bodyPositionsKm.values()) {
+    for (const [id, p] of frame.bodyPositionsKm) {
+      if (frame.bodyHidden.has(id)) continue;
       v.set(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]);
       v.applyMatrix4(camera.matrixWorldInverse);
       if (v.z >= 0) continue;
