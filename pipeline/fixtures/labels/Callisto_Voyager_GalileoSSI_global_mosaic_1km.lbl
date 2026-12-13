@@ -1,0 +1,44 @@
+Object = IsisCube
+  Object = Core
+
+    Group = Dimensions
+      Samples = 15138
+      Lines   = 7569
+      Bands   = 1
+    End_Group
+
+    Group = Pixels
+      Type       = UnsignedByte
+      ByteOrder  = Lsb
+      Base       = 0.0
+      Multiplier = 1.0
+    End_Group
+    StartByte = 61196
+    ^Core     = Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif
+    Format    = BandSequential
+  End_Object
+
+  Group = Mapping
+    ProjectionName     = SimpleCylindrical
+    CenterLongitude    = 180.0
+    TargetName         = Callisto
+    EquatorialRadius   = 2409300.04879999999 <meters>
+    PolarRadius        = 2409300.04879999999 <meters>
+    LatitudeType       = Planetocentric
+    LongitudeDirection = PositiveWest
+    LongitudeDomain    = 360
+    MinimumLatitude    = -90.0
+    MaximumLatitude    = 90.0
+    MinimumLongitude   = 0.0
+    MaximumLongitude   = 360.0
+    UpperLeftCornerX   = -7569039.33360360004 <meters>
+    UpperLeftCornerY   = 3784519.66680180002 <meters>
+    PixelResolution    = 1000.00519667109995 <meters/pixel>
+    Scale              = 42.0499999999999972 <pixels/degree>
+  End_Group
+End_Object
+
+Object = Label
+  Bytes = 1175
+End_Object
+End

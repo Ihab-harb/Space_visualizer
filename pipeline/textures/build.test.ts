@@ -11,6 +11,11 @@ describe('texture recipes', () => {
     for (const b of ['earth', 'mars', 'mercury', 'jupiter', 'saturn', 'uranus', 'neptune']) expect(bodies.has(b), b).toBe(true);
     for (const j of LAYER_JOBS) expect(PRODUCTS[j.product], j.product).toBeDefined();
   });
+  it('builds a greyscale or colour layer for each verified moon mosaic', () => {
+    for (const body of ['io', 'europa', 'ganymede', 'callisto', 'enceladus', 'titan', 'iapetus', 'triton', 'phobos']) {
+      expect(LAYER_JOBS.find(job => job.body === body)).toMatchObject({ layer: 'color', product: body + '-color', maxTier: '4k' });
+    }
+  });
   it('produces only committed tiers without --hd, and never upsizes past the source in HD', () => {
     const earthColor = LAYER_JOBS.find((j) => j.body === 'earth' && j.layer === 'color')!;
     expect(tiersFor(earthColor, { hd: false, sourceWidth: 21600 })).toEqual(COMMITTED_TIERS);

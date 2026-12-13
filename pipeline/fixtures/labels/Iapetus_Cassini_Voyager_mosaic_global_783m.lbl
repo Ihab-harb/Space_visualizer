@@ -1,0 +1,54 @@
+Object = IsisCube
+  Object = Core
+    StartByte = 23688
+    Format    = BandSequential
+
+    Group = Dimensions
+      Samples = 5760
+      Lines   = 2880
+      Bands   = 1
+    End_Group
+
+    Group = Pixels
+      Type       = UnsignedByte
+      ByteOrder  = Lsb
+      Base       = 0.0
+      Multiplier = 1.0
+    End_Group
+    ^Core     = Iapetus_Cassini_Voyager_mosaic_global_783m.tif
+  End_Object
+
+  Group = Instrument
+    TargetName = Iapetus
+  End_Group
+
+  Group = BandBin
+    Center       = 1.0
+    OriginalBand = 1
+  End_Group
+
+  Group = Mapping
+    ProjectionName     = SimpleCylindrical
+    CenterLongitude    = 0.0
+    TargetName         = Iapetus
+    EquatorialRadius   = 736000.0 <meters>
+    PolarRadius        = 736000.0 <meters>
+    LatitudeType       = Planetocentric
+    LongitudeDirection = PositiveWest
+    LongitudeDomain    = 180
+    MinimumLatitude    = -90.0
+    MaximumLatitude    = 90.0
+    MinimumLongitude   = -180.0
+    MaximumLongitude   = 180.0
+    UpperLeftCornerX   = -2312212.19304199982 <meters>
+    UpperLeftCornerY   = 1156106.09652099991 <meters>
+    PixelResolution    = 802.851455999999985 <meters/pixel>
+    Scale              = 16.0 <pixels/degree>
+  End_Group
+End_Object
+
+Object = Label
+  Bytes = 1269
+End_Object
+
+End

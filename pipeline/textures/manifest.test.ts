@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { labelLongitude, lonOffsetFromLabel } from './rasters';
 import { describe, expect, it } from 'vitest';
 import { IMAGERY_SOURCE_SPECS, imagerySpec, PRODUCTS } from './manifest';
 
@@ -9,8 +11,8 @@ describe('imagery manifest', () => {
       expect(p.url.startsWith('https://'), id).toBe(true);
     }
   });
-  it('lists 21 products including Venus radar and topography', () => {
-    expect(Object.keys(PRODUCTS)).toHaveLength(21);
+  it('lists 31 products including Venus radar and topography', () => {
+    expect(Object.keys(PRODUCTS)).toHaveLength(31);
     expect(PRODUCTS['venus-radar']!.sourceId).toBe('usgs-venus-magellan-c3');
     expect(PRODUCTS['venus-topography'].sourceId).toBe('usgs-venus-magellan-topography');
   });
@@ -27,4 +29,13 @@ describe('imagery manifest', () => {
     expect(imagerySpec('stsci-opal').publisher).toContain('STScI');
     expect(() => imagerySpec('nope')).toThrow(/Unknown imagery source "nope"/);
   });
+});
+
+it('agrees with the nine official cylindrical labels', () => {
+  const labelled = Object.values(PRODUCTS).filter(p => p.label);
+  expect(labelled).toHaveLength(9);
+  for (const p of labelled) {
+    const label = readFileSync('pipeline/fixtures/labels/' + p.label, 'utf8');
+    expect(lonOffsetFromLabel(labelLongitude(label)), p.label).toBe(p.lonOffsetDeg);
+  }
 });

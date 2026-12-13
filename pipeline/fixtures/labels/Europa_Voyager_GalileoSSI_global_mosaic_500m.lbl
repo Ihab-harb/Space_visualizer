@@ -1,0 +1,56 @@
+Object = IsisCube
+  Object = Core
+    StartByte = 79368
+    Format    = BandSequential
+
+    Group = Dimensions
+      Samples = 19631
+      Lines   = 9816
+      Bands   = 1
+    End_Group
+
+    Group = Pixels
+      Type       = UnsignedByte
+      ByteOrder  = Lsb
+      Base       = -0.0029527570999999999
+      Multiplier = 0.0059055141000000002
+    End_Group
+    ^Core     = Europa_Voyager_GalileoSSI_global_mosaic_500m.tif
+  End_Object
+
+  Group = Instrument
+    TargetName = Europa
+  End_Group
+
+  Group = BandBin
+    FilterName   = N/A
+    Center       = 1
+    Width        = 1
+    OriginalBand = 1
+  End_Group
+
+  Group = Mapping
+    ProjectionName     = SimpleCylindrical
+    CenterLongitude    = 180
+    TargetName         = Europa
+    EquatorialRadius   = 1562089.96579999989 <meters>
+    PolarRadius        = 1562089.96579999989 <meters>
+    LatitudeType       = Planetocentric
+    LongitudeDirection = PositiveWest
+    LongitudeDomain    = 360
+    MinimumLatitude    = -90
+    MaximumLatitude    = 90
+    MinimumLongitude   = 0
+    MaximumLongitude   = 360
+    UpperLeftCornerX   = -4907750.34554359969 <meters>
+    UpperLeftCornerY   = 2453875.17277179984 <meters>
+    PixelResolution    = 499.974566579420014 <meters/pixel>
+    Scale              = 54.5300000000000011 <pixels/degree>
+  End_Group
+End_Object
+
+Object = Label
+  Bytes = 1375
+End_Object
+
+End

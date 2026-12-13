@@ -14,18 +14,44 @@ import type { Vec3 } from '../../src/core/math/vec3';
  * sized from the feature's own diameter, so a mirrored or half-turned map would fail it.
  */
 
-type Body = 'mercury' | 'venus' | 'moon' | 'mars';
+type Body = 'mercury' | 'venus' | 'moon' | 'mars' | 'io' | 'europa' | 'ganymede' | 'callisto' | 'mimas' | 'enceladus' | 'titan' | 'iapetus' | 'triton' | 'phobos';
 /** `prior` is what the feature is, known before looking at the map. */
-type Guard = { name: string; expect: 'darker' | 'brighter'; prior: string };
+type Guard = { name: string; expect: 'darker' | 'brighter'; prior: string; diameterKm?: number };
 
 const MAPS: Record<Body, string> = {
+  io: 'public/textures/io/color_1k.webp',
+  europa: 'public/textures/europa/color_1k.webp',
+  ganymede: 'public/textures/ganymede/color_1k.webp',
+  callisto: 'public/textures/callisto/color_1k.webp',
+  mimas: 'public/textures/mimas/color_1k.webp',
+  enceladus: 'public/textures/enceladus/color_1k.webp',
+  titan: 'public/textures/titan/color_1k.webp',
+  iapetus: 'public/textures/iapetus/color_1k.webp',
+  triton: 'public/textures/triton/color_1k.webp',
+  phobos: 'public/textures/phobos/color_1k.webp',
   mercury: 'public/textures/mercury/color_1k.webp',
   venus: 'public/textures/venus/radar_1k.webp',
   moon: 'public/textures/moon/color_1k.webp',
   mars: 'public/textures/mars/color_1k.webp',
 };
 
-const GUARDS: Record<Body, Guard[]> = {
+const GUARDS = {
+  io: [
+    { name: 'Loki Patera', expect: 'darker', prior: 'dark volcanic floor' },
+  ],
+  europa: [
+    { name: 'Pwyll', expect: 'darker', prior: 'dark inner ejecta surrounded by bright rays' },
+  ],
+  ganymede: [
+    { name: 'Galileo Regio', expect: 'darker', prior: 'ancient dark terrain' },
+    { name: 'Osiris', expect: 'brighter', prior: 'bright ejecta rays' },
+  ],
+  callisto: [
+    { name: 'Valhalla', expect: 'brighter', prior: 'bright central 600 km of the multiring basin', diameterKm: 600 },
+  ],
+  titan: [
+    { name: 'Xanadu', expect: 'brighter', prior: 'bright near-infrared terrain' },
+  ],
   moon: [
     { name: 'Mare Crisium', expect: 'darker', prior: 'a mare: dark basalt plain among bright highlands' },
     { name: 'Mare Moscoviense', expect: 'darker', prior: 'a mare: dark basalt plain among bright highlands' },
@@ -47,7 +73,7 @@ const GUARDS: Record<Body, Guard[]> = {
     { name: 'Beta Regio', expect: 'brighter', prior: 'highland regio: rough terrain, radar-bright' },
     { name: 'Maxwell Montes', expect: 'brighter', prior: 'mountain belts are rough and radar-bright' },
   ],
-};
+} satisfies Partial<Record<Body, Guard[]>>;
 
 /** Disc radius, ring inner and ring outer radius, each as a fraction of the feature's angular radius. */
 const DISC_FRACTION = 0.6;
@@ -130,7 +156,7 @@ function angularRadiusDeg(body: Body, f: Feature): number {
 function contrast(body: Body, g: Guard, lonMap: (lon: number) => number): number {
   const f = features.get(body)!.find((x) => x.name === g.name);
   if (!f) throw new Error(`${g.name} not found in ${body} details`);
-  const a = angularRadiusDeg(body, f);
+  const a = angularRadiusDeg(body, { ...f, diameterKm: g.diameterKm ?? f.diameterKm });
   const m = measure(images.get(body)!, f.latDeg, lonMap(f.lonDegE), DISC_FRACTION * a, RING_INNER * a, RING_OUTER * a);
   return m.disc - m.ring;
 }
@@ -139,10 +165,10 @@ function passes(g: Guard, c: number): boolean {
   return g.expect === 'darker' ? c <= -MIN_CONTRAST : c >= MIN_CONTRAST;
 }
 
-const BODIES = Object.keys(GUARDS) as Body[];
+const BODIES = Object.keys(GUARDS) as (keyof typeof GUARDS)[];
 
 beforeAll(async () => {
-  for (const b of BODIES) {
+  for (const b of Object.keys(MAPS) as Body[]) {
     images.set(b, await loadGray(MAPS[b]));
     features.set(b, loadFeatures(b));
     radiiKm.set(b, bodyRadiusKm(b));
@@ -224,3 +250,52 @@ describe('placement guards on the committed maps', () => {
     });
   }
 });
+
+
+// The plains are smooth relative to the highlands. Comparing two terrain types also works
+// for hemisphere-scale regions whose Gazetteer record has no useful crater-like diameter.
+it('places the radar-dark Venus plains below Maxwell Montes in brightness', () => {
+  const brightness = (name: string) => {
+    const f = features.get('venus')!.find((item) => item.name === name)!;
+    return measure(images.get('venus')!, f.latDeg, f.lonDegE, 2, 3, 4).disc;
+  };
+  for (const plain of ['Niobe Planitia', 'Guinevere Planitia']) {
+    expect(brightness('Maxwell Montes') - brightness(plain), plain).toBeGreaterThan(MIN_CONTRAST);
+  }
+});
+
+it('places the dark Cassini Regio on the leading hemisphere of Iapetus', () => {
+  const f = features.get('iapetus')!.find((item) => item.name === 'Cassini Regio')!;
+  const brightness = (lon: number) => measure(images.get('iapetus')!, f.latDeg, lon, 10, 13, 20).disc;
+  for (const other of [-f.lonDegE, f.lonDegE + 180]) {
+    expect(brightness(other) - brightness(f.lonDegE)).toBeGreaterThan(MIN_CONTRAST);
+  }
+});
+
+// Independently decoded official TIFFs, reduced to 360 x 180 by box averaging in Pillow.
+// The fixture records a 5 x 5 grid around each named feature. Grid cells are one degree
+// wide, ordered south to north, west to east. The step is smaller near the south pole.
+const terrainSamples = JSON.parse(readFileSync(resolve('pipeline/fixtures/labels/terrain-samples.json'), 'utf8')) as
+  Record<'mimas' | 'phobos' | 'enceladus' | 'triton', { feature: string; stepDeg: number; gray: number[] }>;
+
+for (const body of Object.keys(terrainSamples) as (keyof typeof terrainSamples)[]) {
+  it(`${body}: preserves the source terrain around ${terrainSamples[body].feature} and rejects both longitude errors`, async () => {
+    const sample = terrainSamples[body];
+    const f = features.get(body)!.find((item) => item.name === sample.feature)!;
+    const cells = await sharp(MAPS[body]).greyscale().resize(360, 180).raw().toBuffer();
+    function error(mapLongitude: (cell: number) => number): number {
+      let sum = 0;
+      for (const [i, gray] of sample.gray.entries()) {
+        const lon = Math.floor(f.lonDegE) + (i % 5 - 2) * sample.stepDeg;
+        const lat = Math.floor(f.latDeg) + (Math.floor(i / 5) - 2) * sample.stepDeg;
+        const column = ((mapLongitude(lon) + 180) % 360 + 360) % 360;
+        sum += Math.abs(cells[(89 - lat) * 360 + column]! - gray);
+      }
+      return sum / (sample.gray.length * 255);
+    }
+    expect(sample.gray).toHaveLength(25);
+    expect(error((lon) => lon)).toBeLessThan(MIN_CONTRAST);
+    expect(error((lon) => -lon - 1)).toBeGreaterThan(MIN_CONTRAST);
+    expect(error((lon) => lon + 180)).toBeGreaterThan(MIN_CONTRAST);
+  });
+}

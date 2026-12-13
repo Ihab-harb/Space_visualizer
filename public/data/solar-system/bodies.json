@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "generatedAt": "2026-12-13T13:15:14.309Z",
   "bodies": [
     {
       "id": "sun",
@@ -3202,7 +3202,17 @@
         "text": "Phobos is the larger of Mars' two moons. It orbits Mars three times a day, and is so close to the planet's surface that in some locations on Mars it cannot always be seen.",
         "sourceId": "nasa-science-phobos"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/phobos/color_1k.webp",
+            "2k": "textures/phobos/color_2k.webp",
+            "4k": "textures/phobos/color_4k.webp"
+          },
+          "sourceId": "usgs-phobos-viking",
+          "derivation": "Viking greyscale mosaic with DLR control."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -3696,7 +3706,17 @@
         "text": "Jupiter's moon Io is the most volcanically active world in the solar system, with hundreds of volcanoes.",
         "sourceId": "nasa-science-io"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/io/color_1k.webp",
+            "2k": "textures/io/color_2k.webp",
+            "4k": "textures/io/color_4k.webp"
+          },
+          "sourceId": "usgs-io-ssi-voyager-color",
+          "derivation": "Galileo and Voyager colour mosaic."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -3916,7 +3936,17 @@
         "text": "Europa is one of the largest of Jupiter’s more than 90 moons. It's the sixth-closest moon to the planet.",
         "sourceId": "nasa-science-europa"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/europa/color_1k.webp",
+            "2k": "textures/europa/color_2k.webp",
+            "4k": "textures/europa/color_4k.webp"
+          },
+          "sourceId": "usgs-europa-voyager-ssi",
+          "derivation": "Voyager and Galileo greyscale mosaic."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4128,7 +4158,17 @@
         "text": "Jupiter’s icy moon Ganymede is the largest moon in our solar system. There’s strong evidence that Ganymede has an underground saltwater ocean.",
         "sourceId": "nasa-science-ganymede"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/ganymede/color_1k.webp",
+            "2k": "textures/ganymede/color_2k.webp",
+            "4k": "textures/ganymede/color_4k.webp"
+          },
+          "sourceId": "usgs-ganymede-voyager-ssi-color",
+          "derivation": "Voyager and Galileo colour mosaic."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4346,7 +4386,17 @@
         "text": "Callisto is Jupiter’s second largest moon and the third largest moon in our solar system.",
         "sourceId": "nasa-science-callisto"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/callisto/color_1k.webp",
+            "2k": "textures/callisto/color_2k.webp",
+            "4k": "textures/callisto/color_4k.webp"
+          },
+          "sourceId": "usgs-callisto-voyager-ssi",
+          "derivation": "Voyager and Galileo greyscale mosaic."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4534,7 +4584,17 @@
         "text": "Mimas is the smallest and innermost of Saturn's major moons. It's covered in craters.",
         "sourceId": "nasa-science-mimas"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/mimas/color_1k.webp",
+            "2k": "textures/mimas/color_2k.webp",
+            "4k": "textures/mimas/color_4k.webp"
+          },
+          "sourceId": "usgs-mimas-cassini-dlr",
+          "derivation": "Cassini ISS greyscale basemap assembled by DLR."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4654,7 +4714,17 @@
         "text": "Saturn’s moon Enceladus is a small, icy world that has geyser-like jets spewing water vapor and ice particles into space.",
         "sourceId": "nasa-science-enceladus"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/enceladus/color_1k.webp",
+            "2k": "textures/enceladus/color_2k.webp",
+            "4k": "textures/enceladus/color_4k.webp"
+          },
+          "sourceId": "usgs-enceladus-cassini-iss-hpf",
+          "derivation": "High-pass filtered Cassini mosaic. Brightness emphasizes relief."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4842,7 +4912,16 @@
         "text": "Saturn's largest moon, Titan, is the target of NASA's upcoming Dragonfly mission.",
         "sourceId": "nasa-science-titan"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/titan/color_1k.webp",
+            "2k": "textures/titan/color_2k.webp"
+          },
+          "sourceId": "usgs-titan-cassini-iss",
+          "derivation": "Cassini ISS near-infrared mosaic through the haze."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -4956,7 +5035,17 @@
         "text": "Giovanni Cassini discovered Iapetus on Oct. 25, 1671. However, to astronomers Iapetus appeared only as a dot whose brightness varied from brighter to fainter",
         "sourceId": "nasa-science-iapetus"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/iapetus/color_1k.webp",
+            "2k": "textures/iapetus/color_2k.webp",
+            "4k": "textures/iapetus/color_4k.webp"
+          },
+          "sourceId": "usgs-iapetus-cassini-voyager",
+          "derivation": "Cassini and Voyager greyscale mosaic."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -5212,7 +5301,17 @@
         "text": "Triton was discovered on Oct. 10, 1846 by British astronomer William Lassell, just 17 days after Neptune itself was discovered.",
         "sourceId": "nasa-science-triton"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/triton/color_1k.webp",
+            "2k": "textures/triton/color_2k.webp",
+            "4k": "textures/triton/color_4k.webp"
+          },
+          "sourceId": "usgs-triton-voyager2-color",
+          "derivation": "Voyager 2 observed about half of Triton. The mosaic fills gaps in coverage."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,

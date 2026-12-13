@@ -298,12 +298,12 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - **Mimas archive first** (spec §7): `readZipEntry` streams `MI_170630_DLR_basemap.tif` out of the zip. If its GeoTIFF tags give a global equirectangular grid and its guard passes, Mimas gets the map (Call 8). If not, Mimas gets the placeholder with the true reason.
 - Placeholders (Deimos, and Mimas if needed): no `imagery`; the drawer's imagery line reads "No official global map of <name> exists. The body is drawn in a plain colour." (data-driven: a body with `imagery: null` and category `moon`).
 
-- [ ] **Step 1: Write the failing tests.** Manifest (each product's offset equals its label's), rasters (each hardening bullet), placement (one guard per mapped moon, run against the committed 1k maps), build (budget still ≤ 60 MB).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/textures` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Build (network, about 1.3 GB, this machine only).** `npm run textures` → the log lists the ten products and "committed texture size … MB" under 60. Look at each 1k map (screenshot-and-refine: orientation, no seam, no stretched pole), then `npm run data:offline` so `bodies.json` picks up the imagery.
-- [ ] **Step 5: Run them to see them pass.** `npx vitest run pipeline/textures` → PASS. A guard that fails is a wrong offset or a wrong prior, never a lowered threshold; a guard with no usable feature is recorded in the Execution record. `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 6: Commit** the code and the generated maps, `git commit -m "feat(textures): official USGS maps for the moons with placement guards" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the failing tests.** Manifest (each product's offset equals its label's), rasters (each hardening bullet), placement (one guard per mapped moon, run against the committed 1k maps), build (budget still ≤ 60 MB).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/textures` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Build (network, about 1.3 GB, this machine only).** `npm run textures` → the log lists the ten products and "committed texture size … MB" under 60. Look at each 1k map (screenshot-and-refine: orientation, no seam, no stretched pole), then `npm run data:offline` so `bodies.json` picks up the imagery.
+- [x] **Step 5: Run them to see them pass.** `npx vitest run pipeline/textures` → PASS. A guard that fails is a wrong offset or a wrong prior, never a lowered threshold; a guard with no usable feature is recorded in the Execution record. `npm test`, `npm run typecheck` → clean.
+- [x] **Step 6: Commit** the code and the generated maps, `git commit -m "feat(textures): official USGS maps for the moons with placement guards" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 9: Exhibit models for the moons
 
@@ -480,3 +480,5 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 - **For the final review:**
   - Mars's drawer must show its centre check.
   - `EXHIBIT_PENDING` must be empty after Task 9.
+
+- **December 13, Task 8 complete.** Rebuilt ten official maps offline and inspected the 1k images. Each orientation test rejects a mirror and a half-turn. The tests for archived Mimas, filtered Enceladus, Triton and Phobos compare named terrain against independent source samples. Product qualifications and the projection table are in [[USGS moon and dwarf planet mosaics]]. Published textures total 23.1 MB. The regenerated catalogue contains 21 bodies and 284 sources. All 2,220 unit tests, typecheck and production build passed.

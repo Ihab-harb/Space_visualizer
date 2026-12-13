@@ -1,0 +1,46 @@
+Object = IsisCube
+  Object = Core
+    StartByte = 64026
+    ^Core     = Enceladus_Cassini_ISS_Global_Mosaic_100m_HPF.tif
+    Format    = BandSequential
+
+    Group = Dimensions
+      Samples = 15840
+      Lines   = 7920
+      Bands   = 1
+    End_Group
+
+    Group = Pixels
+      Type       = UnsignedByte
+      ByteOrder  = Lsb
+      Base       = 0.0
+      Multiplier = 1.0
+    End_Group
+  End_Object
+
+  Group = Mapping
+    TargetName           = Enceladus
+    EquatorialRadius     = 252100.0 <meters>
+    PolarRadius          = 252100.0 <meters>
+    LatitudeType         = Planetocentric
+    LongitudeDirection   = PositiveEast
+    LongitudeDomain      = 180
+    MinimumLatitude      = -90.0
+    MinimumLongitude     = 0.0
+    MaximumLatitude      = 90.0
+    MaximumLongitude     = 360.0
+    ProjectionName       = Equirectangular
+    CenterLongitude      = 180.0
+    CenterLatitude       = 0.0
+    CenterLatitudeRadius = 252100.0
+    UpperLeftCornerX     = -792000.0
+    UpperLeftCornerY     = 396000.0
+    PixelResolution      = 100.0 <meters/pixel>
+    Scale                = 43.9997504427770494 <pixels/degree>
+  End_Group
+End_Object
+
+Object = Label
+  Bytes = 1262
+End_Object
+End

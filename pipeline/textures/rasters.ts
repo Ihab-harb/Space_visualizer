@@ -22,8 +22,15 @@ interface SignedTiff {
 async function probeSignedTiff(file: string, want: 'signed' | 'unsigned' = 'signed'): Promise<SignedTiff | null> {
   const fh = await openFile(file, 'r');
   try {
-    const head = Buffer.alloc(8);
-    await fh.read(head, 0, 8, 0);
+    const fileSize = (await fh.stat()).size;
+    async function bytesAt(at: number, length: number): Promise<Buffer> {
+      if (at + length > fileSize) throw new Error(`${file}: truncated TIFF directory at ${at}`);
+      const buffer = Buffer.alloc(length);
+      const { bytesRead } = await fh.read(buffer, 0, length, at);
+      if (bytesRead !== length) throw new Error(`${file}: short TIFF directory read at ${at}`);
+      return buffer;
+    }
+    const head = await bytesAt(0, 8);
     const mark = head.toString('ascii', 0, 2);
     if (mark !== 'II' && mark !== 'MM') return null;
     const le = mark === 'II';
@@ -33,11 +40,9 @@ async function probeSignedTiff(file: string, want: 'signed' | 'unsigned' = 'sign
     if (version === 43) throw new Error(`${file}: BigTIFF is not supported by the signed-elevation reader; sharp would silently drop the sign`);
     if (version !== 42) throw new Error(`${file}: unrecognised TIFF version ${version}`);
     const ifd = u32(head, 4);
-    const countBuf = Buffer.alloc(2);
-    await fh.read(countBuf, 0, 2, ifd);
+    const countBuf = await bytesAt(ifd, 2);
     const n = u16(countBuf, 0);
-    const entries = Buffer.alloc(n * 12);
-    await fh.read(entries, 0, entries.length, ifd + 2);
+    const entries = await bytesAt(ifd + 2, n * 12);
     const tags = new Map<number, { type: number; count: number; valueAt: number }>();
     for (let i = 0; i < n; i++) tags.set(u16(entries, i * 12), { type: u16(entries, i * 12 + 2), count: u32(entries, i * 12 + 4), valueAt: i * 12 + 8 });
     const scalar = (id: number, fallback: number): number => {
@@ -45,13 +50,18 @@ async function probeSignedTiff(file: string, want: 'signed' | 'unsigned' = 'sign
       if (!t) return fallback;
       return t.type === 3 ? u16(entries, t.valueAt) : u32(entries, t.valueAt);
     };
-    // SampleFormat absent or 1 (unsigned), 3 (float) etc. is positively not signed integer data: sharp handles it.
-    // The unsigned reader exists because sharp rescales unsigned 16-bit greys to 0..255; it is used only on request.
-    if (want === 'unsigned') {
-      if (scalar(339, 1) !== 1) throw new Error(`${file}: not unsigned 16-bit integer TIFF data (SampleFormat ${scalar(339, 1)})`);
-      if (scalar(258, 8) !== 16) throw new Error(`${file}: not unsigned 16-bit TIFF data (${scalar(258, 8)} bits per sample)`);
-    } else if (scalar(339, 1) !== 2) return null;
-    if (scalar(258, 8) !== 16) throw new Error(`${file}: signed TIFF with ${scalar(258, 8)} bits per sample is not supported`);
+    const format = tags.get(339);
+    let formats = [1]; // TIFF defaults to unsigned integers.
+    if (format) {
+      if (format.type !== 3 || !format.count || format.count > 65535) throw new Error(`${file}: invalid SampleFormat`);
+      const size = format.count * 2;
+      const data = size <= 4 ? entries.subarray(format.valueAt) : await bytesAt(u32(entries, format.valueAt), size);
+      formats = Array.from({ length: format.count }, (_, i) => u16(data, 2 * i));
+    }
+    if (want === 'signed' && !formats.includes(2)) return null;
+    if (!formats.every(value => value === (want === 'unsigned' ? 1 : 2)) || scalar(258, 8) !== 16) {
+      throw new Error(`${file}: not ${want} 16-bit single-band data (SampleFormat ${formats.join(',')})`);
+    }
     if (scalar(259, 1) !== 1 || scalar(277, 1) !== 1 || tags.has(322)) {
       throw new Error(`${file}: 16-bit TIFF is compressed, multi-band or tiled; add a reader before using it`);
     }
@@ -65,8 +75,7 @@ async function probeSignedTiff(file: string, want: 'signed' | 'unsigned' = 'sign
     if (offsetsTag.count * size <= 4) {
       for (let i = 0; i < offsetsTag.count; i++) stripOffsets.push(size === 2 ? u16(entries, offsetsTag.valueAt + i * 2) : u32(entries, offsetsTag.valueAt));
     } else {
-      const arr = Buffer.alloc(offsetsTag.count * size);
-      await fh.read(arr, 0, arr.length, u32(entries, offsetsTag.valueAt));
+      const arr = await bytesAt(u32(entries, offsetsTag.valueAt), offsetsTag.count * size);
       for (let i = 0; i < offsetsTag.count; i++) stripOffsets.push(size === 2 ? u16(arr, i * 2) : u32(arr, i * 4));
     }
     if (width <= 0 || height <= 0 || rowsPerStrip <= 0) throw new Error(`${file}: TIFF has invalid dimensions`);
@@ -124,10 +133,11 @@ async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number
 
 /** One band as 32-bit floats. The TIFF strip reader box-averages signed and requested unsigned 16-bit values, skipping the given NoData sentinel. Other rasters use the requested sharp kernel (Lanczos by default). */
 export async function readBandFloat(file: string, width: number, height: number, band: 0 | 1 | 2 | 3 = 0, opts: { unsigned16?: boolean; noData?: number; kernel?: 'lanczos3' | 'nearest' } = {}): Promise<Float32Array> {
-  if (opts.unsigned16 && band === 0) return readSignedTiffFloat(file, (await probeSignedTiff(file, 'unsigned'))!, width, height, opts.noData);
+  if (opts.unsigned16 && band !== 0) throw new Error(`${file}: unsigned16 requires band zero`);
   if (band === 0) {
-    const signed = await probeSignedTiff(file);
-    if (signed) return readSignedTiffFloat(file, signed, width, height, opts.noData);
+    const layout = await probeSignedTiff(file, opts.unsigned16 ? 'unsigned' : 'signed');
+    if (layout) return readSignedTiffFloat(file, layout, width, height, opts.noData);
+    if (opts.unsigned16) throw new Error(`${file}: expected an unsigned 16-bit TIFF`);
   }
   const { data, info } = await open(file)
     .extractChannel(band)
@@ -166,4 +176,23 @@ export function desaturateRgb(rgb: Uint8Array, amount: number): Uint8Array {
 export async function imageInfo(file: string): Promise<{ width: number; height: number; channels: number; depth: string }> {
   const m = await open(file).metadata();
   return { width: m.width ?? 0, height: m.height ?? 0, channels: m.channels ?? 0, depth: String(m.depth) };
+}
+
+export function labelLongitude(label: string): { direction: 'east' | 'west'; min: number; max: number } {
+  const group = label.match(/^\s*Group\s*=\s*Mapping\s*$([\s\S]*?)^\s*End_Group\b/im)?.[1];
+  const field = (key: string) => group?.match(new RegExp('^\\s*' + key + '\\s*=\\s*([^\\s]+)', 'im'))?.[1];
+  const direction = field('LongitudeDirection');
+  const min = Number(field('MinimumLongitude')), max = Number(field('MaximumLongitude'));
+  if (!['SimpleCylindrical', 'Equirectangular'].includes(field('ProjectionName') ?? '') ||
+      Number(field('MinimumLatitude')) !== -90 || Number(field('MaximumLatitude')) !== 90 ||
+      (direction !== 'PositiveEast' && direction !== 'PositiveWest') || max - min !== 360) {
+    throw new Error('Expected a global cylindrical ISIS mapping group');
+  }
+  return { direction: direction === 'PositiveEast' ? 'east' : 'west', min, max };
+}
+
+/** Both map projections have east to the right. A west-positive label describes the right edge as its minimum. */
+export function lonOffsetFromLabel({ direction, min, max }: ReturnType<typeof labelLongitude>): number {
+  const leftEast = direction === 'east' ? min : -max;
+  return ((leftEast + 180) % 360 + 360) % 360;
 }

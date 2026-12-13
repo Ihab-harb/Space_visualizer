@@ -84,6 +84,7 @@ export function illustrativeNotes(body: Body, { venusRadar = false, parent, styl
   } else {
     if (body.render.shader === 'sun') notes.push('Illustrative surface: granulation, limb darkening and corona are artistic, not imagery.');
     else if (body.render.shader === 'venus') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
+    else if (body.category === 'moon' && !body.imagery?.color) notes.push(`No official global map of ${body.name} is available here. The body is drawn in a plain colour.`);
     else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
     if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
     if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');

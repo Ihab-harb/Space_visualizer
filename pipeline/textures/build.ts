@@ -1,3 +1,4 @@
+import { extractZipEntry } from '../lib/zip';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -31,6 +32,16 @@ export interface LayerJob {
 }
 
 export const LAYER_JOBS: LayerJob[] = [
+  { body: 'io', layer: 'color', product: 'io-color', kind: 'color', maxTier: '4k', derivation: 'Galileo and Voyager colour mosaic.' },
+  { body: 'europa', layer: 'color', product: 'europa-color', kind: 'gray', maxTier: '4k', derivation: 'Voyager and Galileo greyscale mosaic.' },
+  { body: 'ganymede', layer: 'color', product: 'ganymede-color', kind: 'color', maxTier: '4k', derivation: 'Voyager and Galileo colour mosaic.' },
+  { body: 'callisto', layer: 'color', product: 'callisto-color', kind: 'gray', maxTier: '4k', derivation: 'Voyager and Galileo greyscale mosaic.' },
+  { body: 'mimas', layer: 'color', product: 'mimas-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini ISS greyscale basemap assembled by DLR.' },
+  { body: 'enceladus', layer: 'color', product: 'enceladus-color', kind: 'gray', maxTier: '4k', derivation: 'High-pass filtered Cassini mosaic. Brightness emphasizes relief.' },
+  { body: 'titan', layer: 'color', product: 'titan-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini ISS near-infrared mosaic through the haze.' },
+  { body: 'iapetus', layer: 'color', product: 'iapetus-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini and Voyager greyscale mosaic.' },
+  { body: 'triton', layer: 'color', product: 'triton-color', kind: 'color', maxTier: '4k', derivation: 'Voyager 2 observed about half of Triton. The mosaic fills gaps in coverage.' },
+  { body: 'phobos', layer: 'color', product: 'phobos-color', kind: 'gray', maxTier: '4k', derivation: 'Viking greyscale mosaic with DLR control.' },
   { body: 'earth', layer: 'color', product: 'earth-day', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'night', product: 'earth-night', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'clouds', product: 'earth-clouds', kind: 'gray', maxTier: '8k', derivation: 'Static cloud composite; its slow drift in the app is illustrative.' },
@@ -246,12 +257,22 @@ export async function buildTextures(opts: { hd: boolean; offline: boolean; rawDi
   try {
     const bodies: Record<string, Imagery> = {};
     for (const job of LAYER_JOBS) {
-      const file = await fetchProduct(job.product);
-      const { width } = await imageInfo(file);
+      const product = PRODUCTS[job.product];
+      let file = await fetchProduct(job.product);
+      if (product.zipEntry) {
+        const raster = path.join(tmpDir, path.basename(product.zipEntry));
+        await extractZipEntry(await readFile(file), product.zipEntry, raster);
+        file = raster;
+      }
+      const { width, height } = await imageInfo(file);
+      if ((product.label || product.zipEntry) && Math.abs(width - 2 * height) > 1) {
+        throw Error(`${job.product}: expected a global 2:1 mosaic, got ${width} x ${height}`);
+      }
       for (const tier of tiersFor(job, { hd: opts.hd, sourceWidth: width })) {
         opts.log(`${job.body}/${job.layer} ${tier}`);
         await processLayer(job, file, tier, tmpDir);
       }
+      if (product.zipEntry) await rm(file);
       (bodies[job.body] ??= {})[job.layer] = textureRef({ ...job, sourceId: PRODUCTS[job.product].sourceId }, width);
     }
     bodies.saturn!.rings = await buildRings('saturn', await fetchProduct('saturn-ring-sheet'), tmpDir);

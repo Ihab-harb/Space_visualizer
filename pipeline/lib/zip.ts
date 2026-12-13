@@ -1,4 +1,8 @@
-import { inflateRawSync } from 'node:zlib';
+import { createWriteStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { createInflateRaw, inflateRawSync } from 'node:zlib';
 
 const EOCD_SIG = 0x06054b50;
 const CENTRAL_SIG = 0x02014b50;
@@ -10,7 +14,7 @@ function need(zip: Buffer, end: number): void {
 }
 
 /** Returns the contents of the first entry whose name ends with `nameSuffix`. Sizes come from the central directory. */
-export function readZipEntry(zip: Buffer, nameSuffix: string): Buffer {
+function findEntry(zip: Buffer, nameSuffix: string, exact = false) {
   let eocd = -1;
   for (let i = zip.length - 22; i >= Math.max(0, zip.length - 22 - 0xffff); i--) {
     if (zip.readUInt32LE(i) === EOCD_SIG) {
@@ -36,7 +40,7 @@ export function readZipEntry(zip: Buffer, nameSuffix: string): Buffer {
     const localOffset = zip.readUInt32LE(p + 42);
     need(zip, p + 46 + nameLen);
     const name = zip.toString('utf8', p + 46, p + 46 + nameLen);
-    if (name.endsWith(nameSuffix)) {
+    if (exact ? name === nameSuffix : name.endsWith(nameSuffix)) {
       if (compSize === MAX32 || rawSize === MAX32 || localOffset === MAX32) {
         throw new Error('zip: ZIP64 archives are not supported');
       }
@@ -45,14 +49,27 @@ export function readZipEntry(zip: Buffer, nameSuffix: string): Buffer {
       const start = localOffset + 30 + zip.readUInt16LE(localOffset + 26) + zip.readUInt16LE(localOffset + 28);
       need(zip, start + compSize);
       const data = zip.subarray(start, start + compSize);
-      let out: Buffer;
-      if (method === 0) out = Buffer.from(data);
-      else if (method === 8) out = inflateRawSync(data);
-      else throw new Error(`zip: unsupported compression ${method}`);
-      if (out.length !== rawSize) throw new Error('zip: size mismatch');
-      return out;
+      if (method !== 0 && method !== 8) throw new Error(`zip: unsupported compression ${method}`);
+      return { data, rawSize, method };
     }
     p += 46 + nameLen + extraLen + commentLen;
   }
   throw new Error(`zip: no entry ending with ${nameSuffix}`);
+}
+
+export function readZipEntry(zip: Buffer, nameSuffix: string): Buffer {
+  const { data, method, rawSize } = findEntry(zip, nameSuffix);
+  const out = method === 0 ? Buffer.from(data) : inflateRawSync(data);
+  if (out.length !== rawSize) throw new Error('zip: size mismatch');
+  return out;
+}
+
+/** Inflate only the named mosaic to a temporary file. Other archive entries are never written. */
+export async function extractZipEntry(zip: Buffer, name: string, destination: string): Promise<void> {
+  const { data, method, rawSize } = findEntry(zip, name, true);
+  const source = Readable.from([data]);
+  const sink = createWriteStream(destination, { flags: 'wx' });
+  if (method === 8) await pipeline(source, createInflateRaw(), sink);
+  else await pipeline(source, sink);
+  if ((await stat(destination)).size !== rawSize) throw new Error('zip: size mismatch');
 }

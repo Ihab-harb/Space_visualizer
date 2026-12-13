@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -15,26 +15,31 @@ async function gradientPng(dir: string): Promise<string> {
 }
 
 /** Minimal uncompressed little-endian TIFF with one row per strip and one signed 16-bit band. */
-async function signedTiff(dir: string, w: number, h: number, values: number[], opts: { truncateBytes?: number; sampleFormat?: number; magic?: number } = {}): Promise<string> {
+async function signedTiff(dir: string, w: number, h: number, values: number[], opts: { truncateBytes?: number; sampleFormat?: number; magic?: number; bigEndian?: boolean; rowsPerStrip?: number } = {}): Promise<string> {
+  const rows = opts.rowsPerStrip ?? 1;
+  const strips = Math.ceil(h / rows);
   const entries = 11;
   const ifdOffset = 8;
   const ifdSize = 2 + entries * 12 + 4;
   const arraysAt = ifdOffset + ifdSize;
   const stripOffsetsAt = arraysAt;
-  const stripCountsAt = arraysAt + h * 4;
-  const dataAt = stripCountsAt + h * 4;
+  const stripCountsAt = arraysAt + strips * 4;
+  const dataAt = stripCountsAt + strips * 4;
   const buf = Buffer.alloc(dataAt + w * h * 2);
-  buf.write('II', 0, 'ascii');
-  buf.writeUInt16LE(opts.magic ?? 42, 2);
-  buf.writeUInt32LE(ifdOffset, 4);
-  buf.writeUInt16LE(entries, ifdOffset);
+  const u16 = opts.bigEndian ? buf.writeUInt16BE.bind(buf) : buf.writeUInt16LE.bind(buf);
+  const i16 = opts.bigEndian ? buf.writeInt16BE.bind(buf) : buf.writeInt16LE.bind(buf);
+  const u32 = opts.bigEndian ? buf.writeUInt32BE.bind(buf) : buf.writeUInt32LE.bind(buf);
+  buf.write(opts.bigEndian ? 'MM' : 'II', 0, 'ascii');
+  u16(opts.magic ?? 42, 2);
+  u32(ifdOffset, 4);
+  u16(entries, ifdOffset);
   let o = ifdOffset + 2;
   const tag = (id: number, type: number, count: number, value: number) => {
-    buf.writeUInt16LE(id, o);
-    buf.writeUInt16LE(type, o + 2);
-    buf.writeUInt32LE(count, o + 4);
-    if (type === 3 && count === 1) buf.writeUInt16LE(value, o + 8);
-    else buf.writeUInt32LE(value, o + 8);
+    u16(id, o);
+    u16(type, o + 2);
+    u32(count, o + 4);
+    if (type === 3 && count === 1) u16(value, o + 8);
+    else u32(value, o + 8);
     o += 12;
   };
   tag(256, 3, 1, w);
@@ -42,19 +47,19 @@ async function signedTiff(dir: string, w: number, h: number, values: number[], o
   tag(258, 3, 1, 16);
   tag(259, 3, 1, 1);
   tag(262, 3, 1, 1);
-  tag(273, 4, h, stripOffsetsAt);
+  tag(273, 4, strips, strips === 1 ? dataAt : stripOffsetsAt);
   tag(277, 3, 1, 1);
-  tag(278, 3, 1, 1);
-  tag(279, 4, h, stripCountsAt);
+  tag(278, 3, 1, rows);
+  tag(279, 4, strips, strips === 1 ? w * h * 2 : stripCountsAt);
   tag(284, 3, 1, 1);
   tag(339, 3, 1, opts.sampleFormat ?? 2);
-  for (let y = 0; y < h; y++) {
-    buf.writeUInt32LE(dataAt + y * w * 2, stripOffsetsAt + y * 4);
-    buf.writeUInt32LE(w * 2, stripCountsAt + y * 4);
+  for (let y = 0; y < strips; y++) {
+    u32(dataAt + y * rows * w * 2, stripOffsetsAt + y * 4);
+    u32(w * Math.min(rows, h - rows * y) * 2, stripCountsAt + y * 4);
   }
   for (let i = 0; i < w * h; i++) {
-    if (opts.sampleFormat === 1) buf.writeUInt16LE(values[i]!, dataAt + i * 2);
-    else buf.writeInt16LE(values[i]!, dataAt + i * 2);
+    if (opts.sampleFormat === 1) u16(values[i]!, dataAt + i * 2);
+    else i16(values[i]!, dataAt + i * 2);
   }
   const file = path.join(dir, 'signed.tif');
   await writeFile(file, opts.truncateBytes ? buf.subarray(0, buf.length - opts.truncateBytes) : buf);
@@ -64,6 +69,32 @@ async function signedTiff(dir: string, w: number, h: number, values: number[], o
 describe('rasters', () => {
   const dir = () => mkdtemp(path.join(os.tmpdir(), 'ssv-r-'));
   const values8 = [-8000, -6000, 100, 200, -4000, -2000, 300, 400];
+
+  it('reads big-endian multi-row strips including the shorter last strip', async () => {
+    const file = await signedTiff(await dir(), 2, 3, [-17, 4, -80, 70, 12, 5], { bigEndian: true, rowsPerStrip: 2 });
+    expect(Array.from(await readBandFloat(file, 2, 3))).toEqual([-17, 4, -80, 70, 12, 5]);
+  });
+
+  it('rejects truncated TIFF directory entries and unsigned reads of another band', async () => {
+    const file = await signedTiff(await dir(), 2, 2, [0, 0, 0, 0], { truncateBytes: 64 });
+    await expect(readBandFloat(file, 1, 1)).rejects.toThrow(/truncated TIFF directory/);
+    await expect(readBandFloat(file, 1, 1, 1, { unsigned16: true })).rejects.toThrow(/band zero/);
+  });
+
+  it('detects a signed sample after an unsigned first band, inline and out of line', async () => {
+    const file = await signedTiff(await dir(), 2, 2, [0, 0, 0, 0]);
+    const buf = await readFile(file);
+    const formatTag = 10 + 10 * 12;
+    for (const count of [2, 3]) {
+      const mixed = Buffer.concat([buf, Buffer.alloc(6)]);
+      mixed.writeUInt32LE(count, formatTag + 4);
+      const at = count === 2 ? formatTag + 8 : buf.length;
+      if (count === 3) mixed.writeUInt32LE(at, formatTag + 8);
+      for (let i = 0; i < count; i++) mixed.writeUInt16LE(i === count - 1 ? 2 : 1, at + 2 * i);
+      await writeFile(file, mixed);
+      await expect(readBandFloat(file, 1, 1)).rejects.toThrow(/SampleFormat 1,(1,)?2/);
+    }
+  });
 
   it('throws when a signed TIFF is truncated mid-strip instead of reusing stale rows', async () => {
     const file = await signedTiff(await dir(), 4, 2, values8, { truncateBytes: 4 });

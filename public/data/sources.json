@@ -274,6 +274,86 @@
       "retrievedAt": "2026-12-11"
     },
     {
+      "id": "usgs-io-ssi-voyager-color",
+      "title": "Io GalileoSSI-Voyager Global Mosaic ClrMerge 1km",
+      "publisher": "USGS Astrogeology Science Center (NASA Galileo and Voyager data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-europa-voyager-ssi",
+      "title": "Europa Voyager GalileoSSI global mosaic 500m",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-ganymede-voyager-ssi-color",
+      "title": "Ganymede Voyager GalileoSSI Global ClrMosaic 1435m",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-callisto-voyager-ssi",
+      "title": "Callisto Voyager GalileoSSI global mosaic 1km",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-mimas-cassini-dlr",
+      "title": "Cassini DLR Mimas basemap (MI_170630_DLR_basemap)",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data, DLR processing)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Mimas/Cassini_DLR_Mimas.zip",
+      "retrievedAt": "2026-12-11",
+      "license": "NASA/JPL image use policy. Credit NASA/JPL-Caltech/Space Science Institute. Basemap processed by DLR."
+    },
+    {
+      "id": "usgs-enceladus-cassini-iss-hpf",
+      "title": "Enceladus Cassini ISS Global Mosaic 100m HPF",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Enceladus_Cassini_ISS_Global_Mosaic_100m_HPF.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-titan-cassini-iss",
+      "title": "Titan ISS P19658 Mosaic Global 4km (PIA19658)",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-iapetus-cassini-voyager",
+      "title": "Iapetus Cassini Voyager mosaic global 783m",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini and Voyager data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Iapetus_Cassini_Voyager_mosaic_global_783m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-triton-voyager2-color",
+      "title": "Triton Voyager2 ClrMosaic GlobalFill 600m (PIA18668)",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager 2 data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-phobos-viking",
+      "title": "Phobos Viking Mosaic 40ppd DLRcontrol",
+      "publisher": "USGS Astrogeology Science Center (NASA Viking data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
       "id": "nasa-blue-marble-ng",
       "title": "Blue Marble: Next Generation, July 2004 (R. Stöckli)",
       "publisher": "NASA Earth Observatory / Visible Earth",
