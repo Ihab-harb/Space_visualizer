@@ -316,11 +316,11 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - A body with no map (Deimos; Mimas if Task 8 fell back) gets the M2c "no data" path: shades of its illustrative display colour, `noData` "No official global map: shades of an illustrative colour.", `illustrative: true`.
 - `EXHIBIT_BUDGET.totalBytes`: from 655,360 to 1,310,720 (Call 9); `fileBytes` unchanged.
 
-- [ ] **Step 1: Write the failing tests.** A fixture moon with a map and no DEM gives `reliefExaggeration: null` and ≤ 8 palette colours; a body with no imagery gives the no-data model; the budget check passes at 21 bodies and fails at 1,310,721 bytes. `generatedData.test.ts`: every body ships its Exhibit model (no pending list).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/exhibit src/core/exhibit pipeline/build/generatedData.test.ts` → FAIL.
-- [ ] **Step 3: Implement**, then `npm run exhibit -- --offline` (uses the Task 8 cache) → "Exhibit models for 21 bodies (… KB)"; then `npm run data:offline`.
-- [ ] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/exhibit.spec.ts` → pass; look at Io and Deimos in Exhibit (screenshot-and-refine).
-- [ ] **Step 5: Commit** `git commit -m "feat(exhibit): colour-only and no-data Exhibit models for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the failing tests.** A fixture moon with a map and no DEM gives `reliefExaggeration: null` and ≤ 8 palette colours; a body with no imagery gives the no-data model; the budget check passes at 21 bodies and fails at 1,310,721 bytes. `generatedData.test.ts`: every body ships its Exhibit model (no pending list).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/exhibit src/core/exhibit pipeline/build/generatedData.test.ts` → FAIL.
+- [x] **Step 3: Implement**, then `npm run exhibit -- --offline` (uses the Task 8 cache) → "Exhibit models for 21 bodies (… KB)"; then `npm run data:offline`.
+- [x] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/exhibit.spec.ts` → pass; look at Io and Deimos in Exhibit (screenshot-and-refine).
+- [x] **Step 5: Commit** `git commit -m "feat(exhibit): colour-only and no-data Exhibit models for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 10: Triaxial shapes and readable-scale hiding for many moons
 
@@ -466,8 +466,10 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 | 5 | Done, reviewed | 35a0226 |
 | 6 | Done, reviewed | 281bf41 |
 | 7 | Done, reviewed | 8e22ff2 |
-| 8 | Stopped part-way: the agent reached its usage limit. The partial manifest and label files are uncommitted and unreviewed. | none yet |
-| 9–14 | Not started | |
+| 8 | Done. Ten maps built offline, inspected and checked for placement. | efb8f23 |
+| 9 | Done. All 21 models built offline, verified against the catalogue and exercised in Chromium. | 378b5ca |
+| 10 | Next. Phobos long-axis direction checked against the committed orbit. | |
+| 11–14 | Not started | |
 
 - **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
 - **Rulings:**
@@ -482,3 +484,5 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
   - `EXHIBIT_PENDING` must be empty after Task 9.
 
 - **December 13, Task 8 complete.** Rebuilt ten official maps offline and inspected the 1k images. Each orientation test rejects a mirror and a half-turn. The tests for archived Mimas, filtered Enceladus, Triton and Phobos compare named terrain against independent source samples. Product qualifications and the projection table are in [[USGS moon and dwarf planet mosaics]]. Published textures total 23.1 MB. The regenerated catalogue contains 21 bodies and 284 sources. All 2,220 unit tests, typecheck and production build passed.
+- **December 13, Task 9 complete.** The 21 Exhibit files total 726,917 bytes (budget 1,310,720 bytes). The largest is 55,890 bytes (file budget 65,536). The ten mapped moons use colour from the same source products as Realistic, with no elevation. Deimos uses faceted shades of its illustrative colour with a no-map note. Inspected Io and Deimos close-ups and refined Deimos’s shading. The 2,218 unit tests, nine Exhibit browser tests, typecheck and production build passed. The two tests specific to the temporary pending list were retired.
+- **Task 10 preliminary measurement.** At JD 2461317.5, the positive body-fixed X axis of Phobos lies 2.285° from the direction toward Mars, within the planned 5° tolerance. This uses the committed rotation and orbit. Mesh scaling and visibility are the next implementation work.

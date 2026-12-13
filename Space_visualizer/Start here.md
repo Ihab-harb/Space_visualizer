@@ -86,7 +86,7 @@ Cloud sessions take well-defined jobs off the user's plate while the user and a 
 In short: a cloud session starts from GitHub, not this PC, so push first. It has no GPU, no `pipeline/raw/` cache and no local Claude memory; this vault is its memory. Inline execution with one final review is cheaper there than subagent-driven execution.
 
 ## 6. Current state
-- **Latest, December 13.** M3.2 Tasks 1–8 are complete on `m3-2-major-moons`. Ten moon maps passed placement checks, including Mimas. Deimos uses a plain colour. Task 9 adds the Exhibit models. [[2026-12-11-session-m3-2]]
+- **Latest, December 13.** M3.2 Tasks 1–9 are complete on `m3-2-major-moons`. Mimas has a verified basemap. Deimos has an illustrative model. All 21 catalogue bodies have Exhibit models. Continue with Task 10, triaxial moon shapes and hiding unresolved moon systems in readable scale. [[2026-12-11-session-m3-2]]
 - **M3.1, December 11.** M3.1 is complete locally on `m3-1-views-search`: reviewed, fixed and re-reviewed. Step 8, M3.2 major moons, starts from the plan [[2026-12-11-m3-2-major-moons]] on `m3-2-major-moons`. [[2026-12-11-session-m3-1]]
 - **M3.1, December 10.** A local implementation of search, layers and the new cameras. [[2026-12-10-m3-1-views-search]]
 - **M3.0, December 10.** All eighteen M3 tables are published locally. They meet their accuracy targets and leave 439,505 bytes in the shared budget. Next is M3.1, views and search on the existing ten bodies. [[2026-12-10-session-m3-0-foundations]]
