@@ -375,12 +375,12 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Carry-over row 12: `textureWanted(input: { drawnRadiusPx: number; selected: boolean; exploring: boolean }): boolean` = selected, exploring, or drawn ≥ 4 px. A body's map loads only once wanted; until then it is drawn in its display colour. Once loaded it stays.
 - **Only if B − A > 1000 ms:** `loadCatalog` loads the Sun, the planets and the Moon at startup, and each other system's tables when its system is first shown (`systemShown`, Task 10) or a moon is selected or searched. Until loaded, a moon is `'none'` with the note "Loading position…" (not "out of range"). Tests: a mocked fetch shows the Jupiter tables are not requested at startup and are requested once Jupiter's system is shown.
 
-- [ ] **Step 1: Write the failing tests.** `useTieredTexture.test.ts`: `textureWanted` at 3.9 and 4 px, selected, exploring; a body never wanted requests no texture (mocked loader).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/scene/textures` → FAIL.
-- [ ] **Step 3: Implement** the mark and `textureWanted`.
-- [ ] **Step 4: Measure.** `npm run build`, then `npx playwright test -c playwright.perf.config.ts e2e-perf/startup.spec.ts` (this machine; the perf config matches every `e2e-perf/*.spec.ts`, so `npm run perf` runs it too). Record both medians in the Execution record. If B − A > 1000 ms, implement the per-system fallback with its tests and measure again.
-- [ ] **Step 5: Run the tests.** `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 6: Commit** `git commit -m "perf(app): first-frame mark, startup check and textures by on-screen size" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the failing tests.** `useTieredTexture.test.ts`: `textureWanted` at 3.9 and 4 px, selected, exploring; a body never wanted requests no texture (mocked loader).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/scene/textures` → FAIL.
+- [x] **Step 3: Implement** the mark and `textureWanted`.
+- [x] **Step 4: Measure.** `npm run build`, then `npx playwright test -c playwright.perf.config.ts e2e-perf/startup.spec.ts` (this machine; the perf config matches every `e2e-perf/*.spec.ts`, so `npm run perf` runs it too). Record both medians in the Execution record. If B − A > 1000 ms, implement the per-system fallback with its tests and measure again.
+- [x] **Step 5: Run the tests.** `npm test`, `npm run typecheck` → clean.
+- [x] **Step 6: Commit** `git commit -m "perf(app): first-frame mark, startup check and textures by on-screen size" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 13: Goldens, end-to-end tests and performance
 
@@ -470,7 +470,8 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 | 9 | Done. All 21 models built offline, verified against the catalogue and exercised in Chromium. | 378b5ca |
 | 10 | Done. Triaxial moons, visibility, picking, labels and body count verified. | 307f52c |
 | 11 | Done. Io transit, eclipse lighting and ring coverage verified. | a71e7cd |
-| 12–14 | Not started | |
+| 12 | Done. First frame +75.4 ms with eleven moons. Maps load by drawn radius or user focus. | b5431c5 |
+| 13–14 | Not started | |
 
 - **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
 - **Rulings:**
@@ -492,3 +493,6 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 - **December 13, Task 11 complete.** The first 2026 hourly sample with an Io shadow axis within 0.32 Jupiter radii is JD 2461044.8333333335 (4 January, 07:58:50 UTC on the app clock). The axis passes 0.162 equatorial radii from the centre. The regression checks the ray against the rotating ellipsoid and tests the first shadow slot at this transit and at the 2024 solar eclipse. Chromium showed the shadow above the Great Red Spot at the Task 13 view for `14b-io-shadow`.
 - **Task 11 ring checks.** At 460,000 km from Saturn the Sun was −3.61° above the ring plane at JD 2461041.5 and +26.73° at JD 2457900.5. Also checked Saturn at 3 million km and Uranus at the planned 200,000 km. On a black sky the Uranus close-up initially produced zero light in the sampled region. The generated albedo profile is linear. Removing the extra sRGB decode, integrating slant-corrected opacity over each pixel and allowing partial coverage at the outer edge gave a faint arc across all 320 sampled rows at 135,000 km. Peak red fell from 10 to 4 out of 255 at 240,000 km. The published ring widths and colours are unchanged.
 - **Task 11 verification.** All 2,232 tests passed across 205 files. Typecheck and production build passed. Chromium with SwiftShader at Medium, effects on, 1280 × 720 also showed the April 2024 solar eclipse and March 2025 copper Moon. Task 13 still needs the full visual suite and real GPU timings.
+- **December 13, Task 12 complete.** The production build ran under Vite preview at 1600 × 900. Each arm used five fresh Chromium contexts, alternating which arm went first. Both intercepted the catalogue request. Only the baseline removed the eleven new moons. The timer ends after the first frame submission, before all texture tiers have necessarily loaded.
+- **Startup measurements in ms.** A (10 bodies) recorded 2360.6, 548.5, 566.1, 600.2 and 534.6, median **566.1**. B (21 bodies) recorded 1011.8, 631.6, 630.5, 650.6 and 641.5, median **641.5**. B − A was **+75.4 ms**, below the 1000 ms limit. Keep the orbit tables available at startup. Run `npm run build` before the Task 13 performance suite so the startup check uses the current production bundle.
+- **Texture checks.** A visible body first qualifies at a drawn radius of 4 CSS px. Selection and Explore qualify at any size. Once enabled, zooming away leaves the maps loaded. Readable scale gives planets at least 5 px and moons at least 3 px. Chromium verified zero requests for the ten new moon maps in the overview, then one Io 1k map request when selected at Low. The High quality HD check passed too. All 2,234 unit tests, typecheck, production build and the cold startup test passed.

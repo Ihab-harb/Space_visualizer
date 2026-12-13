@@ -43,7 +43,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 9 | M2a.1 look | Ring opacity has no slant correction (1 − e^(−τ/μ)) | M3.2 closed | View slant corrects opacity per texel with a 0.05 lower limit on μ. `a71e7cd` |
 | 10 | M2a.1 look | Atmosphere over-brightens at grazing heights (pale day-limb line on Mars) | M2c | a look-tuning pass with the screenshot loop |
 | 11 | M2a.1 look | Black Marble lights get a warm tint with no "illustrative" label | done | H2 Task 4, `1bc0f5b`, `0901c5b`. |
-| 12 | M2a.1 effects | Startup cost (2k textures at start, about 200 MB) | M3 | a real cost in time to first image and GPU memory, and it grows with every map M3 adds. It moves to **Step 8 (M3.2 Major moons)**, which adds the most maps and must load by on-screen size (a body's tier only once it is more than a few pixels wide); KTX2 stays deferred ([[0006-webp-tiers-ktx2-deferred]]) |
+| 12 | M2a.1 effects | Startup cost (2k textures at start, about 200 MB) | M3.2 closed | Maps load on selection, Explore or a drawn radius of 4 px. Startup median rose 75.4 ms for eleven moons. KTX2 stays deferred ([[0006-webp-tiers-ktx2-deferred]]). `b5431c5` |
 | 13 | M2a.1 spec | Sun: illustrative sunspot patches | M2c | illustrative look work; M2c.1 builds the Sun's palette |
 | 14 | M2a.1 spec | Pipeline: download checksums | drop | the sources publish no checksums to compare with; size checks and the placement guards catch a bad file |
 | 15 | M2a.1 pipeline | `fetchBinary`: `meta.url` not compared on a cache hit | done | H2 Task 1, `9534dc9`, `720377b`. |
