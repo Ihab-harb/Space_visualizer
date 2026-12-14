@@ -118,7 +118,7 @@ function CompositionStrip({ catalog, body, details, openRef }: { catalog: Catalo
           const b = model?.bars[bar++];
           const frac = b ? Math.min(1, Math.max(0.04, (b.logValue - lo) / Math.max(hi - lo, 1e-9))) : 0;
           return (
-            <span key={i} className="explore-strip__gas">
+            <span key={i} className={b ? 'explore-strip__gas' : 'explore-strip__note'}>
               {b && (
                 <span className="explore-strip__track" aria-hidden="true">
                   <span className="explore-strip__bar" style={{ width: `${frac * 100}%` }} />

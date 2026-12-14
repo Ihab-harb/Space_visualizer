@@ -32,6 +32,26 @@ describe('label decluttering', () => {
     expect(declutterLabels(boxes, cover, previous, 'orbit')).toEqual(new Set(boxes.map(b => b.id)));
     expect(planet.top).toBeGreaterThan(376);
   });
+  it('moves a ringed planet label below the rings, or below the disc if the bar blocks it', () => {
+    const planet = { ...box('uranus', 522, 364, 10), width: 236, height: 24, pinned: true, discPx: 100, ringsPx: 200 };
+    const viewport = { width: 1280, height: 720 };
+    const moved = (cover: LabelBox[]) => {
+      const label = { ...planet };
+      placeMoonLabels([label], cover, viewport, new Set(), 'orbit');
+      return label.top;
+    };
+    expect(moved([])).toBeGreaterThan(560);
+    const bar = { ...box('bar', 0, 550, 0), width: 1280, height: 170 };
+    expect(moved([bar])).toBeGreaterThan(460);
+    expect(moved([bar])).toBeLessThan(526);
+    expect(moved([{ ...bar, top: 400, height: 320 }])).toBe(planet.top);
+  });
+  it('keeps Saturn’s shifted caption off Titan near the bottom edge of the rings', () => {
+    const saturn = { ...box('saturn', 523, 364, 10), width: 234, height: 24, pinned: true, discPx: 15, ringsPx: 34 };
+    const titan = { ...box('titan', 455, 415, 2), width: 160, height: 24, moonOf: 'saturn' };
+    placeMoonLabels([saturn, titan], [], { width: 1280, height: 720 }, new Set(), 'orbit');
+    expect(saturn.top).toBeGreaterThan(411 + 8);
+  });
   it('ranks selected over hovered over size', () => {
     const sel = labelPriority({ selected: true, hovered: false, pixelRadius: 1 });
     const hov = labelPriority({ selected: false, hovered: true, pixelRadius: 500 });

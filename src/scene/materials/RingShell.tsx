@@ -35,32 +35,33 @@ float slantOpacity(float alpha, float mu) {
 vec4 ringProfile(float x, float mu, out float opacity) {
   int width = textureSize(uRingMap, 0).x;
   float footprint = fwidth(x) * float(width);
-  if (footprint <= 1.0) {
-    opacity = 0.0;
-    if (x < 0.0 || x > 1.0) return vec4(0.0);
-    float edge = 0.5 / float(width);
-    vec4 ring = texture2D(uRingMap, vec2(clamp(x, edge, 1.0 - edge), 0.5));
-    opacity = slantOpacity(ring.a, mu);
-    return ring;
-  }
-
-  // Integrate each texel's overlap with the pixel. Divide by the entire footprint,
-  // including the empty space beyond the ring edges, even in edge-on views.
-  float centre = x * float(width);
-  float left = max(0.0, centre - 0.5 * footprint);
-  float right = min(float(width), centre + 0.5 * footprint);
+  // Initialize both outputs before branching. Pixels outside the profile stay transparent.
+  vec4 ring = vec4(0.0);
   opacity = 0.0;
-  vec4 sum = vec4(0.0);
-  for (int i = int(left); i < int(ceil(right)); i++) {
-    float coverage = min(right, float(i + 1)) - max(left, float(i));
-    vec4 sampleRing = texelFetch(uRingMap, ivec2(i, 0), 0);
-    if (sampleRing.a == 0.0) continue;
-    float weight = coverage * slantOpacity(sampleRing.a, mu);
-    sum += sampleRing * weight;
-    opacity += weight;
+  if (footprint <= 1.0) {
+    if (x >= 0.0 && x <= 1.0) {
+      float edge = 0.5 / float(width);
+      ring = textureLod(uRingMap, vec2(clamp(x, edge, 1.0 - edge), 0.5), 0.0);
+      opacity = slantOpacity(ring.a, mu);
+    }
+  } else {
+    // Integrate each texel's overlap with the pixel. Divide by the entire footprint,
+    // including the empty space beyond the ring edges, even in edge-on views.
+    float centre = x * float(width);
+    float left = max(0.0, centre - 0.5 * footprint);
+    float right = min(float(width), centre + 0.5 * footprint);
+    vec4 sum = vec4(0.0);
+    for (int i = int(left); i < int(ceil(right)); i++) {
+      float coverage = min(right, float(i + 1)) - max(left, float(i));
+      vec4 sampleRing = texelFetch(uRingMap, ivec2(i, 0), 0);
+      if (sampleRing.a == 0.0) continue;
+      float weight = coverage * slantOpacity(sampleRing.a, mu);
+      sum += sampleRing * weight;
+      opacity += weight;
+    }
+    ring = sum / max(opacity, 1e-6);
+    opacity /= footprint;
   }
-  vec4 ring = sum / max(opacity, 1e-6);
-  opacity /= footprint;
   return ring;
 }
 void main() {

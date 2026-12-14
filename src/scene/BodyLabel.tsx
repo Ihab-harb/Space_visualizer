@@ -13,6 +13,7 @@ import { formatAu, formatKm, formatLightTimeShort } from '../ui/format';
 import { useFrameState } from './FrameStateContext';
 import { labelPriority, sceneHidesLabel } from './labels/labelLayout';
 import { useLabelLayer } from './LabelLayerContext';
+import { ringRadii } from './materials/rings';
 import { pixelsPerRadian } from './scaleMode';
 
 const DATUM_INTERVAL_S = 0.25;
@@ -73,6 +74,11 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
     const r = frame.bodyRenderRadiusKm.get(body.id);
     if (pos && r) {
       const pixelRadius = (r / Math.max(length(sub(pos, frame.cameraPositionKm)), 1e-9)) * pixelsPerRadian(frame.viewportHeightPx, frame.fovRad);
+      if (selected && body.imagery?.rings) {
+        const rings = ringRadii(body)!;
+        button.current.dataset.discPx = String(Math.ceil(pixelRadius));
+        button.current.dataset.ringsPx = String(Math.ceil(pixelRadius * rings.outer));
+      }
       button.current.dataset.priority = String(labelPriority({ selected, hovered, pixelRadius, category: body.category }));
     }
   });

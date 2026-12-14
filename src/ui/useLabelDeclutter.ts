@@ -17,6 +17,7 @@ export function useLabelDeclutter(layer: React.RefObject<HTMLElement | null>): v
         const shift = shifts.get(el);
         return {
           id: el.dataset.labelId ?? '', moonOf: el.dataset.moonOf,
+          discPx: Number(el.dataset.discPx ?? 0), ringsPx: Number(el.dataset.ringsPx ?? 0),
           left: r.left - (shift?.x ?? 0), top: r.top - (shift?.y ?? 0), width: r.width, height: r.height,
           priority: Number(el.dataset.priority ?? 0), hidden: el.hidden === true, pinned: el.classList.contains('is-selected'),
         };

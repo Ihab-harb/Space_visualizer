@@ -10,6 +10,9 @@ export interface LabelBox {
   height: number;
   priority: number;
   moonOf?: string;
+  /** Projected radii for the selected ringed planet. */
+  discPx?: number;
+  ringsPx?: number;
   /** A label hidden by the scene (e.g. a satellite inside its parent's disc): never shown, never blocks others. */
   hidden?: boolean;
   /** The selected body's label: always shown, never decluttered (carry-over row 87). */
@@ -73,15 +76,33 @@ export function placeMoonLabels(boxes: LabelBox[], cover: LabelBox[], viewport: 
   const planet = boxes.find(b => b.pinned && !b.hidden);
   const moons = planet ? boxes.filter(b => !b.hidden && b.moonOf === planet.id) : [];
   const offsets = new Map<string, { x: number; y: number }>();
-  if (!planet || moons.length < 2 || view === 'ground') return offsets;
+  if (!planet || view === 'ground') return offsets;
 
   const parent = centre(planet);
+  // Keep the caption clear of the rings where possible, then try the globe alone.
+  if (planet.ringsPx && planet.discPx) {
+    const nearby = moons.map(centre).filter(m => Math.abs(m.x - parent.x) <= planet.width / 2 + 8);
+    nearby.sort((a, b) => a.y - b.y);
+    for (const radius of [planet.ringsPx, planet.discPx]) {
+      let top = Math.ceil(parent.y + radius + 8);
+      for (const moon of nearby) {
+        if (moon.y >= top - 8 && moon.y <= top + planet.height + 8) top = Math.ceil(moon.y + 9);
+      }
+      if (top <= planet.top || top + planet.height > viewport.height) continue;
+      const rect = toRect({ ...planet, top });
+      if (cover.some(panel => rectsOverlap(rect, toRect(panel)))) continue;
+      offsets.set(planet.id, { x: 0, y: top - planet.top });
+      planet.top = top;
+      break;
+    }
+  }
+  if (moons.length < 2) return offsets;
   const anchors: LabelAnchor[] = moons.map(moon => {
     const { x, y } = centre(moon);
     return { id: moon.id, x, y, side: x < parent.x ? 'left' : 'right', priority: moon.priority, full: moon, collapsed: moon };
   });
   // Keep the selected planet's pill clear of moons passing just below its disc.
-  if (anchors.some(a => Math.abs(a.x - parent.x) < planet.width / 2 && a.y >= planet.top - 4 && a.y <= planet.top + planet.height + 4)) {
+  if (!offsets.has(planet.id) && anchors.some(a => Math.abs(a.x - parent.x) < planet.width / 2 && a.y >= planet.top - 4 && a.y <= planet.top + planet.height + 4)) {
     // Leave a row between the disc and its caption for the moon and its leader.
     const shift = 2 * (planet.height + 6);
     const moved = { ...planet, top: planet.top + shift };

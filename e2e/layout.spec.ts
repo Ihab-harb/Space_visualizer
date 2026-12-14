@@ -507,3 +507,25 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     });
   }
 }
+
+for (const view of [
+  { name: 'Jupiter system', query: 'target=jupiter&dist=4000000&azSun=60&el=10', panels: ['.header', '.control-panel', '.bottom-bar'] },
+  { name: 'Io in Explore', query: 'target=io&explore=1&feature=loki-patera', panels: ['.explore-title', '.explore-switch', '.explore-leave', '.explore-card'] },
+]) {
+  test(`moon phone layout keeps panels clear for ${view.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, `/?jd=2461317.5&pause=1&quality=low&${view.query}`);
+    await page.waitForSelector('.scene[data-textures-ready="true"]');
+    const rects = await Promise.all(view.panels.map(selector => box(page.locator(selector))));
+    for (const [i, a] of rects.entries()) {
+      expect(a.x).toBeGreaterThanOrEqual(-0.5);
+      expect(a.y).toBeGreaterThanOrEqual(-0.5);
+      expect(a.x + a.width).toBeLessThanOrEqual(390.5);
+      expect(a.y + a.height).toBeLessThanOrEqual(844.5);
+      for (let j = i + 1; j < rects.length; j++) {
+        expect(intersects(a, rects[j]!), `${view.panels[i]} overlaps ${view.panels[j]}`).toBe(false);
+      }
+    }
+  });
+}

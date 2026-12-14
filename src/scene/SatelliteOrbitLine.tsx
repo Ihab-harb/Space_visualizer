@@ -28,9 +28,10 @@ export function SatelliteOrbitLine({ body, catalog }: { body: Body & { orbit: Sa
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     const l = new Line(geometry, new LineBasicMaterial({ color: body.display.color, transparent: true, opacity: 0.45 }));
+    l.name = `moon-orbit-${body.id}`;
     l.frustumCulled = false;
     return l;
-  }, [positions, body.display.color]);
+  }, [positions, body.id, body.display.color]);
   useEffect(() => () => {
     line.geometry.dispose();
     (line.material as LineBasicMaterial).dispose();

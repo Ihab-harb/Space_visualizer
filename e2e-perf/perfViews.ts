@@ -9,6 +9,8 @@ type RealisticViewId =
   | 'explore-section'
   | 'explore-fields'
   | 'chapters'
+  | 'jupiter-system'
+  | 'saturn-system'
   | 'top-down'
   | 'from-body'
   | 'from-body-sun'
@@ -22,7 +24,7 @@ export function t4Applies(id: PerfViewId): boolean {
 
 // H2 added strict Auto acceptance to Realistic Sun and overview. Keep those checks.
 export function autoRecordedOnly(id: PerfViewId): boolean {
-  return id === 'exhibit-overview' || id === 'from-body-sun';
+  return id === 'exhibit-overview' || id === 'from-body-sun' || id === 'jupiter-system' || id === 'saturn-system';
 }
 
 const J = 'jd=2461317.5&pause=1&fx=1';
@@ -36,6 +38,8 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
   { id: 'explore-section', url: `/?${J}&target=earth&explore=1&view=section`, play: false },
   { id: 'explore-fields', url: `/?${J}&target=earth&explore=1&view=fields`, play: false },
   { id: 'chapters', url: `/?${J}&target=earth&chapter=overview`, play: true },
+  { id: 'jupiter-system', url: `/?${J}&target=jupiter&dist=4000000&azSun=60&el=10`, play: false },
+  { id: 'saturn-system', url: `/?${J}&target=saturn&dist=3000000&azSun=55&el=16`, play: false },
   // M3.1 cameras. From-body uses the equinox sky check's place. At longitude 180 the Sun is behind the observer (the spec's
   // 14 ms target applies with the Sun off screen); at longitude 0 it sits on the horizon ahead, and that view is recorded only.
   { id: 'top-down', url: `/?${J}&cam=top&target=earth`, play: false },

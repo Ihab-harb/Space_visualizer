@@ -86,8 +86,8 @@ for (const view of M3_VIEWS) {
     await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(view.url);
-    await expect(page.locator('canvas')).toBeVisible();
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    await expect(page.locator('canvas')).toBeVisible();
     if (view.button) await expect(page.getByRole('button', { name: view.button, exact: true })).toHaveAttribute('aria-pressed', 'true');
     else await expect(page.getByRole('button', { name: 'Forward', exact: true })).toBeVisible();
     await page.waitForTimeout(1500);
@@ -485,5 +485,55 @@ for (const view of STAGING_VIEWS) {
     await page.goto(stagingUrl(view));
     await waitForStagingView(page, view);
     await captureStagingView(page, `test-results/golden/${view.name}.png`);
+  });
+}
+
+const jupiterSystem = 'jd=2461317.5&target=jupiter&dist=4000000&azSun=60&el=10';
+const MOON_VIEWS = [
+  { name: '14-jupiter-system', query: jupiterSystem },
+  { name: '14b-io-shadow', query: 'jd=2461044.8333333335&target=jupiter&dist=320000&azSun=23&el=8&hide=labels,orbits,moon-orbits' },
+  { name: '14c-saturn-system', query: 'jd=2461317.5&target=saturn&dist=3000000&azSun=55&el=16' },
+  { name: '14d-uranus-rings', query: 'jd=2461317.5&target=uranus&dist=200000&azSun=40&el=20' },
+  { name: '14e-io-surface', query: 'jd=2461317.5&target=io&explore=1&feature=loki-patera', explore: 'io' },
+  { name: '14f-europa-chapter', query: 'jd=2461317.5&target=europa&chapter=overview', explore: 'europa' },
+  { name: '14g-phone-jupiter-system', query: jupiterSystem, phone: true },
+] as const;
+
+for (const view of MOON_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    // Give the transit and outer rings enough room to clear the facts panel.
+    const wide = view.name === '14b-io-shadow' || view.name === '14d-uranus-rings';
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 }
+      : wide ? { width: 1600, height: 900 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/?${view.query}&pause=1&quality=high&fx=1`);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    if ('explore' in view) {
+      await page.waitForFunction(id => {
+        const frame = window.__svExplore?.();
+        return frame?.bodyId === id && frame.focus >= 1;
+      }, view.explore);
+      if (view.explore === 'io') {
+        await expect(page.getByRole('heading', { name: 'Loki Patera' })).toBeVisible();
+        await expect(page.locator('.xpin.is-selected')).toBeVisible();
+      } else {
+        await expect(page.locator('.chapter-bar__play')).toHaveText('Play');
+        await expect(page.locator('.chapter-bar [aria-current="step"]')).toHaveText('Overview');
+        const strip = page.locator('.explore-strip');
+        await expect(strip).toContainText('Europa has only a tenuous atmosphere');
+        expect(await strip.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+    }
+    await page.waitForTimeout(1500); // Allow bloom, depth of field and label placement to settle.
+    if (view.name === '14c-saturn-system' || view.name === '14d-uranus-rings') {
+      const label = page.locator('.body-label.is-selected');
+      await expect.poll(() => label.evaluate(el => {
+        const node = el as HTMLElement;
+        return node.getBoundingClientRect().top > innerHeight / 2 + Number(node.dataset.discPx);
+      })).toBe(true);
+    }
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    expect(errors).toEqual([]);
   });
 }
