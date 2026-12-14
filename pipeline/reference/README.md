@@ -6,6 +6,8 @@ Types and checks live in `pipeline/sources/quotedReference.ts`.
 
 ## Files
 
+- `horizons-pluto-centre.json` holds six Sun-relative positions for Pluto’s centre (999). Run `node --import tsx pipeline/scripts/fetchPlutoCentre.ts` to refresh or add `--offline` to replay the cached response. Compare these with the Pluto system barycentre (9) corrected for Charon’s share. Keep the reference independent of the table fit.
+
 - `interiors.json` is an `InteriorsFile`: `sources` plus `bodies[bodyId].layers`. A body may also carry `magneticField: { sourceId, quote, text }` (used for the Moon, whose Planetary Fact Sheet row says only "No", and for the major moons): a sentence from a registered page, shown in the Magnetic field section. The build checks the quote like any other; without it the field comes from the catalogue fact or the fact sheet, and a major moon shows "not stated". Only the Moon and the major moons may carry it: on a planet or the Sun the build fails, since their field comes from the fact sheet. For the major moons it is kept to Ganymede's own field and the induced fields of Europa and Callisto (ruling, Call 13). A major moon may also carry `atmosphere: { kind: 'atmosphere' | 'exosphere', sourceId, quote }`: a sentence that says the moon has one. The build shows the sentence as the atmosphere's note, with no gas list and no numbers; it fails if a planet, the Sun or the Moon carries one. An empty `layers` array means no interior is shown.
 - `missions.json` is a `MissionsFile`: `sources` plus `bodies[bodyId] = { discovery, missions }`.
 - `landmarks.json` is a `LandmarksFile`: `sources`, `types` and `bodies[bodyId]` (see Landmarks).

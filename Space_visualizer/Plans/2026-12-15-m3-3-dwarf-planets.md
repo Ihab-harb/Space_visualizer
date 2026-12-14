@@ -1,0 +1,39 @@
+---
+title: M3.3 Dwarf planets
+date: 2026-12-15
+status: in progress
+tags: [plan, m3]
+---
+
+# M3.3 Dwarf planets
+
+[[2026-11-27-next-ten-steps|Step 9]] · [[2026-11-28-m3-moons-and-dwarf-planets-design|Design §§3–14]] · [[0013-moon-and-dwarf-planet-positions]] · [[2026-12-11-session-m3-2-major-moons|Previous handoff]]
+
+## Goal and architecture
+
+Build on `m3-2-major-moons` at `a90cf78`. Use local branch `m3-3-dwarf-planets`. Add five dwarf planets, the asteroid Vesta and Pluto’s moon Charon. Fit the visible Sun-centred orbits in Top-down. Keep the 21 existing bodies working. Publish all seven together once their data and details can pass the catalogue checks.
+
+M3.0 already supplied six Sun-centred Chebyshev files and one Pluto-centred ellipse file. Use the fitted state for the body and a momentary ellipse for each Sun-centred line. Only the Pluto system line follows a barycentre among these six. Draw Pluto at the corrected centre. Follow the existing satellite path for Charon.
+
+## Constraints and review focus
+
+Use official sources, exact quotes for curated facts and offline rebuilds. Keep table error, the orbit solution’s uncertainty and centre error distinct. Check the layer toggles, missing dates, links, mobile panels and reduced motion. Check scale and precision at Eris and Charon. Keep the performance limits from §14. Run browser suites serially. Stage by path. Keep local commits with the project trailer. No push, merge or PR without a request.
+
+## Tasks
+
+Start each task with a failing check for its missing behaviour. Run the named checks to green, inspect the diff and commit each completed group locally.
+
+- [ ] **1. Prepare the seven orbit records.** In `pipeline/build/dwarfOrbits.ts` build the table references from the published files and both check summaries. Use BODY10 for the six ellipses and BODY901/BODY9 for Charon. Add a reproducible Horizons 999 reference under `pipeline/reference/`. Exercise `systemState` and `centreCheck` against six dates in `pipeline/build/dwarfOrbits.test.ts`. Reject mismatched files and missing GM. Run `npm test -- dwarfOrbits ephemerisData naifGm`.
+- [ ] **2. Draw and fit the Sun-centred paths.** Share the conic at the requested date between `src/scene/OrbitLine.tsx` and `src/camera/topDown.ts`. Update `SceneRoot.tsx`. Check all six real paths with the camera offset, both range ends, absent tables and hidden layers in `src/camera/dwarfFit.test.ts`. Run `npm test -- dwarfFit topDown osculating precision`.
+- [ ] **3. Explain orbit accuracy.** Extend `TableOrbitSchema` in `src/core/catalog/schema.ts` and the drawer in `src/ui/accuracy.ts` and `citations.ts`. Show Pluto’s correction, the centre check and what the dated ellipse represents. Verify source numbers with `npm test -- accuracy citations schema`.
+- [ ] **4. Source the small-body solutions.** Add a cached JPL SBDB reader in `pipeline/sources/sbdb.ts`, registry entries and fixture tests. Check designations, condition code including zero, observation arc and solution identity against each table. Expose cited context on the five small bodies. Run `npm test -- sbdb accuracy citations`.
+- [ ] **5. Build facts and physical models.** Add `pipeline/build/dwarfSpecs.ts` and source parsers for Pluto, Charon, Ceres and Vesta. Validate NASA quotes for the outer three. Check the NAIF axes, Vesta’s triaxial shape and null rotations. Run `npm test -- dwarfSpecs naifPck`.
+- [ ] **6. Assemble and publish.** Wire `pipeline/run.ts`, `buildSolarSystem.ts`, `buildDetails.ts` and `pipeline/reference/` for all seven. Add cited missions, discovery, available interiors, named features and landmarks. Test all 28 bodies, the generated search index and details with `npm run data:offline` and `npm test`. Vesta belongs under Asteroids.
+- [ ] **7. Build the maps.** Check the New Horizons and Dawn products in [[USGS moon and dwarf planet mosaics]]. Update `pipeline/textures/build.ts`, `placement.test.ts` and the manifest. Run `npm run textures` and `npm test -- pipeline/textures`. Check four features, filled regions, budgets and the three illustrative bodies.
+- [ ] **8. Build Exhibit and check interactions.** Extend `pipeline/exhibit/build.ts` and guards. Run `npm run exhibit`, rebuild offline and verify 28 models. Check search, labels, disabled From-body, surface and missing positions in `e2e/dwarfs.spec.ts`.
+- [ ] **9. Review the result.** Inspect desktop and phone Kuiper belt, Pluto and Charon, Dawn and unmapped views in `e2e/golden.spec.ts` and `layout.spec.ts`. Save reviewed views under `Assets/m3-3/`. Run typecheck, build, unit tests, `npx playwright test --workers=3` and then `npm run perf`. Record the GPU, Auto quality and Earth Medium against 14 ms.
+- [ ] **10. Close M3.** Review the branch and recheck fixes. Regenerate the source register with `node scripts/sources-register.mjs`. Update README, setup, architecture, source notes, decision, design amendments, carry-over, session, Home, Start here and Step 9. Verify links, commit the documentation and hand off to Step 10.
+
+## Execution record
+
+December 15. The published files and check reports exist for all seven. The initial catalogue has 21 bodies. The renderer and Fit only handle approximate planet orbits and satellites. The original reference set ends at Neptune’s centre.
