@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
-import { makeCatalogFiles, makeEllipseMoon, makeMoon } from '../test/fixtures';
+import { makeCatalogFiles, makeEllipseMoon, makeMoon, makeTableBody } from '../test/fixtures';
+import { BodySchema } from '../core/catalog/schema';
+import { citationModel } from './citations';
 import { accuracyLines } from './accuracy';
 
 const f = makeCatalogFiles();
@@ -70,5 +72,45 @@ describe('accuracyLines for a system barycentre', () => {
     const u = accuracyLines(uranus, jc).map((l) => l.text).join(' ');
     expect(u).not.toContain('drawn at its own centre');
     expect(u).not.toContain('barycentre');
+  });
+});
+
+describe('Sun-centred table accuracy', () => {
+  it('separates the Pluto barycentre fit, centre correction and orbit at the selected date', () => {
+    const g = makeCatalogFiles();
+    const pluto = makeTableBody();
+    const centreCheck = { sampleCount: 6, maxAngularErrorArcsec: 0.1, maxDistanceErrorKm: 5, sourceId: 'centre-vectors' };
+    const parsed = BodySchema.parse({ ...pluto, orbit: { ...pluto.orbit, centreCheck } });
+    expect(parsed.orbit).toMatchObject({ centreCheck });
+    const charon = makeEllipseMoon('charon', 'pluto', 0.1085);
+    charon.name = 'Charon';
+    charon.orbit.barycentre!.massRatio.sourceId = 'charon-gm';
+    g.bodies.bodies.push(parsed, charon);
+    const c = createCatalog(g.regions, g.sources, [g.bodies]);
+    const lines = accuracyLines(parsed, c);
+    expect(lines[0]!.text).toContain('Pluto system barycentre');
+    expect(lines[1]!.text).toContain("Charon's share");
+    expect(lines[1]!.text).toContain('6 dates');
+    expect(lines[1]!.text).toContain('5 km');
+    expect(lines[1]!.sourceIds).toEqual(['charon-gm', 'centre-vectors']);
+    expect(lines[2]!.text).toContain('Pluto system barycentre');
+    expect(lines[2]!.text).toContain('selected date');
+    expect(lines[2]!.sourceIds).toEqual(['jpl-horizons', 'naif-gm-de440']);
+    const model = citationModel(c, parsed);
+    for (const source of lines.flatMap(l => l.sourceIds)) expect(model.numbers.has(source), source).toBe(true);
+    expect(new Set(model.order).size).toBe(model.order.length);
+  });
+
+  it('explains the dated ellipse without a centre correction for a direct table', () => {
+    const ceres = makeTableBody();
+    ceres.name = 'Ceres';
+    ceres.id = 'ceres';
+    ceres.orbit.represents = 'body';
+    const lines = accuracyLines(ceres, catalog);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]!.text).toContain('ellipse');
+    expect(lines[1]!.text).toContain('selected date');
+    expect(lines[1]!.sourceIds).toContain('naif-gm-de440');
+    expect(lines.map(l => l.text).join(' ')).not.toContain('barycentre');
   });
 });

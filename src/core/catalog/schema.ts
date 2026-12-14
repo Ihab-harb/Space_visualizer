@@ -117,6 +117,8 @@ export const TableOrbitSchema = z.object({
   type: z.literal('table'),
   represents: z.enum(['body', 'system-barycentre']),
   table: OrbitTableRefSchema,
+  /** Independent measurement of the corrected centre when the file gives a system barycentre. */
+  centreCheck: HorizonsCheckSchema.optional(),
   /** Gravitational parameter of the central body, km³/s². */
   osculatingGm: SourcedValueSchema.refine(v => typeof v.value === 'number' && v.value > 0, {
     message: 'osculatingGm must be a positive number',

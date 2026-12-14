@@ -1,5 +1,5 @@
 import type { Catalog } from '../core/catalog/catalog';
-import type { Body } from '../core/catalog/schema';
+import type { Body, HorizonsCheck } from '../core/catalog/schema';
 import { jdToCalendar } from '../core/time/julian';
 import { formatNumber } from './format';
 
@@ -19,6 +19,25 @@ function formatAngle(arcsec: number): string {
   return arcsec >= 3600 ? `${formatNumber(Number((arcsec / 3600).toPrecision(3)))}°` : `${formatNumber(arcsec)}″`;
 }
 
+function centreCorrection(body: Body, catalog: Catalog, check?: HorizonsCheck): AccuracyLine | undefined {
+  const moons = catalog.bodies.filter((b) => b.parentId === body.id && b.orbit.type === 'satellite' && b.orbit.barycentre);
+  const ratios = moons.flatMap((m) => (m.orbit.type === 'satellite' && m.orbit.barycentre ? [m.orbit.barycentre.massRatio] : []));
+  if (moons.length > 0) {
+    const names = moons.map((m) => (m.name === 'Moon' ? 'the Moon' : m.name));
+    const share = names.length === 1
+      ? `${names[0]}'s share`
+      : `the shares of ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+    const measured = check
+      ? ` Measured against JPL Horizons at ${check.sampleCount} dates: up to ${formatNumber(check.maxDistanceErrorKm)} km in distance and ${formatAngle(check.maxAngularErrorArcsec)} in direction.`
+      : '';
+    const sourceIds = [...ratios.map((r) => r.sourceId), ...(check ? [check.sourceId] : [])].filter((id, i, a) => a.indexOf(id) === i);
+    return {
+      text: `${body.name} is drawn at its own centre: the barycentre position minus ${share} (μ = ${ratios.map((r) => String(r.value)).join(', ')}).${measured}`,
+      sourceIds,
+    };
+  }
+}
+
 export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
   const orbit = body.orbit;
   if (orbit.type === 'fixed') return [{ text: orbit.note, sourceIds: [] }];
@@ -32,13 +51,30 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       chebyshev: 'compressed to Chebyshev polynomials',
     }[kind];
     const span = body.id === 'moon' ? '1800–2050' : `${jdToCalendar(t.validFromJdTdb).year}–${jdToCalendar(t.validToJdTdb).year}`;
+    const sourceIds = [...new Set([t.sourceId, t.horizonsCheck.sourceId])];
+    if (orbit.type === 'table') {
+      const barycentre = orbit.represents === 'system-barycentre';
+      const subject = barycentre ? `the ${body.name} system barycentre` : body.name;
+      const check = t.horizonsCheck;
+      const text = `The table for ${subject} covers ${span}. It fits JPL Horizons positions with Chebyshev polynomials. Across ${formatNumber(check.sampleCount)} checks, the fit differed by up to ${formatNumber(check.maxDistanceErrorKm)} km and ${formatAngle(check.maxAngularErrorArcsec)} as seen from the Sun.`;
+      const lines: AccuracyLine[] = [{ text, sourceIds }];
+      if (barycentre) {
+        const correction = centreCorrection(body, catalog, orbit.centreCheck);
+        if (correction) lines.push(correction);
+      }
+      lines.push({
+        text: `The orbit line shows the ellipse that matches the position and velocity of ${subject} on the selected date.`,
+        sourceIds: [...new Set([t.sourceId, orbit.osculatingGm.sourceId])],
+      });
+      return lines;
+    }
     const lines: AccuracyLine[] = [
       {
         text: `${span}: JPL Horizons, ${fit}. Measured against Horizons at ${t.horizonsCheck.sampleCount} times: up to ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km and ${formatAngle(t.horizonsCheck.maxAngularErrorArcsec)} as seen from ${centre}'s centre.`,
-        sourceIds: [t.sourceId, t.horizonsCheck.sourceId].filter((id, i, a) => a.indexOf(id) === i),
+        sourceIds,
       },
     ];
-    const m = orbit.type === 'satellite' && orbit.meanElements;
+    const m = orbit.meanElements;
     if (!m) return lines;
     const check = m.horizonsCheck;
     lines.push(
@@ -59,23 +95,8 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
     return { text: nominal + check, sourceIds: [orbit.sourceId, t.horizonsCheck.sourceId] };
   });
   if (orbit.represents !== 'planet') {
-    const moons = catalog.bodies.filter((b) => b.parentId === body.id && b.orbit.type === 'satellite' && b.orbit.barycentre);
-    const ratios = moons.flatMap((m) => (m.orbit.type === 'satellite' && m.orbit.barycentre ? [m.orbit.barycentre.massRatio] : []));
-    if (moons.length > 0) {
-      const names = moons.map((m) => (m.name === 'Moon' ? 'the Moon' : m.name));
-      const share = names.length === 1
-        ? `${names[0]}'s share`
-        : `the shares of ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-      const check = orbit.centreCheck;
-      const measured = check
-        ? ` Measured against JPL Horizons at ${check.sampleCount} dates: up to ${formatNumber(check.maxDistanceErrorKm)} km in distance and ${formatAngle(check.maxAngularErrorArcsec)} in direction.`
-        : '';
-      const sourceIds = [...ratios.map((r) => r.sourceId), ...(check ? [check.sourceId] : [])].filter((id, i, a) => a.indexOf(id) === i);
-      lines.push({
-        text: `${body.name} is drawn at its own centre: the barycentre position minus ${share} (μ = ${ratios.map((r) => String(r.value)).join(', ')}).${measured}`,
-        sourceIds,
-      });
-    }
+    const correction = centreCorrection(body, catalog, orbit.centreCheck);
+    if (correction) lines.push(correction);
     const path = orbit.represents === 'earth-moon-barycenter' ? `${body.name}–Moon barycentre` : `${body.name} system barycentre`;
     lines.push({ text: `The orbit line shows the ${path}'s path.`, sourceIds: [] });
   }

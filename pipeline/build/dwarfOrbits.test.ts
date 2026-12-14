@@ -74,5 +74,6 @@ it('checks Pluto’s corrected centre against six independent Horizons 999 vecto
   }
   const check = centreCheck(bodies, tables, refs, 'pluto', 'pluto-centre');
   expect(check.sampleCount).toBe(6);
-  expect(check.maxDistanceErrorKm).toBeLessThanOrEqual(5);
+  expect(check.maxDistanceErrorKm).toBeCloseTo(4.86482, 4);
+  expect(check.maxAngularErrorArcsec).toBeGreaterThan(0);
 });

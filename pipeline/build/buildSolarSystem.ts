@@ -445,7 +445,13 @@ export function centreCheck(
     maxDistance = Math.max(maxDistance, length(vsub(p, ref)));
   }
   if (count === 0) throw new Error(`No Horizons ${sampleBody} samples inside 1800–2050`);
-  return { sampleCount: count, maxAngularErrorArcsec: Math.round(maxAngle * 10) / 10, maxDistanceErrorKm: Math.round(maxDistance), sourceId: SOURCE_SPECS.jplHorizons.id };
+  // Rounding to tenths of an arcsecond would erase the measured error of the Pluto table.
+  const precise = bodies.find(b => b.id === bodyId)?.orbit.type === 'table';
+  return {
+    sampleCount: count, sourceId: SOURCE_SPECS.jplHorizons.id,
+    maxAngularErrorArcsec: precise ? maxAngle : Math.round(maxAngle * 10) / 10,
+    maxDistanceErrorKm: precise ? maxDistance : Math.round(maxDistance),
+  };
 }
 
 export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): PipelineOutput {
