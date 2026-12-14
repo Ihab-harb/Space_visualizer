@@ -1,5 +1,5 @@
 import { enterFly, flyPose, groundPose, hasGround, heldKey, turn, type FlyState, type LookAngles, type Obstacle } from './navigation';
-import { labelSafeRect, largestFreeRect, panelRects, systemExtentKm, topFit, topPose, type TopState } from './topDown';
+import { labelSafeRect, largestFreeRect, panelRects, topSystemFit, topPose, type TopState } from './topDown';
 import { useLayers } from '../state/layers';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -418,11 +418,11 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const fitSeq = useViewStore.getState().fitSeq;
       if (id !== r.top.target || r.top.fitSeq !== fitSeq) {
         const hidden = useLayers.getState().hidden;
-        const extent = systemExtentKm(catalog, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'));
         // Frame the system, with room for its labels, in the area the header, controls, drawer and bottom bar leave free.
         const viewport = { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight };
         const free = labelSafeRect(largestFreeRect(viewport.width, viewport.height, panelRects(gl.domElement)));
-        const fit = topFit(extent, frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined);
+        const fit = topSystemFit(catalog, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
+          frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined);
         r.top = { target: id, fitSeq, ...fit };
       }
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);

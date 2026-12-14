@@ -4,7 +4,7 @@ import type { EphemerisCheck } from '../../pipeline/lib/tableCheck';
 import { parseGmKernel } from '../../pipeline/sources/naifGm';
 import { createCatalog } from '../core/catalog/catalog';
 import { EphemerisTableSchema, type Body } from '../core/catalog/schema';
-import { makeCatalogFiles, makeEllipseMoon, makeTableBody } from './fixtures';
+import { makeCatalogFiles, makeMoon } from './fixtures';
 
 export const gm = parseGmKernel(readFileSync('pipeline/fixtures/gm_de440.tpc', 'utf8'));
 export const tables = new Map(DWARF_SYSTEM_IDS.map(id =>
@@ -16,7 +16,7 @@ export const checks = new Map(DWARF_SYSTEM_IDS.map(id =>
 export function makeDwarfCatalog() {
   const f = makeCatalogFiles();
   const bodies = DWARF_SYSTEM_IDS.map((id: DwarfSystemId): Body => ({
-    ...(id === 'charon' ? makeEllipseMoon(id, 'pluto') : makeTableBody()),
+    ...makeMoon(), facts: {}, parentId: id === 'charon' ? 'pluto' : 'sun',
     id, name: id[0]!.toUpperCase() + id.slice(1),
     category: id === 'charon' ? 'moon' : id === 'vesta' ? 'asteroid' : 'dwarf-planet',
     orbit: dwarfOrbit(id, tables.get(id)!, checks.get(id)!, gm),

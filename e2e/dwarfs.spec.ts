@@ -1,0 +1,71 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { Camera, Line, Scene } from 'three';
+import { makeDwarfCatalog } from '../src/test/dwarfCatalog';
+
+const ids = ['pluto', 'ceres', 'vesta', 'eris', 'makemake', 'haumea'];
+type Composer = { passes: { scene: Scene; camera: Camera }[] };
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Task 6 removes this route once the public catalogue contains the seven orbit records.
+  const extra = makeDwarfCatalog().bodies.filter(b => ids.includes(b.id) || b.id === 'charon');
+  await page.route('**/data/solar-system/bodies.json', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.bodies.push(...extra);
+    await route.fulfill({ response, json });
+  });
+});
+
+const paths = (page: Page) => page.evaluate(bodyIds => {
+  const pass = (window.__svComposer?.() as Composer | undefined)?.passes[0];
+  if (!pass) return null;
+  const { scene, camera } = pass;
+  const point = camera.position.clone();
+  return bodyIds.map(id => {
+    const line = scene.getObjectByName('orbit-' + id) as Line | undefined;
+    if (!line) return 'absent';
+    if (!line.visible) return 'hidden';
+    const positions = line.geometry.getAttribute('position');
+    for (let i = 0; i < positions.count; i++) {
+      point.fromBufferAttribute(positions, i).applyMatrix4(line.matrixWorld).project(camera);
+      if (!(Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && point.z <= 1)) return 'clipped';
+    }
+    return 'framed';
+  });
+}, ids);
+
+for (const width of [1280, 390]) {
+  test(`Top-down Fit includes all six Sun-centred table paths at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+    await page.goto('/?target=sun&pause=1&quality=low&cam=top&dist=5000000000&jd=2461317.5');
+    await expect.poll(() => paths(page), { timeout: 20000 }).toContain('clipped');
+    const controls = page.getByRole('button', { name: 'Controls', exact: true });
+    if (width === 390) await controls.click();
+    await page.getByRole('button', { name: 'Fit', exact: true }).click();
+    await expect.poll(() => paths(page), { timeout: 15000 }).toEqual(ids.map(() => 'framed'));
+    if (width === 390) await controls.click();
+    // Wait for the 10 Hz declutter pass after Fit. The selected Sun and Eris should both be readable.
+    await expect.poll(() => page.evaluate(() => {
+      const labels = [...document.querySelectorAll<HTMLElement>('.body-label:not(.is-hidden):not([hidden])')];
+      const rects = labels.map(l => l.getBoundingClientRect());
+      const clear = rects.every((a, i) => rects.slice(i + 1).every(b =>
+        a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left));
+      return clear ? labels.map(l => l.dataset.labelId) : [];
+    }), { timeout: 10000 }).toEqual(expect.arrayContaining(['sun', 'eris']));
+    await page.screenshot({ path: `test-results/dwarf-fit-${width}.png` });
+    if (width === 1280) {
+      await page.getByText('Layers', { exact: true }).click();
+      const orbits = page.getByRole('checkbox', { name: 'Orbits', exact: true });
+      await orbits.uncheck();
+      await expect.poll(() => paths(page)).toEqual(ids.map(() => 'absent'));
+      await orbits.check();
+      await expect.poll(() => paths(page)).toEqual(ids.map(() => 'framed'));
+    }
+  });
+}
+
+test('past the tables the solar paths are hidden', async ({ page }) => {
+  await page.goto('/?target=sun&pause=1&quality=low&cam=top&date=2053-01-01T12:00:00');
+  await expect.poll(() => paths(page), { timeout: 20000 }).toEqual(ids.map(() => 'hidden'));
+});

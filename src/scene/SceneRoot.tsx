@@ -5,7 +5,8 @@ import { Vector3 } from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { CameraSystem } from '../camera/CameraSystem';
 import type { Catalog } from '../core/catalog/catalog';
-import type { Body, PlanetApproxOrbit, SatelliteOrbit } from '../core/catalog/schema';
+import type { Body, SatelliteOrbit } from '../core/catalog/schema';
+import { hasSolarOrbit } from '../core/ephemeris/solarOrbit';
 import { BodyMesh } from './BodyMesh';
 import { ExhibitStage } from './exhibit/ExhibitStage';
 import { useStage } from '../state/exhibitStage';
@@ -38,8 +39,6 @@ const onEmptyClick = () => {
   clearLayerOnEmptyClick();
   clearFeatureOnEmptyClick();
 };
-
-const hasApproxOrbit = (b: Body): b is Body & { orbit: PlanetApproxOrbit } => b.orbit.type === 'planet-approx';
 
 const hasSatelliteOrbit = (b: Body): b is Body & { orbit: SatelliteOrbit } => b.orbit.type === 'satellite';
 
@@ -112,8 +111,8 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />
             ))}
             <ExhibitStage catalog={catalog} />
-            {lines.orbits && catalog.bodies.filter(hasApproxOrbit).map((body) => (
-              <OrbitLine key={`orbit-${body.id}`} body={body} />
+            {lines.orbits && catalog.bodies.filter(hasSolarOrbit).map((body) => (
+              <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
             ))}
             {lines.moonOrbits && catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
               <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />

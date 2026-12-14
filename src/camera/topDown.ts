@@ -1,28 +1,58 @@
 import type { Catalog } from '../core/catalog/catalog';
-import { elementsAt, selectTable } from '../core/ephemeris/planetApprox';
+import { orbitPolylineInto } from '../core/ephemeris/conic';
+import { hasSolarOrbit, solarOrbitAt, SOLAR_ORBIT_SEGMENTS } from '../core/ephemeris/solarOrbit';
 import { satelliteOrbitPathKm } from '../core/ephemeris/system';
 import { add, length, type Vec3 } from '../core/math/vec3';
 import { MAX_DISTANCE_KM, ZOOM_PER_UNIT } from './orbitController';
 import type { CameraPose, InputDeltas } from './types';
 
-export function systemExtentKm(catalog: Catalog, id: string, jd: number, orbits: boolean, moons: boolean): number {
-  let radius = catalog.bodyById.get(id)?.shape.equatorialRadiusKm ?? 1;
+const FIT_MARGIN = 1.12;
+
+export function topSystemFit(
+  catalog: Catalog, id: string, jd: number, orbits: boolean, moons: boolean,
+  fov: number, viewport: { width: number; height: number }, free: ScreenRect, distance?: number,
+): TopState {
+  if (distance !== undefined) return topFit(1, fov, viewport, free, distance);
+  const unit = topFit(1, fov, viewport, free, 1);
+  const focal = Math.max(1, viewport.height) / (2 * Math.tan(fov / 2));
+  let pathDistance = 0;
+  let vertices: Float64Array | undefined;
+  const target = catalog.bodyById.get(id);
+  let radius = target?.shape.equatorialRadiusKm ?? 1;
+  // Charon's file has a longer final segment than Pluto's. No parent position means no moon line.
+  if (target && hasSolarOrbit(target) && !solarOrbitAt(target, catalog.ephemerisTables, jd)) return topFit(radius, fov, viewport, free);
   for (const b of catalog.bodies) {
     if (b.parentId !== id) continue;
-    if (orbits && b.orbit.type === 'planet-approx') {
-      const el = elementsAt(selectTable(b.orbit.tables, jd).table, jd);
-      radius = Math.max(radius, el.aKm * (1 + el.e));
+    if (orbits && hasSolarOrbit(b)) {
+      const at = solarOrbitAt(b, catalog.ephemerisTables, jd);
+      if (!at) continue;
+      if (b.orbit.type === 'planet-approx') {
+        radius = Math.max(radius, at.conic.aKm * (1 + at.conic.e));
+        continue;
+      }
+      // An inclined orbit can project far inside its aphelion radius. For camera distance d,
+      // the pixel offset from the free centre is focal * (x - unit.x * z) / (d - z), likewise y.
+      // Solve for d at the actual line vertices, leaving the same margin as the planet fit.
+      vertices ??= new Float64Array((SOLAR_ORBIT_SEGMENTS + 1) * 3);
+      orbitPolylineInto(at.conic, at.eccentricAnomalyRad, SOLAR_ORBIT_SEGMENTS, vertices, [0, 0, 0]);
+      for (let i = 0; i < vertices.length; i += 3) {
+        const z = vertices[i + 2]!;
+        const x = Math.abs(vertices[i]! - unit.x * z) / Math.max(1, free.width);
+        const y = Math.abs(vertices[i + 1]! - unit.y * z) / Math.max(1, free.height);
+        pathDistance = Math.max(pathDistance, z + 2 * FIT_MARGIN * focal * Math.max(x, y));
+      }
     } else if (moons && b.orbit.type === 'satellite') {
       const period = b.facts.orbitalPeriodDays?.value;
       const path = satelliteOrbitPathKm(b.orbit, catalog.ephemerisTables, b.id, jd, 256, typeof period === 'number' ? period : undefined);
       for (const point of path) radius = Math.max(radius, length(point));
     }
   }
-  return radius;
+  const fit = topFit(radius, fov, viewport, free);
+  return pathDistance > fit.distance ? topFit(radius, fov, viewport, free, Math.min(MAX_DISTANCE_KM, pathDistance)) : fit;
 }
 
 export function topDistance(extent: number, fov: number, aspect: number): number {
-  return Math.min(MAX_DISTANCE_KM, 1.12 * extent / (Math.tan(fov / 2) * Math.min(1, aspect)));
+  return Math.min(MAX_DISTANCE_KM, FIT_MARGIN * extent / (Math.tan(fov / 2) * Math.min(1, aspect)));
 }
 
 export interface ScreenRect { left: number; top: number; width: number; height: number }
@@ -80,7 +110,7 @@ export function panelRects(canvas: HTMLElement): ScreenRect[] {
 export function topFit(extent: number, fov: number, viewport: { width: number; height: number }, free: ScreenRect, distance?: number): { distance: number; x: number; y: number } {
   const height = Math.max(1, viewport.height);
   const side = Math.max(1, Math.min(free.width, free.height));
-  const d = distance ?? Math.min(MAX_DISTANCE_KM, 1.12 * extent * height / (Math.tan(fov / 2) * side));
+  const d = distance ?? Math.min(MAX_DISTANCE_KM, FIT_MARGIN * extent * height / (Math.tan(fov / 2) * side));
   const kmPerPixel = 2 * d * Math.tan(fov / 2) / height;
   return {
     distance: d,
