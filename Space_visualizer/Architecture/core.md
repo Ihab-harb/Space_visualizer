@@ -75,3 +75,9 @@ The optional `fitPole` on an ellipse table gives its fitted plane’s normal in 
 The catalogue validates the table's body, centre, model and source. The runtime evaluates precessing ellipses, Cartesian Chebyshev coefficients and Cartesian orbital harmonics in ecliptic J2000 kilometres. The harmonic basis has constant, once-per-orbit and twice-per-orbit terms with quadratic Legendre envelopes. Each additional frequency adds a sine and cosine. Coefficients are stored as x, y, z triples. At a shared harmonic or ellipse boundary the later segment supplies the position. The last instant is included.
 
 The system subtracts the combined satellite mass-weighted offsets once per parent that represents a barycentre, then composes the satellite positions. Outside a table the runtime uses the declared fallback if available or returns the model identifier `none`. Ellipse tables draw the fitted orbit. Other moon tables sample a period. Sun-centred tables use an osculating orbit line. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
+
+### Major moons in the scene
+
+The catalogue uses eleven of the satellite tables from M3.0, alongside Earth’s Moon. Deimos, Europa and Ganymede use harmonics. The other eight new moons use ellipse segments. A table’s own endpoints determine availability. The eleven new moons have no mean-element fallback.
+
+For Mars, Jupiter, Saturn and Neptune, `systemState` starts from the system barycentre. For each modelled moon it subtracts the moon’s parent-relative position times its share of the system GM. It then adds the relative positions to the corrected planet centre. This leaves the effect of unmodelled moons in the residual. See [[NAIF GM DE440]] and [[JPL Horizons]] for the reference checks.

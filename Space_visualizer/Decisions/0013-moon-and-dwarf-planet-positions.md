@@ -99,3 +99,7 @@ All eighteen tables cover JD 2378499.5 through 2470172.5 TDB. Segment ends can e
 | Vesta | chebyshev | 128 | 0.196965 | 0.193205 | 1 | 243,551 |
 
 Phobos uses its own 2,438,099-byte allowance. Each other table fits within 1,500,000 bytes. The eighteen total 7,560,495 bytes, leaving 439,505 bytes in the shared budget. All eighteen meet their original distance targets. The earlier trial results remain above for comparison. [[2026-12-10-session-m3-0-foundations]]
+
+## M3.2 implementation
+
+Eleven tables now drive the moon meshes, labels, orbit lines and shadows. Their individual measured errors remain in the catalogue. Earth’s Moon keeps its existing table and fallback. The new moons disappear outside the published spans. The four corrected parent centres have separate comparisons against [[JPL Horizons]]. The image and interaction checks are in [[2026-12-11-session-m3-2]].

@@ -34,7 +34,9 @@ What the app must do, how well, and the standards the code is held to.
 - **M2b.4b Fields and aurora:** a Fields tab in Explore (key 4, `view=fields`); field lines from the cited tilt, flowing particles, a magnetopause at its quoted distance and aurora ovals where a sentence says so, all labelled illustrative; a Fields card with every number cited; nothing drawn for bodies without a global field. [[2026-11-19-m2b4b-fields-and-aurora-design]]
 - **H1 Performance:** Auto settles at Medium on the dev GPU; a frame-cost probe; the flare returns early when hidden; Medium has no MSAA, depth of field or streaks. [[2026-11-27-h1-performance-design]]
 - **M2c.3.** Lab, the staged interiors and Studio are complete. [[2026-11-28-m2c3-exhibit-staging]]
-- **M3.1.** Verify the surface horizon, collision clearance, input controls, phone layouts and the H1 performance targets. [[2026-12-10-m3-1-views-search]]
+- **M3.1.** The camera, search and layer checks are recorded in [[2026-12-11-session-m3-1]].
+- **M3.2.** Check all 21 bodies, their citations, per-body details, chapter captions and Exhibit models. A moon outside its position table must stay hidden unless a fallback is available. Verify the transit, phone layouts and both planet systems. The startup comparison allows up to one extra second for eleven moons. [[2026-12-11-m3-2-major-moons]]
+- **Next, M3.3.** Extend the same checks to dwarf planets and verify Top-down framing at Kuiper belt distances. [[2026-11-27-next-ten-steps]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -97,6 +99,6 @@ What the app must do, how well, and the standards the code is held to.
 The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet; the interior colours and the feature light are unchecked on real GPUs.
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
-- The interior wording table lives in the UI instead of the data.
+- Some hyphenated layer dimensions remain illustrative until the quotation checks can verify them.
 - Fields framing and motion were checked on the Intel UHD in H1 and H2. Discrete GPU coverage remains open.
 - `schemaVersion` stays 1 though fields became required.

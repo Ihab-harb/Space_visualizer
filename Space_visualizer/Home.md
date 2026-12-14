@@ -23,7 +23,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models, style and staging complete. Design decisions are in §12
-- [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — written on the builder's judgement; M3.0 foundations in progress; calls in §17
+- [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — written on the builder's judgement; M3.0 position tables and M3.1 camera views complete; calls in §17
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
@@ -46,7 +46,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — Lab, interior views and Studio are implemented. Final measurements and all twelve reviewed images are in [[2026-11-28-m2c3-exhibit-staging]] and `Assets/m2c3/`.
 - [[2026-11-28-m3-0-foundations|M3.0 Foundations]] is implemented locally. All eighteen tables meet their accuracy targets within 7,560,495 bytes. M3.1 builds views and search on the current ten bodies. [[2026-12-10-session-m3-0-foundations]]
 - [[2026-12-10-m3-1-views-search|M3.1 Views and search]] is complete locally. It adds three cameras, six layers and keyboard search across ten bodies and 111 landmarks. [[2026-12-11-session-m3-1]]
-- [[2026-12-11-m3-2-major-moons|M3.2 Major moons]] is complete through Task 12 of 14. All 21 bodies have Exhibit models. Ten new moon maps load on demand. Task 13 covers reference views, browser tests and GPU performance. [[2026-12-11-session-m3-2]]
+- [[2026-12-11-m3-2-major-moons|M3.2 Major moons]] is complete locally with 21 bodies and ten new moon maps. All 254 browser cases and 162 performance checks passed. [[2026-12-11-session-m3-2#Reviewed views|Seven reviewed views]] · [[2026-12-11-session-m3-2-major-moons|Handoff to M3.3]]
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
 - [[2026-10-16-cloud-task-queue|Cloud task queue]] — shelved
@@ -65,6 +65,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[JPL Approximate Positions of the Planets]]
 - [[JPL Horizons]]
 - [[NSSDCA Planetary Fact Sheet]]
+- [[NSSDCA satellite fact sheets]]
+- [[JPL satellite physical parameters]]
 - [[NSSDCA Sun Fact Sheet]]
 - [[NAIF PCK00011]]
 - [[NASA Science pages]]

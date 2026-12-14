@@ -2,7 +2,7 @@
 title: NAIF GM DE440
 publisher: NASA/JPL Navigation and Ancillary Information Facility (NAIF)
 url: https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc
-used-for: [Earth-Moon mass ratio]
+used-for: [Earth-Moon mass ratio, satellite mass shares, ellipse fit seeds]
 tags: [data-source]
 ---
 
@@ -20,3 +20,16 @@ Back to [[Home]]
 - **Parsed by:** `pipeline/sources/naifGm.ts` (reuses the PCK assignment parser from [[NAIF PCK00011]])
 
 For the M3 ellipse fits the generator reads the centre and satellite GM entries from the cached kernel. Their sum in km³/s² converts the initial Horizons state into a two-body seed for the fit. The published position errors are measured against Horizons. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
+
+## Major moon mass shares
+
+`systemMassRatio` divides each moon’s `BODY<id>_GM` by the GM of its system. The denominator includes the entire system. `MOON_SPECS` supplies the IDs. The resulting ratios are dimensionless and stored under `orbit.barycentre.massRatio`.
+
+| System GM | Moon GMs |
+|---|---|
+| Mars 4 | Phobos 401, Deimos 402 |
+| Jupiter 5 | Io 501, Europa 502, Ganymede 503, Callisto 504 |
+| Saturn 6 | Mimas 601, Enceladus 602, Titan 606, Iapetus 608 |
+| Neptune 8 | Triton 801 |
+
+The displayed masses come from [[NSSDCA satellite fact sheets]]. The position correction uses the kernel values directly.

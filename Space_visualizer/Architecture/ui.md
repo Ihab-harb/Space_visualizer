@@ -120,3 +120,9 @@ The facts drawer lists **Stylized relief** and **Stylized colours** under **Exhi
 ## Exhibit Explore
 
 The four tabs are Lab, Interior, Fields and Studio. In Lab and Studio the plaque shows the equatorial radius with its catalogue citation. It adds a relief factor and elevation citation once a model with relief has loaded. On phones the plaque becomes a single line. During chapter playback the Overview beats open in Studio, and S switches styles within the current beat. [[2026-12-06-session-m2c3]]
+
+## Major moons
+
+The header names the parent and gives the live distance in kilometres. Only Earth’s Moon has a phase chip. A moon without a valid position shows the table years in place of live values. Search for Ganymede and press Enter to check the parent label.
+
+Explore opens on Surface even when an interior is missing. The Interior choice is disabled in that case. Cited atmosphere notes wrap inside the composition strip so the Missions control stays accessible. The Layers menu switches all twelve moon orbits together. Visibility still depends on the view, date and apparent system size. The seven reviewed views are in [[2026-12-11-session-m3-2]].

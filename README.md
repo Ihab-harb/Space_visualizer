@@ -4,12 +4,12 @@ A 3D, time-accurate model of the Solar System that runs in the browser. Every pl
 
 The Solar System is the first "region" of a project designed to grow outward later: to nearby stars, the Milky Way and other galaxies.
 
-## Features (Milestone 1)
+## Features
 
 - **Real positions for any date** from 4713 BC to AD 9999, computed with JPL's [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html). The code is tested against [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), and the app shows each planet's *measured* accuracy, not only the published figure.
 - **True orientation and shape:** each planet is tilted, spun and flattened using the IAU rotation models and radii published by NASA/JPL [NAIF](https://naif.jpl.nasa.gov/).
 - **Time controls:** play, pause, reverse, speeds from real time up to 1 year per second, and jumping to any date. The app warns when a date is outside the range where the formulas are accurate.
-- **Camera views:** *Orbit* (rotate, pan and zoom around any body) and *Follow* (track a body, optionally rotating with its surface), with smooth fly-to transitions. The view stays precise from a planet's surface out to the edge of the Solar System.
+- **Camera views** include Orbit, Follow, Top-down, From-body and Fly. Top-down Fit frames a planet and its visible orbits. From-body puts the observer at a chosen latitude and longitude.
 - **Body details (M2b.1):** for each body the drawer also shows, when an official source exists, the interior layers, atmosphere, magnetic field, key missions, discovery and the largest named features, each cited. They load only when a body is selected.
 - **Facts & sources drawer:** NASA descriptions, physical and orbital facts, live distances and light travel time. Every value links to its source.
 - **Readable or true scale:** enlarged bodies that stay visible, or real sizes and distances.
@@ -19,11 +19,13 @@ The Solar System is the first "region" of a project designed to grow outward lat
 
 - **Interface and Tour (M2a.3):** a header with cited facts and a short narrative, a frosted-glass control panel, a facts and sources drawer, a bottom bar with a 1800-2050 timeline, decluttered body labels, a phone layout, and a guided Tour of the Sun and planets.
 - **Venus radar:** the Magellan radar map of Venus's surface (USGS), as a toggle in the drawer.
-- **Feature pins (M2b.4a):** in Explore, a **Surface** tab shows the best-known places of Mercury, Venus, Earth, the Moon and Mars as pins on the globe, each with an official sentence about it. An **All features** list with search reaches every named feature in the data (the 200 largest per body, plus the landmarks).
+- **Feature pins (M2b.4a):** in Explore, a **Surface** tab shows named landmarks on planets and moons as pins on the globe, each with an official sentence about it. An **All features** list with search reaches every named feature in the data (the 200 largest per body, plus the landmarks).
 - **Fields and aurora (M2b.4b):** in Explore, a **Fields** tab draws each planet's magnetic field from its cited tilt, with flowing particles, the magnetopause at its quoted distance toward the Sun, and aurora ovals where an official sentence says the planet has aurora. The shapes are illustrative and labelled; a card cites every number.
 - **The Moon (M2b.2):** at its real position for 1800 to 2051 (JPL Horizons vectors as a Chebyshev table, within 1 km), with the Earth-Moon barycentre, phase, earthshine, eclipses, NASA's Moon Kit imagery, and cited interior, exosphere and missions. Outside that range the position comes from JPL mean elements and the app shows how far off they are.
 
-Still to come: the other moons, dwarf planets, asteroids and comets, spacecraft, filters and search, more camera views (top-down, view from a body, fly), and, later, regions beyond the Solar System.
+- **Major moons** bring the catalogue to 21 bodies. Eleven additional moons follow parent-centred JPL Horizons tables covering 1800 through 2050. Outside each table the app hides that moon and explains the date range. Ten have published colour maps. Deimos uses a labelled plain colour. Each body also has an Exhibit model.
+
+Planned additions include dwarf planets, asteroids, comets, spacecraft and regions beyond the Solar System.
 
 ## Quick start
 
@@ -64,7 +66,20 @@ Then open the address Vite prints (normally <http://localhost:5173/>). No server
 - In **Fly**, use WASD to move, R/V to rise or descend, Shift for speed, and drag or use the arrow keys to look. On touchscreens drag one finger to look, move two fingers up or down to travel, or hold Forward or Back.
 - Camera links take `cam=orbit|follow|top|ground|fly`. For example, `?cam=ground&target=earth&lat=34&lon=35` starts on Earth. Use `hide=orbits,moon-orbits,labels,pins,fields,stars` with the layers you want to turn off.
 - URL parameters: `?quality=auto|high|medium|low`, `?fx=0|1` and `?radar=1` (Venus radar view) and `?target=<body id>` (for example `?target=moon`), `?explore=1` (opens Explore on the `target` body; `dist` is ignored there), `?view=surface|exploded|section|fields|studio` (the Explore view; `view=whole` still works and means `surface`) and `?chapter=overview|surface|interior|fields|missions` (opens Explore on the `target` body, paused on that chapter's first beat; `explore=1` is implied and `chapter` wins over `view`) and `?feature=<id>` (selects a feature on Surface and opens its card; the id is the name in lower case with dashes, such as `olympus-mons` or `tycho`), for example `?quality=low&fx=0`, `?target=venus&radar=1`, `?target=moon`, `?target=earth&explore=1&view=section`, `?target=jupiter&explore=1&view=fields`, `?target=mars&explore=1&feature=valles-marineris` or `?target=mars&chapter=interior`. Open `?target=saturn&style=exhibit&explore=1&view=studio` for Saturn in Studio.
-- `npm run perf`: measures frame times at each preset on your real GPU (see [docs/SETUP.md](docs/SETUP.md)).
+
+### Moon links
+
+Use a moon ID with `?target=` or search by name in the app.
+
+| Parent | Moon IDs |
+|---|---|
+| Earth | `moon` |
+| Mars | `phobos`, `deimos` |
+| Jupiter | `io`, `europa`, `ganymede`, `callisto` |
+| Saturn | `mimas`, `enceladus`, `titan`, `iapetus` |
+| Neptune | `triton` |
+
+Open `?target=io&explore=1&feature=loki-patera` to inspect Loki Patera or `?target=europa&chapter=overview` for a guided introduction. To see Io’s shadow above Jupiter’s Great Red Spot, use `?jd=2461044.8333333335&pause=1&target=jupiter&dist=320000&azSun=23&el=8&hide=labels,orbits,moon-orbits`.
 
 ## Commands
 
@@ -75,7 +90,7 @@ Then open the address Vite prints (normally <http://localhost:5173/>). No server
 | `npm test` | Runs the unit tests |
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run e2e` | Runs the end-to-end browser tests (first run `npx playwright install chromium`) |
-| `npm run perf` | Frame-time probe on the real GPU (not SwiftShader); writes `test-results/perf/perf.json` |
+| `npm run build` then `npm run perf` | Production startup comparison and real GPU frame timings. See [setup](docs/SETUP.md) and `test-results/perf/perf.json`. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
 
 **[docs/SETUP.md](docs/SETUP.md)** has the full guide: installation, every command, how to use the app, refreshing the data, and troubleshooting.
@@ -85,11 +100,14 @@ Then open the address Vite prints (normally <http://localhost:5173/>). No server
 | Source | Used for |
 |---|---|
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
-| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Reference positions used to test and measure accuracy |
+| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite positions and independent samples to measure errors |
+| [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Mean radii and uncertainties of the eleven new moons |
+| [NAIF DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) | Gravitational parameters used to locate planet centres |
+| [USGS planetary mosaics](https://planetarymaps.usgs.gov/mosaic/) | Ten moon colour maps and their Exhibit palettes |
 | [NASA NSSDCA Planetary](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) and [Sun](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) fact sheets | Physical and orbital facts |
 | [NASA/JPL NAIF PCK00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) | IAU rotation models and shape radii |
 | [NASA NSSDCA per-planet fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Atmosphere composition, magnetic field and mean radius for each planet and the Sun (body details) |
-| [USGS Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/) | The largest approved surface features of Mercury, Venus, the Moon and Mars, the landmarks' positions and the meanings of feature types |
+| [USGS Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/) | Approved surface features of Mercury, Venus, Mars and the moons, the landmarks' positions and the meanings of feature types |
 | [USGS GNIS](https://www.usgs.gov/us-board-on-geographic-names/download-gnis-data) | The positions of Earth's landmarks in the United States and Antarctica |
 | [NOAA NCEI Volcano Locations](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/volcanoes), [IHO-IOC GEBCO undersea feature names](https://www.gebco.net/data-products/undersea-feature-names), [Natural Resources Canada geographical names](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/download-geographical-names-data), [LINZ New Zealand Gazetteer](https://www.linz.govt.nz/products-services/place-names/place-names-new-zealand) | The positions of Earth's other landmarks: volcanoes and undersea features anywhere, places in Canada and in New Zealand |
 | Curated NASA, USGS, ESA and JAXA mission and science pages | Interior layers, key missions, discovery, the landmark sentences, and the magnetopause distances and aurora sentences, each stored with the exact sentence it came from; the build checks that sentence is on the page |
@@ -101,7 +119,7 @@ Then open the address Vite prints (normally <http://localhost:5173/>). No server
 
 Planet surfaces, rings and the star sky come from official NASA, USGS and STScI products. Each image is cited in the app's facts & sources drawer.
 
-- `npm run textures`: downloads the source products (about 5 GB, cached in `pipeline/raw/textures/`) and builds the committed 1k/2k textures in `public/textures/`.
+- `npm run textures`: downloads the source products (about 6.25 GB, cached in `pipeline/raw/textures/`) and builds the committed 1k/2k textures in `public/textures/`.
 - `npm run textures:hd`: also builds 4k/8k textures locally (not committed). Open the app with `?tier=4k` or `?tier=8k` to use them; missing tiers fall back to 2k.
 - `npm run textures -- --offline`: rebuilds from the cache without network access.
 - `npm run textures:verify`: checks that every source URL still responds.

@@ -39,7 +39,7 @@ See also the M2 spec [[2026-10-04-m2-cinematic-and-rich-bodies-design]] and deci
 - **Shading (`RockyMaterial`):** Lommel-Seeliger uses the relief normal for both mu0 and mu, so a full Moon is evenly bright and the terminator keeps its relief. **Earthshine** lights the night side from Earth's direction with strength `EARTHSHINE.max * (1 + cos phi) / 2`, where phi is the angle at Earth between the Sun and the Moon. It applies only to Earth's moons (`receivesEarthshine`).
 - **Moon shadows.** `pickOccluders` reuses four slots per material group. It keeps known sunward bodies in descending order of equatorial radius divided by distance from the receiver. Positions and shadow radii use true distances even in Readable scale. `eclipseMath.ts` mirrors the shader functions in `chunks.ts`.
 - **Eclipse lighting.** An atmosphere on the occluder enables the copper tint and a minimum light level in totality. The floor takes the maximum with the visible fraction, so it adds no light to a brighter penumbra. `AtmosphereShell` checks visibility at each scattering sample. Moon shadows and ring shadows both dim the limb haze on giants.
-- **Rings.** The generated profile contains linear albedo and face-on opacity. `RingShell` adjusts opacity for the absolute viewing cosine, clamped to at least 0.05. When a pixel covers multiple texels, the shader integrates the overlaps including the gaps. The mesh extends slightly beyond the physical edges to let an edge pixel receive partial coverage. This keeps Uranus’s faint outer ring continuous.
+- **Rings.** The generated profile contains linear albedo and face-on opacity. The shader initializes colour and opacity before its coverage branches and samples level zero explicitly for a footprint no wider than a texel. `RingShell` adjusts opacity for the absolute viewing cosine, clamped to at least 0.05. When a pixel covers multiple texels, the shader integrates the overlaps including the gaps. The mesh extends slightly beyond the physical edges to let an edge pixel receive partial coverage. This keeps Uranus’s faint outer ring continuous.
 - **Illustrative constants** (`illustrative.ts`, labelled in the drawer): `EARTHSHINE` { max 0.02 } and `ECLIPSE_TINT` { color (1, 0.30, 0.08), amount 0.9, floor 0.12, centreDarkening 0.5 }. Reasons are in [[2026-10-29-m2b2-moon]].
 - **Goldens:** six views (6 to 6f) in `e2e/golden.spec.ts`; screenshots in `Assets/m2b2/`.
 
@@ -107,3 +107,7 @@ While staging is mounted, a WebGL context restoration regenerates the room refle
 ### Far-body precision
 
 The camera-relative placement check at 97.5 AU lost 0.0000244 km. With the scene's clip distances, the 24-bit logarithmic depth step at ten Pluto radii was 0.0212 km. The frame marks bodies with unavailable positions so the scene can suppress them. [[2026-12-10-session-m3-validation#Camera precision and GPU checks|Precision and GPU measurements]]
+
+### Selected planets and moon labels
+
+The label layout reserves the visible interface panels and positions the selected planet’s caption before the moon labels. For a ringed planet it first tries below the projected outer ring radius, then below the disc. It checks the nearby moon positions so the caption leaves Titan visible. The development browser tests project all four Galilean orbit paths into the Top-down camera after Fit.

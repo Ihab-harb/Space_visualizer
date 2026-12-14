@@ -52,10 +52,10 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 18 | M2a.1 pipeline | `fetchBinary`: response body not cancelled on a non-OK status | done | H2 Task 1, `9534dc9`. |
 | 19 | M2a.1 pipeline | `fetchBinary`: no HTTP-error tests | done | H2 Task 1, `9534dc9`. |
 | 20 | M2a.1 pipeline | `verifySources`: no HEAD timeout, no `approxBytes` compare | done | H2 Task 1, `9534dc9`. |
-| 21 | M2a.1 pipeline | TIFF reader: IFD read results unchecked | M3 | M3.2 and M3.3 add Galileo, Cassini, New Horizons and Dawn maps; harden the reader with the products that need it |
-| 22 | M2a.1 pipeline | TIFF reader: only the first SampleFormat value is read | M3 | as row 21 |
-| 23 | M2a.1 pipeline | TIFF reader: thin edge-case tests (big-endian, multi-row strips) | M3 | as row 21 |
-| 24 | M2a.1 pipeline | No per-product orientation or aspect checks (Black Marble, Viking, OPAL, clouds); `fit: 'fill'` | M3 | the placement guards grow with each new map in M3 |
+| 21 | M2a.1 pipeline | TIFF reader: IFD read results unchecked | M3.2 closed | Check TIFF directory reads, including truncation. `efb8f23` |
+| 22 | M2a.1 pipeline | TIFF reader: only the first SampleFormat value is read | M3.2 closed | Read every sample format, including out-of-line entries. `efb8f23` |
+| 23 | M2a.1 pipeline | TIFF reader: thin edge-case tests (big-endian, multi-row strips) | M3.2 closed | Added big-endian and multi-row strip tests. `efb8f23` |
+| 24 | M2a.1 pipeline | No per-product orientation or aspect checks (Black Marble, Viking, OPAL, clouds); `fit: 'fill'` | M3.2 partial | M3.2 checks the ten moon maps and their coordinates. Keep the separate legacy product audit open. `efb8f23` |
 | 25 | M2a.1 pipeline tests | `derive` edge cases: `calibrateMask` with empty lists, `rollColumns` with a 0 shift | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 26 | M2a.1 pipeline tests | A synthetic EXR test for the star-map decoder | drop | the star map is a committed one-off; the sky guard (row 38) checks the result |
 | 27 | M2a.1 pipeline tests | Schema rejection tests | drop | `schema.test.ts` (catalogue and details) covers rejections; the all-files tests parse every output |
@@ -163,26 +163,26 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 109 | M2b.1 T1 | `validDate` relies on `Date.parse` | drop | the schema's `z.iso.date()` is the guard |
 | 110 | M2b.1 T2 | Reworded dipole tilt, longitude, offset, field or pole lines silently become `null` | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 111 | M2b.1 T2 | A reworded gas line falls into the notes | drop | the notes show the sheet's own text; nothing is lost or invented |
-| 112 | M2b.1 T2 | Dipole qualifiers are lost ("~0.1", "(IAU convention)") | M3 | needs the stated text in the schema; M3.2 extends it for moons (with rows 145 and 147) |
+| 112 | M2b.1 T2 | Dipole qualifiers are lost ("~0.1", "(IAU convention)") | M3.2 closed | Preserve the stated text on a dipole value. `35a0226` |
 | 113 | M2b.1 T2 | Mercury's column-abundance ranges are dropped | drop | by design |
 | 114 | M2b.1 T2 | Uranus' magnetosphere is only asserted as not null | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 115 | M2b.1 T2 | `planetSheetUrl(id: string)` is not typed to the planet ids | drop | a wrong id fails the fetch at once |
 | 116 | M2b.1 T2 | Superscript conversion covers digits and ± only | drop | covers every sheet today |
 | 117 | M2b.1 T3 | Commit `d4c023b` had one failing test | drop | history |
-| 118 | M2b.1 T3 | dBASE reader untested for leading spaces, short buffers, the version byte | M3 | M3.2 reads the Gazetteer for moons |
-| 119 | M2b.1 T3 | Two zip tests check only that some error is thrown | M3 | as row 118 |
-| 120 | M2b.1 T3 | Gazetteer latitudes and diameters keep float noise | M3 | as row 118 |
-| 121 | M2b.1 T3 | A NaN latitude or longitude is not checked before the schema | M3 | the schema rejects NaN; a better message comes with row 118 |
-| 122 | M2b.1 T3 | An `approvedYear` of "0000" becomes 0 | M3 | as row 118 |
-| 123 | M2b.1 T4 | A lower-case word before a day number passes the date check | M3 | M3.2 and M3.3 add many mission quotes; tighten the checks with them |
-| 124 | M2b.1 T4 | "July of 1965", "July, 1965", "summer 1965" pass the year-only rule | M3 | as row 123 |
-| 125 | M2b.1 T4 | Safe false fails (a launch phrase, a trailing-dot host, a range after a capital) | M3 | as row 123 |
-| 126 | M2b.1 T4 | The 6-word minimum can be gamed | M3 | as row 123 |
+| 118 | M2b.1 T3 | dBASE reader untested for leading spaces, short buffers, the version byte | M3.2 closed | Added dBASE input checks and fixtures. `32a4bb1` |
+| 119 | M2b.1 T3 | Two zip tests check only that some error is thrown | M3.2 closed | Assert the specific archive errors. `32a4bb1` |
+| 120 | M2b.1 T3 | Gazetteer latitudes and diameters keep float noise | M3.2 closed | Round coordinates and diameters to source precision. `32a4bb1` |
+| 121 | M2b.1 T3 | A NaN latitude or longitude is not checked before the schema | M3.2 closed | Reject non-finite feature coordinates. `32a4bb1` |
+| 122 | M2b.1 T3 | An `approvedYear` of "0000" becomes 0 | M3.2 closed | Treat year 0000 as missing. `32a4bb1` |
+| 123 | M2b.1 T4 | A lower-case word before a day number passes the date check | M3.2 closed | Tightened words allowed before the day. `35a0226` |
+| 124 | M2b.1 T4 | "July of 1965", "July, 1965", "summer 1965" pass the year-only rule | M3.2 closed | Month and season phrases fail year-only validation. `35a0226` |
+| 125 | M2b.1 T4 | Safe false fails (a launch phrase, a trailing-dot host, a range after a capital) | M3.2 closed | Added launch, hostname and range cases. `35a0226` |
+| 126 | M2b.1 T4 | The 6-word minimum can be gamed | M3.2 closed | Only quote words count. `35a0226` |
 | 127 | M2b.1 T4 | `verifyInteriors` does not check min ≤ max | done | H2 Task 2, `0096dfd`, `432442c`. |
-| 128 | M2b.1 T4 | The zero exemption applies to every range key | M3 | as row 123 |
+| 128 | M2b.1 T4 | The zero exemption applies to every range key | M3.2 closed | Limit zero to centre and surface bounds. `35a0226` |
 | 129 | M2b.1 T5 | Earth's crust "about 30 km on land" is not a range | drop | the quote as written |
 | 130 | M2b.1 T5 | Venus' crust (40 km, 65 km max) is unused | drop | a crust-only stack cannot be drawn; by design |
-| 131 | M2b.1 T5 | Any number after "(km)" counts as km; the Sun's boundary tolerance is lenient | M3 | more interior quotes come with moons |
+| 131 | M2b.1 T5 | Any number after "(km)" counts as km; the Sun's boundary tolerance is lenient | M3.2 closed | Tightened table-value and percent tolerances. See the remaining table ambiguity below. `35a0226` |
 | 132 | M2b.1 T6 | The README example error names a date that is in its quote | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 133 | M2b.1 T6 | Neptune's wording, Venus Express' end date, Tianwen-1, one Earth flagship | drop | content choices, each matching its quote |
 | 134 | M2b.1 T7 | `buildDetails` swallows a mean-radius parse failure silently | done | H2 Task 2, `0096dfd`, `432442c`. |
@@ -196,9 +196,9 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 142 | M2b.1 T9 | The narrative adds "%" without checking the gas unit; gas-name casing | done | the schema pins the major-gas unit to `%` (`schema.ts:63`); casing is a style choice |
 | 143 | M2b.1 T9 | Shown precision, "tilted 0°", Mars range ends | done | M2b.1 fix wave (note) |
 | 144 | M2b.1 review | Akatsuki's end of operations in 2024 is unverified | done | no end date is stored (`missions.json:583`, `endDate: null`) |
-| 145 | M2b.1 review | Dropped fact-sheet qualifiers ("varies with pressure", "~") | M3 | with row 112 |
+| 145 | M2b.1 review | Dropped fact-sheet qualifiers ("varies with pressure", "~") | M3.2 closed | Keep gas and range qualifiers. `35a0226` |
 | 146 | M2b.1 review | A header citation's scroll target can move once the details load | drop | the target keeps its highlight; the shift is one section |
-| 147 | M2b.1 review | Stated decimals ("4.3" for "4.30") | M3 | with row 112 |
+| 147 | M2b.1 review | Stated decimals ("4.3" for "4.30") | M3.2 closed | Preserve significant trailing zeroes in the stated text. `35a0226` |
 | 148 | M2b.1 review | Apollo 8, the Moon narrative "0.00 AU", mission counts | done | M2b.2 (note) |
 | 149 | M2b.1 review | Retake the 390x844 Mars screenshot in `Assets/m2b1/` | drop | later goldens supersede it; the folder is a record |
 
@@ -211,12 +211,12 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 152 | M2b.2 T1-5 | `roundTo` is wrong for steps like 0.5 | drop | only 0.001 is used |
 | 153 | M2b.2 T1-5 | `heldOutSummary.sampleCount` counts skipped samples; a silent 1 % tolerance | M3.0 closed | the moons' accuracy tests ([[0004-measured-accuracy]])  See [[2026-12-10-session-m3-0-foundations]]. |
 | 154 | M2b.2 T1-5 | Earth's `centreCheck` is radial | M3.2 closed | M3.2 Task 3 (aba536a): a full 3-D distance, now 8,541 km (was 2,190 km radial). See [[2026-12-11-session-m3-2]]. |
-| 155 | M2b.2 T1-5 | `jplSatElem.ts` turns an empty cell into 0; `nssdcMoonSheet` scales; hard-coded `moon.json` path | M3.0 closed for empty cells and table paths | The NSSDCA scale parsing remains for M3.2. [[2026-12-10-session-m3-0-foundations]] |
+| 155 | M2b.2 T1-5 | `jplSatElem.ts` turns an empty cell into 0; `nssdcMoonSheet` scales; hard-coded `moon.json` path | M3.2 closed | M3.0 handled empty cells and file paths. Satellite headers supply units in `e27324d` and `1fb5495`. Earth’s Moon reads the mass and distance multipliers in `eb3b0be`. |
 | 156 | M2b.2 T1-5 | `states.get(id)!` can crash on empty tables; `systemState` allocates a Map every frame | M3.0 closed | the ephemeris grows with the moons  See [[2026-12-10-session-m3-0-foundations]]. |
 | 157 | M2b.2 T6-7 | Declutter hidden flag, raycast on the main mesh only, `bodyHidden`, label datum lag | M3.2 closed | Task 10, `307f52c`. Hidden bodies have no main-mesh picking, orbit line or overview count. Extra shells already disable raycasts. Label data refresh on selection, hover and return to visibility. Top-down retains the §18 exception. |
-| 158 | M2b.2 T6-7 | Phase chip and `liveStats` tests; Header Moon tests; the duplicated parent check | M3 | moons get headers; the parent check generalises there |
+| 158 | M2b.2 T6-7 | Phase chip and `liveStats` tests; Header Moon tests; the duplicated parent check | M3.2 closed | Parent distance, phase and header regressions. `8e22ff2` |
 | 159 | M2b.2 T8 | Moon details gaps (Discovery, `upperLimit`, gas fallback, `magneticField`, caveat, date-only quotes) | M3.2 closed | M3.2 Task 6: the Moon's discovery is `antiquity` (NASA Space Place); the exosphere parser fails if the caveat is missing, no longer says "upper limits", or a gas has no formula; `magneticField` and the new `atmosphere` fail on a planet or the Sun; a quote that starts with a date must end or carry on another quote of the mission. |
-| 160 | M2b.2 T9 | `rasters.ts` probe assertion, duplicated 16-bit check, `unsigned16` band, big-endian, Moon flip | M3 | with rows 21 to 23 |
+| 160 | M2b.2 T9 | `rasters.ts` probe assertion, duplicated 16-bit check, `unsigned16` band, big-endian, Moon flip | M3.2 closed | The TIFF tests cover band selection, signed samples, short reads and byte order. The Moon build checks near-side orientation. `efb8f23` |
 | 161 | M2b.2 T10 | `eclipseLight` floor brightens the penumbra; mu clamp; one-sample shell shade; Earth tint; no GLSL tests | M3.2 closed | CPU reference and Chromium checks cover the light floor, tint, μ clamp and per-sample atmospheric shade. `a71e7cd` |
 | 162 | M2b.2 T10 | A bright atmosphere and bloom haze over Earth's day side at close range (golden 6d) | M2c | a shell and bloom tuning pass |
 
@@ -224,11 +224,11 @@ Each row keeps its original number from the H2 design. The evidence column recor
 
 | # | Source | Item | Label | Evidence or reason |
 |---:|---|---|---|---|
-| 163 | M2b.3 debt | Move "about" and "(global average)" from `WORDING` into the data | M3 | a details schema change; do it with the moons' data |
+| 163 | M2b.3 debt | Move "about" and "(global average)" from `WORDING` into the data | M3.2 closed | Store bound wording with the data. `35a0226` |
 | 164 | M2b.3 data | `quoteUrl` host-checked only; `DOI_PATTERN`; `canonicalJournal` on a plain object | drop | the `url` equality guards them; not a bypass |
 | 165 | M2b.3 data | Jupiter's metallic-hydrogen layer outside "perhaps halfway"; Venus crust bound 0 | drop | documented; README rule 8 |
 | 166 | M2b.3 data | The Task 4 fix commit carries `generatedAt`-only changes | drop | history |
-| 167 | M2b.3 geometry | The last layer is not forced to the centre; gaps; a tiny layer flagged; an infinite radius | M3 | moons' layered interiors (Europa, Ganymede) |
+| 167 | M2b.3 geometry | The last layer is not forced to the centre; gaps; a tiny layer flagged; an infinite radius | M3.2 closed | Close the centre and layer gaps, flag thin layers and reject non-finite radii. `35a0226` |
 | 168 | M2b.3 chart | Uncertainty formatting differs from the drawer; zero gases dropped; keys; tests | M2c | Explore panel polish |
 | 169 | M2b.3 chart | Tick thinning at 480 px; the 8.4 em column; tooltip closes on `[n]`; double quotes | M2c | as row 168 |
 | 170 | M2b.3 scene | `frame.exploreCamera` stale; per-frame allocations; null orientation on the first frame; string-based test | drop | CPU is 1 to 1.6 ms a frame (H1); harmless |
@@ -257,9 +257,9 @@ Each row keeps its original number from the H2 design. The evidence column recor
 
 | # | Source | Item | Label | Evidence or reason |
 |---:|---|---|---|---|
-| 191 | M2b.4a T1 | `toItem` returns id `''`; id order by diameter; missing tests | M3 | the Gazetteer for moons |
-| 192 | M2b.4a T2 | Placement guard hygiene; Mercury second prior; Venus planitiae unguarded | M3 | new maps bring new guards |
-| 193 | M2b.4a T3 | `WITH_WORD` accepts an unsigned number; "10 km east" | M3 | it must be tightened before the first quoted position; M3 may add them |
+| 191 | M2b.4a T1 | `toItem` returns id `''`; id order by diameter; missing tests | M3.2 closed | Gazetteer IDs and field checks run across the expanded catalogue. `32a4bb1`, `daa5561` |
+| 192 | M2b.4a T2 | Placement guard hygiene; Mercury second prior; Venus planitiae unguarded | M3.2 closed | Mercury has a second landmark and the two Venus plains have brightness checks. `efb8f23` |
+| 193 | M2b.4a T3 | `WITH_WORD` accepts an unsigned number; "10 km east" | M3.2 closed | Require signed coordinates and reject distances as positions. `35a0226` |
 | 194 | M2b.4a T3 | A blank line splits the Files list in `pipeline/reference/README.md`; one stale sentence | done | H2 Task 2, `0096dfd`, `432442c`. |
 | 195 | M2b.4a T4-5 | Weaker landmark sentences kept | drop | the user's Task 13 decision (2026-11-19) |
 | 196 | M2b.4a T4-5 | Quote sizes differ from Gazetteer sizes on the same card | drop | each is cited as stated |
@@ -282,7 +282,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | 213 | M2b.4a T10 | `cite()` returns null silently; accent-folding test; list open-focus on remount | drop | small |
 | 214 | M2b.4a review | `schemaVersion` stays 1 although fields became required | drop | the files and the app ship together; a stale file shows the load error |
 | 215 | M2b.4a review | No Magellan credit inside Explore | drop | the spec asks only for the radar tag |
-| 216 | M2b.4a review | `WITH_WORD` and "10 km east" must be tightened | M3 | with row 193 |
+| 216 | M2b.4a review | `WITH_WORD` and "10 km east" must be tightened | M3.2 closed | See row 193. `35a0226` |
 | 217 | M2b.4a review | Keyboard reach of the pins (F11) | M3.1 closed | header search reaches every landmark by keyboard (64c09f5). See [[2026-12-11-session-m3-1]]. |
 | 218 | M2b.4a review | A far-side feature can land on the night side | drop | real lighting |
 | 219 | M2b.4a GPU | Pins and names on a real GPU | done | H1 Task 8 (note) |
@@ -306,7 +306,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 | # | Source | Item | Label | Evidence or reason |
 |---:|---|---|---|---|
 | 234 | M2b.4b | The Fields framing | done | 2026-11-20 fix wave (note) |
-| 235 | M2b.4b review | The Explore `ready` gate needs interior layers | M3 | a moon with a field and no layers (Ganymede) would hit it |
+| 235 | M2b.4b review | The Explore `ready` gate needs interior layers | M3.2 closed | A missing interior leaves Surface available. `8e22ff2` |
 | 236 | M2b.4b review | Exact quotes that read oddly; Jupiter's tilt does not say west | M3 | needs new source research; M3's design step checks sources. M3.2 Task 6 found no official sentence that gives the direction of Jupiter's tilt: still open. |
 | 237 | M2b.4b T2 | `buildDetails.test.ts` "only when"; the 5-word case; the `fields.json` alias | drop | test gaps in a passing path; `DEGREE_UNIT` was fixed |
 | 238 | M2b.4b data | No magnetopause distance for four planets; no auroral latitude for the giants | drop | no official sentence; stated on screen |
@@ -331,7 +331,7 @@ Each row keeps its original number from the H2 design. The evidence column recor
 |---:|---|---|---|---|
 | 253 | M2b.5 | Cloud shadows | M2c | with row 47 |
 | 254 | M2b.5 T1 | A name ending in "." would render ". ." | done | H2 Task 3, `b1ee369`. |
-| 255 | M2b.5 T1 | Untested model branches; digit-free data rule; a `beatDurationS` assertion | M3 | M3.2 makes chapters work for each moon; the all-files test then reaches them |
+| 255 | M2b.5 T1 | Untested model branches; digit-free data rule; a `beatDurationS` assertion | M3.2 closed | Caption coverage follows all bodies, tests fallback branches and checks uncited text for digits. The duration test checks the minimum, maximum and intermediate result. `32a4bb1` |
 | 256 | M2b.5 T2 | `start` and `open` outside Explore leave a session | drop | all three callers run inside Explore on that body |
 | 257 | M2b.5 T2 | `goTo` and `finish` have no `bodyId` guard; no test of "Explore on another body" or that `enter` resets missions | done | H2 Task 3, `b1ee369`. |
 | 258 | M2b.5 T3 | Timeline `endDate` clamps untested; the axis is `aria-hidden`; a test closes through the store | drop | the axis is decorative; small |
@@ -395,3 +395,12 @@ Rows 32, 33 and 79 are complete. The ledger has 26 items left for M2c. [[2026-12
 ## From M2c.3
 
 Chapters now support Exhibit staging. Overview plays in Studio, with the same cited captions and the same beat timing on a style change. The phone camera frames the rings above the chapter bar. [[2026-11-28-m2c3-exhibit-staging]]
+
+## From M3.2
+
+The remaining review items are grouped by the code that would change. See [[2026-12-11-session-m3-2]].
+
+- **Satellite parsing.** Some columns still depend on their order or HTML classes. Add malformed cell, unexpected unit and mismatched row-name fixtures. Check the mass rounding tests and the provenance comment for the GM fixture.
+- **Accuracy and feature errors.** The published Mars drawer text includes Phobos, Deimos and the 71,563 km centre check. The general explanation lists catalogue moons even outside a table’s date range. Improve the default target name in Gazetteer errors.
+- **Quoted facts.** The kilometre table pattern still accepts ambiguous text after a number and misses hyphenated distances such as Ganymede’s. Those layers remain illustrative. Review the date-verb heuristic, the link from qualifiers to their quotations, and the mission name match for Titan versus Titan IVB. Keep the Callisto field wording, lunar discovery evidence, Europa discovery dates and Voyager 2 Saturn encounter date with the source notes. Row 236 remains open.
+- **Tests and display.** The renderer does not yet use the thin-layer flag. Add direct tests for Interior shortcuts on moons without layers. Keep the interrupted texture fetch test under observation. Row 24 retains the legacy map audit.

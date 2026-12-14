@@ -68,7 +68,9 @@ Each answered HTTP 200 from this machine. "Rows read" means the values named wer
 | Mimas archive | https://planetarymaps.usgs.gov/mosaic/Mimas/Cassini_DLR_Mimas.zip (39,663,174 bytes) | Its central directory (read with an HTTP range request, not downloaded) lists `Cassini_DLR/MI_170630_DLR_basemap.tif`, `MI_170630_DLR_basemap_degrees.tif` and two polar files. No label inside |
 | Mission pages (already registered) | science.nasa.gov/mission/galileo/, /juno/, /voyager-1/, /voyager-2/, /juice/, /europa-clipper/, /pioneer-10/, /pioneer-11/; jpl.nasa.gov/missions/cassini-huygens/; the Mars missions in `missions.json` | Reused as sources; the moon quotes are checked in Task 6 |
 
-**Not confirmed:** a licence or credit line for the Mimas DLR basemap (the zip has no label), and the projection of `MI_170630_DLR_basemap.tif` (read from its GeoTIFF tags in Task 8). Fallback: Mimas gets the placeholder, with a drawer line that gives the true reason: "The map of Mimas could not be verified. The body is drawn in a plain colour." The ESA and other non-NASA mission pages for Phobos (Mars Express, Phobos 2) are not checked; Task 6 checks each before use, and a mission with no official page is left out. Deimos has no global map (spec §7): placeholder.
+The outstanding checks at planning time concerned a licence or credit line for the Mimas DLR basemap (the zip has no label), and the projection of `MI_170630_DLR_basemap.tif` (read from its GeoTIFF tags in Task 8). Fallback: Mimas gets the placeholder, with a drawer line that gives the true reason: "The map of Mimas could not be verified. The body is drawn in a plain colour." The ESA and other non-NASA mission pages for Phobos (Mars Express, Phobos 2) are not checked; Task 6 checks each before use, and a mission with no official page is left out. Deimos has no global map (spec §7): placeholder.
+
+Task 8 resolved the Mimas product and projection checks. See [[USGS moon and dwarf planet mosaics]] for the source credit and remaining limitations.
 
 ## Review Focus
 1. **A moon at the edge of its table and past it.** Expected: inside, the app's position (moon minus parent) equals the Horizons sample at each check file's worst epoch within that body's `horizonsCheck`; one second past the end, the moon, its label and orbit line are gone, the header and drawer say "Position known from 1800 to 2051 only", and the parent sits at its barycentre. Pinned in Task 2 (`moonPositions.test.ts`) and Task 7 (header and drawer tests).
@@ -81,12 +83,12 @@ Each answered HTTP 200 from this machine. "Rows read" means the values named wer
 
 ## Refresh check (before Task 1)
 This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
-- [ ] `git log --oneline 64c09f5..HEAD` on `m3-1-views-search`: if M3.1 moved, adjust the file lists and signatures below. Check that `src/core/catalog/search.ts`, `src/scene/labels/labelLayout.ts`, `src/state/layers.ts` and `src/camera/topDown.ts` still have the shapes this plan names.
-- [ ] **Uncommitted file:** `e2e-perf/perfViews.ts` has a working-tree change (not from this plan) that makes `e2e-perf/perfViews.test.ts` fail ("measures slow frames in Explore and Chapters in both styles…"). Ask the controller whether it is M3.1 work to commit there, or to set aside, before branching. Do not discard it.
-- [ ] Baseline on 2026-12-11: `npm test` 1,968 of 1,969 passed in 190 files (the one failure above); `npm run typecheck` clean. Record the baseline again after the point above, and the `npm run data:offline` line ("Wrote 10 bodies and … sources and 10 details files").
-- [ ] Carry-over: rows 38, 87, 88, 89, 90, 157, 217 and 221 were M3.1's. Check the code and mark each closed (with M3.1's commit) or still open in [[2026-10-05-m2a1-carry-over]]; any still open joins Task 10. The rows this plan owns: 9, 12, 21, 22, 23, 24, 31, 42, 43, 112, 118 to 126, 128, 131, 145, 147, 154, 155 (the NSSDCA scale part), 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 235, 236, 255.
-- [ ] Free disk ≥ 3 GB for `pipeline/raw/textures` (Task 8).
-- [ ] `ls public/data/solar-system/ephemeris` lists the eighteen M3.0 tables plus `moon.json`, and `npx vitest run pipeline/build/ephemerisData.test.ts` passes.
+- [x] Refreshed against `d91b944` on December 11. The M3.1 branch included the key fix, label decluttering, Top-down Fit and the layer visibility helper.
+- [x] The original `perfViews.ts` change was committed in M3.1. From-body with the Sun visible is recorded separately.
+- [x] The refreshed baseline passed all 2,009 tests in 196 files and typecheck. The original catalogue had ten bodies.
+- [x] Carry-over: rows 38, 87, 88, 89, 90, 157, 217 and 221 were M3.1's. Check the code and mark each closed (with M3.1's commit) or still open in [[2026-10-05-m2a1-carry-over]]; any still open joins Task 10. The rows this plan owns: 9, 12, 21, 22, 23, 24, 31, 42, 43, 112, 118 to 126, 128, 131, 145, 147, 154, 155 (the NSSDCA scale part), 158, 159, 160, 161, 163, 167, 191, 192, 193, 216, 235, 236, 255.
+- [x] The initial check found 62.8 GB free for Task 8.
+- [x] `ls public/data/solar-system/ephemeris` lists the eighteen M3.0 tables plus `moon.json`, and `npx vitest run pipeline/build/ephemerisData.test.ts` passes.
 
 ## File Structure
 | File | Responsibility | Task |
@@ -125,14 +127,14 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - `JPL_SAT_PHYS = { id: 'jpl-sats-phys', title: 'Planetary Satellite Physical Parameters', publisher: 'NASA/JPL Solar System Dynamics', url: 'https://ssd.jpl.nasa.gov/sats/phys_par/', license: JPL_CONTENT }` in `SOURCE_SPECS`.
 - `parseSatellitePhysical(html: string): Map<number, { gm: Sig; meanRadiusKm: Sig; densityGcm3: Sig }>` keyed by NAIF code, `Sig = { value: number; sigma: number | null; ref: string }`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `nssdcSatelliteSheet.test.ts`: Io mass 8.932e22 kg, radius text "1821.5", density 3530, albedo 0.62, a 421,800 km, period 1.769138 d, rotation synchronous, inclination 0.04, eccentricity 0.004. Titan mass 1.3455e23 (comma removed). Mimas `radiusText` "208 x 197 x 191" with `radiiKm` [208, 197, 191]. Iapetus albedo the string "0.05 / 0.5". Triton period 5.876854 with `retrograde: true`, inclination 157.345. Mars: Phobos mass 1.06e16 kg, a 9378 km, rotation 0.31891 d, radii [13.0, 11.4, 9.1]; Deimos eccentricity 0.0005.
   - Row 155: the Jovian fixture with its mass header changed to `10<sup>21</sup>` gives Io 8.932e23; with `10<sup>x</sup>` it throws the message above. The footnote is found; with it removed, `SATELLITE_SYNC_NOTE` throws.
   - `jplSatPhys.test.ts`: 401 GM 0.0007087 (sigma 0.0000006, ref "MAR097"), radius 11.08 (sigma 0.04); 501 radius 1821.49 (sigma 0.50); every NAIF id of the eleven moons is present.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/nssdcSatelliteSheet.test.ts pipeline/sources/jplSatPhys.test.ts` → FAIL (module not found).
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `git commit -m "feat(pipeline): NSSDCA satellite tables and JPL satellite physical parameters" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/nssdcSatelliteSheet.test.ts pipeline/sources/jplSatPhys.test.ts` → FAIL (module not found).
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** Same command → PASS; `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `git commit -m "feat(pipeline): NSSDCA satellite tables and JPL satellite physical parameters" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 2: The eleven catalogue bodies on their tables
 
@@ -152,16 +154,16 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
   - `rotation`: `rotationModelFor(pck, naifId)`; `imagery: inputs.imagery.bodies[id] ?? null`.
 - `run.ts`: fetches the four sheets and the JPL page (`fetchCached`, cache names `nssdca-<sheet>`, `jpl-sats-phys.html`); reads each moon's table from `public/data/solar-system/ephemeris/<id>.json` with `EphemerisTableSchema` and its check from `pipeline/reference/ephemeris-checks/<id>.json`. Planets keep `represents: 'planet'` in this task (Task 3 switches them), so no planet moves yet.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `moonSpecs.test.ts`: eleven unique ids; each `naifId`, parent and system match spec §3; each id has a committed table and check file and a `DESCRIPTION_PAGES` entry.
   - `buildSolarSystem.test.ts` (fixtures, small tables): Io's orbit `kind` is `ellipse-segments`, Europa's `orbital-harmonics`, Iapetus's `chebyshev`; Io's `massRatio` equals `BODY501_GM / BODY5_GM` (1e-15); `meanElements` is null; `horizonsCheck.sampleCount` is held-out plus dense; Phobos has `triaxialRadiiKm` [13, 11.4, 9.1], Ganymede has none; Titan's rotation fact is "Synchronous" with the footnote as its note; Triton's period note is "Retrograde.".
   - `moonPositions.test.ts` (committed data, Review Focus 1): for each moon, at `heldOutWorst.jdTdb` and `denseWorst.jdTdb` of its check file, `systemState(bodies, tables, jd)` moon minus parent equals the Horizons sample within `horizonsCheck.maxDistanceErrorKm + 1e-6` km; at `validToJdTdb + 1/86400` the moon's `tableId` is `'none'` and its position is the parent's.
   - `generatedData.test.ts`: `bodies.length` is 21. "Ships every Exhibit model" skips only the ids in `EXHIBIT_PENDING` (the eleven moons; Call 10), and a new assertion says every id in that set has no `exhibit` (so the set cannot hide a real one). Task 9 empties it.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/build` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the data build (network, about 2 MB).** `npm run data` → "Wrote 21 bodies and … sources and 10 details files" (details for the moons come in Task 4). Then `npm run data:offline` → the same line and no diff apart from `generatedAt`. `search.json` lists 21 bodies; `pipeline/build/searchIndex.test.ts` passes unchanged.
-- [ ] **Step 5: Run them to see them pass.** `npm test` → all pass (except the Refresh-check failure if it is still open); `npm run typecheck` → clean. `npx playwright test e2e/app.spec.ts` → pass (the app loads eleven more tables).
-- [ ] **Step 6: Commit** `git commit -m "feat(data): the eleven major moons on their Horizons tables" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/build` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the data build (network, about 2 MB).** `npm run data` → "Wrote 21 bodies and … sources and 10 details files" (details for the moons come in Task 4). Then `npm run data:offline` → the same line and no diff apart from `generatedAt`. `search.json` lists 21 bodies; `pipeline/build/searchIndex.test.ts` passes unchanged.
+- [x] **Step 5: Run them to see them pass.** `npm test` → all pass (except the Refresh-check failure if it is still open); `npm run typecheck` → clean. `npx playwright test e2e/app.spec.ts` → pass (the app loads eleven more tables).
+- [x] **Step 6: Commit** `git commit -m "feat(data): the eleven major moons on their Horizons tables" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 3: Barycentre switch and centre checks
 
@@ -175,16 +177,16 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - The `centreCheck` schema comment reads "A planet drawn off its barycentre: the composed centre checked against the Horizons body centre."
 - `accuracyLines`: one generic branch for `earth-moon-barycenter` and `system-barycentre` (carry-over row 158, duplicated parent check): "<Planet> is drawn at its own centre: the barycentre position minus the shares of <Moon A>, <Moon B> and <Moon C> (μ = …, …)." then the measured clause, then "The orbit line shows the <Planet> system barycentre's path." (Earth: "the Earth–Moon barycentre's path", from data: `represents`).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `horizons.test.ts`: the four new reference bodies with their commands.
   - `buildSolarSystem.test.ts`: Jupiter's `centreCheck.sampleCount` is 6 (the six reference dates inside 1800 to 2050); a constructed sample 100 km off sideways at the same heliocentric distance measures 100 km (row 154).
   - `system.test.ts` with the committed data (Review Focus 2): at JD 2461317.5, `(1 − Σμ)·Jupiter + Σ μᵢ·moonᵢ` equals the barycentre from `bodyState` within 1e-6 km; with Io outside its table (a date past its end) the shift has three terms.
   - `accuracy.test.ts`: Jupiter's line names Io, Europa, Ganymede and Callisto in that order with their μ; Earth's line keeps its figures and reads "the Moon"; Uranus has no barycentre line.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/horizons.test.ts pipeline/build src/core/ephemeris src/ui/accuracy.test.ts` → FAIL.
-- [ ] **Step 3: Fetch (network, about 2 minutes).** `npm run horizons:reference` → "wrote 117 samples". `git diff pipeline/reference/horizons-heliocentric.json`: only `retrievedAt` and the new bodies change. If an existing sample changed, stop and record it as a ruling with the numbers.
-- [ ] **Step 4: Implement**, then `npm run data:offline`; record each planet's `centreCheck` in the Execution record.
-- [ ] **Step 5: Run them to see them pass.** `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 6: Commit** `git commit -m "feat(data): draw Mars, Jupiter, Saturn and Neptune at their centres with Horizons centre checks" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources/horizons.test.ts pipeline/build src/core/ephemeris src/ui/accuracy.test.ts` → FAIL.
+- [x] **Step 3: Fetch (network, about 2 minutes).** `npm run horizons:reference` → "wrote 117 samples". `git diff pipeline/reference/horizons-heliocentric.json`: only `retrievedAt` and the new bodies change. If an existing sample changed, stop and record it as a ruling with the numbers.
+- [x] **Step 4: Implement**, then `npm run data:offline`; record each planet's `centreCheck` in the Execution record.
+- [x] **Step 5: Run them to see them pass.** `npm test`, `npm run typecheck` → clean.
+- [x] **Step 6: Commit** `git commit -m "feat(data): draw Mars, Jupiter, Saturn and Neptune at their centres with Horizons centre checks" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 4: Details for every catalogue body, and the Gazetteer for the moons
 
@@ -197,16 +199,16 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - `GAZETTEER_TARGETS` gains `phobos: 'PHOBOS'`, `deimos: 'DEIMOS'`, `io: 'IO'`, `europa: 'EUROPA'`, `ganymede: 'GANYMEDE'`, `callisto: 'CALLISTO'`, `mimas: 'MIMAS'`, `enceladus: 'ENCELADUS'`, `titan: 'TITAN'`, `iapetus: 'IAPETUS'`, `triton: 'TRITON'`.
 - Gazetteer and dbf hardening (carry-over rows 118 to 122, 191): the dbf reader handles leading spaces, short buffers and the version byte; zip errors are specific; latitudes, longitudes and diameters are rounded to the stated decimals (4, 4, 3) with no float noise; a NaN latitude or longitude gives `Gazetteer <target>: feature "<name>" has no position`; `approvedYear` "0000" gives null; `toItem` never returns id `''`; ids are stable when two features tie on diameter.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `buildDetails.test.ts`: a catalogue with a fixture moon (`parentId: 'jupiter'`, satellite sheet, no curated data) gives a details file with `magnetosphere: { kind: 'unstated' }`, `atmosphere: null`, `interior: null`, features from its Gazetteer fixture, and no error. A body in `fields.json` that is not in the catalogue is an error.
   - `dbf.test.ts`, `gazetteer.test.ts`, `zip.test.ts`: one test per behaviour above.
   - All-files tests (carry-over row 255): `chapterModel.test.ts` "the caption rule over every committed details file" iterates `catalog.bodies` instead of the ten names; `generatedData.test.ts` reads a details file for every catalogue body. With the ten old files only, the moons' entries fail → run before Step 3 to see it.
   - `fieldsModel.test.ts`: `unstated` gives no rows and the sentence above.
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline src/ui/chapters src/ui/explore` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Data (network, 3.9 MB).** `npm run data` → "Wrote 21 bodies and … sources and 21 details files". Each moon's details file lists Gazetteer features (top 200 by size). Then `npm run data:offline` → same.
-- [ ] **Step 5: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. If a moon has no chapter, `buildChapters` must still give one from its facts and description (fix it in `chapterModel.ts`, generic, and add a test with the Deimos fixture).
-- [ ] **Step 6: Commit** `git commit -m "feat(details): details for every catalogue body; Gazetteer features for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline src/ui/chapters src/ui/explore` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Data (network, 3.9 MB).** `npm run data` → "Wrote 21 bodies and … sources and 21 details files". Each moon's details file lists Gazetteer features (top 200 by size). Then `npm run data:offline` → same.
+- [x] **Step 5: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. If a moon has no chapter, `buildChapters` must still give one from its facts and description (fix it in `chapterModel.ts`, generic, and add a test with the Deimos fixture).
+- [x] **Step 6: Commit** `git commit -m "feat(details): details for every catalogue body; Gazetteer features for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 5: Quote checks and stated qualifiers (no new data)
 
@@ -220,11 +222,11 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Rows 112, 145, 147, 163: `NumberValue` gains an optional `stated: string` (the exact text: "~0.1", "4.30", "(IAU convention)", "varies with pressure", "about", "(global average)"). The drawer shows `stated` when present. `WORDING` in `interiorText.ts` loses "about" and "(global average)"; they come from the data.
 - Row 167: interior layers: the last layer is forced to the centre; gaps between layers are an error; a layer under 0.5 % of the radius is flagged; an infinite radius is an error.
 
-- [ ] **Step 1: Write the failing tests** (one per bullet, in the files listed).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources src/core/details src/core/interior src/ui/interiorText.test.ts` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass**, then `npm run data:offline`: the "Wrote …" line is unchanged; a details diff only adds `stated` fields. `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `git commit -m "fix(details): stricter quote checks and stated qualifiers" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the failing tests** (one per bullet, in the files listed).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/sources src/core/details src/core/interior src/ui/interiorText.test.ts` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass**, then `npm run data:offline`: the "Wrote …" line is unchanged; a details diff only adds `stated` fields. `npm test`, `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `git commit -m "fix(details): stricter quote checks and stated qualifiers" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 6: Curated moon data (quoted)
 
@@ -240,11 +242,11 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - **Magnetic field notes** (`magneticField`): Ganymede's own field; the induced fields of Europa and Callisto where NASA says so. Others stay `unstated`.
 - Carry-over row 159: the Moon's gaps (Discovery `antiquity` with a source, `upperLimit` shown, the gas fallback, `magneticField`, the caveat, date-only quotes). Row 236: fix only where an official sentence is found; else record it as still open.
 
-- [ ] **Step 1: Write the failing tests.** `missions.test.ts`: every moon has a `discovery`; every moon mission quote contains the moon's name. `interiors.test.ts`: every curated atmosphere quote is found on its page. `generatedData.test.ts`: every moon's details file has ≥ 1 landmark or says why not (a test-side list `NO_LANDMARK` with the reason, expected empty or Deimos only).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run pipeline/reference pipeline/build/generatedData.test.ts` → FAIL.
-- [ ] **Step 3: Curate**, then `npm run data` (network, about 10 MB of quote pages). Every "quote not found" error is fixed by using the page's exact words, never by editing the check.
-- [ ] **Step 4: Run them to see them pass.** `npm run data:offline` → "Wrote 21 bodies and … sources and 21 details files". `search.json` lists every new landmark (the search-index test checks it). `npm test`, `npm run typecheck` → clean.
-- [ ] **Step 5: Commit** `git commit -m "data(details): quoted discovery, missions, landmarks, interiors and atmospheres for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the failing tests.** `missions.test.ts`: every moon has a `discovery`; every moon mission quote contains the moon's name. `interiors.test.ts`: every curated atmosphere quote is found on its page. `generatedData.test.ts`: every moon's details file has ≥ 1 landmark or says why not (a test-side list `NO_LANDMARK` with the reason, expected empty or Deimos only).
+- [x] **Step 2: Run them to see them fail.** `npx vitest run pipeline/reference pipeline/build/generatedData.test.ts` → FAIL.
+- [x] **Step 3: Curate**, then `npm run data` (network, about 10 MB of quote pages). Every "quote not found" error is fixed by using the page's exact words, never by editing the check.
+- [x] **Step 4: Run them to see them pass.** `npm run data:offline` → "Wrote 21 bodies and … sources and 21 details files". `search.json` lists every new landmark (the search-index test checks it). `npm test`, `npm run typecheck` → clean.
+- [x] **Step 5: Commit** `git commit -m "data(details): quoted discovery, missions, landmarks, interiors and atmospheres for the moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 7: Header, drawer, Explore and chapters for any moon
 
@@ -258,15 +260,15 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Explore (carry-over row 235): the `ready` gate no longer needs interior layers. With `interior: null`, the Interior tab is disabled with "No official source gives <name>'s interior.", and the Surface tab opens.
 - Chapters: every catalogue body gets at least the overview chapter; no chapter refers to a missing section.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `Header.test.tsx`: Io shows "Moon of Jupiter · 421,…km" style (km, not AU); the Moon is unchanged; with Io out of range, "Position known from 1800 to 2051 only.".
   - `liveStats.test.ts`: phase is non-null only for the Moon; `inRange` false past the table end.
   - `ExploreOverlay.test.tsx` (Review Focus 4): Deimos (no interior, no landmarks) opens Explore, the Surface tab is active, the Interior tab is disabled with the sentence above.
   - `chapterModel.test.ts`: Deimos has ≥ 1 chapter and every caption part is cited (the all-files test from Task 4 also covers it).
-- [ ] **Step 2: Run them to see them fail.** `npx vitest run src/ui` → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/details.spec.ts e2e/explore.spec.ts e2e/chapters.spec.ts --workers=3` → pass.
-- [ ] **Step 5: Commit** `git commit -m "feat(ui): generic moon header, out-of-range note and Explore without an interior" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 2: Run them to see them fail.** `npx vitest run src/ui` → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run them to see them pass.** `npm test`, `npm run typecheck` → clean. `npx playwright test e2e/details.spec.ts e2e/explore.spec.ts e2e/chapters.spec.ts --workers=3` → pass.
+- [x] **Step 5: Commit** `git commit -m "feat(ui): generic moon header, out-of-range note and Explore without an interior" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 8: Official maps through `npm run textures` (local machine, about 1.3 GB)
 
@@ -401,12 +403,12 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 
 **Perf:** `perfViews.ts` gains `jupiter-system` and `saturn-system` (recorded, not H1 targets).
 
-- [ ] **Step 1: Write the end-to-end tests and golden entries.**
-- [ ] **Step 2: Run them to see the new ones fail** before the last fixes: `npx playwright test e2e/moons.spec.ts` → FAIL where a fix is still missing, else PASS (record which).
-- [ ] **Step 3: Golden loop.** `npx playwright test e2e/golden.spec.ts -g "14"` → images in `test-results/golden/`. Look at each, fix, repeat. Copy the reviewed set to `Assets/m3-2/`.
-- [ ] **Step 4: Full run (one at a time).** `npx playwright test --workers=3` (about 10 to 25 minutes) → all pass. Record the count and time.
-- [ ] **Step 5: Performance (this machine, real GPU, about 25 minutes).** `npm run perf`. **Pass:** Auto settles at Medium in `earth`, the Explore views and `chapters`; Medium GPU in `earth` ≤ 14 ms (M3.0: 11.36 ms). Record the table. A miss is found and fixed here (levers: Task 10's hiding, texture tiers, label count), then measured again.
-- [ ] **Step 6: Commit** `git commit -m "test(m3.2): moon goldens, end-to-end checks and perf views" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the end-to-end tests and golden entries.**
+- [x] **Step 2: Run them to see the new ones fail** before the last fixes: `npx playwright test e2e/moons.spec.ts` → FAIL where a fix is still missing, else PASS (record which).
+- [x] **Step 3: Golden loop.** `npx playwright test e2e/golden.spec.ts -g "14"` → images in `test-results/golden/`. Look at each, fix, repeat. Copy the reviewed set to `Assets/m3-2/`.
+- [x] **Step 4: Full run (one at a time).** `npx playwright test --workers=3` (about 10 to 25 minutes) → all pass. Record the count and time.
+- [x] **Step 5: Performance (this machine, real GPU, about 25 minutes).** `npm run perf`. **Pass:** Auto settles at Medium in `earth`, the Explore views and `chapters`; Medium GPU in `earth` ≤ 14 ms (M3.0: 11.36 ms). Record the table. A miss is found and fixed here (levers: Task 10's hiding, texture tiers, label count), then measured again.
+- [x] **Step 6: Commit** `git commit -m "test(m3.2): moon goldens, end-to-end checks and perf views" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ### Task 14: Docs and the vault
 
@@ -414,10 +416,10 @@ This plan was written on 2026-12-11 against `m3-1-views-search` at `64c09f5`.
 - Modify: `README.md` (new body ids for `?target=`), `docs/SETUP.md` (the texture download size, the moon products, the startup check)
 - Vault: `Architecture/core.md`, `pipeline.md`, `scene.md`, `ui.md`, `state.md`; [[USGS moon and dwarf planet mosaics]] (status "used", each product's label fields, the Mimas result); new source notes `Data Sources/NSSDCA satellite fact sheets.md` and `Data Sources/JPL satellite physical parameters.md`; [[JPL Horizons]] (the centre references); [[NAIF GM DE440]] (the moon and system GMs used); [[0013-moon-and-dwarf-planet-positions]] (the moons now drawn); [[Changelog]]; [[Home]]; [[Start here]] §6; [[Code quality and requirements]] ("Next": M3.3); [[Sources register]] (`node scripts/sources-register.mjs`); [[2026-10-05-m2a1-carry-over]] (rows closed with commits; new deferred minors); spec §18 (anything amended while building); [[2026-11-27-next-ten-steps]] (Step 8 row); a session note `Sessions/<start date>-session-m3-2-major-moons.md`.
 
-- [ ] **Step 1: Write the notes** in plain, short sentences.
-- [ ] **Step 2: Check the vault links.** Every `[[...]]` added resolves (grep each name in `Space_visualizer/`).
-- [ ] **Step 3: Final checks.** `npm test`, `npm run typecheck`, `npm run data:offline` (no diff apart from `generatedAt`; revert it) → clean. Record the totals.
-- [ ] **Step 4: Commit** `git commit -m "docs(vault): M3.2 major moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
+- [x] **Step 1: Write the notes** in plain, short sentences.
+- [x] **Step 2: Check the vault links.** All 36 linked notes, headings and image targets in the added text resolve.
+- [x] **Step 3: Final checks.** `npm test`, `npm run typecheck`, `npm run data:offline` (no diff apart from `generatedAt`; revert it) → clean. Record the totals.
+- [x] **Step 4: Commit** `git commit -m "docs(vault): M3.2 major moons" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`.
 
 ---
 
@@ -433,7 +435,7 @@ These are the planner's calls. Each can be undone.
 8. **Mimas uses the DLR basemap in the USGS archive** if its GeoTIFF tags show a global grid and its guard passes. Its credit line is "USGS Astrogeology Science Center (NASA Cassini data, DLR processing)". Otherwise it gets the placeholder.
 9. **The Exhibit total budget rises from 655,360 to 1,310,720 bytes.** It was sized for ten bodies; eleven moons at about 28 KB each would pass it. The per-file limit stays.
 10. **A temporary `EXHIBIT_PENDING` list** in the generated-data test between Task 2 and Task 9, so the catalogue lands before the maps. Task 9 removes it.
-11. **Moons, their labels and their lines show only when their orbit is at least 24 px across on screen,** on top of the existing hiding of inflated moons. A selected moon always shows.
+11. **Moons, their labels and their lines show only when their projected orbital radius reaches 24 CSS px in Readable scale,** on top of the existing hiding of inflated moons. A selected moon always shows.
 12. **The Phase chip stays for the Moon only** (spec §17.12).
 13. **A mission is listed under a moon only when its official page names that moon.**
 14. **No field lines for Ganymede in M3.2.** Its field is a cited note. Fields for moons are later work.
@@ -442,7 +444,7 @@ These are the planner's calls. Each can be undone.
 17. **Earth's centre check becomes a full 3-D distance** (carry-over row 154). Earth's shown figure will change.
 18. **Row 236 is fixed only where a new official sentence is found;** otherwise it stays open.
 19. **Tables load per system only if the startup check fails** (first frame more than 1 s later).
-20. **Maps load once a body is at least 4 px wide** (carry-over row 12), or when it is selected or explored.
+20. **Maps load once the drawn radius reaches 4 CSS px** (carry-over row 12), or when it is selected or explored.
 
 ## Risks
 - **The 1.3 GB texture download** runs on this machine only and can fail part-way. `fetchBinaryCached` reuses every complete cached file, but a file cut off part-way is fetched again whole; Triton alone is 300 MB.
@@ -471,7 +473,8 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 | 10 | Done. Triaxial moons, visibility, picking, labels and body count verified. | 307f52c |
 | 11 | Done. Io transit, eclipse lighting and ring coverage verified. | a71e7cd |
 | 12 | Done. First frame +75.4 ms with eleven moons. Maps load by drawn radius or user focus. | b5431c5 |
-| 13–14 | Not started | |
+| 13 | Done. Seven views reviewed. All browser and hardware checks passed. | ec296fb |
+| 14 | Done. Catalogue, source register, setup and vault links checked. | This documentation commit |
 
 - **Centre checks (Task 3):** Earth 8,541 km (11.8″), Mars 71,563 km (65.8″), Jupiter 1,149,745 km (309″), Saturn 4,395,426 km (544.9″), Neptune 1,463,512 km (45″). The approximate planet elements cause most of this. Earth's check is now 3-D (call 17; carry-over row 154 closed).
 - **Rulings:**
@@ -496,3 +499,47 @@ In progress (as of 2026-12-13). Branch `m3-2-major-moons` was made from d91b944.
 - **December 13, Task 12 complete.** The production build ran under Vite preview at 1600 × 900. Each arm used five fresh Chromium contexts, alternating which arm went first. Both intercepted the catalogue request. Only the baseline removed the eleven new moons. The timer ends after the first frame submission, before all texture tiers have necessarily loaded.
 - **Startup measurements in ms.** A (10 bodies) recorded 2360.6, 548.5, 566.1, 600.2 and 534.6, median **566.1**. B (21 bodies) recorded 1011.8, 631.6, 630.5, 650.6 and 641.5, median **641.5**. B − A was **+75.4 ms**, below the 1000 ms limit. Keep the orbit tables available at startup. Run `npm run build` before the Task 13 performance suite so the startup check uses the current production bundle.
 - **Texture checks.** A visible body first qualifies at a drawn radius of 4 CSS px. Selection and Explore qualify at any size. Once enabled, zooming away leaves the maps loaded. Readable scale gives planets at least 5 px and moons at least 3 px. Chromium verified zero requests for the ten new moon maps in the overview, then one Io 1k map request when selected at Low. The High quality HD check passed too. All 2,234 unit tests, typecheck, production build and the cold startup test passed.
+- **December 13, follow-up on row 155.** The new satellite tables read the powers of ten from their headers. Earth’s Moon still used hard-coded multipliers. `eb3b0be` validates the mass and distance units in the original Moon sheet and reads their exponents. A fixture comparison reproduced the published mass, semimajor axis, perigee and apogee exactly. All 41 focused tests passed.
+- **Task 13, browser checks.** The first run passed four of the five moon tests. The Explore button’s accessible name includes the shortcut. Correcting the selector made the Deimos test pass. The next run passed all 15 checks, including both phone layouts, all twelve orbit lines and the seven views. Top-down Fit was checked by projecting every sampled vertex in the four Galilean orbits. The Europa chapter check compared the camera’s orientation over six frames of reduced-motion playback.
+- **Task 13, visual review.** The transit and Uranus views use 1600 × 900 so the facts panel clears the subject. The other desktop views use 1280 × 720. At 390 × 844, Callisto is outside the Jupiter camera. The ringed-planet label now tries a row below the rings, then the globe, leaving nearby moons clear. The second Saturn pass kept Titan visible. Europa’s long atmosphere note now wraps above the bottom edge. The seven reviewed PNGs are in `Assets/m3-2/`.
+- **December 14, browser suite.** The December 13 run with three workers stopped after about 15 minutes, with 201 passes and a five-second canvas timeout on the Top-down Sun view. The test now checks the existing scene-ready signal before canvas visibility. A list comparison against all 254 test names identified the 52 unfinished cases and that timeout. The 53-case run passed in 21.8 minutes. The combined logs cover 254 distinct passes. These timings exclude the overnight interruption.
+- **Hardware measurements.** All 162 performance checks passed in 56.7 minutes. Chromium used Intel UHD Graphics through ANGLE D3D11 at 1600 × 900. GPU timer queries supplied all 63 fixed-preset medians. Auto settled at Medium in all 21 views. Earth at Medium measured 12.37 ms, within the 14 ms target. The longest measured gap in the monitored Explore and chapter submissions was 227.7 ms with timing enabled and 99.9 ms with it disabled. The limit was 250 ms.
+- **Repeat startup measurement.** The production preview took 718.5 ms for 10 bodies and 944.3 ms for 21 at the median, a difference of 225.8 ms. Both this run and the Task 12 run passed. The app still loads the orbit tables at startup.
+
+### GPU medians on December 14
+
+The three preset columns are milliseconds of GPU work per frame. The last column is the final quality setting from the separate Auto run.
+
+| View | High | Medium | Low | Auto |
+|---|---:|---:|---:|---|
+| `earth` | 68.50 | 12.37 | 8.36 | Medium |
+| `overview` | 90.01 | 12.81 | 7.11 | Medium |
+| `sun` | 92.69 | 14.55 | 8.17 | Medium |
+| `explore-surface` | 74.75 | 15.74 | 10.67 | Medium |
+| `explore-exploded` | 75.90 | 15.59 | 11.31 | Medium |
+| `explore-section` | 66.17 | 14.12 | 10.58 | Medium |
+| `explore-fields` | 64.28 | 10.98 | 7.92 | Medium |
+| `chapters` | 71.01 | 14.16 | 9.20 | Medium |
+| `jupiter-system` | 61.09 | 9.15 | 6.37 | Medium |
+| `saturn-system` | 62.53 | 9.89 | 6.99 | Medium |
+| `top-down` | 60.44 | 9.13 | 6.41 | Medium |
+| `from-body` | 60.24 | 10.82 | 8.11 | Medium |
+| `from-body-sun` | 89.07 | 14.30 | 8.90 | Medium |
+| `fly` | 65.88 | 11.76 | 7.90 | Medium |
+| `exhibit-lab` | 65.01 | 11.07 | 7.94 | Medium |
+| `exhibit-exploded` | 74.56 | 12.98 | 8.18 | Medium |
+| `exhibit-studio` | 64.77 | 11.37 | 7.92 | Medium |
+| `exhibit-earth` | 66.68 | 12.02 | 8.36 | Medium |
+| `exhibit-overview` | 89.81 | 13.49 | 7.43 | Medium |
+| `exhibit-explore-surface` | 64.66 | 11.10 | 7.79 | Medium |
+| `exhibit-chapters` | 64.57 | 10.79 | 7.51 | Medium |
+
+### Final verification
+
+The Intel compiler reported X4000 in `ringProfile` during the full run. Both outputs now start transparent and the narrow-footprint path samples the base texture level explicitly. The warning disappeared when compiling from a cold shader cache. Comparing the same cropped ring regions before and after the change, the maximum channel difference was 2 out of 255. The table above records the full run before that adjustment. Four ring screenshots and 80 focused unit tests passed after it.
+
+The full unit run passed 2,239 tests in 205 files. The production build and typecheck passed. The build still reports the existing chunk-size warning. `npm run data:offline` reproduced 21 bodies, 284 sources and 21 details files. The only differences were the generation dates in the body file and 21 details files. Restoring those timestamps left the data tree clean. The register lists all 284 sources in 11 families, with none unused.
+
+The final focused GPU run passed all five checks without X4000. At Medium, Earth measured 12.76 ms, Jupiter’s system 9.38 ms and Saturn’s system 9.92 ms. Auto returned to Medium on Saturn. The final startup medians were 704.4 ms and 882.1 ms, a difference of 177.7 ms. These checks cover the shader adjustment after the full suites.
+
+The closing note is [[2026-12-11-session-m3-2-major-moons]]. Next is Step 9 in [[2026-11-27-next-ten-steps]].

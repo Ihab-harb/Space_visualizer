@@ -287,3 +287,11 @@ Mimas now has a full-span Horizons table. A 32-orbit ellipse fit in its mean orb
 ## 2026-12-10 — M3.0 positions
 
 Published and checked eighteen position tables covering 1800 through 2050. Deimos, Europa and Ganymede use orbital harmonics, Mimas uses its fitted mean plane, and Phobos has its own size allowance. The app catalogue still contains ten bodies. [[2026-12-10-session-m3-0-foundations]]
+
+## 2026-12-11 — M3.1 views and search
+
+Added Top-down, From-body and Fly cameras, keyboard search, and six layer controls. [[2026-12-11-session-m3-1]]
+
+## 2026-12-14 — M3.2 major moons
+
+Eleven additional moons bring the catalogue to 21 bodies and 284 sources. Ten new moons have official surface maps. Deimos uses an illustrative colour. The app renders the measured moon shapes, places four parents at corrected centres, and shows moon shadows and ring shading. Surface maps load on demand. The first production comparison measured a median increase of 75.4 ms for the eleven moons. [[2026-12-11-session-m3-2]]

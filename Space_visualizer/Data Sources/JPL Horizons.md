@@ -20,3 +20,9 @@ Back to [[Home]]
 - **Parsed by:** `pipeline/sources/horizons.ts` (`parseHorizonsVectorTable` rejects empty fields)
 
 The M3 generator requests parent-centred geometric vectors for the twelve satellites and Sun-centred vectors for the six other bodies. Pluto uses command 9 for its system barycentre. Coordinates are ecliptic J2000 kilometres and epochs are JD TDB. Production tables cover JD 2378499.5 through 2470172.5. Each check file records its command, centre and grid cadence. The three harmonic tables also use finer grids and separate windows around the measured peaks. [[0013-moon-and-dwarf-planet-positions#Published measurements|Published measurements]]
+
+## Major moon checks
+
+The committed heliocentric reference contains 105 positions. It includes 72 system barycentre vectors and nine Earth-centre vectors. Six vectors each for Mars (499), Jupiter (599), Saturn (699) and Neptune (899) test the corrected planet centres. `centreCheck` measures the full three-dimensional separation and angular error. The planet model contributes to these errors. Each moon’s separate table check measures its position relative to its parent. See [[2026-12-11-m3-2-major-moons#Execution record]].
+
+The shared end date above is the required coverage. Some fitted segments extend farther. The runtime reads the exact final JD from each table.

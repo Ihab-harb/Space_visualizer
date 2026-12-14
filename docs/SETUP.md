@@ -11,7 +11,7 @@ This guide covers everything needed to install, run, test and refresh the data f
 | [Git](https://git-scm.com/) | Any recent version | Clone the repository | `git --version` |
 | A web browser with **WebGL** | Current Chrome, Edge, Firefox or Safari, with hardware acceleration on | Shows the 3D scene | Visit [get.webgl.org](https://get.webgl.org/) |
 
-Optional, only to rebuild textures: about 6 GB free disk space for the imagery cache (the Venus radar product adds about 170 MB to it; the committed textures are enough to run the app) and 16 GB RAM recommended for `npm run textures:hd` (the build runs Node with an 8 GB heap).
+The repository includes the textures needed to run the app. To rebuild them, allow space for about 6.25 GB of source imagery plus temporary files and outputs. The HD build uses an 8 GB Node heap. We recommend 16 GB of RAM.
 
 Everything else (React, Three.js, Vite, test tools) is installed by npm in step 2. No database, server or API key is needed: the app runs entirely in the browser from data files committed to the repository.
 
@@ -83,7 +83,9 @@ An amber note in the bottom bar means the date is outside 1800–2050, where JPL
 
 Use the Quality control (key **Q**) and Camera effects toggle (key **E**) in the control panel, or the URL parameters `quality=auto|high|medium|low` and `fx=0|1`. `radar=1` turns on the Venus radar view.
 
-`npm run perf` runs Chromium on a real GPU at 1600 × 900. It measures Earth, overview, Sun, the four Explore views and chapters. The URLs are in `e2e-perf/perfViews.ts`. Each view settles for 6 s before the harness records 6 s of animation frames at High, Medium and Low. Auto is sampled every 500 ms for 45 s. Each of the eight views must finish at Medium or High, settle in the last 5 s and meet the one-probe and direction checks. A separate test selects Earth after the overview and checks recovery to Medium or High.
+Run `npm run build` first. The startup test serves the production bundle in `dist/` through Vite preview. To run only this test, use `npx playwright test -c playwright.perf.config.ts e2e-perf/startup.spec.ts`. It alternates five cold loads of the original ten bodies with five of the full catalogue. The increase in median time to the first frame must be at most 1,000 ms. The first frame can appear before all maps have loaded. A visible body requests its maps at a drawn radius of 4 CSS pixels. Selection and Explore also trigger loading.
+
+`npm run perf` runs Chromium on a real GPU at 1600 × 900. It measures Earth, the overview, the Sun, Explore, chapters, camera and Exhibit views, and the Jupiter and Saturn systems. The URLs are in `e2e-perf/perfViews.ts`. Each view settles for 6 s before the harness records 6 s of animation frames at High, Medium and Low. Auto is sampled every 500 ms for 45 s. Each view must settle in the last 5 s and meet the one-probe and direction checks. Auto must finish at Medium or High except in the Exhibit overview, From-body facing the Sun and the Jupiter and Saturn systems, where the final level is recorded. A separate test selects Earth after the overview and checks recovery to Medium or High.
 
 The timer-off cases disable GPU timing in the four Explore views and chapters. At High and Medium they require the maximum gap between actual scene submissions to stay within 250 ms, including both sample boundaries. The harness also records animation callback intervals. Medium reuses its stationary flare texture for up to 0.1 s between colour updates.
 
@@ -105,7 +107,7 @@ The app reads `public/data/*.json`, which is generated from official sources and
 |---|---|---|
 | `npm run data` | Downloads the JPL, NASA NSSDCA, NASA NAIF and NASA Science sources, the USGS Gazetteer zips for Mercury, Venus, Mars and the Moon (about 12 MB, plus about 24 MB for the Moon) and the curated mission and interior pages; validates them (every curated sentence must be on its page), measures accuracy against the Horizons reference, and rewrites `public/data/` including the per-body details files. If anything fails, nothing is written. | Yes |
 | `npm run data:offline` | Same, using only the copies cached in `pipeline/raw/` by the last online run. The Gazetteer zips and the curated pages must be in that cache too, so run `npm run data` once first. | No |
-| `npm run horizons:reference` | Re-downloads the 81 JPL Horizons reference positions (72 barycentre samples and 9 Earth-centre samples) used to test and measure accuracy (`pipeline/reference/`). Run `npm run data` afterwards to update the measured accuracy shown in the app. | Yes |
+| `npm run horizons:reference` | Re-downloads the 105 JPL Horizons reference positions (72 barycentre samples, 9 Earth-centre samples and 6 centre samples each for Mars, Jupiter, Saturn and Neptune) used to test and measure accuracy (`pipeline/reference/`). Run `npm run data` afterwards to update the measured accuracy shown in the app. | Yes |
 | `npm run ephemerides` | Builds the 18 M3 tables and their validation files from JPL Horizons. Use `-- --only=phobos,deimos` for a subset or `-- --offline` to replay the full local cache. The measured Horizons cache occupies about 0.91 GB, including the trial queries. The full offline replay took about four minutes on the development machine. Download time depends on Horizons throttling. Interrupted runs reuse matching completed chunks. Check files live in `pipeline/reference/ephemeris-checks/`. | Yes (first run) |
 | `npm run moon:ephemeris` | Downloads the Moon's geocentric vectors from JPL Horizons (1800 to 2051, 3-hour steps, in 1,826-day chunks cached in `pipeline/raw/`), fits the Chebyshev table and writes `public/data/solar-system/ephemeris/moon.json` and `pipeline/reference/horizons-moon-check.json`, with the measured error. The first run takes about 20 minutes. `npm run moon:ephemeris -- --offline` refits from the cache with no network. Run `npm run data` afterwards. | Yes (first run) |
 
@@ -116,6 +118,8 @@ Existing flat cache entries remain readable. New downloads store their bodies in
 ### Refreshing the textures
 
 See the Imagery section of the README: `npm run textures`, `npm run textures:hd`, `npm run textures -- --offline` and `npm run textures:verify`.
+
+Ten moon products add about 1.30 GB to the source cache. USGS supplies individual TIFFs for Phobos, Io, Europa, Ganymede, Callisto, Enceladus, Titan, Iapetus and Triton. Mimas uses the global GeoTIFF inside `Cassini_DLR_Mimas.zip`. The build checks map orientation and projection. Deimos uses its display colour. The vault note [USGS moon and dwarf planet mosaics](../Space_visualizer/Data%20Sources/USGS%20moon%20and%20dwarf%20planet%20mosaics.md) lists the products and limits.
 
 HD tiers (4k/8k) are only requested when their files exist at the moment the dev server or build starts, so **restart `npm run dev` after `npm run textures:hd`**.
 
@@ -149,4 +153,4 @@ HD tiers (4k/8k) are only requested when their files exist at the moment the dev
 
 ### Rebuilding Exhibit data
 
-Run `npm run textures`, then `npm run exhibit`, then `npm run data:offline`. If the fifteen source rasters are already cached, `npm run exhibit -- --offline` builds all ten models without a network connection. The large inputs live under `pipeline/raw/textures/`. The ten models and `index.json` are committed under `public/data/solar-system/exhibit/`. A normal catalogue rebuild reads these small files and checks their hashes before writing.
+Run `npm run textures`, then `npm run exhibit`, then `npm run data:offline`. If the source rasters are already cached, `npm run exhibit -- --offline` builds all 21 models without a network connection. The large inputs live under `pipeline/raw/textures/`. The 21 models and `index.json` are committed under `public/data/solar-system/exhibit/`. A normal catalogue rebuild reads these small files and checks their hashes before writing.

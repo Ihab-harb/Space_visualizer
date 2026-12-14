@@ -64,3 +64,9 @@ Built in [[2026-11-26-m2b5-chapters]] (Tasks 2 and 6).
 ### Ephemeris loading
 
 `loadCatalog` loads the files referenced by table and satellite orbits in parallel. A malformed table or mismatched body, centre, kind or source reports the file involved. Each frame reuses the system state map. A body whose position cannot be resolved is included in `bodyUnknown`. [[2026-12-10-session-m3-0-foundations]]
+
+### Major moons
+
+The 21-body catalogue loads all referenced orbit tables at startup. Five cold production loads per arm measured an extra 75.4 ms at the median in Task 12. The one-second threshold for deferring tables was met with room to spare. Texture requests are separate and depend on the projected radius, selection and Explore state. See [[scene]].
+
+A moon can remain selected beyond its table range. `bodyUnknown` suppresses its position, label and orbit. The header and drawer explain the range. A new valid date restores the position without another catalogue fetch.

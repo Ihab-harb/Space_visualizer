@@ -295,3 +295,10 @@ Deimos, Europa and Ganymede use orbital-harmonic segments of 32, 16 and 32 perio
 - **From-body ground.** The fine cap is textured with the body's map. At about 2 km per texel, the map shows no detail from 2 m, so the ground reads as a smooth plane. The cap still removes the faceted horizon.
 - **Top-down labels.** Top-down keeps the normal label declutter: when labels overlap, the higher-priority label wins. "Every body has a label" means that no label hides for size or distance in Top-down. In the full-system frame at 1280 × 720, the inner orbits are under 50 px across, so only a few labels show until the user zooms.
 - **Performance views.** The 14 ms Medium target uses From-body with the Sun behind the observer. From-body with the Sun on the horizon is recorded only, like the other views with the Sun in frame.
+
+### M3.2 major moons (December 13, 2026)
+
+- **Maps.** The archived Cassini/DLR Mimas global GeoTIFF passed the projection and terrain checks. Deimos uses an illustrative colour. See [[USGS moon and dwarf planet mosaics]].
+- **Visibility and selection.** Readable scale uses 24 CSS pixels of projected orbital radius. A selected moon with a known position stays visible. Top-down keeps the M3.1 label exception. Selection, Explore or a drawn radius of 4 CSS pixels enables maps.
+- **Startup.** The production comparison stayed within the one-second limit. Keep the referenced orbit tables at startup.
+- **Reference views.** The Jupiter and Saturn systems are recorded for performance comparison. The Earth, Explore and chapter acceptance criteria stay in force. The transit date and screenshots are recorded in [[2026-12-11-m3-2-major-moons]].
