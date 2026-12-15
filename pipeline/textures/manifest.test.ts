@@ -11,8 +11,13 @@ describe('imagery manifest', () => {
       expect(p.url.startsWith('https://'), id).toBe(true);
     }
   });
-  it('lists 31 products including Venus radar and topography', () => {
-    expect(Object.keys(PRODUCTS)).toHaveLength(31);
+  it('lists 35 products including Venus radar and topography', () => {
+    expect(Object.keys(PRODUCTS)).toHaveLength(35);
+    for (const id of ['pluto-color', 'charon-color', 'ceres-color', 'vesta-color'] as const) {
+      const product = PRODUCTS[id];
+      expect(product.url).toMatch(/^https:\/\/planetarymaps\.usgs\.gov\/mosaic\//);
+      expect(imagerySpec(product.sourceId).url).toBe(product.url);
+    }
     expect(PRODUCTS['venus-radar']!.sourceId).toBe('usgs-venus-magellan-c3');
     expect(PRODUCTS['venus-topography'].sourceId).toBe('usgs-venus-magellan-topography');
   });
@@ -31,11 +36,16 @@ describe('imagery manifest', () => {
   });
 });
 
-it('agrees with the nine official cylindrical labels', () => {
+it('agrees with the thirteen official cylindrical labels', () => {
   const labelled = Object.values(PRODUCTS).filter(p => p.label);
-  expect(labelled).toHaveLength(9);
+  expect(labelled).toHaveLength(13);
   for (const p of labelled) {
     const label = readFileSync('pipeline/fixtures/labels/' + p.label, 'utf8');
     expect(lonOffsetFromLabel(labelLongitude(label)), p.label).toBe(p.lonOffsetDeg);
+    if (p.grayNoData !== undefined) {
+      expect(label).toContain(p.label!.replace('.lbl', '.tif'));
+      expect(label).toMatch(/Bands\s*=\s*1\b/);
+      expect(label).toMatch(/Type\s*=\s*UnsignedByte/);
+    }
   }
 });

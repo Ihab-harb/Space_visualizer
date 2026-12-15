@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -139,6 +139,18 @@ describe('rasters', () => {
     await expect(readBandFloat(file, 2, 1, 0, { unsigned16: true })).rejects.toThrow(/not unsigned 16-bit/);
   });
 
+  it('excludes zero fill before downsampling single-band imagery and keeps dark observations', async () => {
+    const root = await dir();
+    try {
+      const file = path.join(root, 'coverage.tif');
+      const row = [0, 0, 0, 120, 1, 1, 50, 150];
+      await sharp(Buffer.from([...row, ...row]), { raw: { width: 8, height: 2, channels: 1 } })
+        .toColourspace('b-w').tiff({ compression: 'none' }).toFile(file);
+      expect(Array.from(await readBandFloat(file, 4, 1, 0, { noData: 0 }))).toEqual([NaN, 120, 1, 100]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
   it('reads one band as floats at the requested size', async () => {
     const file = await gradientPng(await mkdtemp(path.join(os.tmpdir(), 'ssv-r-')));
     const v = await readBandFloat(file, 4, 2);

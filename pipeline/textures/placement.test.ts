@@ -14,11 +14,15 @@ import type { Vec3 } from '../../src/core/math/vec3';
  * sized from the feature's own diameter, so a mirrored or half-turned map would fail it.
  */
 
-type Body = 'mercury' | 'venus' | 'moon' | 'mars' | 'io' | 'europa' | 'ganymede' | 'callisto' | 'mimas' | 'enceladus' | 'titan' | 'iapetus' | 'triton' | 'phobos';
+type Body = 'mercury' | 'venus' | 'moon' | 'mars' | 'io' | 'europa' | 'ganymede' | 'callisto' | 'mimas' | 'enceladus' | 'titan' | 'iapetus' | 'triton' | 'phobos' | 'pluto' | 'charon' | 'ceres' | 'vesta';
 /** `prior` is what the feature is, known before looking at the map. */
 type Guard = { name: string; expect: 'darker' | 'brighter'; prior: string; diameterKm?: number };
 
 const MAPS: Record<Body, string> = {
+  pluto: 'public/textures/pluto/color_1k.webp',
+  charon: 'public/textures/charon/color_1k.webp',
+  ceres: 'public/textures/ceres/color_1k.webp',
+  vesta: 'public/textures/vesta/color_1k.webp',
   io: 'public/textures/io/color_1k.webp',
   europa: 'public/textures/europa/color_1k.webp',
   ganymede: 'public/textures/ganymede/color_1k.webp',
@@ -272,11 +276,12 @@ it('places the dark Cassini Regio on the leading hemisphere of Iapetus', () => {
   }
 });
 
-// Independently decoded official TIFFs, reduced to 360 x 180 by box averaging in Pillow.
+// Independently decoded official TIFFs, reduced to 360 x 180 by box averaging.
+// The four New Horizons and Dawn grids use the labelled unsigned bytes directly, excluding zero fill.
 // The fixture records a 5 x 5 grid around each named feature. Grid cells are one degree
 // wide, ordered south to north, west to east. The step is smaller near the south pole.
 const terrainSamples = JSON.parse(readFileSync(resolve('pipeline/fixtures/labels/terrain-samples.json'), 'utf8')) as
-  Record<'mimas' | 'phobos' | 'enceladus' | 'triton', { feature: string; stepDeg: number; gray: number[] }>;
+  Record<'mimas' | 'phobos' | 'enceladus' | 'triton' | 'pluto' | 'charon' | 'ceres' | 'vesta', { feature: string; stepDeg: number; gray: number[] }>;
 
 for (const body of Object.keys(terrainSamples) as (keyof typeof terrainSamples)[]) {
   it(`${body}: preserves the source terrain around ${terrainSamples[body].feature} and rejects both longitude errors`, async () => {
@@ -297,5 +302,19 @@ for (const body of Object.keys(terrainSamples) as (keyof typeof terrainSamples)[
     expect(error((lon) => lon)).toBeLessThan(MIN_CONTRAST);
     expect(error((lon) => -lon - 1)).toBeGreaterThan(MIN_CONTRAST);
     expect(error((lon) => lon + 180)).toBeGreaterThan(MIN_CONTRAST);
+  });
+}
+
+for (const body of ['pluto', 'charon'] as const) {
+  it(body + ': distinguishes the unseen south from mapped northern terrain at both resolutions', async () => {
+    for (const tier of ['1k', '2k']) {
+      const { data, w, h } = await loadGray(MAPS[body].replace('1k', tier));
+      const row = (lat: number) => {
+        const start = Math.floor((90 - lat) * h / 180) * w;
+        return data.slice(start, start + w);
+      };
+      expect(row(-65).every(v => Math.abs(v - 74) <= 2)).toBe(true);
+      expect(new Set(row(30)).size).toBeGreaterThan(40);
+    }
   });
 }

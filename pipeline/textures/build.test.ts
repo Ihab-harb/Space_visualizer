@@ -16,6 +16,16 @@ describe('texture recipes', () => {
       expect(LAYER_JOBS.find(job => job.body === body)).toMatchObject({ layer: 'color', product: body + '-color', maxTier: '4k' });
     }
   });
+  it('uses greyscale mission mosaics and keeps the three unmapped bodies illustrative', () => {
+    for (const body of ['pluto', 'charon', 'ceres', 'vesta']) {
+      const job = LAYER_JOBS.find(j => j.body === body);
+      expect(job, body).toMatchObject({ layer: 'color', kind: 'gray', product: body + '-color', maxTier: '4k' });
+      expect(job?.derivation, body).toMatch(/greyscale/i);
+    }
+    for (const body of ['eris', 'makemake', 'haumea']) {
+      expect(LAYER_JOBS.some(j => j.body === body), body).toBe(false);
+    }
+  });
   it('produces only committed tiers without --hd, and never upsizes past the source in HD', () => {
     const earthColor = LAYER_JOBS.find((j) => j.body === 'earth' && j.layer === 'color')!;
     expect(tiersFor(earthColor, { hd: false, sourceWidth: 21600 })).toEqual(COMMITTED_TIERS);

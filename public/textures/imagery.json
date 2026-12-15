@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T13:15:13.244Z",
+  "generatedAt": "2026-12-15T13:46:21.247Z",
   "sources": [
     {
       "id": "usgs-io-ssi-voyager-color",
@@ -80,6 +80,38 @@
       "publisher": "USGS Astrogeology Science Center (NASA Viking data)",
       "url": "https://planetarymaps.usgs.gov/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif",
       "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-pluto-new-horizons",
+      "title": "Pluto New Horizons global mosaic, 300 m, July 2017",
+      "publisher": "USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-charon-new-horizons",
+      "title": "Charon New Horizons global mosaic, 300 m, July 2017",
+      "publisher": "USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-ceres-dawn-fc",
+      "title": "Ceres Dawn Framing Camera global mosaic, October 2015",
+      "publisher": "USGS Astrogeology Science Center (NASA Dawn and DLR)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-vesta-dawn-fc-hamo",
+      "title": "Vesta Dawn Framing Camera HAMO global mosaic, 60 m",
+      "publisher": "USGS Astrogeology Science Center (NASA Dawn and DLR)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif",
+      "retrievedAt": "2026-12-15",
       "license": "USGS public domain (U.S. Government work)"
     },
     {
@@ -311,6 +343,50 @@
         },
         "sourceId": "usgs-phobos-viking",
         "derivation": "Viking greyscale mosaic with DLR control."
+      }
+    },
+    "pluto": {
+      "color": {
+        "tiers": {
+          "1k": "textures/pluto/color_1k.webp",
+          "2k": "textures/pluto/color_2k.webp",
+          "4k": "textures/pluto/color_4k.webp"
+        },
+        "sourceId": "usgs-pluto-new-horizons",
+        "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+      }
+    },
+    "charon": {
+      "color": {
+        "tiers": {
+          "1k": "textures/charon/color_1k.webp",
+          "2k": "textures/charon/color_2k.webp",
+          "4k": "textures/charon/color_4k.webp"
+        },
+        "sourceId": "usgs-charon-new-horizons",
+        "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+      }
+    },
+    "ceres": {
+      "color": {
+        "tiers": {
+          "1k": "textures/ceres/color_1k.webp",
+          "2k": "textures/ceres/color_2k.webp",
+          "4k": "textures/ceres/color_4k.webp"
+        },
+        "sourceId": "usgs-ceres-dawn-fc",
+        "derivation": "Dawn Framing Camera greyscale mosaic by DLR. Flat grey marks gaps near the poles."
+      }
+    },
+    "vesta": {
+      "color": {
+        "tiers": {
+          "1k": "textures/vesta/color_1k.webp",
+          "2k": "textures/vesta/color_2k.webp",
+          "4k": "textures/vesta/color_4k.webp"
+        },
+        "sourceId": "usgs-vesta-dawn-fc-hamo",
+        "derivation": "Dawn Framing Camera greyscale mosaic from high altitude mapping orbit. The north polar region is very dark in the source."
       }
     },
     "earth": {

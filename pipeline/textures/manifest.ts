@@ -33,6 +33,10 @@ export const IMAGERY_SOURCE_SPECS: SourceSpec[] = [
   { id: 'usgs-iapetus-cassini-voyager', title: 'Iapetus Cassini Voyager mosaic global 783m', publisher: 'USGS Astrogeology Science Center (NASA Cassini and Voyager data)', url: `${USGS}/Iapetus_Cassini_Voyager_mosaic_global_783m.tif`, license: USGS_PD },
   { id: 'usgs-triton-voyager2-color', title: 'Triton Voyager2 ClrMosaic GlobalFill 600m (PIA18668)', publisher: 'USGS Astrogeology Science Center (NASA Voyager 2 data)', url: `${USGS}/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif`, license: USGS_PD },
   { id: 'usgs-phobos-viking', title: 'Phobos Viking Mosaic 40ppd DLRcontrol', publisher: 'USGS Astrogeology Science Center (NASA Viking data)', url: `${USGS}/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif`, license: USGS_PD },
+  { id: 'usgs-pluto-new-horizons', title: 'Pluto New Horizons global mosaic, 300 m, July 2017', publisher: 'USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)', url: `${USGS}/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, license: USGS_PD },
+  { id: 'usgs-charon-new-horizons', title: 'Charon New Horizons global mosaic, 300 m, July 2017', publisher: 'USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)', url: `${USGS}/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, license: USGS_PD },
+  { id: 'usgs-ceres-dawn-fc', title: 'Ceres Dawn Framing Camera global mosaic, October 2015', publisher: 'USGS Astrogeology Science Center (NASA Dawn and DLR)', url: `${USGS}/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif`, license: USGS_PD },
+  { id: 'usgs-vesta-dawn-fc-hamo', title: 'Vesta Dawn Framing Camera HAMO global mosaic, 60 m', publisher: 'USGS Astrogeology Science Center (NASA Dawn and DLR)', url: `${USGS}/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif`, license: USGS_PD },
   { id: 'nssdca-saturn-rings', title: 'Saturnian Rings Fact Sheet (D. R. Williams)', publisher: 'NASA Goddard Space Flight Center, NSSDCA', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html', license: NASA_PD },
   { id: 'nssdca-uranus-rings', title: 'Uranus Rings Fact Sheet (D. R. Williams)', publisher: 'NASA Goddard Space Flight Center, NSSDCA', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html', license: NASA_PD },
 ];
@@ -43,7 +47,8 @@ export type ProductId =
   | 'moon-color' | 'moon-dem' | 'jupiter-opal' | 'saturn-opal' | 'uranus-opal' | 'neptune-opal'
   | 'sky-starmap-4k' | 'sky-starmap-8k' | 'saturn-ring-sheet' | 'uranus-ring-sheet'
   | 'io-color' | 'europa-color' | 'ganymede-color' | 'callisto-color' | 'mimas-color' | 'enceladus-color'
-  | 'titan-color' | 'iapetus-color' | 'triton-color' | 'phobos-color';
+  | 'titan-color' | 'iapetus-color' | 'triton-color' | 'phobos-color'
+  | 'pluto-color' | 'charon-color' | 'ceres-color' | 'vesta-color';
 
 export interface Product {
   url: string;
@@ -51,6 +56,8 @@ export interface Product {
   sourceId: string;
   approxBytes: number;
   hdOnly?: boolean;
+  /** Missing pixel value in a single-band greyscale mosaic, from its GeoTIFF GDAL_NODATA tag. */
+  grayNoData?: number;
   /** Degrees to roll the map east so that column 0 is −180° longitude (0 = already −180..180). */
   lonOffsetDeg: number;
   /** The product's ISIS label, beside it on the server and copied to `pipeline/fixtures/labels/`; `lonOffsetDeg` must equal what it implies. */
@@ -89,6 +96,10 @@ export const PRODUCTS: Record<ProductId, Product> = {
   'iapetus-color': { url: `${USGS}/Iapetus_Cassini_Voyager_mosaic_global_783m.tif`, cacheName: 'iapetus-color.tif', sourceId: 'usgs-iapetus-cassini-voyager', approxBytes: 16_612_487, lonOffsetDeg: 0, label: 'Iapetus_Cassini_Voyager_mosaic_global_783m.lbl' },
   'triton-color': { url: `${USGS}/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif`, cacheName: 'triton-color.tif', sourceId: 'usgs-triton-voyager2-color', approxBytes: 299_994_887, lonOffsetDeg: 0, label: 'Triton_Voyager2_ClrMosaic_GlobalFill_600m.lbl' },
   'phobos-color': { url: `${USGS}/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif`, cacheName: 'phobos-color.tif', sourceId: 'usgs-phobos-viking', approxBytes: 103_738_243, lonOffsetDeg: 0, label: 'Phobos_Viking_Mosaic_40ppd_DLRcontrol.lbl' },
+  'pluto-color': { url: `${USGS}/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, cacheName: 'pluto-color.tif', grayNoData: 0, sourceId: 'usgs-pluto-new-horizons', approxBytes: 309_806_463, lonOffsetDeg: 180, label: 'Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.lbl' },
+  'charon-color': { url: `${USGS}/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, cacheName: 'charon-color.tif', grayNoData: 0, sourceId: 'usgs-charon-new-horizons', approxBytes: 80_613_890, lonOffsetDeg: 0, label: 'Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.lbl' },
+  'ceres-color': { url: `${USGS}/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif`, cacheName: 'ceres-color.tif', grayNoData: 0, sourceId: 'usgs-ceres-dawn-fc', approxBytes: 27_280_830, lonOffsetDeg: 180, label: 'Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.lbl' },
+  'vesta-color': { url: `${USGS}/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif`, cacheName: 'vesta-color.tif', grayNoData: 0, sourceId: 'usgs-vesta-dawn-fc-hamo', approxBytes: 356_659_263, lonOffsetDeg: 0, label: 'Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.lbl' },
   'saturn-ring-sheet': { url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html', cacheName: 'satringfact.html', sourceId: 'nssdca-saturn-rings', approxBytes: 5_565, lonOffsetDeg: 0 },
   'uranus-ring-sheet': { url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html', cacheName: 'uranringfact.html', sourceId: 'nssdca-uranus-rings', approxBytes: 4_337, lonOffsetDeg: 0 },
 };

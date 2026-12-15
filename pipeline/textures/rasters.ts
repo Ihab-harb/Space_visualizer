@@ -131,13 +131,43 @@ async function readSignedTiffFloat(file: string, tiff: SignedTiff, width: number
   return out;
 }
 
-/** One band as 32-bit floats. The TIFF strip reader box-averages signed and requested unsigned 16-bit values, skipping the given NoData sentinel. Other rasters use the requested sharp kernel (Lanczos by default). */
+// Average only observed pixels. Resizing first mixes the fill value into genuine dark terrain.
+// A wholly missing cell remains NaN for the renderer-specific gap treatment.
+async function maskedGray8(file: string, width: number, height: number, noData: number): Promise<Float32Array> {
+  const { width: w, height: h, channels, depth } = await imageInfo(file);
+  if (channels !== 1 || depth !== 'uchar' || width > w || height > h) {
+    throw Error(file + ': expected a single-band 8-bit mosaic at least as large as the output');
+  }
+  const raw = await open(file).greyscale().raw().toBuffer();
+  const out = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const top = Math.round(y * h / height), bottom = Math.round((y + 1) * h / height);
+    for (let x = 0; x < width; x++) {
+      const left = Math.round(x * w / width), right = Math.round((x + 1) * w / width);
+      let sum = 0, count = 0;
+      for (let row = top; row < bottom; row++) {
+        for (let i = row * w + left; i < row * w + right; i++) {
+          const value = raw[i]!;
+          if (value !== noData) { sum += value; count++; }
+        }
+      }
+      out[y * width + x] = count ? sum / count : NaN;
+    }
+  }
+  return out;
+}
+
+/** One band as floats. Masked mosaics and 16-bit strips use box means. Other rasters use the sharp kernel. */
 export async function readBandFloat(file: string, width: number, height: number, band: 0 | 1 | 2 | 3 = 0, opts: { unsigned16?: boolean; noData?: number; kernel?: 'lanczos3' | 'nearest' } = {}): Promise<Float32Array> {
   if (opts.unsigned16 && band !== 0) throw new Error(`${file}: unsigned16 requires band zero`);
   if (band === 0) {
     const layout = await probeSignedTiff(file, opts.unsigned16 ? 'unsigned' : 'signed');
     if (layout) return readSignedTiffFloat(file, layout, width, height, opts.noData);
     if (opts.unsigned16) throw new Error(`${file}: expected an unsigned 16-bit TIFF`);
+  }
+  if (opts.noData !== undefined) {
+    if (band !== 0 || opts.kernel) throw Error(file + ': masked mosaics require band zero and box averaging');
+    return maskedGray8(file, width, height, opts.noData);
   }
   const { data, info } = await open(file)
     .extractChannel(band)

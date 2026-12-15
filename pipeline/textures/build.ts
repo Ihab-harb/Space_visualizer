@@ -15,6 +15,8 @@ import { decodeStarMapExr, linearToSrgb8, verifySkyOrientation } from './stars';
 export const TIER_WIDTH: Record<Tier, number> = { '1k': 1024, '2k': 2048, '4k': 4096, '8k': 8192 };
 export const COMMITTED_TIERS: Tier[] = ['1k', '2k'];
 const ALL_TIERS: Tier[] = ['1k', '2k', '4k', '8k'];
+// Match the Exhibit missing-coverage grey (#4a4a4a). Apply only to empty cells.
+const GAP_GRAY = 0x4a;
 export const BUDGET_BYTES = 60 * 1024 * 1024;
 
 type Layer = 'color' | 'night' | 'clouds' | 'normal' | 'specular' | 'radar';
@@ -42,6 +44,10 @@ export const LAYER_JOBS: LayerJob[] = [
   { body: 'iapetus', layer: 'color', product: 'iapetus-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini and Voyager greyscale mosaic.' },
   { body: 'triton', layer: 'color', product: 'triton-color', kind: 'color', maxTier: '4k', derivation: 'Voyager 2 observed about half of Triton. The mosaic fills gaps in coverage.' },
   { body: 'phobos', layer: 'color', product: 'phobos-color', kind: 'gray', maxTier: '4k', derivation: 'Viking greyscale mosaic with DLR control.' },
+  { body: 'pluto', layer: 'color', product: 'pluto-color', kind: 'gray', maxTier: '4k', derivation: 'New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south.' },
+  { body: 'charon', layer: 'color', product: 'charon-color', kind: 'gray', maxTier: '4k', derivation: 'New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south.' },
+  { body: 'ceres', layer: 'color', product: 'ceres-color', kind: 'gray', maxTier: '4k', derivation: 'Dawn Framing Camera greyscale mosaic by DLR. Flat grey marks gaps near the poles.' },
+  { body: 'vesta', layer: 'color', product: 'vesta-color', kind: 'gray', maxTier: '4k', derivation: 'Dawn Framing Camera greyscale mosaic from high altitude mapping orbit. The north polar region is very dark in the source.' },
   { body: 'earth', layer: 'color', product: 'earth-day', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'night', product: 'earth-night', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'clouds', product: 'earth-clouds', kind: 'gray', maxTier: '8k', derivation: 'Static cloud composite; its slow drift in the app is illustrative.' },
@@ -169,9 +175,10 @@ async function processLayer(job: LayerJob, file: string, tier: Tier, tmpDir: str
     if (tier === '1k') validate(job, rgb, w, h);
     await writeWebp(rgb, w, h, 3, out, { quality: 90 });
   } else if (job.kind === 'gray') {
-    const v = rollColumns(await readBandFloat(file, w, h), w, h, 1, lon);
+    const noData = PRODUCTS[job.product].grayNoData;
+    const v = rollColumns(await readBandFloat(file, w, h, 0, { noData }), w, h, 1, lon);
     if (tier === '1k') validate(job, v, w, h);
-    await writeWebp(Uint8Array.from(v, (x) => Math.max(0, Math.min(255, Math.round(x)))), w, h, 1, out, { quality: 90 });
+    await writeWebp(Uint8Array.from(v, (x) => Number.isNaN(x) ? GAP_GRAY : Math.max(0, Math.min(255, Math.round(x)))), w, h, 1, out, { quality: 90 });
   } else if (job.kind === 'normal') {
     const height = rollColumns(await readBandFloat(file, w, h, 0, { unsigned16: job.product === 'moon-dem' }), w, h, 1, lon);
     if (tier === '1k') validate(job, height, w, h);
