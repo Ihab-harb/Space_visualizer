@@ -78,6 +78,10 @@ The system subtracts the combined satellite mass-weighted offsets once per paren
 
 ### Major moons in the scene
 
-The catalogue uses eleven of the satellite tables from M3.0, alongside Earth’s Moon. Deimos, Europa and Ganymede use harmonics. The other eight new moons use ellipse segments. A table’s own endpoints determine availability. The eleven new moons have no mean-element fallback.
+The catalogue uses all twelve M3 satellite tables alongside Earth’s Moon. Deimos, Europa and Ganymede use harmonics. Iapetus uses Chebyshev segments. The other eight, including Charon, use ellipse segments. Each table supplies its own endpoints. Only Earth’s Moon has a mean-element fallback.
 
-For Mars, Jupiter, Saturn and Neptune, `systemState` starts from the system barycentre. For each modelled moon it subtracts the moon’s parent-relative position times its share of the system GM. It then adds the relative positions to the corrected planet centre. This leaves the effect of unmodelled moons in the residual. See [[NAIF GM DE440]] and [[JPL Horizons]] for the reference checks.
+For Mars, Jupiter, Saturn, Neptune and Pluto, `systemState` starts from the system barycentre. For each modelled moon it subtracts the moon’s parent-relative position times its share of the system GM. It then adds the relative positions to the corrected planet centre. This leaves the effect of unmodelled moons in the residual. See [[NAIF GM DE440]] and [[JPL Horizons]] for the reference checks.
+
+### Sun-centred tables
+
+The six M3 Chebyshev tables give the positions of the Pluto system barycentre, Ceres, Vesta, Eris, Makemake and Haumea. `solarOrbitAt` derives the instantaneous ellipse for the line and Top-down Fit. The globe follows the fitted position with the system correction where applicable. Charon needs both its own position and Pluto’s. [[0013-moon-and-dwarf-planet-positions]]

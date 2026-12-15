@@ -109,7 +109,10 @@ The app reads `public/data/*.json`, which is generated from official sources and
 | `npm run data:offline` | Same, using only the copies cached in `pipeline/raw/` by the last online run. The Gazetteer zips and the curated pages must be in that cache too, so run `npm run data` once first. | No |
 | `npm run horizons:reference` | Re-downloads the 105 JPL Horizons reference positions (72 barycentre samples, 9 Earth-centre samples and 6 centre samples each for Mars, Jupiter, Saturn and Neptune) used to test and measure accuracy (`pipeline/reference/`). Run `npm run data` afterwards to update the measured accuracy shown in the app. | Yes |
 | `npm run ephemerides` | Builds the 18 M3 tables and their validation files from JPL Horizons. Use `-- --only=phobos,deimos` for a subset or `-- --offline` to replay the full local cache. The measured Horizons cache occupies about 0.91 GB, including the trial queries. The full offline replay took about four minutes on the development machine. Download time depends on Horizons throttling. Interrupted runs reuse matching completed chunks. Check files live in `pipeline/reference/ephemeris-checks/`. | Yes (first run) |
+| `npx tsx pipeline/scripts/fetchPlutoCentre.ts` | Refreshes the six independent Pluto centre samples (Horizons 999). Add `--offline` for a cached replay. Run `npm run data:offline` afterwards to compare the corrected centre with these positions. | Yes (first run) |
 | `npm run moon:ephemeris` | Downloads the Moon's geocentric vectors from JPL Horizons (1800 to 2051, 3-hour steps, in 1,826-day chunks cached in `pipeline/raw/`), fits the Chebyshev table and writes `public/data/solar-system/ephemeris/moon.json` and `pipeline/reference/horizons-moon-check.json`, with the measured error. The first run takes about 20 minutes. `npm run moon:ephemeris -- --offline` refits from the cache with no network. Run `npm run data` afterwards. | Yes (first run) |
+
+To refresh the five small-body solutions, run `npm run ephemerides -- --only=ceres,vesta,eris,makemake,haumea`. The build matches each JPL Small-Body Database orbit ID to every Horizons response header before fitting. If JPL changes the solution, refresh the vector set for that body together. Keep the condition code separate from the table error measured in kilometres. See [JPL Small-Body Database](../Space_visualizer/Data%20Sources/JPL%20Small-Body%20Database.md).
 
 Review the resulting `git diff` before committing refreshed data.
 
@@ -119,7 +122,7 @@ Existing flat cache entries remain readable. New downloads store their bodies in
 
 See the Imagery section of the README: `npm run textures`, `npm run textures:hd`, `npm run textures -- --offline` and `npm run textures:verify`.
 
-Ten moon products add about 1.30 GB to the source cache. USGS supplies individual TIFFs for Phobos, Io, Europa, Ganymede, Callisto, Enceladus, Titan, Iapetus and Triton. Mimas uses the global GeoTIFF inside `Cassini_DLR_Mimas.zip`. The build checks map orientation and projection. Deimos uses its display colour. The vault note [USGS moon and dwarf planet mosaics](../Space_visualizer/Data%20Sources/USGS%20moon%20and%20dwarf%20planet%20mosaics.md) lists the products and limits.
+Ten moon products add about 1.30 GB to the source cache. USGS supplies individual TIFFs for Phobos, Io, Europa, Ganymede, Callisto, Enceladus, Titan, Iapetus and Triton. Mimas uses the global GeoTIFF inside `Cassini_DLR_Mimas.zip`. The build checks map orientation and projection. Deimos uses its display colour. New Horizons and Dawn supply another four greyscale maps for Pluto, Charon, Ceres and Vesta. The pipeline treats missing pixels before downsampling. The vault note [USGS moon and dwarf planet mosaics](../Space_visualizer/Data%20Sources/USGS%20moon%20and%20dwarf%20planet%20mosaics.md) lists the products and limits.
 
 HD tiers (4k/8k) are only requested when their files exist at the moment the dev server or build starts, so **restart `npm run dev` after `npm run textures:hd`**.
 
@@ -153,4 +156,4 @@ HD tiers (4k/8k) are only requested when their files exist at the moment the dev
 
 ### Rebuilding Exhibit data
 
-Run `npm run textures`, then `npm run exhibit`, then `npm run data:offline`. If the source rasters are already cached, `npm run exhibit -- --offline` builds all 21 models without a network connection. The large inputs live under `pipeline/raw/textures/`. The 21 models and `index.json` are committed under `public/data/solar-system/exhibit/`. A normal catalogue rebuild reads these small files and checks their hashes before writing.
+Run `npm run textures`, then `npm run exhibit`, then `npm run data:offline`. If the source rasters are already cached, `npm run exhibit -- --offline` builds all 28 models without a network connection. The Exhibit build reads `public/textures/imagery.json` directly. Regenerate the textures first when adding a product. The large inputs live under `pipeline/raw/textures/`. The 28 models and `index.json` are committed under `public/data/solar-system/exhibit/`. A normal catalogue rebuild reads these small files and checks their hashes before writing.

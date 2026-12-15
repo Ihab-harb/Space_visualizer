@@ -302,3 +302,10 @@ Deimos, Europa and Ganymede use orbital-harmonic segments of 32, 16 and 32 perio
 - **Visibility and selection.** Readable scale uses 24 CSS pixels of projected orbital radius. A selected moon with a known position stays visible. Top-down keeps the M3.1 label exception. Selection, Explore or a drawn radius of 4 CSS pixels enables maps.
 - **Startup.** The production comparison stayed within the one-second limit. Keep the referenced orbit tables at startup.
 - **Reference views.** The Jupiter and Saturn systems are recorded for performance comparison. The Earth, Explore and chapter acceptance criteria stay in force. The transit date and screenshots are recorded in [[2026-12-11-m3-2-major-moons]].
+
+### M3.3 dwarf planets (December 15, 2026)
+
+- **Top-down.** Fit projects the six Sun-centred table paths at the same 361 vertices as the line renderer. It keeps the existing margin and honours a link with an explicit distance. Charon stays on the Moon orbits layer.
+- **Positions.** Keep the barycentre fit, Pluto centre check and orbit solution quality separate. [[0013-moon-and-dwarf-planet-positions#M3.3 implementation]]
+- **Appearance.** Pluto, Charon, Ceres and Vesta use greyscale mosaics in both styles. Empty areas are grey. Eris, Makemake and Haumea keep illustrative colours and have no published rotation model in the catalogue. Haumea uses a sphere without a ring. [[USGS moon and dwarf planet mosaics]]
+- **Availability.** Makemake has no mass entry. A partial discovery record retains its wording. Charon has no interior model. A missing atmosphere record produces “No data available”. The phone sheet keeps the selected surface pin visible.

@@ -205,3 +205,7 @@ The builder derives rocky relief and palettes from official rasters. Giants use 
 ## Exhibit staging
 
 Lab, Exploded and Studio share a single-body showroom. Staging changes the lighting and presentation while preserving the body’s orientation for the date. The plaque carries the scientific citations. The camera fit includes the glass, the stand and the outer rings when visible. [[0012-exhibit-staging-showroom]] · [[2026-11-28-m2c3-exhibit-staging]]
+
+## Moon and dwarf planet positions
+
+The M3 design uses fitted JPL Horizons tables for the twelve additional moons and six Sun-centred orbits. The fit reports measure the error against the source vectors. Separate comparisons check corrected parent centres. M3.3 keeps the JPL orbit solution with each of the five numbered objects so catalogue rebuilds preserve the uncertainty information that belongs to those vectors. [[0013-moon-and-dwarf-planet-positions]] · [[JPL Small-Body Database]]

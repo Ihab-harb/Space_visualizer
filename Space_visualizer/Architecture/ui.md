@@ -125,4 +125,10 @@ The four tabs are Lab, Interior, Fields and Studio. In Lab and Studio the plaque
 
 The header names the parent and gives the live distance in kilometres. Only Earth’s Moon has a phase chip. A moon without a valid position shows the table years in place of live values. Search for Ganymede and press Enter to check the parent label.
 
-Explore opens on Surface even when an interior is missing. The Interior choice is disabled in that case. Cited atmosphere notes wrap inside the composition strip so the Missions control stays accessible. The Layers menu switches all twelve moon orbits together. Visibility still depends on the view, date and apparent system size. The seven reviewed views are in [[2026-12-11-session-m3-2]].
+Explore opens on Surface even when an interior is missing. The Interior choice is disabled in that case. Cited atmosphere notes wrap inside the composition strip so the Missions control stays accessible. The Layers menu switches all thirteen moon orbits together. Visibility still depends on the view, date and apparent system size. The seven reviewed views are in [[2026-12-11-session-m3-2]].
+
+## Dwarf planets and Vesta
+
+Search lists Vesta under Asteroids and Charon under Moons. A discovery with partial information keeps the reported account. The accuracy section gives separate citations for the table fit, the [[JPL Small-Body Database]] solution and Pluto’s corrected centre where applicable.
+
+The atmosphere strip distinguishes missing information from a cited zero pressure. The phone detail sheet scrolls below the focused surface pin. The layout tests check the pin against the card after focus settles. [[2026-12-15-session-m3-3-dwarf-planets]]

@@ -298,4 +298,4 @@ Eleven additional moons bring the catalogue to 21 bodies and 284 sources. Ten ne
 
 ## 2026-12-15 — M3.3 positions and framing
 
-Prepared the seven orbit records, verified Pluto’s centre and matched the five numbered bodies to their JPL solutions. Implemented dated ellipse lines, Top-down Fit and cited accuracy text. The seven are available in the test catalogue while physical data and details are pending. [[2026-12-15-session-m3-3-dwarf-planets]]
+Prepared the seven orbit records, verified Pluto’s centre and matched the five numbered bodies to their JPL solutions. Implemented dated ellipse lines, Top-down Fit and cited accuracy text. Published all seven bodies, bringing the total to 28 with 317 cited sources. Pluto, Charon, Ceres and Vesta now have greyscale maps in both styles. Surface detail cards leave room for the selected pin on phones. [[2026-12-15-session-m3-3-dwarf-planets]]

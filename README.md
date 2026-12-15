@@ -23,9 +23,11 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Fields and aurora (M2b.4b):** in Explore, a **Fields** tab draws each planet's magnetic field from its cited tilt, with flowing particles, the magnetopause at its quoted distance toward the Sun, and aurora ovals where an official sentence says the planet has aurora. The shapes are illustrative and labelled; a card cites every number.
 - **The Moon (M2b.2):** at its real position for 1800 to 2051 (JPL Horizons vectors as a Chebyshev table, within 1 km), with the Earth-Moon barycentre, phase, earthshine, eclipses, NASA's Moon Kit imagery, and cited interior, exosphere and missions. Outside that range the position comes from JPL mean elements and the app shows how far off they are.
 
-- **Major moons** bring the catalogue to 21 bodies. Eleven additional moons follow parent-centred JPL Horizons tables covering 1800 through 2050. Outside each table the app hides that moon and explains the date range. Ten have published colour maps. Deimos uses a labelled plain colour. Each body also has an Exhibit model.
+- **The catalogue has 28 bodies** including 13 moons, five dwarf planets and the asteroid Vesta. Each body has an Exhibit model. JPL Horizons tables for the M3 additions start on 4 January 1800 and cover 2050. Outside a table’s range the app hides that body and explains the missing position.
+- **Pluto and Charon** orbit a common centre of mass. The solar orbit line follows that centre. The globe marks Pluto itself. In Facts & sources, the error against Horizons for the orbit and the error for Pluto’s centre appear separately.
+- **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
-Planned additions include dwarf planets, asteroids, comets, spacecraft and regions beyond the Solar System.
+Planned additions include more asteroids, comets, spacecraft and regions beyond the Solar System.
 
 ## Quick start
 
@@ -78,8 +80,20 @@ Use a moon ID with `?target=` or search by name in the app.
 | Jupiter | `io`, `europa`, `ganymede`, `callisto` |
 | Saturn | `mimas`, `enceladus`, `titan`, `iapetus` |
 | Neptune | `triton` |
+| Pluto | `charon` |
 
 Open `?target=io&explore=1&feature=loki-patera` to inspect Loki Patera or `?target=europa&chapter=overview` for a guided introduction. To see Io’s shadow above Jupiter’s Great Red Spot, use `?jd=2461044.8333333335&pause=1&target=jupiter&dist=320000&azSun=23&el=8&hide=labels,orbits,moon-orbits`.
+
+### Dwarf planets and Vesta
+
+Search for Pluto, Ceres, Eris, Makemake, Haumea or Vesta. The **Orbits** layer controls their paths around the Sun. **Moon orbits** controls Charon. Try these paused links after the app address.
+
+| View | Query |
+|---|---|
+| Pluto and Charon, including on phones | `?jd=2461317.5&pause=1&target=pluto&dist=132000&azSun=50&el=15` |
+| Sputnik Planitia on Pluto | `?jd=2461317.5&pause=1&target=pluto&explore=1&feature=sputnik-planitia` |
+| Butler Mons on Charon in Exhibit | `?jd=2461317.5&pause=1&target=charon&explore=1&feature=butler-mons&style=exhibit` |
+| Occator on Ceres | `?jd=2461317.5&pause=1&target=ceres&explore=1&feature=occator` |
 
 ## Commands
 
@@ -100,14 +114,15 @@ Open `?target=io&explore=1&feature=loki-patera` to inspect Loki Patera or `?targ
 | Source | Used for |
 |---|---|
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
-| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite positions and independent samples to measure errors |
+| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet and Vesta positions and independent samples to measure errors |
+| [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | Orbit solution, condition code and observation arc for Ceres, Vesta, Eris, Makemake and Haumea |
 | [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Mean radii and uncertainties of the eleven new moons |
 | [NAIF DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) | Gravitational parameters used to locate planet centres |
-| [USGS planetary mosaics](https://planetarymaps.usgs.gov/mosaic/) | Ten moon colour maps and their Exhibit palettes |
+| [USGS planetary mosaics](https://planetarymaps.usgs.gov/mosaic/) | Ten colour maps and four greyscale mosaics for Realistic and Exhibit |
 | [NASA NSSDCA Planetary](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) and [Sun](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) fact sheets | Physical and orbital facts |
 | [NASA/JPL NAIF PCK00011](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) | IAU rotation models and shape radii |
 | [NASA NSSDCA per-planet fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Atmosphere composition, magnetic field and mean radius for each planet and the Sun (body details) |
-| [USGS Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/) | Approved surface features of Mercury, Venus, Mars and the moons, the landmarks' positions and the meanings of feature types |
+| [USGS Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/) | Approved surface features of Mercury, Venus, Mars, Pluto, Ceres, Vesta and the moons, the landmarks' positions and the meanings of feature types |
 | [USGS GNIS](https://www.usgs.gov/us-board-on-geographic-names/download-gnis-data) | The positions of Earth's landmarks in the United States and Antarctica |
 | [NOAA NCEI Volcano Locations](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/volcanoes), [IHO-IOC GEBCO undersea feature names](https://www.gebco.net/data-products/undersea-feature-names), [Natural Resources Canada geographical names](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/download-geographical-names-data), [LINZ New Zealand Gazetteer](https://www.linz.govt.nz/products-services/place-names/place-names-new-zealand) | The positions of Earth's other landmarks: volcanoes and undersea features anywhere, places in Canada and in New Zealand |
 | Curated NASA, USGS, ESA and JAXA mission and science pages | Interior layers, key missions, discovery, the landmark sentences, and the magnetopause distances and aurora sentences, each stored with the exact sentence it came from; the build checks that sentence is on the page |

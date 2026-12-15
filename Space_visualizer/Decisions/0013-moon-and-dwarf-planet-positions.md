@@ -103,3 +103,9 @@ Phobos uses its own 2,438,099-byte allowance. Each other table fits within 1,500
 ## M3.2 implementation
 
 Eleven tables now drive the moon meshes, labels, orbit lines and shadows. Their individual measured errors remain in the catalogue. Earth’s Moon keeps its existing table and fallback. The new moons disappear outside the published spans. The four corrected parent centres have separate comparisons against [[JPL Horizons]]. The image and interaction checks are in [[2026-12-11-session-m3-2]].
+
+## M3.3 implementation
+
+The six Sun-centred lines and Top-down Fit use the same instantaneous ellipses. The Pluto system line follows Horizons target 9. The globe uses the corrected centre, checked separately against six target 999 vectors. The largest centre error was 4.86482 km. Retain full precision in the centre report because rounding the angular result to a tenth of an arcsecond erased it.
+
+The five numbered bodies carry the [[JPL Small-Body Database]] solution that matched their original Horizons responses. Keep that solution with the fit so a later catalogue rebuild cannot attach a different orbit to an old error measurement. [[2026-12-15-session-m3-3-dwarf-planets]]

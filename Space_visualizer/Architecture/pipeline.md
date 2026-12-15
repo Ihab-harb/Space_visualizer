@@ -119,6 +119,12 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Task 2) from spec [[2026-11-19-
 
 ### Major moon catalogue
 
-`MOON_SPECS` in `pipeline/build/moonSpecs.ts` associates each moon with its parent, NAIF identifiers and fact-sheet row. `majorMoon` in `buildSolarSystem.ts` combines [[NSSDCA satellite fact sheets]], [[JPL satellite physical parameters]], PCK radii and rotation, NASA Science descriptions, and the measured errors from the committed Horizons table. `buildDetails` follows the catalogue. The all-files tests check details and chapter captions for all 21 bodies.
+`MOON_SPECS` in `pipeline/build/moonSpecs.ts` associates each moon with its parent, NAIF identifiers and fact-sheet row. `majorMoon` in `buildSolarSystem.ts` combines [[NSSDCA satellite fact sheets]], [[JPL satellite physical parameters]], PCK radii and rotation, NASA Science descriptions, and the measured errors from the committed Horizons table. `buildDetails` follows the catalogue. The all-files tests check details and chapter captions for all 28 bodies.
 
 Gazetteer rows keep the stated precision of positions and diameters. A cited sentence retains its qualifiers. Missing interiors remain null. The ten maps and their projection checks are documented in [[USGS moon and dwarf planet mosaics]]. The new Exhibit models carry colour only. Deimos uses its illustrative display colour.
+
+### M3.3 catalogue
+
+`dwarfOrbit` connects each table to its fit report. For five numbered objects the report contains the [[JPL Small-Body Database]] solution that matched the Horizons responses. The independent Pluto centre check uses six separate positions from Horizons target 999. The catalogue build needs all seven table and check pairs.
+
+The physical records combine fact sheets, PCK radii and rotation, the [[NAIF GM DE440]] kernel and quoted NASA descriptions. Missing quantities stay absent. The build order is textures, Exhibit, then catalogue. The Exhibit builder reads the imagery manifest directly. It excludes missing pixels before averaging the four greyscale products. See [[USGS moon and dwarf planet mosaics]].

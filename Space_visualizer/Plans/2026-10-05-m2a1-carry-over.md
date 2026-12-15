@@ -404,3 +404,8 @@ The remaining review items are grouped by the code that would change. See [[2026
 - **Accuracy and feature errors.** The published Mars drawer text includes Phobos, Deimos and the 71,563 km centre check. The general explanation lists catalogue moons even outside a table’s date range. Improve the default target name in Gazetteer errors.
 - **Quoted facts.** The kilometre table pattern still accepts ambiguous text after a number and misses hyphenated distances such as Ganymede’s. Those layers remain illustrative. Review the date-verb heuristic, the link from qualifiers to their quotations, and the mission name match for Titan versus Titan IVB. Keep the Callisto field wording, lunar discovery evidence, Europa discovery dates and Voyager 2 Saturn encounter date with the source notes. Row 236 remains open.
 - **Tests and display.** The renderer does not yet use the thin-layer flag. Add direct tests for Interior shortcuts on moons without layers. Keep the interrupted texture fetch test under observation. Row 24 retains the legacy map audit.
+
+## From M3.3
+
+- **Coverage.** Unobserved terrain stays grey. Eris, Makemake and Haumea have illustrative colours. Accurate rotation for these three, Haumea’s figure and ring, and a Charon cutaway need more evidence or a later modelling decision. [[2026-11-28-m3-moons-and-dwarf-planets-design#M3.3 dwarf planets (December 15, 2026)]]
+- **Future small bodies.** Reuse the [[JPL Small-Body Database]] source and solution checks in Step 10. The M3.3 reader handles numbered objects with matched Horizons tables. Comets and propagation from elements have separate requirements.

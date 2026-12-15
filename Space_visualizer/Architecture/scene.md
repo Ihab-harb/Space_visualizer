@@ -111,3 +111,5 @@ The camera-relative placement check at 97.5 AU lost 0.0000244 km. With the scene
 ### Selected planets and moon labels
 
 The label layout reserves the visible interface panels and positions the selected planet’s caption before the moon labels. For a ringed planet it first tries below the projected outer ring radius, then below the disc. It checks the nearby moon positions so the caption leaves Titan visible. The development browser tests project all four Galilean orbit paths into the Top-down camera after Fit.
+
+For a selected body without rings, the caption goes below the projected disc if the viewport and panels allow it. A single moon uses the same rule. With more moons, labels spread to the sides with leaders. The declutter pass subtracts the previous offsets before computing new ones. The tests include Pluto and Charon on a phone and the fallback when the bottom bar blocks the move.
