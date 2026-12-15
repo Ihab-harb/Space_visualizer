@@ -1,10 +1,10 @@
 ---
-title: M3.3 Dwarf planets, positions and framing
+title: M3.3 Dwarf planets, catalogue and visual review
 date: 2026-12-15
 tags: [session, m3]
 ---
 
-# M3.3 Dwarf planets, positions and framing
+# M3.3 Dwarf planets, catalogue and visual review
 
 [[Home]] · [[2026-12-15-m3-3-dwarf-planets|Plan and execution record]] · [[2026-11-28-m3-moons-and-dwarf-planets-design|Design]] · [[2026-11-27-next-ten-steps|Programme]]
 
@@ -61,6 +61,68 @@ The comparison uses 20,480 faces and the 1k map. The tests require correlation a
 
 The 29 focused browser cases passed. Charon kept Butler Mons selected across styles. Both Pluto system labels disappeared outside the date range. Review exposed an unsupported atmosphere claim on Charon. The strip now distinguishes missing data from a cited zero pressure and the interior notice describes model availability. A concurrent cache publication test hit Windows `EPERM`. Commit `aa2393c` retries the atomic pointer rename for a maximum of 150 ms while preserving the old pointer. Typecheck, production build and the full 2,329 tests in 211 files passed. Vite still warns about the config import and large chunks.
 
+## Task 9, visual review
+
+Commit `7c41f1d` added eleven reference views and four phone layouts. The first pass exposed three issues.
+
+- Charon fell outside the phone label area at the desktop link’s 78,000 km. Use 132,000 km for the narrow reference frame. Explicit distances remain under the reader’s control.
+- The default centred labels covered the lower half of Pluto and crossed the middle of larger bodies. The selected caption and a lone moon’s caption now clear the visible discs when room permits. The layout retains the original position if the bottom bar would cover the caption.
+- A visible Ahuna Mons pin was behind the phone detail sheet. The sheet now stops 40 CSS pixels below the viewport centre. The test compares the pin’s actual rectangle with the sheet, title, switch and close button after focus settles. Charon, Ceres and Io passed.
+
+The first focused browser run passed 17 of 18. The rerun passed all nine selected checks, including both corrected phone screenshots. Typecheck and the production build passed. One cached mission check timed out while the browsers were running. With the suites run separately, all 2,330 unit tests in 211 files passed without changing the timeout.
+
+## Reviewed views
+
+All 281 Chromium tests passed with three workers in 38.3 minutes. These eleven High quality views come from that run. Each uses JD 2461317.5, paused with camera effects on and reduced motion. Desktop is 1280 × 720. Phone is 390 × 844.
+
+**Top-down Fit with Eris and Haumea**
+
+![[15-kuiper-belt.png|850]]
+
+**Pluto and Charon, 78,000 km**
+
+![[15b-pluto-system.png|850]]
+
+**Sputnik Planitia, Pluto**
+
+![[15c-pluto-surface.png|850]]
+
+**Butler Mons, Charon in Exhibit**
+
+![[15d-charon-exhibit.png|850]]
+
+**Occator, Ceres**
+
+![[15e-ceres.png|850]]
+
+**Vesta and its Dawn map**
+
+![[15f-vesta.png|850]]
+
+**Eris in illustrative colour**
+
+![[15g-eris.png|850]]
+
+**Phone Fit with Eris**
+
+![[15h-phone-kuiper-belt.png|360]]
+
+**Phone view of Pluto and Charon, 132,000 km**
+
+![[15i-phone-pluto-system.png|360]]
+
+**Ahuna Mons above its detail sheet**
+
+![[15j-phone-ceres.png|360]]
+
+**Haumea with its illustrative sphere**
+
+![[15k-phone-haumea.png|360]]
+
+## Benchmark setup
+
+The old cold-start filter dropped only the additional moons. On the production catalogue that gave 16 bodies for the baseline and 28 for the full load. The benchmark now selects the Sun, eight planets and Earth’s Moon explicitly. It compares five fresh contexts per group and keeps the one-second limit on the difference between medians.
+
 ## Next
 
-Task 9 reviews desktop and phone views, then runs the browser and hardware suites serially. Task 10 covers the M3 closeout and Step 10 handoff.
+The full browser run passed. Finish `npm run perf` and record the GPU, Auto levels, Earth at Medium and the cold-start medians. Task 10 covers final review, the M3 closeout and the Step 10 handoff.

@@ -49,6 +49,10 @@ December 15. The published files and check reports exist for all seven. The init
 | 7 | Four greyscale mosaics at 1k and 2k. All 127 texture tests passed. | `b8ebae6` |
 | 8 | Four mapped Exhibit models, 28 models in total. Verified coverage, availability messages and selection across styles. | `c4a0f6c` |
 
+### Task 9 progress
+
+Commit `7c41f1d` adds the visual cases and fixes the caption and phone card overlaps. [[2026-12-15-session-m3-3-dwarf-planets#Task 9, visual review|Findings and checks]]. Commit `87e9596` updates the catalogue and setup documentation. All 281 browser tests passed in 38.3 minutes. [[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|Eleven reviewed views]]. The hardware run remains open.
+
 ### Decisions and checks
 
 - Keep the six Pluto centre vectors separate to preserve retrieval dates. The worst corrected distance was 4.86482 km. Keep full precision for table centre checks because rounding to 0.1 arcsecond hid the angular error.
