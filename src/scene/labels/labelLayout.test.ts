@@ -32,6 +32,17 @@ describe('label decluttering', () => {
     expect(declutterLabels(boxes, cover, previous, 'orbit')).toEqual(new Set(boxes.map(b => b.id)));
     expect(planet.top).toBeGreaterThan(376);
   });
+  it('leaves the selected disc and its single moon clear, unless a panel blocks the move', () => {
+    const pluto = { ...box('pluto', 150, 205, 10), pinned: true, discPx: 16 };
+    const charon = { ...box('charon', 260, 305, 2), moonOf: 'pluto', discPx: 8 };
+    const viewport = { width: 390, height: 500 };
+    const bar = { ...box('bar', 0, 330, 0), width: 390 };
+    const moved = placeMoonLabels([pluto, { ...charon }], [bar], viewport, new Set(), 'orbit');
+    expect(pluto.top).toBe(224);
+    expect(moved.has('charon')).toBe(false);
+    placeMoonLabels([{ ...pluto, top: 205 }, charon], [], viewport, new Set(), 'orbit');
+    expect(charon.top).toBe(316);
+  });
   it('moves a ringed planet label below the rings, or below the disc if the bar blocks it', () => {
     const planet = { ...box('uranus', 522, 364, 10), width: 236, height: 24, pinned: true, discPx: 100, ringsPx: 200 };
     const viewport = { width: 1280, height: 720 };

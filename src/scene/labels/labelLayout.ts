@@ -10,7 +10,7 @@ export interface LabelBox {
   height: number;
   priority: number;
   moonOf?: string;
-  /** Projected radii for the selected ringed planet. */
+  /** Projected radii for the selected body and its moons. */
   discPx?: number;
   ringsPx?: number;
   /** A label hidden by the scene (e.g. a satellite inside its parent's disc): never shown, never blocks others. */
@@ -80,22 +80,28 @@ export function placeMoonLabels(boxes: LabelBox[], cover: LabelBox[], viewport: 
 
   const parent = centre(planet);
   // Keep the caption clear of the rings where possible, then try the globe alone.
-  if (planet.ringsPx && planet.discPx) {
-    const nearby = moons.map(centre).filter(m => Math.abs(m.x - parent.x) <= planet.width / 2 + 8);
+  // A lone moon keeps a centred caption. Multiple moons use side labels below.
+  const belowDisc = (body: LabelBox, satellites: LabelBox[]) => {
+    if (!body.discPx || (!body.ringsPx && body.discPx <= 4)) return;
+    const origin = centre(body);
+    const nearby = satellites.map(centre).filter(m => Math.abs(m.x - origin.x) <= body.width / 2 + 8);
     nearby.sort((a, b) => a.y - b.y);
-    for (const radius of [planet.ringsPx, planet.discPx]) {
-      let top = Math.ceil(parent.y + radius + 8);
+    const radii = body.ringsPx ? [body.ringsPx, body.discPx] : [body.discPx];
+    for (const radius of radii) {
+      let top = Math.ceil(origin.y + radius + 8);
       for (const moon of nearby) {
-        if (moon.y >= top - 8 && moon.y <= top + planet.height + 8) top = Math.ceil(moon.y + 9);
+        if (moon.y >= top - 8 && moon.y <= top + body.height + 8) top = Math.ceil(moon.y + 9);
       }
-      if (top <= planet.top || top + planet.height > viewport.height) continue;
-      const rect = toRect({ ...planet, top });
+      if (top <= body.top || top + body.height > viewport.height) continue;
+      const rect = toRect({ ...body, top });
       if (cover.some(panel => rectsOverlap(rect, toRect(panel)))) continue;
-      offsets.set(planet.id, { x: 0, y: top - planet.top });
-      planet.top = top;
+      offsets.set(body.id, { x: 0, y: top - body.top });
+      body.top = top;
       break;
     }
-  }
+  };
+  belowDisc(planet, moons);
+  if (moons.length === 1) belowDisc(moons[0]!, []);
   if (moons.length < 2) return offsets;
   const anchors: LabelAnchor[] = moons.map(moon => {
     const { x, y } = centre(moon);

@@ -43,7 +43,10 @@ export function useLabelDeclutter(layer: React.RefObject<HTMLElement | null>): v
         }
         shifts.set(el, shift);
         el.style.translate = `${shift.x}px ${shift.y}px`;
-        if (!box.moonOf) return;
+        if (!box.moonOf || shift.x === 0) {
+          el.classList.remove('has-leader');
+          return;
+        }
         const dx = Math.sign(shift.x) * box.width / 2 - shift.x;
         const dy = -16 - shift.y;
         el.classList.add('has-leader');

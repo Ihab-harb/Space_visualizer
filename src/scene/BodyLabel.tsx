@@ -74,9 +74,11 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
     const r = frame.bodyRenderRadiusKm.get(body.id);
     if (pos && r) {
       const pixelRadius = (r / Math.max(length(sub(pos, frame.cameraPositionKm)), 1e-9)) * pixelsPerRadian(frame.viewportHeightPx, frame.fovRad);
+      if (selected || body.category === 'moon') {
+        button.current.dataset.discPx = String(Math.ceil(pixelRadius));
+      }
       if (selected && body.imagery?.rings) {
         const rings = ringRadii(body)!;
-        button.current.dataset.discPx = String(Math.ceil(pixelRadius));
         button.current.dataset.ringsPx = String(Math.ceil(pixelRadius * rings.outer));
       }
       button.current.dataset.priority = String(labelPriority({ selected, hovered, pixelRadius, category: body.category }));

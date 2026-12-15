@@ -537,3 +537,50 @@ for (const view of MOON_VIEWS) {
     expect(errors).toEqual([]);
   });
 }
+
+const belt = 'target=sun&cam=top&dist=5000000000';
+const plutoPair = 'target=pluto&azSun=50&el=15';
+const DWARF_VIEWS = [
+  { name: '15-kuiper-belt', query: belt, fit: true },
+  { name: '15b-pluto-system', query: plutoPair + '&dist=78000', pair: true },
+  { name: '15c-pluto-surface', query: 'target=pluto&explore=1&feature=sputnik-planitia', feature: 'Sputnik Planitia' },
+  { name: '15d-charon-exhibit', query: 'target=charon&explore=1&feature=butler-mons&style=exhibit', feature: 'Butler Mons', exhibit: true },
+  { name: '15e-ceres', query: 'target=ceres&explore=1&feature=occator', feature: 'Occator' },
+  { name: '15f-vesta', query: 'target=vesta&dist=1450&azSun=45&el=-28' },
+  { name: '15g-eris', query: 'target=eris&dist=6500&azSun=55&el=12' },
+  { name: '15h-phone-kuiper-belt', query: belt, phone: true, fit: true },
+  { name: '15i-phone-pluto-system', query: plutoPair + '&dist=132000', phone: true, pair: true },
+  { name: '15j-phone-ceres', query: 'target=ceres&explore=1&feature=ahuna-mons', phone: true, feature: 'Ahuna Mons' },
+  { name: '15k-phone-haumea', query: 'target=haumea&dist=6400&azSun=55&el=12', phone: true },
+] as const;
+
+for (const view of DWARF_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    const phone = 'phone' in view;
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + view.query);
+    const ready = 'exhibit' in view ? 'data-exhibit-ready' : 'data-textures-ready';
+    await expect(page.locator('.scene')).toHaveAttribute(ready, 'true', { timeout: 30000 });
+    if ('fit' in view) {
+      const controls = page.getByRole('button', { name: 'Controls', exact: true });
+      if (phone) await controls.click();
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
+      if (phone) await controls.click();
+    }
+    if ('fit' in view || 'pair' in view) {
+      for (const id of 'fit' in view ? ['sun', 'eris'] : ['pluto', 'charon']) {
+        await expect(page.locator('[data-label-id="' + id + '"]:not(.is-hidden)')).toBeVisible({ timeout: 15000 });
+      }
+    }
+    if ('feature' in view) {
+      await page.waitForFunction(() => window.__svExplore?.()?.focus === 1);
+      await expect(page.getByRole('heading', { name: view.feature, exact: true })).toBeVisible();
+      await expect(page.locator('.xpin.is-selected')).toBeVisible();
+    }
+    await page.waitForTimeout(1500); // Allow depth of field, label layout and bloom to settle.
+    await page.screenshot({ path: 'test-results/golden/' + view.name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}

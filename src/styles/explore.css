@@ -432,7 +432,8 @@
     left: 0;
     z-index: 3;
     width: auto;
-    max-height: 52dvh;
+    /* Keep the focused surface pin above the scrollable sheet. */
+    max-height: calc(50dvh - 40px);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     animation: panel-in var(--dur) var(--ease);
   }
