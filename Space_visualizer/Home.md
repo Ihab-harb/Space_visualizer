@@ -39,7 +39,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-15-m2b4a-feature-pins|M2b.4a Feature pins]] — complete on branch `m2b4a-pins` (eleven tasks, whole-branch review, fix wave and re-review done 2026-11-15; Task 12 added and reviewed 2026-11-16); pushed and PR #9 opened against `main` on 2026-11-16 (the user: "go ahead")
 - [[2026-11-19-m2b4b-fields-and-aurora|M2b.4b Magnetic fields and aurora]] — complete on `m2b4b-fields` (2026-11-20): eight tasks, whole-branch review, fix wave and scoped re-review done; pushed 2026-11-28 as PR #10 (into `m2b4a-pins`). See [[2026-11-19-session-m2b4b-fields]].
 - [[2026-11-26-m2b5-chapters|M2b.5 Chapters and the mission timeline]] — implemented 2026-11-26 to 2026-11-27 (nine tasks, branch `m2b5-chapters`); the whole-branch review, its fix wave and a scoped re-review are done (2026-11-27); pushed 2026-11-28 as PR #11 (into `m2b4b-fields`). See [[2026-11-26-session-m2b5-chapters]].
-- [[2026-11-27-next-ten-steps|Program: the next ten steps]] — Steps 1 to 9 are complete locally. Step 10 covers curated small bodies and filters.
+- [[2026-11-27-next-ten-steps|Program: the next ten steps]] — All ten steps are complete locally. [[2026-12-15-session-m4-1-small-bodies#Handoff to M4.2|Next section]]
 - [[2026-11-27-h1-performance|H1 Performance]] — 2026-11-27 (nine tasks, branch `h1-performance`); H1 complete: the whole-branch review, the fix wave and the scoped re-review are done; pushed 2026-11-28 as PR #12 (into `m2b5-chapters`). See [[2026-11-27-session-h1-performance]].
 - [[2026-11-28-h2-carry-over|H2 Carry-over triage and fixes]] — review findings addressed. [[2026-11-28-session-h2-carry-over]] records the 168 browser checks, eight Auto results and remaining High GPU timing miss.
 - [[2026-11-28-m2c1-stylized-data|M2c.1 Stylized meshes and palettes]] — all ten models verified on `m2c1-stylized-data`. [[2026-12-02-session-m2c1]]
@@ -116,6 +116,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0014-small-body-orbit-corrections]]
 
 ## Assets
+- [[2026-12-15-session-m4-1-small-bodies#Reviewed views|M4.1 screenshots]] in `Assets/m4-1/` include four desktop and three phone views.
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)
 - M2a.2 golden screenshots: `Assets/m2a2-golden/` (nine golden views plus the phone view, AgX, `quality=high&fx=1`)
 - M2a.3 golden screenshots: `Assets/m2a3-golden/` (twelve views: the ten M2a.2 views redone with the new interface, plus `0b-venus-radar` and `5b-phone-drawer`; `quality=high&fx=1`)
@@ -132,6 +133,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[Changelog]]
 
 ## Sessions
+
+- [[2026-12-15-session-m4-1-small-bodies]] closes the programme and records the handoff to M4.2.
 
 - [[2026-12-06-session-m2c3]] — staging checkpoint, first hardware measurements and remaining fixes.
 - [[2026-11-28-session-h2-carry-over]] — H2 implementation and Intel UHD acceptance results through December 3.

@@ -242,3 +242,7 @@ Build before running `npm run perf`. The frame probes use the development server
 ## M3.3 real GPU checks
 
 The December 15 run compared the original Sun, planets and Earth’s Moon with all 28 bodies. The median first frame took 149.1 ms longer. All 21 Auto views settled at Medium. At Medium the Earth view took 12.44 ms. Four other views still exceed the wider 14 ms goal. [[2026-12-15-m3-3-dwarf-planets#GPU medians on December 15|Measurements and limits]]
+
+## M4.1 real GPU checks
+
+Intel UHD at 1600 × 900 measured 12.48 ms for Earth at Medium. Auto ended at Medium across 21 views. All 162 hardware checks passed. The full 34-body catalogue added 197.6 ms to median cold startup against the original ten. [[2026-12-15-m4-1-small-bodies#GPU medians on December 15|Measurements and four remaining Medium targets]]

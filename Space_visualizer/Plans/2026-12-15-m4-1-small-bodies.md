@@ -1,7 +1,7 @@
 ---
 title: M4.1 Curated small bodies
 date: 2026-12-15
-status: in progress
+status: complete locally
 tags: [plan, m4]
 ---
 
@@ -28,13 +28,12 @@ Start each group with a failing test, run the named suite to green, review the d
 - [x] **5. Search and drawer.** Match designations in the search index, display the element epoch and fit separately in `src/ui/accuracy.ts` and `citations.ts`, show missing dates and verify links. Check Vesta and all six new targets.
 - [x] **6. Filters.** Implement one category predicate shared by the scene, label layer, camera Fit and catalogue search. Connect it to layer controls and URL state. Check selection, hidden targets, reset and mobile controls.
 - [x] **7. Visual review.** Add interaction and screenshot cases to `e2e/small-bodies.spec.ts`, `layout.spec.ts` and `golden.spec.ts`. Inspect, refine and save desktop and phone views under `Assets/m4-1/`.
-- [ ] **8. Closeout.** Run typecheck, build, full unit tests, `npx playwright test --workers=3` and then `npm run perf`. Verify the production ten-body comparison and Auto. Regenerate sources. Review the branch, record limitations and update the README, setup guide, vault and programme.
+- [x] **8. Closeout.** Run typecheck, build, full unit tests, `npx playwright test --workers=3` and then `npm run perf`. Verify the production ten-body comparison and Auto. Regenerate sources. Review the branch, record limitations and update the README, setup guide, vault and programme.
 
 ## Execution record
 
 - Choose Eros, Itokawa, Pallas, Psyche, Halley and 67P. A direct Bennu query selected the mission trajectory rather than JPL solution 118. Keep it out of this set until there is a verified match. Vesta already exists.
 - The uncorrected 67P ellipse diverged from the matched Horizons solution by 46,034,800 km at JD 2461317.5. Use measured residual corrections. Direct comet SPK requests can fail or select a time-limited file. Explicit designations with the current apparition resolve both comets. Verify identity again on every refresh.
-
 - `46570cd` preserves alphanumeric solution IDs. The direct 67P request stopped in 2016. Query comets by numbered designation and current apparition. Bennu returned `ORX_merged_DE424`. Itokawa provided the second matched near-Earth solution.
 - `2407179` adds the element basis and elliptic propagation. `c3574a3` publishes six correction tables. At two-day spacing the best Itokawa trial missed by 13.761 km near July 2004. At one-day spacing a 32-day Halley segment missed by about 9.94 km. Both use 16-day segments. Use 5 km for the generator’s maximum sampled difference and join. Catalogue validation also checks the published 10 km limit. [[0014-small-body-orbit-corrections#Measurements|Full results]]
 - Two offline replays gave identical hashes for all twelve tables and reports. The six tables occupy 1,351,176 bytes. Use the exact inclusive JD interval from each table. Suppress extrapolation even though the reference ellipse alone can be evaluated.
@@ -44,4 +43,40 @@ Start each group with a failing test, run the named suite to green, review the d
 
 ### Verification
 
-Typecheck, production build and all 2,375 unit tests across 214 files passed. Vite still reports large bundles. The 49.5-minute run with three workers passed 293 of 294 browser tests. The missing Venus test still expected 27 models and one placeholder. The actual result was 33 models and one placeholder. Both Exhibit count checks now use the published catalogue. Added a seventh reviewed image for the open phone selector and checked its value. Typecheck and all 16 affected Exhibit and screenshot cases passed on rerun. This covers all 295 current browser cases across the two runs. Hardware checks follow in a separate run.
+Typecheck, production build and all 2,375 unit tests across 214 files passed. Vite still reports large bundles. The 49.5-minute run with three workers passed 293 of 294 browser tests. The missing Venus test still expected 27 models and one placeholder. The actual result was 33 models and one placeholder. Both Exhibit count checks now use the published catalogue. Added a seventh reviewed image for the open phone selector and checked its value. Typecheck and all 16 affected Exhibit and screenshot cases passed on rerun. This covers all 295 current browser cases across the two runs. The separate hardware run passed all 162 checks.
+
+### GPU medians on December 15
+
+Chromium ran on Intel UHD Graphics through ANGLE D3D11 at 1600 × 900. All 162 cases passed in 56.9 minutes. The three preset columns show GPU timer medians in milliseconds per frame. Auto ran separately and settled at Medium in all 21 views. Earth measured 12.48 ms over 359 GPU frames. The largest submission gaps were 216.2 ms in Chapters at High and 100.0 ms in Exhibit Chapters at High with timing disabled. Both stayed under 250 ms.
+
+| View | High | Medium | Low | Auto |
+|---|---:|---:|---:|---|
+| `earth` | 69.37 | 12.48 | 8.57 | Medium |
+| `overview` | 90.11 | 13.17 | 7.19 | Medium |
+| `sun` | 92.88 | 14.67 | 8.28 | Medium |
+| `explore-surface` | 74.91 | 15.68 | 10.65 | Medium |
+| `explore-exploded` | 75.70 | 15.46 | 11.32 | Medium |
+| `explore-section` | 66.37 | 14.17 | 10.62 | Medium |
+| `explore-fields` | 63.68 | 10.86 | 7.97 | Medium |
+| `chapters` | 70.33 | 14.07 | 9.13 | Medium |
+| `jupiter-system` | 60.81 | 9.26 | 6.96 | Medium |
+| `saturn-system` | 62.00 | 9.85 | 7.44 | Medium |
+| `top-down` | 60.38 | 9.19 | 6.51 | Medium |
+| `from-body` | 60.01 | 10.86 | 8.08 | Medium |
+| `from-body-sun` | 88.14 | 14.39 | 8.62 | Medium |
+| `fly` | 66.31 | 11.80 | 7.93 | Medium |
+| `exhibit-lab` | 64.59 | 11.05 | 7.96 | Medium |
+| `exhibit-exploded` | 74.13 | 12.96 | 8.13 | Medium |
+| `exhibit-studio` | 64.68 | 11.32 | 8.50 | Medium |
+| `exhibit-earth` | 66.74 | 12.36 | 8.70 | Medium |
+| `exhibit-overview` | 90.44 | 14.38 | 8.28 | Medium |
+| `exhibit-explore-surface` | 64.28 | 11.09 | 7.87 | Medium |
+| `exhibit-chapters` | 64.23 | 10.76 | 7.50 | Medium |
+
+With the Sun off screen, Surface (15.68 ms), Exploded (15.46 ms), Section (14.17 ms) and Chapters (14.07 ms) still exceed the wider 14 ms goal. The same four views exceeded that goal in [[2026-12-15-m3-3-dwarf-planets#GPU medians on December 15|M3.3]]. Separate render pass measurements were 9.40, 9.19, 7.51 and 7.41 ms against 5.92 ms on Earth. Start further profiling there. The automated checks cover Auto and submission gaps. They do not enforce 14 ms for each view. Sun, From-body Sun and Exhibit overview have the Sun in view.
+
+### Startup and closeout
+
+Five alternating cold loads per catalogue gave a production first-frame median of 534.2 ms for the original ten and 731.8 ms for all 34. The difference was 197.6 ms against a 1,000 ms allowance. The baseline removes all 24 M3 and M4 additions. This comparison cannot isolate the six M4.1 bodies.
+
+Reviewed source identity, orbit corrections, availability, scale, filter state, camera paths, selection, search, presentation and citations against `2096bb9`. The last test correction is `d77d7ae`. Review was performed directly in this session. All ten programme steps are implemented locally. No remote operations. [[2026-12-15-session-m4-1-small-bodies#Handoff to M4.2|Next scope]]

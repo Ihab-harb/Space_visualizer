@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: Steps 1 to 9 complete locally. Step 10 in verification.
+status: All ten steps complete locally as of 2026-12-15.
 tags: [plan, roadmap, program]
 ---
 
@@ -160,6 +160,6 @@ Step 9 is complete locally. The catalogue has 28 bodies. All 281 browser tests a
 | 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-10-m3-1-views-search]] | Complete locally. Reviewed, fixed and re-reviewed; Auto settles at Medium in all three new views. [[2026-12-11-session-m3-1]] |
 | 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-11-m3-2-major-moons]] | Complete locally. Seven views reviewed. All 254 browser cases and 162 performance checks passed. [[2026-12-11-session-m3-2-major-moons]] |
 | 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-15-m3-3-dwarf-planets]] | Complete locally. [[2026-12-15-session-m3-3-dwarf-planets]] |
-| 10 | `m4-1-small-bodies` | [[2026-12-15-m4-small-bodies-design]] | [[2026-12-15-m4-1-small-bodies]] | Verification underway. [[2026-12-15-session-m4-1-small-bodies]] |
+| 10 | `m4-1-small-bodies` | [[2026-12-15-m4-small-bodies-design]] | [[2026-12-15-m4-1-small-bodies]] | Complete locally. Seven reviewed views and 162 passing hardware checks. [[2026-12-15-session-m4-1-small-bodies]] |
 
 **Pushed 2026-11-28** (the user: "push the code"): PR #10 `m2b4b-fields` into `m2b4a-pins`, PR #11 `m2b5-chapters` into `m2b4b-fields`, PR #12 `h1-performance` into `m2b5-chapters`. PR #9 (M2b.4a into `main`) is still open. Nothing is merged. `h2-carry-over` is not pushed. Session: [[2026-11-28-session-push-plans-pause]].

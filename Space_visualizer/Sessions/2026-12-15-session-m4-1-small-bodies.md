@@ -45,3 +45,15 @@ The first build uncovered assumptions about the old catalogue size and numerical
 **Phone Controls** with the full near-Earth filter selected.
 
 ![[16g-phone-filters.png|360]]
+
+## Completion
+
+All ten steps of [[2026-11-27-next-ten-steps]] are complete locally. Typecheck, production build, 2,375 unit tests and 162 real GPU checks passed. The full browser run passed 293 of 294. After fixing the old model count, all 16 affected and new cases passed, covering all 295 browser cases across both runs. The reviewed images are in `Assets/m4-1/`.
+
+Auto ended at Medium in all 21 views. The 34-body catalogue added 197.6 ms to median first frame against the ten-body baseline. Four existing Medium views still exceed the 14 ms goal. [[2026-12-15-m4-1-small-bodies#GPU medians on December 15|Full measurements]] · [[2026-10-05-m2a1-carry-over#From M4.1|Remaining items]]
+
+## Handoff to M4.2
+
+The next implementation section is M4.2, beyond the ten-step programme. Start from `m4-1-small-bodies` and write the task plan against the [[2026-12-15-m4-small-bodies-design#Verification and later scope|M4 design]]. Begin with property ranges and explicit handling of missing values. Keep a missing diameter or period distinct from zero. Test the interaction with groups, search, Fit and selection before adding saved presets. Preserve current links. Verify any additional imagery separately. Open orbits need their own model. M5 covers bulk populations.
+
+No push, PR or merge was performed. The existing Obsidian appearance and graph preferences remain outside the work.
