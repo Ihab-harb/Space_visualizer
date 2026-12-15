@@ -119,7 +119,7 @@ Built in [[2026-11-19-m2b4b-fields-and-aurora]] (Task 2) from spec [[2026-11-19-
 
 ### Major moon catalogue
 
-`MOON_SPECS` in `pipeline/build/moonSpecs.ts` associates each moon with its parent, NAIF identifiers and fact-sheet row. `majorMoon` in `buildSolarSystem.ts` combines [[NSSDCA satellite fact sheets]], [[JPL satellite physical parameters]], PCK radii and rotation, NASA Science descriptions, and the measured errors from the committed Horizons table. `buildDetails` follows the catalogue. The all-files tests check details and chapter captions for all 28 bodies.
+`MOON_SPECS` in `pipeline/build/moonSpecs.ts` associates each moon with its parent, NAIF identifiers and fact-sheet row. `majorMoon` in `buildSolarSystem.ts` combines [[NSSDCA satellite fact sheets]], [[JPL satellite physical parameters]], PCK radii and rotation, NASA Science descriptions, and the measured errors from the committed Horizons table. `buildDetails` follows the catalogue. The all-files tests check details and chapter captions for all 34 bodies.
 
 Gazetteer rows keep the stated precision of positions and diameters. A cited sentence retains its qualifiers. Missing interiors remain null. The ten maps and their projection checks are documented in [[USGS moon and dwarf planet mosaics]]. The new Exhibit models carry colour only. Deimos uses its illustrative display colour.
 
@@ -128,3 +128,9 @@ Gazetteer rows keep the stated precision of positions and diameters. A cited sen
 `dwarfOrbit` connects each table to its fit report. For five numbered objects the report contains the [[JPL Small-Body Database]] solution that matched the Horizons responses. The independent Pluto centre check uses six separate positions from Horizons target 999. The catalogue build needs all seven table and check pairs.
 
 The physical records combine fact sheets, PCK radii and rotation, the [[NAIF GM DE440]] kernel and quoted NASA descriptions. Missing quantities stay absent. The build order is textures, Exhibit, then catalogue. The Exhibit builder reads the imagery manifest directly. It excludes missing pixels before averaging the four greyscale products. See [[USGS moon and dwarf planet mosaics]].
+
+### M4.1 catalogue
+
+`npm run small-bodies` reads [[JPL Small-Body Database#M4.1 elements and sizes|six numbered records]] and fetches matching [[JPL Horizons#M4.1 geometric vectors|heliocentric vectors]]. `smallBodyFit.ts` fits offsets and tests the reconstructed positions. The generator uses the shared output lock and publishes each table with its check report. A replay uses `-- --offline`.
+
+The normal catalogue build reads the committed reports in `pipeline/reference/small-bodies/`. `pipeline/build/smallBodies.ts` checks each digest, element set, solution, group and worst sample. It uses solar GM for the orbit line and the cited diameter for the display sphere. Both styles have an illustrative colour. No texture download is needed for the six additions. [[0014-small-body-orbit-corrections]]

@@ -132,3 +132,7 @@ Explore opens on Surface even when an interior is missing. The Interior choice i
 Search lists Vesta under Asteroids and Charon under Moons. A discovery with partial information keeps the reported account. The accuracy section gives separate citations for the table fit, the [[JPL Small-Body Database]] solution and Pluto’s corrected centre where applicable.
 
 The atmosphere strip distinguishes missing information from a cited zero pressure. The phone detail sheet scrolls below the focused surface pin. The layout tests check the pin against the card after focus settles. [[2026-12-15-session-m3-3-dwarf-planets]]
+
+## Small bodies
+
+**Layers → Small bodies** filters by group. `App` passes the same visible catalogue to the scene, UI and Explore. The active filter appears in the collapsed summary. The drawer keeps the element epoch and measured fit separate from observation dates. Header and Explore identify illustrative spheres. The 67P label is short on the canvas and the full heading wraps on phones. [[2026-12-15-session-m4-1-small-bodies#Reviewed views]]

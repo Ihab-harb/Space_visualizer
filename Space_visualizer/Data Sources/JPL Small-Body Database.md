@@ -1,7 +1,7 @@
 ---
 title: JPL Small-Body Database
 date: 2026-12-15
-tags: [source, m3]
+tags: [source, m3, m4]
 ---
 
 # JPL Small-Body Database
@@ -18,7 +18,7 @@ The [SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) supplies the orbit so
 | [Makemake](https://ssd-api.jpl.nasa.gov/sbdb.api?des=136472) | 130 | 1 | 1955-01-29 to 2026-04-05 | 25,999 |
 | [Haumea](https://ssd-api.jpl.nasa.gov/sbdb.api?des=136108) | 132 | 1 | 1955-03-22 to 2026-04-14 | 25,956 |
 
-## Reproduction
+## M3.3 reproduction
 
 Run `npm run ephemerides -- --only=ceres,vesta,eris,makemake,haumea`. Add `--offline` to replay the cache. The cache key includes the solution number. Each report in `pipeline/reference/ephemeris-checks/` keeps the SBDB retrieval date separately from the vector retrieval date.
 
@@ -27,3 +27,20 @@ Run `npm run ephemerides -- --only=ceres,vesta,eris,makemake,haumea`. Add `--off
 The drawer reports agreement with the Horizons model separately from uncertainty in the model. The table error alone cannot establish the physical position to within a kilometre. The condition code has no distance unit. Zero is a valid value. Use the returned `data_arc` directly.
 
 For Ceres and Vesta, query by numbered designation. The SBDB SPK identifiers and the NAIF kernel keys for the shapes use different numbering. Keep the kernel keys from the M3 design.
+
+## M4.1 elements and sizes
+
+The following [API records](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) use numbered designations, full precision and physical parameters. The table records the December 15 build. All six solutions reported condition code 0. Live links can move to later solutions.
+
+| Object | Class | Solution | Epoch, JD TDB | Diameter, km | Observation dates | Arc, days |
+|---|---|---|---:|---:|---|---:|
+| [433 Eros (A898 PA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=433&full-prec=true&phys-par=true) | AMO | 659 | 2461200.5 | 16.84 | 1893-10-29 to 2021-05-13 | 46,582 |
+| [25143 Itokawa (1998 SF36)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=25143&full-prec=true&phys-par=true) | APO | 237 | 2461200.5 | 0.33 | 1998-09-19 to 2024-12-19 | 9,588 |
+| [2 Pallas (A802 FA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=2&full-prec=true&phys-par=true) | MBA | 74 | 2461200.5 | 513 | 1804-08-27 to 2025-12-14 | 80,828 |
+| [16 Psyche (A852 FA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=16&full-prec=true&phys-par=true) | MBA | 92 | 2461200.5 | 222 | 1984-06-22 to 2024-12-11 | 14,782 |
+| [1P/Halley](https://ssd-api.jpl.nasa.gov/sbdb.api?des=1P&full-prec=true&phys-par=true) | HTC | 75 | 2439875.5 | 11 | 1835-08-21 to 1994-01-11 | 57,852 |
+| [67P/Churyumov-Gerasimenko](https://ssd-api.jpl.nasa.gov/sbdb.api?des=67P&full-prec=true&phys-par=true) | JFc | K284/1 | 2457305.5 | 3.4 | 2008-06-01 to 2025-06-21 | 6,229 |
+
+`pipeline/sources/smallBodies.ts` reads the semimajor axis in au, eccentricity, inclination, ascending node, argument of perihelion, mean anomaly in degrees and mean motion in degrees per day. It verifies the period in days against the daily motion. The drawer shows the source diameter. The renderer uses half that diameter to draw an illustrative sphere. No shape model follows from this value.
+
+Use the JPL class and near-Earth flag together for asteroids. Keep numbered comets in their own group. The near-Earth flag alone cannot establish a hazard. Preserve solution IDs as text, including the slash in `K284/1`. Run `npm run small-bodies` to build the six orbit tables and reports, or append `-- --offline` for the cached snapshot. [[0014-small-body-orbit-corrections#Measurements|Validation results]]

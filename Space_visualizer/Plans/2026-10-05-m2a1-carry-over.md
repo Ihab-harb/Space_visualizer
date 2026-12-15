@@ -1,7 +1,7 @@
 ---
 title: Carry-over decisions from M2a.1 through H1
 date: 2026-10-05
-updated: 2026-12-11
+updated: 2026-12-15
 tags: [plan, backlog, hardening]
 ---
 
@@ -408,5 +408,10 @@ The remaining review items are grouped by the code that would change. See [[2026
 ## From M3.3
 
 - **Coverage.** Unobserved terrain stays grey. Eris, Makemake and Haumea have illustrative colours. Accurate rotation for these three, Haumea’s figure and ring, and a Charon cutaway need more evidence or a later modelling decision. [[2026-11-28-m3-moons-and-dwarf-planets-design#M3.3 dwarf planets (December 15, 2026)]]
-- **Future small bodies.** Reuse the [[JPL Small-Body Database]] source and solution checks in Step 10. The M3.3 reader handles numbered objects with matched Horizons tables. Comets and propagation from elements have separate requirements.
+- **Small bodies.** Addressed in [[2026-12-15-m4-1-small-bodies]]. The six new entries preserve alphanumeric solutions and propagate elements with measured corrections.
 - **Medium GPU time.** The Intel UHD Earth test passed. Surface, Exploded, Section and Chapters still exceed the wider 14 ms goal, as in M3.2. In the separate pass timings the main render pass took 9.38, 9.16, 7.50 and 7.41 ms respectively, compared with 5.84 ms on Earth. Profile that pass first. Keep visual comparisons and the Auto checks. [[2026-12-15-m3-3-dwarf-planets#GPU medians on December 15]]
+
+## From M4.1
+
+- **M4.2** covers property ranges, missing values, saved presets and further verified products. All six additions currently have illustrative spheres. No verified shapes, surfaces, tails, poles, interior layers or mission chapters were added for them.
+- **Orbit limits.** Review Bennu again only with a matched JPL solution. Objects on parabolic or hyperbolic orbits need separate propagation and open orbit lines. Keep bulk populations for M5. [[0014-small-body-orbit-corrections]]

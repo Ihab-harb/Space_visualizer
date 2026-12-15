@@ -30,3 +30,9 @@ The shared end date above is the required coverage. Some fitted segments extend 
 ## M3.3 centre and solution checks
 
 `pipeline/reference/horizons-pluto-centre.json` records six heliocentric ecliptic J2000 positions for target 999. Reproduce them with `node --import tsx pipeline/scripts/fetchPlutoCentre.ts` and optionally `--offline`. The parent position file represents target 9. Charon’s table is relative to 999. After subtracting Charon’s mass share once, the largest centre discrepancy is 4.86482 km. The [[JPL Small-Body Database]] note explains the five numbered bodies and their solution checks. [[2026-12-15-session-m3-3-dwarf-planets]]
+
+## M4.1 geometric vectors
+
+`pipeline/scripts/fetchSmallBodies.ts` requests heliocentric geometric positions following the [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html). Select numbered asteroids with a trailing semicolon and periodic comets with `DES=1P;CAP;` or `DES=67P;CAP;`. The direct 67P lookup ended in 2016. Check the full target name, JPL solution, Sun 10, ecliptic J2000, KM-S, TDB and the complete grid on every chunk.
+
+Each report in `pipeline/reference/small-bodies/` retains the query URLs, retrieval dates, [[JPL Small-Body Database#M4.1 elements and sizes|element record]], trial measurements, worst comparison vector and table digest. See [[0014-small-body-orbit-corrections#Measurements]].

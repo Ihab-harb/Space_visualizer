@@ -23,6 +23,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models, style and staging complete. Design decisions are in §12
+- [[2026-12-15-m4-small-bodies-design|M4 spec for the user to read]] covers curated asteroids and comets, then broader filters.
 - [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — complete locally through M3.3. See the amendments and performance results.
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
@@ -46,7 +47,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-m2c3-exhibit-staging|M2c.3 Exhibit staging]] — Lab, interior views and Studio are implemented. Final measurements and all twelve reviewed images are in [[2026-11-28-m2c3-exhibit-staging]] and `Assets/m2c3/`.
 - [[2026-11-28-m3-0-foundations|M3.0 Foundations]] is implemented locally. All eighteen tables meet their accuracy targets within 7,560,495 bytes. M3.1 builds views and search on the current ten bodies. [[2026-12-10-session-m3-0-foundations]]
 - [[2026-12-10-m3-1-views-search|M3.1 Views and search]] is complete locally. It adds three cameras, six layers and keyboard search across ten bodies and 111 landmarks. [[2026-12-11-session-m3-1]]
-- [[2026-12-15-m3-3-dwarf-planets|M3.3 Dwarf planets]] is complete locally. The catalogue now has 28 bodies and 317 sources. Pluto, Charon, Ceres and Vesta have official maps in both styles. [[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|Eleven reviewed views]] · [[2026-12-15-session-m3-3-dwarf-planets#Handoff to Step 10|M4.1 handoff]]
+- [[2026-12-15-m4-1-small-bodies|M4.1 Curated small bodies]] brings the catalogue to 34 bodies and 323 sources. [[2026-12-15-session-m4-1-small-bodies#Reviewed views|Reviewed views]] · [[0014-small-body-orbit-corrections#Measurements|Orbit measurements]]
+- [[2026-12-15-m3-3-dwarf-planets|M3.3 Dwarf planets]] finished with 28 bodies and 317 sources. Pluto, Charon, Ceres and Vesta have official maps in both styles. [[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|Eleven reviewed views]] · [[2026-12-15-session-m3-3-dwarf-planets#Handoff to Step 10|M4.1 handoff]]
 - [[2026-12-11-m3-2-major-moons|M3.2 Major moons]] is complete locally with 21 bodies and ten new moon maps. All 254 browser cases and 162 performance checks passed. [[2026-12-11-session-m3-2#Reviewed views|Seven reviewed views]] · [[2026-12-11-session-m3-2-major-moons|Handoff to M3.3]]
 - [[2026-11-26-roadmap-next-five-steps|Roadmap: the next five steps]] — proposed 2026-11-26; Steps 3 to 5 replaced by the ten-step program
 - [[2026-10-16-cloud-sessions-setup|Cloud sessions setup]] — shelved
@@ -111,6 +113,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0011-exhibit-stylized-models]]
 - [[0012-exhibit-staging-showroom]]
 - [[0013-moon-and-dwarf-planet-positions]]
+- [[0014-small-body-orbit-corrections]]
 
 ## Assets
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)

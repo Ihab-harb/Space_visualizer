@@ -29,3 +29,11 @@ Add quick filters for comets, near-Earth asteroids and main-belt asteroids. The 
 Compare against dates omitted from fitting. Target at most 10 km measured error on those dates. Report any exception before publishing. Keep source identity tests and offline generation. Review desktop and phone views including a comet and the two asteroid groups. Recheck performance, cold startup, citations and the complete catalogue.
 
 M4.2 extends filtering to property ranges, unknowns and saved presets across categories. It also covers additional objects and validated map products. A non-elliptic orbit needs a separate propagation model and open path rendering. M5 owns bulk populations.
+
+## My calls
+
+For the user to read. Choose two new examples per group and retain Vesta’s mapped surface. Start the six new tables in 1980 so the interval includes Halley’s 1986 and 2061 returns. Keep every body visible by default. Give the filter its own URL parameter. Leave property ranges and saved presets to M4.2.
+
+## Amended while building
+
+The 67P drift test justified [[0014-small-body-orbit-corrections|fitting corrections]]. Itokawa and the two comets use daily fitting. The filter also offers **Hide small bodies**. The Exhibit plaque gives the source diameter. The 67P scene label uses the designation while the heading and drawer keep the full name.

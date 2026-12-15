@@ -85,3 +85,9 @@ For Mars, Jupiter, Saturn, Neptune and Pluto, `systemState` starts from the syst
 ### Sun-centred tables
 
 The six M3 Chebyshev tables give the positions of the Pluto system barycentre, Ceres, Vesta, Eris, Makemake and Haumea. `solarOrbitAt` derives the instantaneous ellipse for the line and Top-down Fit. The globe follows the fitted position with the system correction where applicable. Charon needs both its own position and Pluto’s. [[0013-moon-and-dwarf-planet-positions]]
+
+### M4.1 corrected ellipses
+
+`evaluateChebyshev` adds `smallBodyPosition` only when the table includes an SBDB basis. The same function computes the reference ellipse during fitting and at runtime. `tableReferenceError` checks the basis against the catalogue epoch, source and solution. The ordinary table range still applies. `solarOrbitAt` uses the corrected positions for its date-specific path. [[0014-small-body-orbit-corrections]]
+
+`filterSmallBodies` returns a catalogue with a matching body list, ID map and search index. The ephemerides and sources stay loaded. Vesta remains a single M3 entry in the main belt. Exact numbered designations take priority over partial matches in longer numbers.
