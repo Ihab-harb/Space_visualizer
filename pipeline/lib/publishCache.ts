@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { link, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 interface CacheMetadata {
   url: string;
@@ -69,6 +70,16 @@ export async function publishCache(file: string, stagedBody: string, stagedMeta:
     }
   }
   await writeFile(stagedMeta, JSON.stringify({ ...meta, generation }, null, 2), 'utf8');
-  await rename(stagedMeta, `${file}.current.json`);
+  // Windows can briefly lock the destination while another process replaces the pointer.
+  // Retry only this atomic rename. Never unlink the old pointer or rewrite immutable bytes.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await rename(stagedMeta, `${file}.current.json`);
+      break;
+    } catch (error) {
+      if (attempt >= 4 || !(hasCode(error, 'EPERM') || hasCode(error, 'EBUSY'))) throw error;
+      await delay(10 * 2 ** attempt);
+    }
+  }
   return body;
 }
