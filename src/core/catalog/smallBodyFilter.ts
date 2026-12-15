@@ -26,7 +26,11 @@ export function matchesSmallFilter(body: Body, filter: SmallFilter) {
 /** Keep the loaded tables and sources. Scene, Fit and search consume the same visible set. */
 export function filterSmallBodies(catalog: Catalog, filter: SmallFilter): Catalog {
   if (filter === 'all') return catalog;
-  const bodies = catalog.bodies.filter(body => matchesSmallFilter(body, filter));
+  return subsetCatalog(catalog, catalog.bodies.filter(body => matchesSmallFilter(body, filter)));
+}
+
+export function subsetCatalog(catalog: Catalog, bodies: readonly Body[]): Catalog {
+  if (bodies.length === catalog.bodies.length) return catalog;
   const bodyById = new Map(bodies.map(body => [body.id, body]));
   return {
     ...catalog, bodies, bodyById,

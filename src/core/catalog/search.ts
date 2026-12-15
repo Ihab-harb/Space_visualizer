@@ -4,15 +4,18 @@ import { foldText } from '../details/featureId';
 import { BODY_CATEGORIES, type Body } from './schema';
 
 export const SearchIndexSchema = z.object({
-  bodies: z.array(z.object({ id: z.string(), name: z.string(), designation: z.string().optional(), category: z.enum(BODY_CATEGORIES), parentId: z.string().nullable() })),
+  bodies: z.array(z.object({ id: z.string(), name: z.string(), designation: z.string().optional(), discoveryYear: z.number().int().optional(), category: z.enum(BODY_CATEGORIES), parentId: z.string().nullable() })),
   places: z.array(z.object({ id: z.string(), name: z.string(), bodyId: z.string() })),
 });
 export type SearchIndex = z.infer<typeof SearchIndexSchema>;
 
 export function buildSearchIndex(bodies: readonly Body[], details: readonly BodyDetails[]): SearchIndex {
+  const years = new Map(details.flatMap(({ bodyId, discovery }) =>
+    discovery?.kind === 'discovered' ? [[bodyId, Number(discovery.date.slice(0, 4))] as const] : []));
   return {
     bodies: bodies.map(({ id, name, category, parentId, orbit }) => ({
       id, name, category, parentId,
+      ...(years.has(id) ? { discoveryYear: years.get(id) } : {}),
       ...(orbit.type === 'table' && orbit.smallBody ? { designation: orbit.smallBody.fullName } : {}),
     })),
     places: details.flatMap(({ bodyId, landmarks }) => landmarks.map(({ id, name }) => ({ id, name, bodyId }))),

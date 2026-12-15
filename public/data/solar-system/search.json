@@ -46,13 +46,15 @@
       "id": "uranus",
       "name": "Uranus",
       "category": "planet",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 1781
     },
     {
       "id": "neptune",
       "name": "Neptune",
       "category": "planet",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 1846
     },
     {
       "id": "moon",
@@ -64,97 +66,113 @@
       "id": "phobos",
       "name": "Phobos",
       "category": "moon",
-      "parentId": "mars"
+      "parentId": "mars",
+      "discoveryYear": 1877
     },
     {
       "id": "deimos",
       "name": "Deimos",
       "category": "moon",
-      "parentId": "mars"
+      "parentId": "mars",
+      "discoveryYear": 1877
     },
     {
       "id": "io",
       "name": "Io",
       "category": "moon",
-      "parentId": "jupiter"
+      "parentId": "jupiter",
+      "discoveryYear": 1610
     },
     {
       "id": "europa",
       "name": "Europa",
       "category": "moon",
-      "parentId": "jupiter"
+      "parentId": "jupiter",
+      "discoveryYear": 1610
     },
     {
       "id": "ganymede",
       "name": "Ganymede",
       "category": "moon",
-      "parentId": "jupiter"
+      "parentId": "jupiter",
+      "discoveryYear": 1610
     },
     {
       "id": "callisto",
       "name": "Callisto",
       "category": "moon",
-      "parentId": "jupiter"
+      "parentId": "jupiter",
+      "discoveryYear": 1610
     },
     {
       "id": "mimas",
       "name": "Mimas",
       "category": "moon",
-      "parentId": "saturn"
+      "parentId": "saturn",
+      "discoveryYear": 1789
     },
     {
       "id": "enceladus",
       "name": "Enceladus",
       "category": "moon",
-      "parentId": "saturn"
+      "parentId": "saturn",
+      "discoveryYear": 1789
     },
     {
       "id": "titan",
       "name": "Titan",
       "category": "moon",
-      "parentId": "saturn"
+      "parentId": "saturn",
+      "discoveryYear": 1655
     },
     {
       "id": "iapetus",
       "name": "Iapetus",
       "category": "moon",
-      "parentId": "saturn"
+      "parentId": "saturn",
+      "discoveryYear": 1671
     },
     {
       "id": "triton",
       "name": "Triton",
       "category": "moon",
-      "parentId": "neptune"
+      "parentId": "neptune",
+      "discoveryYear": 1846
     },
     {
       "id": "pluto",
       "name": "Pluto",
       "category": "dwarf-planet",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 1930
     },
     {
       "id": "charon",
       "name": "Charon",
       "category": "moon",
-      "parentId": "pluto"
+      "parentId": "pluto",
+      "discoveryYear": 1978
     },
     {
       "id": "ceres",
       "name": "Ceres",
       "category": "dwarf-planet",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 1801
     },
     {
       "id": "vesta",
       "name": "Vesta",
       "category": "asteroid",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 1807
     },
     {
       "id": "eris",
       "name": "Eris",
       "category": "dwarf-planet",
-      "parentId": "sun"
+      "parentId": "sun",
+      "discoveryYear": 2005
     },
     {
       "id": "makemake",
