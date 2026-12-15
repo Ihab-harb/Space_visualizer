@@ -8,14 +8,14 @@ tags: [session, m3]
 
 [[Home]] · [[2026-12-15-m3-3-dwarf-planets|Plan and execution record]] · [[2026-11-28-m3-moons-and-dwarf-planets-design|Design]] · [[2026-11-27-next-ten-steps|Programme]]
 
-The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. Tasks 1 to 8 are complete. The public catalogue now has 28 bodies and 317 cited sources. No push or merge.
+The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. All ten tasks are complete locally. The four Medium performance misses are recorded below. The public catalogue now has 28 bodies and 317 cited sources. No push or merge.
 
 ## Results
 
 - Six independent [[JPL Horizons]] positions for Pluto’s centre showed a maximum separation of 4.86482 km after the Charon correction. Using the system barycentre alone gave up to 2,131.78 km. The centre still differs from the 0.19650 km fit error of the barycentre table. Both are reported separately.
 - Top-down Fit now considers the projected vertices of each dated Sun-centred ellipse. The first desktop image left much of the available height unused. The revised fit zoomed in while keeping all six orbits in view. Checked desktop 1280×720 and phone 390×844. Labels settle after the declutter pass. The phone test opens Controls before using Fit. Production goldens come with the actual bodies.
 - All five [[JPL Small-Body Database]] solutions match all six Horizons responses per body. The online and offline runs left the position files unchanged. The fit reports gained only the solution record. The eighteen M3 tables still total 7,560,495 bytes.
-- Full unit run passed 2,280 tests in 208 files. Typecheck and production build passed. The build still warns about the Vite configuration import and large bundle. The three focused Chromium files `dwarfs.spec.ts`, `moons.spec.ts` and `interface.spec.ts` passed all 20 tests. Full browser and hardware performance runs await the published catalogue.
+- Full unit run passed 2,280 tests in 208 files. Typecheck and production build passed. The build still warns about the Vite configuration import and large bundle. The three focused Chromium files `dwarfs.spec.ts`, `moons.spec.ts` and `interface.spec.ts` passed all 20 tests. The full browser and hardware results after publication appear below.
 
 ## Task 5, physical models
 
@@ -123,6 +123,14 @@ All 281 Chromium tests passed with three workers in 38.3 minutes. These eleven H
 
 The old cold-start filter dropped only the additional moons. On the production catalogue that gave 16 bodies for the baseline and 28 for the full load. The benchmark now selects the Sun, eight planets and Earth’s Moon explicitly. It compares five fresh contexts per group and keeps the one-second limit on the difference between medians.
 
-## Next
+Commit `d3bf3f8` passed in the full performance run. First-frame medians were 557.3 ms and 706.4 ms. The increase was 149.1 ms. Keep loading the referenced tables at startup.
 
-The full browser run passed. Finish `npm run perf` and record the GPU, Auto levels, Earth at Medium and the cold-start medians. Task 10 covers final review, the M3 closeout and the Step 10 handoff.
+## Hardware results
+
+All 162 checks passed on Intel UHD Graphics. Auto settled at Medium in all 21 views. Earth measured 12.44 ms at Medium. Four views remain above the broader 14 ms goal. Explore Surface took 15.72 ms, Exploded 15.51 ms, Section 14.12 ms and Chapters 14.07 ms. Each is within 0.1 ms of the previous milestone. [[2026-12-15-m3-3-dwarf-planets#GPU medians on December 15|All 63 medians and the comparison]].
+
+## Handoff to Step 10
+
+M3 is complete locally. The phone layout and caption fixes are in `7c41f1d`. The README, setup instructions, design amendments, decision and architecture notes are in `87e9596`. The reviewed images and browser results are in `bfbc5ad`. Regenerating [[Sources register]] found 317 sources in eleven families with no unused entries. The Vite config import and large-chunk warnings remain. The two local Obsidian settings changes were left alone.
+
+Next is [[2026-11-27-next-ten-steps#Step 10: M4.1 Curated small bodies|M4.1 curated small bodies]] on `m4-1-small-bodies`, branching from the local M3.3 closeout. Start with the M4 spec and the M4.1 task plan. Reuse the existing [[JPL Small-Body Database]] note and `pipeline/sources/sbdb.ts`. The current reader checks numbered objects against Horizons fits. Define how to handle comet designations, epochs, element units, validity and independent position checks before using those elements for display. Vesta already has a table and should appear only once. Include the search, filter, drawer and scale checks in the plan.

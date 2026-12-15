@@ -1,7 +1,7 @@
 ---
 title: M3.3 Dwarf planets
 date: 2026-12-15
-status: in progress
+status: complete locally
 tags: [plan, m3]
 ---
 
@@ -31,12 +31,12 @@ Start each task with a failing check for its missing behaviour. Run the named ch
 - [x] **6. Assemble and publish.** Wire `pipeline/run.ts`, `buildSolarSystem.ts`, `buildDetails.ts` and `pipeline/reference/` for all seven. Add cited missions, discovery, available interiors, named features and landmarks. Test all 28 bodies, the generated search index and details with `npm run data:offline` and `npm test`. Vesta belongs under Asteroids.
 - [x] **7. Build the maps.** Check the New Horizons and Dawn products in [[USGS moon and dwarf planet mosaics]]. Update `pipeline/textures/build.ts`, `placement.test.ts` and the manifest. Run `npm run textures` and `npm test -- pipeline/textures`. Check four features, filled regions, budgets and the three illustrative bodies.
 - [x] **8. Build Exhibit and check interactions.** Extend `pipeline/exhibit/build.ts` and guards. Run `npm run exhibit`, rebuild offline and verify 28 models. Check search, labels, disabled From-body, surface and missing positions in `e2e/dwarfs.spec.ts`.
-- [ ] **9. Review the result.** Inspect desktop and phone Kuiper belt, Pluto and Charon, Dawn and unmapped views in `e2e/golden.spec.ts` and `layout.spec.ts`. Save reviewed views under `Assets/m3-3/`. Run typecheck, build, unit tests, `npx playwright test --workers=3` and then `npm run perf`. Record the GPU, Auto quality and Earth Medium against 14 ms.
-- [ ] **10. Close M3.** Review the branch and recheck fixes. Regenerate the source register with `node scripts/sources-register.mjs`. Update README, setup, architecture, source notes, decision, design amendments, carry-over, session, Home, Start here and Step 9. Verify links, commit the documentation and hand off to Step 10.
+- [x] **9. Review the result.** Inspect desktop and phone Kuiper belt, Pluto and Charon, Dawn and unmapped views in `e2e/golden.spec.ts` and `layout.spec.ts`. Save reviewed views under `Assets/m3-3/`. Run typecheck, build, unit tests, `npx playwright test --workers=3` and then `npm run perf`. Record the GPU, Auto quality and Earth Medium against 14 ms.
+- [x] **10. Close M3.** Review the branch and recheck fixes. Regenerate the source register with `node scripts/sources-register.mjs`. Update README, setup, architecture, source notes, decision, design amendments, carry-over, session, Home, Start here and Step 9. Verify links, commit the documentation and hand off to Step 10.
 
 ## Execution record
 
-December 15. The published files and check reports exist for all seven. The initial catalogue has 21 bodies. The renderer and Fit only handle approximate planet orbits and satellites. The original reference set ends at Neptune’s centre.
+At the start on December 15, the published files and check reports existed for all seven additions. The catalogue held 21 bodies. The renderer and Fit handled approximate planet orbits and satellites. The reference set ended at Neptune’s centre.
 
 | Task | Result | Local commit |
 |---|---|---|
@@ -48,10 +48,12 @@ December 15. The published files and check reports exist for all seven. The init
 | 6 | Published all 28 bodies with 313 sources, 343 new named features and eight new searchable landmarks. Removed the browser fixture routes. | `f9253ab` |
 | 7 | Four greyscale mosaics at 1k and 2k. All 127 texture tests passed. | `b8ebae6` |
 | 8 | Four mapped Exhibit models, 28 models in total. Verified coverage, availability messages and selection across styles. | `c4a0f6c` |
+| 9 | Reviewed eleven images. All 281 browser and 162 hardware checks passed. | `7c41f1d`, `bfbc5ad`, `d3bf3f8` |
+| 10 | Reviewed the branch, regenerated the source register and updated the project and vault documentation. | `87e9596` and the local closeout |
 
-### Task 9 progress
+### Review and closeout
 
-Commit `7c41f1d` adds the visual cases and fixes the caption and phone card overlaps. [[2026-12-15-session-m3-3-dwarf-planets#Task 9, visual review|Findings and checks]]. Commit `87e9596` updates the catalogue and setup documentation. All 281 browser tests passed in 38.3 minutes. [[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|Eleven reviewed views]]. The hardware run remains open.
+Commit `7c41f1d` adds the visual cases and fixes the caption and phone card overlaps. [[2026-12-15-session-m3-3-dwarf-planets#Task 9, visual review|Findings and checks]]. Commit `87e9596` updates the catalogue and setup documentation. All 281 browser tests passed in 38.3 minutes. [[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|Eleven reviewed views]]. All 162 hardware checks passed. The broader Medium performance target still has the four misses below.
 
 ### Decisions and checks
 
@@ -66,3 +68,39 @@ Commit `7c41f1d` adds the visual cases and fixes the caption and phone card over
 - The seven additions used illustrative colours at Task 6. See [[2026-12-15-session-m3-3-dwarf-planets#Task 6, catalogue and details]] for the source choices and checks.
 - Task 7 registered four official products and checked both axis directions against independent samples. [[USGS moon and dwarf planet mosaics#New Horizons and Dawn placement on December 15|Measurements and sources]]. The 26,430,914 bytes include the imagery manifest and fit the 60 MiB limit.
 - Task 8 reads the latest imagery manifest to avoid building from a stale catalogue. All 28 models fit in 922,600 bytes. The four new models use greyscale imagery only. The other three additions stay illustrative. The catalogue cites all 317 sources. See [[2026-12-15-session-m3-3-dwarf-planets#Tasks 7 and 8, maps and Exhibit]].
+
+### GPU medians on December 15
+
+Chromium used Intel UHD Graphics through ANGLE D3D11 at 1600 × 900. The 162 performance cases passed in 56.7 minutes. The preset columns give median GPU time in milliseconds per frame from timer queries. Auto ran separately. Earth at Medium measured 12.44 ms over 360 frames, 1.56 ms below the 14 ms limit. The largest submission gaps in the monitored views were 235.0 ms with GPU timing and 99.8 ms without it, within 250 ms.
+
+| View | High | Medium | Low | Auto |
+|---|---:|---:|---:|---|
+| `earth` | 68.88 | 12.44 | 8.36 | Medium |
+| `overview` | 89.64 | 12.75 | 7.15 | Medium |
+| `sun` | 92.93 | 14.66 | 8.20 | Medium |
+| `explore-surface` | 74.79 | 15.72 | 10.63 | Medium |
+| `explore-exploded` | 76.00 | 15.51 | 11.31 | Medium |
+| `explore-section` | 66.02 | 14.12 | 10.59 | Medium |
+| `explore-fields` | 64.11 | 11.02 | 8.10 | Medium |
+| `chapters` | 70.77 | 14.07 | 9.16 | Medium |
+| `jupiter-system` | 60.89 | 9.20 | 6.45 | Medium |
+| `saturn-system` | 62.23 | 9.81 | 7.42 | Medium |
+| `top-down` | 60.32 | 9.09 | 6.39 | Medium |
+| `from-body` | 59.96 | 10.89 | 8.08 | Medium |
+| `from-body-sun` | 88.28 | 14.22 | 8.65 | Medium |
+| `fly` | 65.91 | 11.63 | 7.90 | Medium |
+| `exhibit-lab` | 64.59 | 11.04 | 7.89 | Medium |
+| `exhibit-exploded` | 73.63 | 12.93 | 8.18 | Medium |
+| `exhibit-studio` | 64.49 | 11.40 | 7.94 | Medium |
+| `exhibit-earth` | 66.51 | 12.14 | 8.49 | Medium |
+| `exhibit-overview` | 89.76 | 13.79 | 7.67 | Medium |
+| `exhibit-explore-surface` | 64.51 | 11.12 | 7.83 | Medium |
+| `exhibit-chapters` | 64.48 | 10.79 | 7.50 | Medium |
+
+The broader §14 goal still has four misses with the Sun off screen. Compare [[2026-12-11-m3-2-major-moons#GPU medians on December 14|the previous run]]. Surface changed from 15.74 to 15.72 ms, Exploded from 15.59 to 15.51 ms, Section stayed at 14.12 ms and Chapters moved from 14.16 to 14.07 ms. The full suite checks Auto and submission gaps. It does not assert a 14 ms median in each view. Keep these results visible in [[2026-10-05-m2a1-carry-over#From M3.3]].
+
+### Startup and branch review
+
+Commit `d3bf3f8` corrected the production startup test. Its old filter left six new Sun-centred bodies in the baseline. Five alternating loads per catalogue gave first-frame medians of 557.3 ms for the original ten and 706.4 ms for all 28. The 149.1 ms difference is inside the 1,000 ms allowance. Keep the existing startup strategy.
+
+Reviewed the branch from `a90cf78`, including the fitted orbit and centre distinction, shared line and Fit calculation, source identity, map gaps, caption placement and catalogue counts. The production build, typecheck, all 2,330 unit tests, all 281 browser tests and the hardware run passed. The regenerated source register accounts for all 317 entries. [[2026-12-15-session-m3-3-dwarf-planets#Handoff to Step 10|Handoff to Step 10]].

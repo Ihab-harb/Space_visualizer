@@ -238,3 +238,7 @@ The final fixed Medium medians on Intel UHD were 11.92 ms GPU for Lab, 13.79 ms 
 On December 14, 2026, the 21 performance views settled at Medium on Intel UHD Graphics. The Earth view took 12.37 ms at Medium. Jupiter’s system took 9.15 ms and Saturn’s took 9.89 ms. These last two views are recorded for comparison. See [[2026-12-11-m3-2-major-moons#GPU medians on December 14]] for the full table.
 
 Build before running `npm run perf`. The frame probes use the development server, while the startup comparison uses a separate preview of the current production build. The startup test alternates ten-body and full-catalogue loads in new browser contexts.
+
+## M3.3 real GPU checks
+
+The December 15 run compared the original Sun, planets and Earth’s Moon with all 28 bodies. The median first frame took 149.1 ms longer. All 21 Auto views settled at Medium. At Medium the Earth view took 12.44 ms. Four other views still exceed the wider 14 ms goal. [[2026-12-15-m3-3-dwarf-planets#GPU medians on December 15|Measurements and limits]]
