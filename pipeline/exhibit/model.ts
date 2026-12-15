@@ -81,7 +81,7 @@ interface RockyInput {
   bodyId: string;
   radiusKm: number;
   elevation?: Float32Array;
-  colour: { kind: 'rgb'; grid: Uint8Array } | { kind: 'radar'; grid: Float32Array; baseHex: string };
+  colour: { kind: 'rgb'; grid: Uint8Array } | { kind: 'gray'; grid: Float32Array } | { kind: 'radar'; grid: Float32Array; baseHex: string };
   sea?: Uint8Array;
 }
 
@@ -104,9 +104,10 @@ export function buildRockyModel(input: RockyInput, sphere: Icosphere): ModelCore
   const { colour } = input;
   for (let f = 0; f < noData.length; f++) {
     const { lonDeg, latDeg } = faceCentroidLonLat(sphere, f);
-    if (colour.kind === 'radar') {
+    if (colour.kind !== 'rgb') {
       const g = sampleBilinear(colour.grid, width, height, lonDeg, latDeg);
       if (Number.isNaN(g)) noData[f] = 1;
+      else if (colour.kind === 'gray') samples.set(srgb8ToOklab(g, g, g), 3 * f);
       else samples[3 * f] = g;
     } else {
       const channel = (i: number) => sampleBilinear(colour.grid, width, height, lonDeg, latDeg, 3, i);

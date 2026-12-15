@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "generatedAt": "2026-12-15T13:47:06.399Z",
   "bodies": [
     {
       "id": "sun",
@@ -5614,7 +5614,17 @@
         "text": "Pluto is a dwarf planet located in a distant region of our solar system beyond Neptune known as the Kuiper Belt.",
         "sourceId": "nasa-science-pluto"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/pluto/color_1k.webp",
+            "2k": "textures/pluto/color_2k.webp",
+            "4k": "textures/pluto/color_4k.webp"
+          },
+          "sourceId": "usgs-pluto-new-horizons",
+          "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -5628,17 +5638,17 @@
       },
       "exhibit": {
         "file": "solar-system/exhibit/pluto.json",
-        "sha256": "aafa2af463717c0519575326b869f5adc1e508ce931c6191157280c8551f8d21",
-        "bytes": 27829,
+        "sha256": "e8af43a6255d264cef4e0da417c0474e6889ba50e4881bbdfab2b8a8beb6db2f",
+        "bytes": 28047,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,
         "colour": {
-          "sourceId": null,
-          "derivation": "This model uses shades of an illustrative colour without a surface map."
+          "sourceId": "usgs-pluto-new-horizons",
+          "derivation": "7 shades from the greyscale mosaic (k-means in OKLab)."
         },
-        "illustrative": true,
-        "noData": "This model uses shades of an illustrative colour without a surface map."
+        "illustrative": false,
+        "noData": "Flat grey marks southern areas unseen by New Horizons."
       }
     },
     {
@@ -5746,7 +5756,17 @@
         "text": "Charon is the largest of Pluto's five moons.",
         "sourceId": "nasa-science-charon"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/charon/color_1k.webp",
+            "2k": "textures/charon/color_2k.webp",
+            "4k": "textures/charon/color_4k.webp"
+          },
+          "sourceId": "usgs-charon-new-horizons",
+          "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -5760,17 +5780,17 @@
       },
       "exhibit": {
         "file": "solar-system/exhibit/charon.json",
-        "sha256": "f83f1246176ad4a38ca1d047715b580da5e5b23125bad9a120525ddfc1c663c7",
-        "bytes": 27830,
+        "sha256": "cfa3ee58e241c6c23ab587f0483a29abb19129cff7c0dd64a2412caefc96e1c5",
+        "bytes": 28051,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,
         "colour": {
-          "sourceId": null,
-          "derivation": "This model uses shades of an illustrative colour without a surface map."
+          "sourceId": "usgs-charon-new-horizons",
+          "derivation": "7 shades from the greyscale mosaic (k-means in OKLab)."
         },
-        "illustrative": true,
-        "noData": "This model uses shades of an illustrative colour without a surface map."
+        "illustrative": false,
+        "noData": "Flat grey marks southern areas unseen by New Horizons."
       }
     },
     {
@@ -5871,7 +5891,17 @@
         "text": "Dwarf planet Ceres is the largest object in the asteroid belt between Mars and Jupiter.",
         "sourceId": "nasa-science-ceres"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/ceres/color_1k.webp",
+            "2k": "textures/ceres/color_2k.webp",
+            "4k": "textures/ceres/color_4k.webp"
+          },
+          "sourceId": "usgs-ceres-dawn-fc",
+          "derivation": "Dawn Framing Camera greyscale mosaic by DLR. Flat grey marks gaps near the poles."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -5885,17 +5915,17 @@
       },
       "exhibit": {
         "file": "solar-system/exhibit/ceres.json",
-        "sha256": "910436d9a1c3a9dc8424db34c4c22e0b8f9c9f28833ab3f1cd29b012d9c2961e",
-        "bytes": 27829,
+        "sha256": "4c16bb44754e99c00aa1feb7aa96a7850d369e69c8914d9d2ab9f066930b4533",
+        "bytes": 28034,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,
         "colour": {
-          "sourceId": null,
-          "derivation": "This model uses shades of an illustrative colour without a surface map."
+          "sourceId": "usgs-ceres-dawn-fc",
+          "derivation": "7 shades from the greyscale mosaic (k-means in OKLab)."
         },
-        "illustrative": true,
-        "noData": "This model uses shades of an illustrative colour without a surface map."
+        "illustrative": false,
+        "noData": "Flat grey marks polar gaps in the Dawn mosaic."
       }
     },
     {
@@ -6001,7 +6031,17 @@
         "text": "Vesta is the second most massive body in the main asteroid belt, accounting for almost 9% of the total mass of all asteroids.",
         "sourceId": "nasa-science-vesta"
       },
-      "imagery": null,
+      "imagery": {
+        "color": {
+          "tiers": {
+            "1k": "textures/vesta/color_1k.webp",
+            "2k": "textures/vesta/color_2k.webp",
+            "4k": "textures/vesta/color_4k.webp"
+          },
+          "sourceId": "usgs-vesta-dawn-fc-hamo",
+          "derivation": "Dawn Framing Camera greyscale mosaic from high altitude mapping orbit. The north polar region is very dark in the source."
+        }
+      },
       "render": {
         "shader": "rocky",
         "atmosphere": null,
@@ -6015,17 +6055,17 @@
       },
       "exhibit": {
         "file": "solar-system/exhibit/vesta.json",
-        "sha256": "be5f930626dbc58ac32b3efdb2645d224d4e6656a69bfd1f54bdaaf121b2d3ec",
-        "bytes": 27829,
+        "sha256": "74a10db52a6904740bae5f846ff4d5a3c4ae5eec9de0beee9b180158ff5b74f4",
+        "bytes": 28047,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,
         "colour": {
-          "sourceId": null,
-          "derivation": "This model uses shades of an illustrative colour without a surface map."
+          "sourceId": "usgs-vesta-dawn-fc-hamo",
+          "derivation": "8 shades from the greyscale mosaic (k-means in OKLab)."
         },
-        "illustrative": true,
-        "noData": "This model uses shades of an illustrative colour without a surface map."
+        "illustrative": false,
+        "noData": null
       }
     },
     {

@@ -81,9 +81,9 @@ describe('compositionPreview', () => {
     expect(parts).toEqual([{ text: details.atmosphere!.note!.text, sourceId: 'nssdca-mercury-fact-sheet' }]);
   });
 
-  it('says No atmosphere when the body has none', () => {
+  it('reports missing data when no atmospheric measurement is cited', () => {
     const details = { ...real('earth'), atmosphere: null };
-    expect(compositionPreview(null, details).parts).toEqual([{ text: 'No atmosphere' }]);
+    expect(compositionPreview(null, details).parts).toEqual([{ text: 'No data available' }]);
   });
 
   it('marks exosphere gases as upper limits', () => {
@@ -92,10 +92,10 @@ describe('compositionPreview', () => {
     expect(text).toContain('upper limit');
   });
 
-  it('cites No atmosphere with the surface-pressure fact when it is 0 bar, else leaves it uncited', () => {
+  it('requires a cited zero surface pressure to report no atmosphere', () => {
     const details = { ...real('earth'), atmosphere: null };
     const airless = { ...makeEarth(), facts: { ...makeEarth().facts, surfacePressureBar: { value: 0, sourceId: 'nssdca-planetary-fact-sheet' } } };
     expect(compositionPreview(null, details, airless).parts).toEqual([{ text: 'No atmosphere', sourceId: 'nssdca-planetary-fact-sheet' }]);
-    expect(compositionPreview(null, details, makeEarth()).parts).toEqual([{ text: 'No atmosphere' }]);
+    expect(compositionPreview(null, details, makeEarth()).parts).toEqual([{ text: 'No data available' }]);
   });
 });

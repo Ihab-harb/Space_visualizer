@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { BodiesFileSchema } from '../../src/core/catalog/schema';
+import { BodiesFileSchema, ImageryFileSchema } from '../../src/core/catalog/schema';
 import { encodeInt16, encodeUint8 } from '../../src/core/exhibit/codec';
 import { exhibitSphere } from '../../src/core/exhibit/icosphere';
 import { EXHIBIT_BUDGET, ExhibitIndexSchema, ExhibitModelSchema, type ExhibitIndex, type ExhibitModelFile } from '../../src/core/exhibit/schema';
@@ -11,7 +11,7 @@ import { LAYER_JOBS } from '../textures/build';
 import { toSource } from '../sources/registry';
 import { fetchBinaryCached } from '../textures/fetchBinary';
 import { imagerySpec, PRODUCTS, type ProductId } from '../textures/manifest';
-import { COLOUR_INPUTS, ELEVATION_INPUTS, GRID, readColourGrid, readElevationGrid, readRadarGrid, readSeaMask, type ColourInput, type GiantId, type RockyId } from './grids';
+import { COLOUR_INPUTS, ELEVATION_INPUTS, GRID, readColourGrid, readElevationGrid, readGrayGrid, readRadarGrid, readSeaMask, type ColourInput, type GiantId, type RockyId } from './grids';
 import { buildGiantModel, buildIllustrativeModel, buildRockyModel, buildSunModel, type ModelCore } from './model';
 import { withExhibitPublication } from './publish';
 
@@ -26,6 +26,10 @@ export const DERIVATIONS = {
   sun: '8 shades of the illustrative display colour; no official colour map.',
   illustrative: 'This model uses shades of an illustrative colour without a surface map.',
   noData: {
+    pluto: 'Flat grey marks southern areas unseen by New Horizons.',
+    charon: 'Flat grey marks southern areas unseen by New Horizons.',
+    ceres: 'Flat grey marks polar gaps in the Dawn mosaic.',
+    vesta: 'Flat grey marks gaps in the Dawn mosaic.',
     venus: 'Grey: areas Magellan did not map.',
     jupiter: "Grey: polar latitudes without imagery in the Hubble map.",
     uranus: 'Grey: latitudes Hubble could not see.',
@@ -66,16 +70,18 @@ export function checkBudget(sizes: ReadonlyMap<string, number>): void {
 export interface ExhibitReaders {
   elevation: typeof readElevationGrid;
   colour: typeof readColourGrid;
+  gray: typeof readGrayGrid;
   radar: typeof readRadarGrid;
   sea: typeof readSeaMask;
 }
-export const DEFAULT_READERS: ExhibitReaders = { elevation: readElevationGrid, colour: readColourGrid, radar: readRadarGrid, sea: readSeaMask };
+export const DEFAULT_READERS: ExhibitReaders = { elevation: readElevationGrid, colour: readColourGrid, gray: readGrayGrid, radar: readRadarGrid, sea: readSeaMask };
 
 interface Options {
   offline: boolean;
   rawDir: string;
   outDir: string;
   bodiesFile: string;
+  imageryFile: string;
   readers?: ExhibitReaders;
   log: (message: string) => void;
 }
@@ -90,6 +96,8 @@ export async function buildExhibit(opts: Options): Promise<ExhibitIndex> {
 
 async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, string>) => Promise<void>): Promise<ExhibitIndex> {
   const { bodies } = BodiesFileSchema.parse(JSON.parse(await readFile(opts.bodiesFile, 'utf8')));
+  // Use the current texture build even when the catalogue still references the previous one.
+  const imagery = ImageryFileSchema.parse(JSON.parse(await readFile(opts.imageryFile, 'utf8')));
   const readers = opts.readers ?? DEFAULT_READERS;
   const sphere = exhibitSphere();
   const index: ExhibitIndex = { schemaVersion: 1, sources: [], bodies: {} };
@@ -118,7 +126,7 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
     let elevation: Provenance['elevation'] = null;
     let colour: Provenance['colour'];
     let core: ModelCore;
-    const noMap = id !== 'sun' && !body.imagery?.color && !body.imagery?.radar;
+    const noMap = id !== 'sun' && !imagery.bodies[id]?.color && !imagery.bodies[id]?.radar;
     if (id === 'sun') {
       core = buildSunModel(body.display.color, sphere);
       colour = { sourceId: null, derivation: DERIVATIONS.sun };
@@ -153,6 +161,11 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
       } else if (isGiant(id)) {
         core = buildGiantModel({ bodyId: id, colour: await readers.colour(map.path, c) }, sphere);
         colour = { sourceId: map.input.sourceId, derivation: DERIVATIONS.giant };
+      } else if (PRODUCTS[c.product].grayNoData !== undefined) {
+        const grid = await readers.gray(map.path, c.product);
+        core = buildRockyModel({ bodyId: id, radiusKm: body.shape.equatorialRadiusKm, colour: { kind: 'gray', grid } }, sphere);
+        const shades = core.palette.length - Number(core.noDataIndex !== null);
+        colour = { sourceId: map.input.sourceId, derivation: shades + ' shades from the greyscale mosaic (k-means in OKLab).' };
       } else {
         core = buildRockyModel({ bodyId: id, radiusKm: body.shape.equatorialRadiusKm,
           colour: { kind: 'rgb', grid: await readers.colour(map.path, c) } }, sphere);

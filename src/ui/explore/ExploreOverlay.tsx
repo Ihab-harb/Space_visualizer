@@ -97,7 +97,7 @@ function InteriorSwitch() {
   return <PillSwitch label="Interior view" className="explore-subswitch" reserved="subswitch" choices={INTERIOR_VIEWS} value={view === 'section' ? 'section' : 'exploded'} onChange={setView} />;
 }
 
-/** Bottom strip: the top two gases (or the cited note, or "No atmosphere") and the button that opens the full chart. */
+/** Bottom strip: the top two gases (or the cited note, or data availability) and the button that opens the full chart. */
 function CompositionStrip({ catalog, body, details, openRef }: { catalog: Catalog; body: Body; details: BodyDetails; openRef: React.RefObject<HTMLButtonElement | null> }) {
   const toggleChart = useExploreStore((s) => s.toggleChart);
   const showMissions = useExploreStore((s) => s.showMissions);
@@ -422,7 +422,7 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
               {radarTag && <span className="header__radar-tag">Radar view · not visible light</span>}
               {lightTag && <span className="header__radar-tag">{FEATURE_LIGHT_LABEL}</span>}
               {noFeatures && <span className="explore-note-text">No named surface features</span>}
-              {noInteriorData && !onInterior && <span className="explore-note-text">No official source gives {body.name}'s interior.</span>}
+              {noInteriorData && !onInterior && <span className="explore-note-text">No interior model for {body.name}.</span>}
             </p>
           )}
           {onSurface && status === 'loading' && (

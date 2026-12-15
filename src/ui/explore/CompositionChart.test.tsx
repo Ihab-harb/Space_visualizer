@@ -71,9 +71,9 @@ describe('CompositionChart', () => {
     expect(screen.getByRole('link', { name: /^Source \d+$/ })).toBeInTheDocument();
   });
 
-  it('says No atmosphere when there is none', () => {
+  it('reports missing data when no atmospheric measurement is cited', () => {
     render(<CompositionChart catalog={catalog} body={earth} details={{ ...real('earth'), atmosphere: null }} />);
-    expect(screen.getByText('No atmosphere')).toBeInTheDocument();
+    expect(screen.getByText('No data available')).toBeInTheDocument();
   });
 
   it('names each citation after its gas', () => {

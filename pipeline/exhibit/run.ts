@@ -4,7 +4,7 @@ const outDir = 'public/data/solar-system/exhibit';
 try {
   const index = await buildExhibit({
     offline: process.argv.includes('--offline'), rawDir: 'pipeline/raw/textures', outDir,
-    bodiesFile: 'public/data/solar-system/bodies.json', log: console.log,
+    bodiesFile: 'public/data/solar-system/bodies.json', imageryFile: 'public/textures/imagery.json', log: console.log,
   });
   const refs = Object.values(index.bodies);
   const bytes = refs.reduce((sum, ref) => sum + ref.bytes, 0);

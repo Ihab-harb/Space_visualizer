@@ -469,7 +469,7 @@ describe('ExploreOverlay', () => {
     expect(document.activeElement).toBe(within(strip).getByRole('button', { name: /Open full chart/ }));
   });
 
-  it('shows "No atmosphere" and no chart button when there is nothing to chart (Mercury has a note)', () => {
+  it('shows the Mercury atmospheric note without a chart button', () => {
     explore('mercury');
     render(<ExploreOverlay catalog={catalog} />);
     const strip = screen.getByRole('region', { name: 'Composition' });
@@ -484,7 +484,7 @@ describe('ExploreOverlay', () => {
     render(<ExploreOverlay catalog={catalog} />);
     const interior = screen.getByRole('radio', { name: 'Interior' });
     expect(interior).toBeDisabled();
-    expect(screen.getByText("No official source gives Earth's interior.")).toBeInTheDocument();
+    expect(screen.getByText("No interior model for Earth.")).toBeInTheDocument();
     await userEvent.click(interior);
     expect(useExploreStore.getState().view).toBe('whole');
     expect(screen.queryByRole('radiogroup', { name: 'Interior view' })).toBeNull();
@@ -497,7 +497,7 @@ describe('ExploreOverlay', () => {
     expect(screen.getByText('Explore · Surface')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Surface' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('radio', { name: 'Interior' })).toBeDisabled();
-    expect(screen.getByText("No official source gives Deimos's interior.")).toBeInTheDocument();
+    expect(screen.getByText("No interior model for Deimos.")).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Fields' })).not.toBeDisabled();
   });
 

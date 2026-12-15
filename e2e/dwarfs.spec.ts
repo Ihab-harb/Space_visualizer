@@ -114,3 +114,52 @@ test('finds Vesta as an asteroid and opens a cited landmark on Ceres', async ({ 
   await search.press('Enter');
   await expect(page.getByRole('heading', { name: 'Ahuna Mons', exact: true })).toBeVisible();
 });
+
+for (const id of ['pluto', 'charon']) {
+  test(id + ' outside the table range reports the gap and hides both Pluto system labels', async ({ page }) => {
+    await page.goto('/?date=2053-01-01T12:00:00&pause=1&quality=low&target=' + id);
+    await expect(page.locator('.header h1')).toHaveText(id === 'pluto' ? 'Pluto' : 'Charon');
+    await expect(page.locator('.header__subtitle')).toHaveText('Position known from 1800 to 2051 only.');
+    await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
+    for (const body of ['pluto', 'charon']) {
+      await expect(page.locator('[data-label-id="' + body + '"]:not(.is-hidden)')).toBeHidden();
+    }
+  });
+}
+
+test('Makemake keeps its partial discovery date, plain colour and disabled From-body', async ({ page }) => {
+  await page.goto('/?target=makemake&pause=1&quality=low&jd=2461317.5');
+  await expect(page.getByRole('button', { name: 'From-body' })).toBeDisabled();
+  await page.getByRole('button', { name: /Facts & sources/ }).click();
+  await expect(page.locator('.drawer')).toContainText('plain colour');
+  await expect(page.locator('#details-discovery')).toContainText('March 2005');
+  await expect(page.locator('#details-discovery a')).toHaveAttribute('href', '#source-nasa-science-makemake');
+});
+
+test('Pluto identifies the southern gap in Realistic and Exhibit', async ({ page }) => {
+  await page.goto('/?target=pluto&dist=7200&pause=1&quality=low&jd=2461317.5');
+  await expect(page.locator('.scene')).toHaveAttribute('data-textures-ready', 'true', { timeout: 30000 });
+  await page.keyboard.press('f');
+  const drawer = page.locator('.drawer');
+  await expect(drawer).toContainText('Flat grey marks missing coverage in the south');
+  const source = drawer.locator('a[href="#source-usgs-pluto-new-horizons"]').first();
+  await expect(source).toBeVisible();
+  await page.keyboard.press('s');
+  await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30000 });
+  await expect(drawer).toContainText('southern areas unseen by New Horizons');
+  await expect(source).toBeVisible();
+});
+
+test('Charon surface link keeps Butler Mons selected across styles', async ({ page }, testInfo) => {
+  await page.goto('/?target=charon&explore=1&feature=butler-mons&pause=1&quality=low&jd=2461317.5');
+  const card = page.getByRole('region', { name: 'Butler Mons', exact: true });
+  const pin = page.locator('.xpin').and(page.getByRole('button', { name: 'Butler Mons', exact: true }));
+  for (const style of ['textures', 'exhibit']) {
+    if (style === 'exhibit') await page.keyboard.press('s');
+    await expect(page.locator('.scene')).toHaveAttribute('data-' + style + '-ready', 'true', { timeout: 30000 });
+    await expect(card).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Composition' })).toContainText('No data available');
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await page.screenshot({ path: testInfo.outputPath('charon-' + style + '.png') });
+  }
+});

@@ -34,11 +34,17 @@ it('publishes a deterministic model for every catalogue body and preserves the l
     const readers: ExhibitReaders = {
       elevation: async () => heights,
       colour: async () => Uint8Array.from({ length: n * 3 }, (_, i) => 32 + Math.floor(i / (3 * GRID.width)) % 180),
+      gray: async () => Float32Array.from({ length: n }, (_, i) => i >= 120 * GRID.width ? NaN : 1 + i % 254),
       sea: async () => new Uint8Array(n),
       radar: async () => Float32Array.from({ length: n }, (_, i) => (i % 9) / 8),
     };
     const outDir = path.join(root, 'out');
-    const opts = { readers, rawDir, outDir, offline: true, bodiesFile: 'public/data/solar-system/bodies.json', log() {} };
+    // The texture manifest can be newer than bodies.json between the texture and catalogue builds.
+    const catalogue = JSON.parse(await readFile('public/data/solar-system/bodies.json', 'utf8'));
+    catalogue.bodies.find((b: { id: string }) => b.id === 'io').imagery = null;
+    const bodiesFile = path.join(root, 'bodies.json');
+    await writeFile(bodiesFile, JSON.stringify(catalogue));
+    const opts = { readers, rawDir, outDir, offline: true, bodiesFile, imageryFile: 'public/textures/imagery.json', log() {} };
     const snapshot = async () => Promise.all((await readdir(outDir)).sort().map(async name => [name, await readFile(path.join(outDir, name), 'utf8')]));
     const index = await buildExhibit(opts);
     const first = await snapshot();

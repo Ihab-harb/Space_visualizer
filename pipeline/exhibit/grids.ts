@@ -153,6 +153,13 @@ export async function readColourGrid(file: string, input: ColourInput): Promise<
   return rollColumns(colour, width, height, 3, PRODUCTS[input.product].lonOffsetDeg);
 }
 
+export async function readGrayGrid(file: string, product: ProductId): Promise<Float32Array> {
+  const { width, height } = GRID;
+  const { grayNoData, lonOffsetDeg } = PRODUCTS[product];
+  const values = await readBandFloat(file, width, height, 0, { noData: grayNoData });
+  return rollColumns(values, width, height, 1, lonOffsetDeg);
+}
+
 export async function readRadarGrid(file: string): Promise<Float32Array> {
   const { width, height } = GRID;
   const samples = await readBandFloat(file, width * 4, height * 4, 0, { kernel: 'nearest' });

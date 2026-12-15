@@ -46,6 +46,20 @@ describe('rocky Exhibit models', () => {
       if(vertexLonLat(sphere,v).lonDeg < -6 && result.heightsM[v] !== 0) throw Error('Expected flat sea at vertex ' + v);
     }
   });
+  it('reserves grey only for unobserved faces on a greyscale mosaic', () => {
+    const grid = Float32Array.from(elevation, (_, i) => i >= 120 * 360 ? NaN : 1 + (i % 250));
+    const model = buildRockyModel({ bodyId: 'charon', radiusKm: 606, colour: { kind: 'gray', grid } }, sphere);
+    expect(model.noDataIndex).toBe(7);
+    expect(model.palette[7]).toBe('#4a4a4a');
+    expect(model.noDataFaces).toBeGreaterThan(0);
+    expect(model.heightsM).toBeNull();
+    expect(model.illustrative).toBe(false);
+    for (let f = 0; f < model.faces.length; f++) {
+      const { latDeg } = faceCentroidLonLat(sphere, f);
+      if (latDeg < -32 && model.faces[f] !== 7) throw Error('Missing southern gap at face ' + f);
+      if (latDeg > -29 && model.faces[f] === 7) throw Error('Lost observed terrain at face ' + f);
+    }
+  });
   it('quantizes radar brightness independently of its tint and reserves grey for unmapped faces', () => {
     const grid = Float32Array.from(elevation, (_, i) => Math.floor(i / 360) < 20 ? NaN : (i % 360) / 359);
     const model = buildRockyModel({ ...mars, bodyId: 'venus', colour: { kind: 'radar', grid, baseHex:'#e2c48e' } }, sphere);

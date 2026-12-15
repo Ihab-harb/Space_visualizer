@@ -11,9 +11,10 @@ import { srgb8ToOklab } from './oklab';
 
 const sphere = exhibitSphere();
 const rocky = ['mercury', 'venus', 'earth', 'moon', 'mars'] as const;
+const mosaics = ['pluto', 'charon', 'ceres', 'vesta'] as const;
 const giant = ['jupiter', 'saturn', 'uranus', 'neptune'] as const;
 const allTransforms: Transform[] = ['none', 'mirror', 'halfTurn', 'flip'];
-type Id = typeof rocky[number] | typeof giant[number];
+type Id = typeof rocky[number] | typeof giant[number] | typeof mosaics[number];
 
 function readModel(id: Id) {
   return ExhibitModelSchema.parse(JSON.parse(readFileSync(`public/data/solar-system/exhibit/${id}.json`, 'utf8')));
@@ -99,6 +100,32 @@ function distance(lat: number, lon: number, targetLat: number, targetLon: number
 }
 
 describe('Exhibit named features', () => {
+  for (const id of mosaics) {
+    it(id + ' uses the registered surface mosaic without invented relief', async () => {
+      const model = readModel(id);
+      expect(model.illustrative).toBe(false);
+      expect(model.heightsM).toBeNull();
+      const samples = JSON.parse(readFileSync('pipeline/fixtures/labels/terrain-samples.json', 'utf8'));
+      expect(model.provenance.inputs).toEqual([
+        expect.objectContaining({ product: id + '-color', sha256: samples[id].sourceSha256 }),
+      ]);
+      const { width, height, rgb } = await readMap(id, 'color');
+      const luma = Float32Array.from({ length: width * height }, (_, i) =>
+        srgb8ToOklab(rgb[3 * i]!, rgb[3 * i + 1]!, rgb[3 * i + 2]!)[0]);
+      const scores: [Transform, number][] = allTransforms.map(t =>
+        [t, colourAgreement(modelSampler(model, sphere, t), { width, height, luma }, sphere)]);
+      // Across the four raw-lightness checks, the weakest correct correlation was 0.850
+      // and the strongest transformed one was 0.625. Keep a margin on both sides.
+      checkScores(id, 'mosaic', scores, { trueMin: 0.8, transformedMax: 0.7 });
+      if (id === 'pluto' || id === 'charon') {
+        const sampler = modelSampler(model, sphere, 'none');
+        for (let lon = -180; lon < 180; lon += 10) {
+          expect(sampler.noData(-65, lon)).toBe(true);
+          expect(sampler.noData(30, lon)).toBe(false);
+        }
+      }
+    });
+  }
   for (const id of ['mars', 'venus', 'moon'] as const) {
     it(`${id} relief extremum falls in the cited region`, () => {
       const model = readModel(id);

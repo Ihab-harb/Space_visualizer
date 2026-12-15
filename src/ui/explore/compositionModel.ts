@@ -73,7 +73,7 @@ export function compositionModel(body: Body, details: BodyDetails): ChartModel |
   };
 }
 
-/** The strip text: the top two gases, else the cited note, else "No atmosphere". */
+/** The strip text: the top two gases, else the cited note, else the available pressure evidence. */
 export function compositionPreview(model: ChartModel | null, details: BodyDetails, body?: Body): { parts: Array<{ text: string; sourceId?: string }> } {
   if (model) {
     const parts: Array<{ text: string; sourceId?: string }> = [];
@@ -85,7 +85,7 @@ export function compositionPreview(model: ChartModel | null, details: BodyDetail
   }
   const note = details.atmosphere?.note;
   if (note) return { parts: [{ text: note.text, sourceId: note.sourceId }] };
-  // Cited only when the body's own surface-pressure fact says 0 bar; otherwise the claim has no source and stays plain.
+  // An absent composition record alone says nothing about surface pressure.
   const pressure = body?.facts.surfacePressureBar;
-  return { parts: [pressure && pressure.value === 0 ? { text: 'No atmosphere', sourceId: pressure.sourceId } : { text: 'No atmosphere' }] };
+  return { parts: [pressure && pressure.value === 0 ? { text: 'No atmosphere', sourceId: pressure.sourceId } : { text: 'No data available' }] };
 }
