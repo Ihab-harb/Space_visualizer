@@ -592,6 +592,7 @@ const SMALL_BODY_VIEWS = [
   { name: '16d-67p-exhibit', query: 'target=67p&style=exhibit&explore=1&small=comet', exhibit: true },
   { name: '16e-phone-67p', query: 'target=67p&dist=14&azSun=55&el=12&small=comet', phone: true },
   { name: '16f-phone-itokawa', query: 'target=itokawa&dist=1.3&azSun=55&el=12&small=near-earth', phone: true },
+  { name: '16g-phone-filters', query: 'target=eros&dist=57&azSun=55&el=14&small=near-earth', phone: true, layers: true },
 ] as const;
 for (const view of SMALL_BODY_VIEWS) {
   test(`golden ${view.name}`, async ({ page }) => {
@@ -607,7 +608,11 @@ for (const view of SMALL_BODY_VIEWS) {
     } else {
       await expect(page.locator('.header[aria-label="Selected body"]')).toBeVisible();
     }
-    if ('layers' in view) await page.locator('.layer-controls summary').click();
+    if ('layers' in view) {
+      if ('phone' in view) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+      await page.locator('.layer-controls summary').click();
+      await expect(page.getByRole('combobox', { name: 'Small bodies' })).toHaveValue('near-earth');
+    }
     if ('drawer' in view) {
       await page.keyboard.press('f');
       await expect(page.locator('.drawer')).toContainText('JPL solution');

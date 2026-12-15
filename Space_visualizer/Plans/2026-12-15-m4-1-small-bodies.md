@@ -44,4 +44,4 @@ Start each group with a failing test, run the named suite to green, review the d
 
 ### Verification
 
-Typecheck, production build and all 2,375 unit tests across 214 files passed. Vite still reports large bundles. Run the full browser suite and then the production hardware checks in sequence.
+Typecheck, production build and all 2,375 unit tests across 214 files passed. Vite still reports large bundles. The 49.5-minute run with three workers passed 293 of 294 browser tests. The missing Venus test still expected 27 models and one placeholder. The actual result was 33 models and one placeholder. Both Exhibit count checks now use the published catalogue. Added a seventh reviewed image for the open phone selector and checked its value. Typecheck and all 16 affected Exhibit and screenshot cases passed on rerun. This covers all 295 current browser cases across the two runs. Hardware checks follow in a separate run.

@@ -41,3 +41,7 @@ The first build uncovered assumptions about the old catalogue size and numerical
 **Phone layouts** at 390 × 844. The full comet name wraps. The scene label stays short.
 
 ![[16e-phone-67p.png|360]] ![[16f-phone-itokawa.png|360]]
+
+**Phone Controls** with the full near-Earth filter selected.
+
+![[16g-phone-filters.png|360]]
