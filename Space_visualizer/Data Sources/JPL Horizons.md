@@ -26,3 +26,7 @@ The M3 generator requests parent-centred geometric vectors for the twelve satell
 The committed heliocentric reference contains 105 positions. It includes 72 system barycentre vectors and nine Earth-centre vectors. Six vectors each for Mars (499), Jupiter (599), Saturn (699) and Neptune (899) test the corrected planet centres. `centreCheck` measures the full three-dimensional separation and angular error. The planet model contributes to these errors. Each moon’s separate table check measures its position relative to its parent. See [[2026-12-11-m3-2-major-moons#Execution record]].
 
 The shared end date above is the required coverage. Some fitted segments extend farther. The runtime reads the exact final JD from each table.
+
+## M3.3 centre and solution checks
+
+`pipeline/reference/horizons-pluto-centre.json` records six heliocentric ecliptic J2000 positions for target 999. Reproduce them with `node --import tsx pipeline/scripts/fetchPlutoCentre.ts` and optionally `--offline`. The parent position file represents target 9. Charon’s table is relative to 999. After subtracting Charon’s mass share once, the largest centre discrepancy is 4.86482 km. The [[JPL Small-Body Database]] note explains the five numbered bodies and their solution checks. [[2026-12-15-session-m3-3-dwarf-planets]]

@@ -50,3 +50,7 @@ Built in [[2026-11-26-m2b5-chapters]] (Task 7). `chapterDriftRad(deltaS, { playi
 ## Exhibit staging
 
 Lab and the interior views fit the model and stand in the space above the chapter bar. Studio opens 35° around the body and 18° above the captured floor plane. The camera then turns 6° per second. Pointer input pauses the turn. Reduced motion cuts to the pose and holds it. On narrow screens the framing checks the enclosing glass or the outer ring against the horizontal field of view. The underlying orbit distance preserves the reader’s zoom when leaving Studio. [[2026-11-28-m2c3-exhibit-staging]]
+
+## M3.3 Top-down Fit
+
+`topSystemFit` keeps the target at the centre of the free rectangle after label margins. It uses the existing radius rule for the planets and sampled satellite paths. For a Sun-centred table, `solarOrbitAt` gives Fit and the line renderer the same ellipse at the selected date. Fit solves the horizontal and vertical perspective constraints at each line vertex and takes the largest required distance. The calculation runs when fitting, with the original 12% margin. Explicit link distances still override Fit. Missing and expired paths contribute nothing. See [[2026-12-15-m3-3-dwarf-planets]].

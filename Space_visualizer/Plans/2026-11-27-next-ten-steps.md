@@ -1,7 +1,7 @@
 ---
 title: The next ten steps — program implementation plan (from 2026-11-27)
 date: 2026-11-27
-status: Steps 1 to 5 complete locally; Step 6 at the Phobos per-file size decision
+status: Steps 1 to 8 complete locally. Step 9 in progress.
 tags: [plan, roadmap, program]
 ---
 
@@ -113,6 +113,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 **Done when:** every moon in the spec is drawn at the right place within its measured accuracy, has a cited drawer, and passes the all-files tests.
 
 ### Step 9: M3.3 Dwarf planets
+[[2026-12-15-m3-3-dwarf-planets|Implementation plan]] · [[2026-12-15-session-m3-3-dwarf-planets|Latest handoff]]
 **Goal:** the dwarf planets from the M3 spec, with Charon, positions, imagery and details. M3 is complete after this step.
 **Tasks (outline):** the same shape as Step 8, with the orbit lines for the far bodies and the scale problems they bring (floating origin and log depth, per [[0003-floating-origin-and-log-depth]]); New Horizons maps for Pluto and Charon; Dawn maps for Ceres and Vesta; placeholders for Eris, Makemake and Haumea.
 **Done when:** as Step 8, plus the top-down view frames the Kuiper belt bodies.
@@ -153,7 +154,7 @@ After Step 5, M2 is complete. After Step 9, M3 is complete.
 | 6 | `m3-0-foundations` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] | [[2026-11-28-m3-0-foundations]] | Implemented locally. Eighteen position tables meet their targets in 7,560,495 bytes. [[2026-12-10-session-m3-0-foundations]] |
 | 7 | `m3-1-views-search` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-10-m3-1-views-search]] | Complete locally. Reviewed, fixed and re-reviewed; Auto settles at Medium in all three new views. [[2026-12-11-session-m3-1]] |
 | 8 | `m3-2-major-moons` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-11-m3-2-major-moons]] | Complete locally. Seven views reviewed. All 254 browser cases and 162 performance checks passed. [[2026-12-11-session-m3-2-major-moons]] |
-| 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | not planned | not planned |
+| 9 | `m3-3-dwarf-planets` | [[2026-11-28-m3-moons-and-dwarf-planets-design]] (§12) | [[2026-12-15-m3-3-dwarf-planets]] | Tasks 1 to 4 complete locally. [[2026-12-15-session-m3-3-dwarf-planets|Next are physical models and facts.]] |
 | 10 | `m4-1-small-bodies` | not written | not planned | not planned |
 
 **Pushed 2026-11-28** (the user: "push the code"): PR #10 `m2b4b-fields` into `m2b4a-pins`, PR #11 `m2b5-chapters` into `m2b4b-fields`, PR #12 `h1-performance` into `m2b5-chapters`. PR #9 (M2b.4a into `main`) is still open. Nothing is merged. `h2-carry-over` is not pushed. Session: [[2026-11-28-session-push-plans-pause]].

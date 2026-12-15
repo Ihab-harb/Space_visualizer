@@ -86,7 +86,8 @@ Cloud sessions take well-defined jobs off the user's plate while the user and a 
 In short: a cloud session starts from GitHub, not this PC, so push first. It has no GPU, no `pipeline/raw/` cache and no local Claude memory; this vault is its memory. Inline execution with one final review is cheaper there than subagent-driven execution.
 
 ## 6. Current state
-- **Latest, December 14.** M3.2 is complete locally on `m3-2-major-moons`. All 14 tasks passed verification. The catalogue has 21 bodies and 284 sources. Next is Step 9, M3.3 dwarf planets. [[2026-12-11-session-m3-2-major-moons|Completion and handoff]] · [[2026-12-11-session-m3-2#Reviewed views|Seven reviewed views]]
+- **Latest, December 15.** Step 9 is underway on `m3-3-dwarf-planets`. Tasks 1 to 4 of [[2026-12-15-m3-3-dwarf-planets]] passed. The published catalogue stays at 21 bodies until Task 6. Resume with physical models and facts in Task 5. [[2026-12-15-session-m3-3-dwarf-planets|Session and verification]]
+- **December 14.** M3.2 is complete locally on `m3-2-major-moons`. All 14 tasks passed verification. The catalogue has 21 bodies and 284 sources. Next is Step 9, M3.3 dwarf planets. [[2026-12-11-session-m3-2-major-moons|Completion and handoff]] · [[2026-12-11-session-m3-2#Reviewed views|Seven reviewed views]]
 - **M3.1, December 11.** M3.1 is complete locally on `m3-1-views-search`: reviewed, fixed and re-reviewed. Step 8, M3.2 major moons, starts from the plan [[2026-12-11-m3-2-major-moons]] on `m3-2-major-moons`. [[2026-12-11-session-m3-1]]
 - **M3.1, December 10.** A local implementation of search, layers and the new cameras. [[2026-12-10-m3-1-views-search]]
 - **M3.0, December 10.** All eighteen M3 tables are published locally. They meet their accuracy targets and leave 439,505 bytes in the shared budget. Next is M3.1, views and search on the existing ten bodies. [[2026-12-10-session-m3-0-foundations]]

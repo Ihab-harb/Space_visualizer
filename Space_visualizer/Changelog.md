@@ -295,3 +295,7 @@ Added Top-down, From-body and Fly cameras, keyboard search, and six layer contro
 ## 2026-12-14 — M3.2 major moons
 
 Eleven additional moons bring the catalogue to 21 bodies and 284 sources. Ten new moons have official surface maps. Deimos uses an illustrative colour. The app renders the measured moon shapes, places four parents at corrected centres, and shows moon shadows and ring shading. Surface maps load on demand. The first production comparison measured a median increase of 75.4 ms for the eleven moons. [[2026-12-11-session-m3-2]]
+
+## 2026-12-15 — M3.3 positions and framing
+
+Prepared the seven orbit records, verified Pluto’s centre and matched the five numbered bodies to their JPL solutions. Implemented dated ellipse lines, Top-down Fit and cited accuracy text. The seven are available in the test catalogue while physical data and details are pending. [[2026-12-15-session-m3-3-dwarf-planets]]
