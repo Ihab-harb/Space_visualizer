@@ -1,28 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Camera, Line, Scene } from 'three';
-import { makeDwarfCatalog } from '../src/test/dwarfCatalog';
 
 const ids = ['pluto', 'ceres', 'vesta', 'eris', 'makemake', 'haumea'];
 type Composer = { passes: { scene: Scene; camera: Camera }[] };
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // Task 6 removes this route once the public catalogue contains the seven orbit records.
-  const fixture = makeDwarfCatalog();
-  await page.route('**/data/sources.json', async route => {
-    const response = await route.fetch();
-    const json = await response.json();
-    const known = new Set(json.sources.map((s: { id: string }) => s.id));
-    json.sources.push(...[...fixture.sources.values()].filter(s => !known.has(s.id)));
-    await route.fulfill({ response, json });
-  });
-  const extra = fixture.bodies.filter(b => ids.includes(b.id) || b.id === 'charon');
-  await page.route('**/data/solar-system/bodies.json', async route => {
-    const response = await route.fetch();
-    const json = await response.json();
-    json.bodies.push(...extra);
-    await route.fulfill({ response, json });
-  });
 });
 
 const paths = (page: Page) => page.evaluate(bodyIds => {
@@ -101,6 +84,8 @@ test('Haumea discloses the spherical model and omitted ring', async ({ page }) =
   await expect(drawer).toContainText('sphere and omits its ring');
   await expect(drawer).toContainText('plain colour');
   await expect(drawer).toContainText('285 years');
+  await expect(page.locator('#details-discovery')).toContainText('no official discoverer is listed');
+  await expect(page.locator('#details-discovery a')).toHaveAttribute('href', '#source-nasa-science-haumea');
 });
 
 test('Charon uses its own cited orbital period and supports From-body', async ({ page }) => {
@@ -111,4 +96,21 @@ test('Charon uses its own cited orbital period and supports From-body', async ({
   const period = page.locator('.facts__row').filter({ hasText: 'Orbital period' });
   await expect(period).toContainText('6.3872 days');
   await expect(period.locator('a[href="#source-nssdca-pluto-fact-sheet"]')).toHaveCount(1);
+});
+
+test('finds Vesta as an asteroid and opens a cited landmark on Ceres', async ({ page }) => {
+  await page.goto('/?pause=1&quality=low&jd=2461317.5');
+  const search = page.getByRole('combobox', { name: 'Search bodies and places' });
+  await search.fill('vesta');
+  await expect(page.getByText('Asteroids', { exact: true })).toBeVisible();
+  await search.press('Enter');
+  await expect(page.locator('.header__subtitle')).toContainText('Asteroid');
+  await page.getByRole('button', { name: /Facts & sources/ }).click();
+  await expect(page.locator('#details-missions')).toContainText('Dawn');
+  await expect(page.locator('#details-interior')).toContainText('110');
+  await page.keyboard.press('Escape');
+  await search.fill('ahuna mons');
+  await expect(page.getByRole('option', { name: /Ahuna Mons/ })).toBeVisible();
+  await search.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Ahuna Mons', exact: true })).toBeVisible();
 });

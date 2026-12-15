@@ -24,6 +24,13 @@ const plutoSheet = planetSheetSpec('pluto', 'Pluto');
 const asteroidSheet = planetSheetSpec('asteroid', 'Asteroid');
 const parameters = SOURCE_SPECS.jplAstroParameters;
 
+export function dwarfFactSheet(id: DwarfSystemId) {
+  if (id === 'pluto' || id === 'charon') return { sheet: 'pluto', sourceId: plutoSheet.id };
+  if (id === 'ceres' || id === 'vesta') return { sheet: 'asteroid', sourceId: asteroidSheet.id };
+  const { name, url } = DWARF_SPECS[id];
+  return { sheet: id, sourceId: nasaScienceSpec(id, name, url).id };
+}
+
 export interface DwarfPages {
   pluto: FetchedText;
   asteroid: FetchedText;

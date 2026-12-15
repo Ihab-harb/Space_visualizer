@@ -208,7 +208,7 @@ function Ready({ details, name, cite }: { details: BodyDetails; name: string; ci
       {discovery && (
         <Section id="discovery" title="Discovery">
           <p className="details-row">
-            {discovery.kind === 'antiquity' ? 'Known since antiquity' : `Discovered by ${discovery.by} on ${discovery.date}`}
+            {discovery.kind === 'antiquity' ? 'Known since antiquity' : discovery.kind === 'reported' ? discovery.text : `Discovered by ${discovery.by} on ${discovery.date}`}
             {cite(discovery.sourceId)}
           </p>
         </Section>

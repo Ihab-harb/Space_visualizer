@@ -342,17 +342,17 @@
     },
     "deimos": {
       "file": "solar-system/exhibit/deimos.json",
-      "sha256": "4ef41bc735c07b37291de02fc150ac39435f5955fa1ba0759c5a05df79c04490",
-      "bytes": 27816,
+      "sha256": "8bb7b08d0c01352273c698461253c7b29c2a184f2826f3447d1adabd0a1b165b",
+      "bytes": 27830,
       "paletteSize": 8,
       "reliefExaggeration": null,
       "elevation": null,
       "colour": {
         "sourceId": null,
-        "derivation": "No official global map: shades of an illustrative colour."
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
       },
       "illustrative": true,
-      "noData": "No official global map: shades of an illustrative colour."
+      "noData": "This model uses shades of an illustrative colour without a surface map."
     },
     "io": {
       "file": "solar-system/exhibit/io.json",
@@ -479,6 +479,104 @@
       },
       "illustrative": false,
       "noData": null
+    },
+    "pluto": {
+      "file": "solar-system/exhibit/pluto.json",
+      "sha256": "aafa2af463717c0519575326b869f5adc1e508ce931c6191157280c8551f8d21",
+      "bytes": 27829,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "charon": {
+      "file": "solar-system/exhibit/charon.json",
+      "sha256": "f83f1246176ad4a38ca1d047715b580da5e5b23125bad9a120525ddfc1c663c7",
+      "bytes": 27830,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "ceres": {
+      "file": "solar-system/exhibit/ceres.json",
+      "sha256": "910436d9a1c3a9dc8424db34c4c22e0b8f9c9f28833ab3f1cd29b012d9c2961e",
+      "bytes": 27829,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "vesta": {
+      "file": "solar-system/exhibit/vesta.json",
+      "sha256": "be5f930626dbc58ac32b3efdb2645d224d4e6656a69bfd1f54bdaaf121b2d3ec",
+      "bytes": 27829,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "eris": {
+      "file": "solar-system/exhibit/eris.json",
+      "sha256": "98428a779496f5a64d6db1f473644ae0b9d8020e466cbb361511cd63a3149624",
+      "bytes": 27828,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "makemake": {
+      "file": "solar-system/exhibit/makemake.json",
+      "sha256": "55f66dc4d51dde84157a4b01f8a939214c3a836c8214ddcccff857d2261ee1bf",
+      "bytes": 27832,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "haumea": {
+      "file": "solar-system/exhibit/haumea.json",
+      "sha256": "2ac0a7475e441932d1fb8d75bc3ca35079c0f7c2e2d189b50b2747c447052541",
+      "bytes": 27830,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
     }
   }
 }

@@ -23,6 +23,7 @@ import { parseMarsSatellites, parseSatelliteSheet, readSatelliteSyncNote, type S
 import { parseSatellitePhysical, type SatellitePhysical } from '../sources/jplSatPhys';
 import { nasaScienceSpec, planetSheetSpec, satelliteSheetSpec, SATELLITE_SHEETS, SOURCE_SPECS, toSource, type SatelliteSheetId } from '../sources/registry';
 import { foldText } from '../../src/core/details/featureId';
+import { buildDwarfBodies, type DwarfPages } from './dwarfSpecs';
 import { MOON_SPECS, type MoonSpec } from './moonSpecs';
 
 type DescribedBody = keyof typeof DESCRIPTION_PAGES;
@@ -42,11 +43,12 @@ export interface PipelineInputs {
   /** NSSDCA pages with the satellite tables, and the JPL satellite physical parameters page. */
   satelliteSheets: Record<SatelliteSheetId, FetchedText>;
   satPhysPage: FetchedText;
-  /** public/data/solar-system/ephemeris/<id>.json and pipeline/reference/ephemeris-checks/<id>.json for each of MOON_SPECS. */
-  moonTables: ReadonlyMap<string, EphemerisTable>;
-  moonChecks: ReadonlyMap<string, EphemerisCheck>;
+  /** public/data/solar-system/ephemeris/<id>.json and pipeline/reference/ephemeris-checks/<id>.json for the major moons and small bodies. */
+  ephemerisTables: ReadonlyMap<string, EphemerisTable>;
+  ephemerisChecks: ReadonlyMap<string, EphemerisCheck>;
   descriptions: Record<DescribedBody, FetchedText>;
   horizons: HorizonsReference;
+  dwarfs: { pages: DwarfPages; plutoCentre: HorizonsReference };
   imagery: ImageryFile;
   exhibit?: ExhibitIndex;
 }
@@ -353,8 +355,8 @@ export function majorMoon(spec: MoonSpec, inputs: PipelineInputs, ctx: MoonConte
   if (!row) throw new Error(`${spec.id}: no row "${spec.sheetRow}" on the ${spec.sheet} satellite sheet`);
   const phys = ctx.phys.get(spec.naifId);
   if (!phys) throw new Error(`${spec.id}: NAIF ${spec.naifId} not found in the JPL satellite physical parameters`);
-  const table = inputs.moonTables.get(spec.id);
-  const check = inputs.moonChecks.get(spec.id);
+  const table = inputs.ephemerisTables.get(spec.id);
+  const check = inputs.ephemerisChecks.get(spec.id);
   if (!table) throw new Error(`${spec.id}: no committed ephemeris table`);
   if (!check) throw new Error(`${spec.id}: no ephemeris check file`);
   const sheetId = satelliteSheetSpec(spec.sheet, SATELLITE_SHEET_TITLES[spec.sheet]).id;
@@ -529,8 +531,15 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
 
   const moons = MOON_SPECS.map((spec) => majorMoon(spec, inputs, { gm, pck, sheets, syncNote, phys, description }));
 
+  const dwarfs = buildDwarfBodies({
+    pages: inputs.dwarfs.pages, pck, gm, tables: inputs.ephemerisTables, checks: inputs.ephemerisChecks, imagery: inputs.imagery,
+  });
+  const pluto = dwarfs.bodies.find(b => b.id === 'pluto');
+  if (pluto?.orbit.type !== 'table') throw new Error('Expected Pluto table for the centre check');
+  pluto.orbit.centreCheck = centreCheck(dwarfs.bodies, inputs.ephemerisTables, inputs.dwarfs.plutoCentre, 'pluto', 'pluto-centre');
+
   // A planet drawn at its own centre (barycentre minus its moons' shares) is measured on the composed system.
-  const tables = new Map<string, EphemerisTable>([['moon', inputs.moonTable], ...inputs.moonTables]);
+  const tables = new Map<string, EphemerisTable>([['moon', inputs.moonTable], ...inputs.ephemerisTables]);
   for (const planet of planets) {
     const orbit = planet.orbit;
     if (orbit.type !== 'planet-approx' || orbit.represents === 'planet') continue;
@@ -550,6 +559,7 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     toSource(SOURCE_SPECS.naifPck, inputs.pck.retrievedAt),
     toSource(SOURCE_SPECS.jplSatPhys, inputs.satPhysPage.retrievedAt),
     ...sheetIds.map((id) => toSource(satelliteSheetSpec(id, SATELLITE_SHEET_TITLES[id]), inputs.satelliteSheets[id].retrievedAt)),
+    ...dwarfs.sources,
     ...MOON_SPECS.map((spec) => toSource(nasaScienceSpec(spec.id, spec.name, DESCRIPTION_PAGES[spec.id as DescribedBody]), inputs.descriptions[spec.id as DescribedBody].retrievedAt)),
     toSource(nasaScienceSpec('sun', 'The Sun', DESCRIPTION_PAGES.sun), inputs.descriptions.sun.retrievedAt),
     ...PLANET_SPECS.map((spec) =>
@@ -560,7 +570,7 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
   for (const s of [...inputs.imagery.sources, ...inputs.exhibit?.sources ?? []]) {
     if (!sources.some((x) => x.id === s.id)) sources.push(s);
   }
-  const bodies = [sun, ...planets, moon, ...moons];
+  const bodies = [sun, ...planets, moon, ...moons, ...dwarfs.bodies];
   if (inputs.exhibit) {
     for (const body of bodies) {
       const ref = inputs.exhibit.bodies[body.id];

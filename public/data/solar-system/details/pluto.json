@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "pluto",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "interior": {
+    "radiusKm": {
+      "value": 1188,
+      "sourceId": "nssdca-pluto-fact-sheet"
+    },
+    "layers": [
+      {
+        "id": "mantle",
+        "name": "Mantle",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Water ice (probable)",
+          "sourceId": "nasa-pluto-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Core",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Rock (probable)",
+          "sourceId": "nasa-pluto-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Pluto has a thin, tenuous atmosphere that expands when it comes closer to the Sun and collapses as it moves farther away - similar to a comet.",
+      "sourceId": "nasa-pluto-facts"
+    }
+  },
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "It isn't known whether Pluto has a magnetic field, but its small size and slow rotation suggest little or none.",
+      "sourceId": "nasa-pluto-facts"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "2006-01-19",
+      "arrivalDate": "2015-07-14",
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-new-horizons"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Clyde Tombaugh",
+    "date": "1930-02-18",
+    "method": "by comparing photographs",
+    "sourceId": "nasa-ames-pluto-discovery"
+  },
+  "features": {
+    "totalApproved": {
+      "value": 73,
+      "sourceId": "usgs-gazetteer-pluto"
+    },
+    "thresholdKm": 11.072,
+    "sourceId": "usgs-gazetteer-pluto",
+    "items": [
+      {
+        "id": "belton-regio",
+        "name": "Belton Regio",
+        "type": "Regio",
+        "latDeg": -9.21,
+        "lonDegE": 91.42,
+        "diameterKm": 3255,
+        "origin": "Michael J. S.; British astronomer who in 2002 chaired the first Planetary Science Decadal Survey, which established NASA’s New Frontiers Program, including the New Horizons mission to Pluto and the Kuiper Belt (1934-2018).",
+        "approvedYear": 2023
+      },
+      {
+        "id": "tombaugh-regio",
+        "name": "Tombaugh Regio",
+        "type": "Regio",
+        "latDeg": 7.62,
+        "lonDegE": 183.22,
+        "diameterKm": 2300,
+        "origin": "Clyde William; American astronomer, discoverer of Pluto (1906–1997).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "vega-terra",
+        "name": "Vega Terra",
+        "type": "Terra",
+        "latDeg": 33.96,
+        "lonDegE": 85.49,
+        "diameterKm": 1614,
+        "origin": "A pair of the Soviet Union’s Vega 1 and Vega 2 spacecraft launched in 1984 that were the first ones to fly balloons on another planet (Venus, 1985) and then the first ones to image the nucleus of a comet (1P/Halley, 1986).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "sputnik-planitia",
+        "name": "Sputnik Planitia",
+        "type": "Planitia",
+        "latDeg": 19.51,
+        "lonDegE": 178.69,
+        "diameterKm": 1492,
+        "origin": "Soviet Union's Sputnik 1 (literally Satellite 1), the first human-built satellite of the Earth (1957).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "lowell-regio",
+        "name": "Lowell Regio",
+        "type": "Regio",
+        "latDeg": 86,
+        "lonDegE": 338,
+        "diameterKm": 1215,
+        "origin": "Percival; American astronomer who in 1906-1916 undertook extensive searches of transneptunian planets (1855-1916).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "harrington-regio",
+        "name": "Harrington Regio",
+        "type": "Regio",
+        "latDeg": -7.05,
+        "lonDegE": 282.54,
+        "diameterKm": 1213,
+        "origin": "Robert S.; American astronomer at the US Naval Observatory who is considered the co-discoverer of Charon and was the first to calculate the Pluto system’s mass (1942-1993).",
+        "approvedYear": 2024
+      },
+      {
+        "id": "viking-terra",
+        "name": "Viking Terra",
+        "type": "Terra",
+        "latDeg": 12.34,
+        "lonDegE": 150.97,
+        "diameterKm": 1171,
+        "origin": "US Mars orbiter and landed missions that conducted the first successful explorations of the surface of Mars, 1976 to 1982.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "hayabusa-terra",
+        "name": "Hayabusa Terra",
+        "type": "Terra",
+        "latDeg": 46.07,
+        "lonDegE": 229.88,
+        "diameterKm": 1115,
+        "origin": "Japanese Hayabusa (literally Peregrine Falcon) spacecraft that performed the first asteroid sample return (2003–2010).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "tartarus-dorsa",
+        "name": "Tartarus Dorsa",
+        "type": "Dorsum",
+        "latDeg": 8.5,
+        "lonDegE": 233.09,
+        "diameterKm": 850,
+        "origin": "The deepest, darkest pit of the Underworld in Greek mythology.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "voyager-terra",
+        "name": "Voyager Terra",
+        "type": "Terra",
+        "latDeg": 60.08,
+        "lonDegE": 153.52,
+        "diameterKm": 843,
+        "origin": "A pair of US-launched Voyager 1 and Voyager 2 spacecraft that performed the “grand tour” of all four giant planets (1977-1989).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "venera-terra",
+        "name": "Venera Terra",
+        "type": "Terra",
+        "latDeg": 56.89,
+        "lonDegE": 117.62,
+        "diameterKm": 742,
+        "origin": "Series of the Soviet Union’s 16 spacecraft sent to Venus in 1961–1983. The missions accomplished a number of firsts, including the first human made device to enter the atmosphere of another planet (Venera 3, 1966), to measure in situ atmosphere compo",
+        "approvedYear": 2019
+      },
+      {
+        "id": "safronov-regio",
+        "name": "Safronov Regio",
+        "type": "Regio",
+        "latDeg": -13.36,
+        "lonDegE": 209.49,
+        "diameterKm": 740,
+        "origin": "Viktor; Russian astronomer who proposed the planetesimal hypothesis for how the Solar System formed from a disk of gas and dust around the Sun (1917-1999).",
+        "approvedYear": 2023
+      },
+      {
+        "id": "lemminkainen-vallis",
+        "name": "Lemminkainen Vallis",
+        "type": "Vallis",
+        "latDeg": 87.42,
+        "lonDegE": 238.73,
+        "diameterKm": 726,
+        "origin": "Lemminkäinen is a hero of the Finnish national epic The Kalevala. He travels to the Underworld to capture the black swan.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "virgil-fossae",
+        "name": "Virgil Fossae",
+        "type": "Fossa",
+        "latDeg": 5.23,
+        "lonDegE": 122.76,
+        "diameterKm": 710,
+        "origin": "Italian; Dante’s guide through Hell and Purgatory in the Divine Comedy of Dante Alighieri (1265–1321).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "dumuzi-fossa",
+        "name": "Dumuzi Fossa",
+        "type": "Fossa",
+        "latDeg": 30.56,
+        "lonDegE": 127.9,
+        "diameterKm": 619,
+        "origin": "In ancient Sumerian mythology, Dumuzi was a god of the harvest. He was taken down into the Underworld, but permitted to return to earth for half of each year, resulting in the cycle of the seasons.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "inanna-fossa",
+        "name": "Inanna Fossa",
+        "type": "Fossa",
+        "latDeg": 33.05,
+        "lonDegE": 129.29,
+        "diameterKm": 613,
+        "origin": "Inanna was the Queen of Heaven in ancient Sumerian mythology. She visited the Underworld but was permitted to return in exchange for the life of her husband, Dumuzi.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "pioneer-terra",
+        "name": "Pioneer Terra",
+        "type": "Terra",
+        "latDeg": 56.58,
+        "lonDegE": 192.4,
+        "diameterKm": 598,
+        "origin": "Early US lunar, planetary, and heliospheric missions including the first to Jupiter and Saturn, 1958-1997.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "hermod-fossae",
+        "name": "Hermod Fossae",
+        "type": "Fossa",
+        "latDeg": -8.63,
+        "lonDegE": 119.34,
+        "diameterKm": 592,
+        "origin": "Son of Odin, who rode the horse Sleipnir into the underworld to retrieve his brother, Balder.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "djanggawul-fossae",
+        "name": "Djanggawul Fossae",
+        "type": "Fossa",
+        "latDeg": 41,
+        "lonDegE": 84.31,
+        "diameterKm": 585,
+        "origin": "Ancestral beings in Yolngu (Australia) myth who traveled between the island of the dead and Australia.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "lunokhod-planitia",
+        "name": "Lunokhod Planitia",
+        "type": "Planitia",
+        "latDeg": 30.75,
+        "lonDegE": 109.57,
+        "diameterKm": 557,
+        "origin": "Two Soviet Union planetary rovers that were sent to the surface of the Moon (1970, 1973). Lunokhod 1 was the first remote-controlled, wheeled robot to land on and rove on an extraterrestrial body.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "piri-rupes",
+        "name": "Piri Rupes",
+        "type": "Rupes",
+        "latDeg": 27.13,
+        "lonDegE": 108.9,
+        "diameterKm": 549,
+        "origin": "Ahmed Muhiddin, also known as Piri Reis, Ottoman navigator and cartographer (c. 1470–1553). Author of one of the earliest existing world maps in 1513. His “Book of the Sea” (1521), containing 290 maps, was one of the most famous cartographical work",
+        "approvedYear": 2019
+      },
+      {
+        "id": "sleipnir-fossa",
+        "name": "Sleipnir Fossa",
+        "type": "Fossa",
+        "latDeg": 23.7,
+        "lonDegE": 234.51,
+        "diameterKm": 508,
+        "origin": "A powerful, eight-legged horse in Norse mythology who carried Odin into the Underworld.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "elcano-montes",
+        "name": "Elcano Montes",
+        "type": "Mons",
+        "latDeg": -26.04,
+        "lonDegE": 143.7,
+        "diameterKm": 488,
+        "origin": "Juan Sebastián; Spanish explorer of Basque origin, who completed in 1522 the first circumnavigation of the Earth which started in 1519 under the leadership of Magellan (c.1476–1526).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "rosetta-planitia",
+        "name": "Rosetta Planitia",
+        "type": "Planitia",
+        "latDeg": -22.31,
+        "lonDegE": 157.22,
+        "diameterKm": 480,
+        "origin": "Rosetta mission, the first mission to orbit and land a spacecraft on a comet.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "vainamoinen-vallis",
+        "name": "Vainamoinen Vallis",
+        "type": "Vallis",
+        "latDeg": 80.7,
+        "lonDegE": 70.81,
+        "diameterKm": 438,
+        "origin": "Väinämöinen is a central character of the Finnish national epic The Kalevala. He traveled to the Underworld to seek knowledge of the dead.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "mwindo-fossae",
+        "name": "Mwindo Fossae",
+        "type": "Fossa",
+        "latDeg": 34.74,
+        "lonDegE": 245.78,
+        "diameterKm": 406,
+        "origin": "Nyanga (Eastern Dem. Rep. Congo/Zaire) epic hero who travelled to the underworld and after returning home became a wise and powerful king.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "hillary-montes",
+        "name": "Hillary Montes",
+        "type": "Mons",
+        "latDeg": 3.26,
+        "lonDegE": 169.58,
+        "diameterKm": 388,
+        "origin": "Edmund; New Zealand mountaineer (1919–2008).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "al-idrisi-montes",
+        "name": "Al-Idrisi Montes",
+        "type": "Mons",
+        "latDeg": 33.99,
+        "lonDegE": 156.01,
+        "diameterKm": 383,
+        "origin": "Ash-Sharīf al-Idrīsī; Arabian mapmaker and geographer (1100–1165/66).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "beatrice-fossa",
+        "name": "Beatrice Fossa",
+        "type": "Fossa",
+        "latDeg": 0.19,
+        "lonDegE": 129.26,
+        "diameterKm": 382,
+        "origin": "In The Inferno by Dante, Beatrice descends into hell to find Virgil and ask him to guide Dante. She later guides Dante through Paradise in Paradiso.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "chandrayaan-linea",
+        "name": "Chandrayaan Linea",
+        "type": "Linea",
+        "latDeg": 19.21,
+        "lonDegE": 338.08,
+        "diameterKm": 377,
+        "origin": "A series of Indian lunar probes, beginning in 2008.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "ranger-planitia",
+        "name": "Ranger Planitia",
+        "type": "Planitia",
+        "latDeg": 20.8935,
+        "lonDegE": 127.9103,
+        "diameterKm": 370.588,
+        "origin": "A series of US space probes sent to the Moon during 1961-1965. In 1964, Ranger 7 obtained the first close-up images of an extraterrestrial surface.",
+        "approvedYear": 2021
+      },
+      {
+        "id": "sharaf-regio",
+        "name": "Sharaf Regio",
+        "type": "Regio",
+        "latDeg": -11.38,
+        "lonDegE": 238.67,
+        "diameterKm": 360,
+        "origin": "Shafika Gil’mievna; Soviet astronomer of Tatar origin, celestial mechanics expert who developed an analytical theory for Pluto’s motion and derived new orbital elements (1915-2002).",
+        "approvedYear": 2024
+      },
+      {
+        "id": "yutu-linea",
+        "name": "Yutu Linea",
+        "type": "Linea",
+        "latDeg": 32.77,
+        "lonDegE": 1.79,
+        "diameterKm": 324,
+        "origin": "A series of Chinese lunar probes, beginning in 2013.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "hyecho-palus",
+        "name": "Hyecho Palus",
+        "type": "Palus",
+        "latDeg": -17.43,
+        "lonDegE": 167.44,
+        "diameterKm": 322.559,
+        "origin": "Korean traveler and scholar, who crossed the Asian continent from China to Arabia and back (724-727), and documented the journey in his journals (704–787).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "burney",
+        "name": "Burney",
+        "type": "Crater",
+        "latDeg": 45.68,
+        "lonDegE": 133.79,
+        "diameterKm": 296,
+        "origin": "Venetia; British schoolgirl, who suggested in 1930 the name “Pluto” for Tombaugh’s newly discovered planet (1918–2009).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "hunahpu-valles",
+        "name": "Hunahpu Valles",
+        "type": "Vallis",
+        "latDeg": 49.09,
+        "lonDegE": 154.41,
+        "diameterKm": 295,
+        "origin": "One of the Hero Twins (with Xbalanque) in Mayan mythology, who defeated the lords of the Underworld in a ball game.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "simonelli",
+        "name": "Simonelli",
+        "type": "Crater",
+        "latDeg": 12.79,
+        "lonDegE": 314.76,
+        "diameterKm": 286,
+        "origin": "Damon; American astronomer; investigated the formation history of Pluto (1959–2004).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "tenzing-montes",
+        "name": "Tenzing Montes",
+        "type": "Mons",
+        "latDeg": -15.61,
+        "lonDegE": 177.38,
+        "diameterKm": 283,
+        "origin": "Tenzing Norgay; Nepalese (Sherpa) mountaineer (1914–1986).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "piccard-mons",
+        "name": "Piccard Mons",
+        "type": "Mons",
+        "latDeg": -35.26,
+        "lonDegE": 176.79,
+        "diameterKm": 257,
+        "origin": "Auguste; Swiss-Belgian inventor and physicist known for his pioneering balloon flights into the Earth’s upper atmosphere up to 17 km (1884–1962).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "kaknu-fossa",
+        "name": "Kaknu Fossa",
+        "type": "Fossa",
+        "latDeg": -30.45,
+        "lonDegE": 122.07,
+        "diameterKm": 249,
+        "origin": "Epic hero of the Chochenyo/Ohlone (N. California) mythology, an anthropomorphic being resembling a peregrine falcon, who traveled to the underworld to battle Wiwe (“Body of Stone”), the lord of the underworld.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "ride-rupes",
+        "name": "Ride Rupes",
+        "type": "Rupes",
+        "latDeg": -19.66,
+        "lonDegE": 163.19,
+        "diameterKm": 235,
+        "origin": "Sally; American physicist, astronaut, and first American woman in space (1951-2012).",
+        "approvedYear": 2021
+      },
+      {
+        "id": "pigafetta-montes",
+        "name": "Pigafetta Montes",
+        "type": "Mons",
+        "latDeg": -6.83,
+        "lonDegE": 146.44,
+        "diameterKm": 234,
+        "origin": "Antonio; Italian scholar and explorer, whose journal is the only original description of the discoveries made during the first circumnavigation of the Earth which started in Spain in 1519 under the leadership of Magellan (c.1491 – c.1531).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "uncama-fossa",
+        "name": "Uncama Fossa",
+        "type": "Fossa",
+        "latDeg": 23.96,
+        "lonDegE": 142.62,
+        "diameterKm": 227,
+        "origin": "Zulu tale hero, who followed a porcupine underground and came upon the village of dead souls.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "luna-linea",
+        "name": "Luna Linea",
+        "type": "Linea",
+        "latDeg": 19.88,
+        "lonDegE": 22.78,
+        "diameterKm": 220,
+        "origin": "A series of 24 unmanned Soviet lunar probes launched between 1959 and 1976.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "surveyor-linea",
+        "name": "Surveyor Linea",
+        "type": "Linea",
+        "latDeg": 22.61,
+        "lonDegE": 329.52,
+        "diameterKm": 217,
+        "origin": "A series of seven unmanned U.S. probes to the lunar surface, 1966-1968.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "zond-linea",
+        "name": "Zond Linea",
+        "type": "Linea",
+        "latDeg": 23.91,
+        "lonDegE": 336.82,
+        "diameterKm": 192,
+        "origin": "A series of eight unmanned Soviet lunar and interplanetary probes, 1964–1970.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "hiten-linea",
+        "name": "Hiten Linea",
+        "type": "Linea",
+        "latDeg": 23.52,
+        "lonDegE": 353.9,
+        "diameterKm": 178,
+        "origin": "First Japanese spacecraft to the Moon, 1990.",
+        "approvedYear": 2023
+      },
+      {
+        "id": "baret-montes",
+        "name": "Baret Montes",
+        "type": "Mons",
+        "latDeg": 14.6,
+        "lonDegE": 157.8,
+        "diameterKm": 170.392,
+        "origin": "Jeanne Baret (Baré); first woman to have completed circumnavigation voyage of the globe (1740-1807).",
+        "approvedYear": 2018
+      },
+      {
+        "id": "wright-mons",
+        "name": "Wright Mons",
+        "type": "Mons",
+        "latDeg": -21.36,
+        "lonDegE": 173.24,
+        "diameterKm": 165,
+        "origin": "Orville (1871–1948) and Wilbur (1867–1912), brothers, U.S. aviation pioneers who invented, built, and flew in 1903 the world’s first successful powered heavier-than-air flying machine (airplane) with a pilot aboard.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "edgeworth",
+        "name": "Edgeworth",
+        "type": "Crater",
+        "latDeg": 6.86,
+        "lonDegE": 109.42,
+        "diameterKm": 149,
+        "origin": "Kenneth; Irish astronomer, the first to propose the existence of a disk of bodies beyond the orbit of Neptune, now known as the Edgeworth-Kuiper Belt (1880-1972).",
+        "approvedYear": 2021
+      },
+      {
+        "id": "oort",
+        "name": "Oort",
+        "type": "Crater",
+        "latDeg": 7.86,
+        "lonDegE": 92.05,
+        "diameterKm": 123,
+        "origin": "Jan Hendrik, Dutch astronomer, first described the Oort Cloud, a theoretical cloud of icy planetesimals beyond the Kuiper Belt, and believed to be the source of long- period comets (1900 to 1992).",
+        "approvedYear": 2021
+      },
+      {
+        "id": "tabei-montes",
+        "name": "Tabei Montes",
+        "type": "Mons",
+        "latDeg": -11.73,
+        "lonDegE": 164.33,
+        "diameterKm": 105,
+        "origin": "Junko Tabei, Japanese mountaineer and the first woman to climb both Mount Everest and the Seven Summits (1939–2016).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "zheng-he-montes",
+        "name": "Zheng He Montes",
+        "type": "Mons",
+        "latDeg": 19.01,
+        "lonDegE": 160.57,
+        "diameterKm": 101,
+        "origin": "Zheng He, Chinese explorer, led voyages of Asia, Africa, and the Middle East (1371 to 1433).",
+        "approvedYear": 2021
+      },
+      {
+        "id": "hekla-cavus",
+        "name": "Hekla Cavus",
+        "type": "Cavus",
+        "latDeg": 6.86,
+        "lonDegE": 154.66,
+        "diameterKm": 98.408,
+        "origin": "An Icelandic volcano believed to be the entrance to Hell in medieval European times.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "elliot",
+        "name": "Elliot",
+        "type": "Crater",
+        "latDeg": 12.04,
+        "lonDegE": 138.86,
+        "diameterKm": 96,
+        "origin": "James; American astronomer, discoverer of the atmosphere of Pluto (1943–2011).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "zagar",
+        "name": "Zagar",
+        "type": "Crater",
+        "latDeg": -5.74,
+        "lonDegE": 155.23,
+        "diameterKm": 93,
+        "origin": "Francesco; Italian astronomer who carried out early studies of the orbit of Pluto (1900-1976).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "challenger-colles",
+        "name": "Challenger Colles",
+        "type": "Collis",
+        "latDeg": 23.05,
+        "lonDegE": 195.1,
+        "diameterKm": 76,
+        "origin": "Second fully operational US Space Shuttle, first launched on April 4, 1983. It was lost during its tenth launch on January 28, 1986.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "bower",
+        "name": "Bower",
+        "type": "Crater",
+        "latDeg": 45.36,
+        "lonDegE": 233.39,
+        "diameterKm": 72,
+        "origin": "Ernest Clare; American astronomer who calculated one of the first independent orbits of Pluto, shortly after that planet’s 1930 discovery by Lowell Observatory’s Clyde Tombaugh (1890-1964).",
+        "approvedYear": 2024
+      },
+      {
+        "id": "kowal",
+        "name": "Kowal",
+        "type": "Crater",
+        "latDeg": 49.48,
+        "lonDegE": 217.87,
+        "diameterKm": 66,
+        "origin": "Charles T.; American astronomer and discoverer of 2060 Chiron (1940-2011).",
+        "approvedYear": 2022
+      },
+      {
+        "id": "khare",
+        "name": "Khare",
+        "type": "Crater",
+        "latDeg": 27.85,
+        "lonDegE": 94.56,
+        "diameterKm": 58,
+        "origin": "Bishun; Indian-born American atmosphere chemistry scientist, investigated, in particular, tholins, the organic molecules that probably account for the darkest regions on Pluto (1933–2013).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "columbia-colles",
+        "name": "Columbia Colles",
+        "type": "Collis",
+        "latDeg": 28.53,
+        "lonDegE": 196.36,
+        "diameterKm": 49,
+        "origin": "First fully operational US space shuttle, launched first on April 12, 1981, and lost during re-entry on February 1, 2003.",
+        "approvedYear": 2022
+      },
+      {
+        "id": "giclas",
+        "name": "Giclas",
+        "type": "Crater",
+        "latDeg": 39.79,
+        "lonDegE": 201.82,
+        "diameterKm": 49,
+        "origin": "Henry L.; astronomer at Lowell Observatory, who obtained early photographic plates that remain critical to determination of Pluto’s orbit (1910-2007).",
+        "approvedYear": 2025
+      },
+      {
+        "id": "coughlin",
+        "name": "Coughlin",
+        "type": "Crater",
+        "latDeg": 15.24,
+        "lonDegE": 150.54,
+        "diameterKm": 45,
+        "origin": "Thomas Boyd; American mechanical/space engineer, first project manager of the New Horizons mission to Pluto and the Kuiper Belt (1941–2014).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "kiladze",
+        "name": "Kiladze",
+        "type": "Crater",
+        "latDeg": 28.3878,
+        "lonDegE": 212.9221,
+        "diameterKm": 44.42,
+        "origin": "Rolan; Georgian (Caucasus) astronomer. Investigated the dynamics, astrometry and photometry of Pluto (1931–2010).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "coradini",
+        "name": "Coradini",
+        "type": "Crater",
+        "latDeg": 42.88,
+        "lonDegE": 191.43,
+        "diameterKm": 38,
+        "origin": "Angioletta; Italian planetary scientist (1946-2011).",
+        "approvedYear": 2022
+      },
+      {
+        "id": "pulfrich",
+        "name": "Pulfrich",
+        "type": "Crater",
+        "latDeg": 77.8,
+        "lonDegE": 135.99,
+        "diameterKm": 37.698,
+        "origin": "Carl; German physicist, inventor of the blink comparator which Clyde Tombaugh used for discovery of Pluto (1858-1927).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "coleman-mons",
+        "name": "Coleman Mons",
+        "type": "Mons",
+        "latDeg": -24.17,
+        "lonDegE": 167.98,
+        "diameterKm": 32,
+        "origin": "Elizabeth “Bessie”; early American aviator and the first woman of African-American and Native American descent to earn a pilot’s license (1892-1926).",
+        "approvedYear": 2021
+      },
+      {
+        "id": "alcyonia-lacus",
+        "name": "Alcyonia Lacus",
+        "type": "Lacus",
+        "latDeg": 36.44,
+        "lonDegE": 151.95,
+        "diameterKm": 30,
+        "origin": "A bottomless lake, one of the entrances to the underworld in Greek mythology.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "hardie",
+        "name": "Hardie",
+        "type": "Crater",
+        "latDeg": 23.82,
+        "lonDegE": 141.58,
+        "diameterKm": 25,
+        "origin": "Robert H.; American astronomer, co-discoverer (1955) of Pluto’s 6.4-day rotation period (1923–1989).",
+        "approvedYear": 2020
+      },
+      {
+        "id": "adlivun-cavus",
+        "name": "Adlivun Cavus",
+        "type": "Cavus",
+        "latDeg": -15.4,
+        "lonDegE": 188.86,
+        "diameterKm": 21.4,
+        "origin": "Underworld in Inuit myths.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "farinella",
+        "name": "Farinella",
+        "type": "Crater",
+        "latDeg": 50.87,
+        "lonDegE": 179.24,
+        "diameterKm": 20,
+        "origin": "Paolo; Italian planetary scientist who conducted critical investigations of the formation and collisional evolution of small bodies, satellites, and space debris, including Kuiper Belt objects (1953-2000).",
+        "approvedYear": 2024
+      },
+      {
+        "id": "gibson",
+        "name": "Gibson",
+        "type": "Crater",
+        "latDeg": 49.17,
+        "lonDegE": 138.38,
+        "diameterKm": 19,
+        "origin": "William C.; Original Science Payload Manager of the New Horizons mission to Pluto and the Kuiper Belt (1945-2017).",
+        "approvedYear": 2025
+      },
+      {
+        "id": "hardaway",
+        "name": "Hardaway",
+        "type": "Crater",
+        "latDeg": 46.8492,
+        "lonDegE": 140.9684,
+        "diameterKm": 11.072,
+        "origin": "Lisa; Led the development of the RALPH instrument, the visual and infrared imager and spectrometer on the New Horizons spacecraft (1966-2017).",
+        "approvedYear": 2020
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "tombaugh-regio",
+      "name": "Tombaugh Regio",
+      "type": "Regio",
+      "latDeg": 7.62,
+      "lonDegE": 183.22,
+      "diameterKm": 2300,
+      "origin": "Clyde William; American astronomer, discoverer of Pluto (1906–1997).",
+      "approvedYear": 2017,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-pluto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-pluto",
+      "quote": {
+        "text": "Visible in the image is the light-colored, heart-shaped, Tombaugh Regio , with the unexpectedly smooth Sputnik Planitia , made of frozen nitrogen , filling its western lobe.",
+        "sourceId": "nasa-pluto-color"
+      }
+    },
+    {
+      "id": "sputnik-planitia",
+      "name": "Sputnik Planitia",
+      "type": "Planitia",
+      "latDeg": 19.51,
+      "lonDegE": 178.69,
+      "diameterKm": 1492,
+      "origin": "Soviet Union's Sputnik 1 (literally Satellite 1), the first human-built satellite of the Earth (1957).",
+      "approvedYear": 2017,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-pluto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-pluto",
+      "quote": {
+        "text": "Visible in the image is the light-colored, heart-shaped, Tombaugh Regio , with the unexpectedly smooth Sputnik Planitia , made of frozen nitrogen , filling its western lobe.",
+        "sourceId": "nasa-pluto-color"
+      }
+    }
+  ],
+  "featureTypes": {
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Terra": {
+      "meaning": "Extensive land mass",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Planitia": {
+      "meaning": "Low plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Dorsum": {
+      "meaning": "Ridge",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Vallis": {
+      "meaning": "Valley",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fossa": {
+      "meaning": "Long, narrow depression",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Rupes": {
+      "meaning": "Scarp",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mons": {
+      "meaning": "Mountain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Linea": {
+      "meaning": "A dark or bright elongate marking, may be curved or straight",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Palus": {
+      "meaning": "Swamp",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Cavus": {
+      "meaning": "Hollows, irregular steep-sided depressions",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Collis": {
+      "meaning": "Small hills or knobs",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Lacus": {
+      "meaning": "Lake",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

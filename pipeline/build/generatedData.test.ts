@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { BodiesFileSchema, ChebyshevFileSchema, type Source } from '../../src/core/catalog/schema';
+import { SearchIndexSchema, searchCatalog } from '../../src/core/catalog/search';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { BodyDetails } from '../../src/core/details/schema';
+import { DWARF_SYSTEM_IDS } from './dwarfOrbits';
 import { MOON_SPECS } from './moonSpecs';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
@@ -14,7 +16,7 @@ const details = catalogue.map((b) => read<BodyDetails>(`solar-system/details/${b
 
 describe('generated data', () => {
   it('has a details file for every catalogue body, named for it', () => {
-    expect(catalogue.length).toBe(21);
+    expect(catalogue.length).toBe(28);
     expect(details.map((d) => d.bodyId)).toEqual(catalogue.map((b) => b.id));
   });
 
@@ -70,7 +72,7 @@ describe('generated data', () => {
     expect(moon.orbit.table.horizonsCheck.maxDistanceErrorKm).toBeLessThanOrEqual(1);
     const earth = bodies.find((b) => b.id === 'earth')!;
     expect(earth.orbit.type === 'planet-approx' && earth.orbit.centreCheck?.sampleCount).toBeGreaterThan(0);
-    expect(bodies.length).toBe(10 + MOON_SPECS.length);
+    expect(bodies.length).toBe(10 + MOON_SPECS.length + DWARF_SYSTEM_IDS.length);
   });
   it('gives every major moon at least one quoted landmark, unless it is listed with a reason', () => {
     for (const { id } of MOON_SPECS) {
@@ -78,6 +80,24 @@ describe('generated data', () => {
       if (id in NO_LANDMARK) expect(d.landmarks, `${id}: ${NO_LANDMARK[id]}`).toEqual([]);
       else expect(d.landmarks.length, `${id} has no landmark`).toBeGreaterThan(0);
     }
+  });
+  it('publishes all seven additions with discovery sources, encounters and searchable landmarks', () => {
+    const index = SearchIndexSchema.parse(read('solar-system/search.json'));
+    for (const id of DWARF_SYSTEM_IDS) {
+      const group = id === 'vesta' ? 'Asteroids' : id === 'charon' ? 'Moons' : 'Dwarf planets';
+      expect(searchCatalog(index, id)[0]).toMatchObject({ bodyId: id, group });
+      const d = details.find(x => x.bodyId === id)!;
+      expect(sources.some(s => s.id === d.discovery?.sourceId), id).toBe(true);
+      const mission = ['pluto', 'charon'].includes(id) ? 'new-horizons' : ['ceres', 'vesta'].includes(id) ? 'dawn' : null;
+      expect(d.missions.map(m => m.id), id).toEqual(mission ? [mission] : []);
+      if (mission) {
+        expect(d.features?.items.length, id).toBeGreaterThan(0);
+        expect(d.landmarks.length, id).toBeGreaterThan(0);
+      }
+    }
+    const pluto = catalogue.find(b => b.id === 'pluto')!;
+    expect(pluto.orbit.type === 'table' && pluto.orbit.centreCheck?.sampleCount).toBe(6);
+    expect(catalogue.find(b => b.id === 'vesta')?.category).toBe('asteroid');
   });
   it('lists every landmark in the search index', () => {
     const { places } = read<{ places: Array<{ name: string; bodyId: string }> }>('solar-system/search.json');

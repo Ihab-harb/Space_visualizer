@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "eris",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "interior": null,
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "The dwarf planet is often so far from the Sun that its atmosphere collapses and freezes, falling to the surface as snow.",
+      "sourceId": "nasa-science-eris"
+    }
+  },
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "Nothing is known about Eris' magnetosphere.",
+      "sourceId": "nasa-science-eris"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Mike Brown, Chad Trujillo and David Rabinowitz",
+    "date": "2005-01-05",
+    "method": "in a Palomar Observatory survey",
+    "sourceId": "nasa-science-eris"
+  },
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
+}

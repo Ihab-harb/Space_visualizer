@@ -114,6 +114,126 @@
       "retrievedAt": "2026-12-11"
     },
     {
+      "id": "nssdca-pluto-fact-sheet",
+      "title": "Pluto Fact Sheet (D. R. Williams)",
+      "publisher": "NASA Goddard Space Flight Center, NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nssdca-asteroid-fact-sheet",
+      "title": "Asteroid Fact Sheet (D. R. Williams)",
+      "publisher": "NASA Goddard Space Flight Center, NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/asteroidfact.html",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-astro-parameters",
+      "title": "Astrodynamic Parameters (Newtonian constant of gravitation)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-1",
+      "title": "Small-Body Database orbit for object 1",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=1",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-14"
+    },
+    {
+      "id": "jpl-sbdb-4",
+      "title": "Small-Body Database orbit for object 4",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=4",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-14"
+    },
+    {
+      "id": "jpl-sbdb-136199",
+      "title": "Small-Body Database orbit for object 136199",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=136199",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-14"
+    },
+    {
+      "id": "jpl-sbdb-136472",
+      "title": "Small-Body Database orbit for object 136472",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=136472",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-14"
+    },
+    {
+      "id": "jpl-sbdb-136108",
+      "title": "Small-Body Database orbit for object 136108",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=136108",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-14"
+    },
+    {
+      "id": "nasa-science-pluto",
+      "title": "Pluto - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/pluto/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-charon",
+      "title": "Charon - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-ceres",
+      "title": "Ceres - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/ceres/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-vesta",
+      "title": "Vesta - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-eris",
+      "title": "Eris - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/eris/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-makemake",
+      "title": "Makemake - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/makemake/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-science-haumea",
+      "title": "Haumea - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/haumea/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
       "id": "nasa-science-phobos",
       "title": "Phobos - NASA Science",
       "publisher": "NASA",
@@ -706,6 +826,38 @@
       "retrievedAt": "2026-12-11"
     },
     {
+      "id": "usgs-gazetteer-pluto",
+      "title": "Pluto nomenclature (feature centre points), Gazetteer of Planetary Nomenclature",
+      "publisher": "USGS Astrogeology Science Center / IAU Working Group for Planetary System Nomenclature",
+      "url": "https://planetarynames.wr.usgs.gov/Page/PLUTO/target",
+      "license": "Public domain (USGS)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "usgs-gazetteer-charon",
+      "title": "Charon nomenclature (feature centre points), Gazetteer of Planetary Nomenclature",
+      "publisher": "USGS Astrogeology Science Center / IAU Working Group for Planetary System Nomenclature",
+      "url": "https://planetarynames.wr.usgs.gov/Page/CHARON/target",
+      "license": "Public domain (USGS)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "usgs-gazetteer-ceres",
+      "title": "Ceres nomenclature (feature centre points), Gazetteer of Planetary Nomenclature",
+      "publisher": "USGS Astrogeology Science Center / IAU Working Group for Planetary System Nomenclature",
+      "url": "https://planetarynames.wr.usgs.gov/Page/CERES/target",
+      "license": "Public domain (USGS)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "usgs-gazetteer-vesta",
+      "title": "Vesta nomenclature (feature centre points), Gazetteer of Planetary Nomenclature",
+      "publisher": "USGS Astrogeology Science Center / IAU Working Group for Planetary System Nomenclature",
+      "url": "https://planetarynames.wr.usgs.gov/Page/VESTA/target",
+      "license": "Public domain (USGS)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
       "id": "nasa-msfc-solar-interior",
       "title": "The Solar Interior (NASA/Marshall Solar Physics)",
       "publisher": "NASA Marshall Space Flight Center",
@@ -888,6 +1040,30 @@
       "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-pluto-facts",
+      "title": "Pluto Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-ceres-facts",
+      "title": "Ceres Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-vesta-interior",
+      "title": "Vesta's Internal Structure",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/images/pia15510-vestas-internal-structure/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
     },
     {
       "id": "nasa-spaceplace-mercury",
@@ -1304,6 +1480,38 @@
       "url": "https://spaceplace.nasa.gov/all-about-the-moon/en/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-ames-pluto-discovery",
+      "title": "Interesting Fact of the Month 2020",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2020/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-charon-history",
+      "title": "45 Years Ago: Astronomers Discover Pluto’s Moon Charon",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/history/45-years-ago-astronomers-discover-plutos-moon-charon/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-ceres-history",
+      "title": "Ceres: Keeping Well-Guarded Secrets for 215 Years",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/news/ceres-keeping-well-guarded-secrets-for-215-years/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-dawn-quick",
+      "title": "Dawn Quick Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/mission/dawn/toolkit/quick-facts/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
     },
     {
       "id": "usgs-gazetteer-descriptor-terms",
@@ -2240,6 +2448,30 @@
       "url": "https://science.nasa.gov/photojournal/encountering-iapetus/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "nasa-pluto-color",
+      "title": "Pluto in True Color",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/image-article/apod-2019-september-10-pluto-in-true-color/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-charon-names",
+      "title": "Charon's First Official Feature Names",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/resource/charons-first-official-feature-names/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "nasa-ceres-features",
+      "title": "Occator and Ahuna",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/resource/occator-and-ahuna/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-15"
     },
     {
       "id": "nasa-image-earths-magnetosphere",

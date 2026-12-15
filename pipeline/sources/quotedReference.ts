@@ -46,14 +46,15 @@ export interface CuratedLayer {
 /** Words a `gradual` quote must contain, so the sentence really describes a boundary without a sharp edge. */
 export const GRADUAL_WORDS = ['gradual', 'dilute', 'diffuse', 'fuzzy', 'no clear separation', 'no sharp'] as const;
 export interface CuratedMission { id: string; name: string; agency: string; type: MissionType; launchDate: string; arrivalDate: string | null; endDate: string | null; outcome: MissionOutcome; sourceId: string; quotes: string[] }
-export type CuratedDiscovery = (Quoted & { kind: 'antiquity' }) | (Quoted & { kind: 'discovered'; by: string; date: string; method: string });
-/** A sentence that says a moon has an atmosphere or an exosphere. It is shown as the atmosphere's note, with no gas list. */
+// Keep a source's account intact when it gives no exact day or no agreed discoverer.
+export type CuratedDiscovery = (Quoted & { kind: 'reported' }) | (Quoted & { kind: 'antiquity' }) | (Quoted & { kind: 'discovered'; by: string; date: string; method: string });
+/** A sentence that says a body has an atmosphere or an exosphere. It is shown as the atmosphere's note, with no gas list. */
 export interface CuratedAtmosphere extends Quoted { kind: 'atmosphere' | 'exosphere' }
 export interface InteriorsFile {
   sources: CuratedSource[];
   /**
    * `magneticField`: a sentence about the body's field (shown in the Magnetic field section), kept here with the other quoted body facts.
-   * Used for the Moon and the major moons only. `atmosphere`: a quoted atmosphere sentence, for the major moons only.
+   * Bodies without a dedicated fact sheet can also use a quoted atmosphere sentence.
    */
   bodies: Record<string, { layers: CuratedLayer[]; magneticField?: Quoted & { text: string }; atmosphere?: CuratedAtmosphere }>;
 }

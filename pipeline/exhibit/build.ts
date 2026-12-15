@@ -24,7 +24,7 @@ export const DERIVATIONS = {
   radar: 'Shades of Magellan radar brightness in an illustrative warm tint.',
   giant: 'One colour per latitude, 8 colours from the Hubble map.',
   sun: '8 shades of the illustrative display colour; no official colour map.',
-  illustrative: 'No official global map: shades of an illustrative colour.',
+  illustrative: 'This model uses shades of an illustrative colour without a surface map.',
   noData: {
     venus: 'Grey: areas Magellan did not map.',
     jupiter: "Grey: polar latitudes without imagery in the Hubble map.",

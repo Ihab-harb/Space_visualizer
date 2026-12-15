@@ -5,6 +5,7 @@ import type { SourceSpec } from './registry';
 export const GAZETTEER_TARGETS = {
   mercury: 'MERCURY', venus: 'VENUS', mars: 'MARS', moon: 'MOON',
   phobos: 'PHOBOS', deimos: 'DEIMOS', io: 'IO', europa: 'EUROPA', ganymede: 'GANYMEDE', callisto: 'CALLISTO',
+  pluto: 'PLUTO', charon: 'CHARON', ceres: 'CERES', vesta: 'VESTA',
   mimas: 'MIMAS', enceladus: 'ENCELADUS', titan: 'TITAN', iapetus: 'IAPETUS', triton: 'TRITON',
 } as const;
 export type GazetteerTarget = (typeof GAZETTEER_TARGETS)[keyof typeof GAZETTEER_TARGETS];

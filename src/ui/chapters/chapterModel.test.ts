@@ -28,6 +28,12 @@ describe('buildChapters', () => {
     expect(ids(chaptersOf('mars'))).toEqual(['overview', 'surface', 'interior', 'fields', 'missions']);
     expect(ids(chaptersOf('jupiter'))).toEqual(['overview', 'interior', 'fields', 'missions']);
   });
+  it.each(['makemake', 'haumea'])('quotes the discovery account for %s without filling in missing details', (id) => {
+    const d = realDetails(id).discovery;
+    if (d?.kind !== 'reported') throw new Error('Expected the original discovery account');
+    const overview = chapter(chaptersOf(id), 'overview');
+    expect(overview.beats[1]?.caption).toEqual([{ kind: 'quote', text: d.text, sourceId: d.sourceId }]);
+  });
   it('adds a discovery beat to the overview', () => {
     const overview = chapter(chaptersOf('uranus'), 'overview');
     expect(overview.beats).toHaveLength(2);

@@ -5,6 +5,8 @@ import { buildSearchIndex } from '../src/core/catalog/search';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
+import { fetchDwarfPages } from './build/dwarfSpecs';
+import { DWARF_SYSTEM_IDS } from './build/dwarfOrbits';
 import { MOON_SPECS } from './build/moonSpecs';
 import { pruneDetailsFiles } from './build/pruneDetails';
 import { validateDetails, validateExhibit, validateOutput } from './build/validate';
@@ -55,17 +57,21 @@ try {
   const moonTable = ChebyshevFileSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, MOON_TABLE_FILE), 'utf8')));
   const moonCheck = JSON.parse(await readFile('pipeline/reference/horizons-moon-check.json', 'utf8')) as HorizonsMoonCheck;
 
-  const moonTables = new Map<string, EphemerisTable>();
-  const moonChecks = new Map<string, EphemerisCheck>();
-  for (const { id } of MOON_SPECS) {
-    moonTables.set(id, EphemerisTableSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, `solar-system/ephemeris/${id}.json`), 'utf8'))));
-    moonChecks.set(id, JSON.parse(await readFile(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck);
+  const ephemerisTables = new Map<string, EphemerisTable>();
+  const ephemerisChecks = new Map<string, EphemerisCheck>();
+  const dwarfs = {
+    pages: await fetchDwarfPages(options),
+    plutoCentre: JSON.parse(await readFile('pipeline/reference/horizons-pluto-centre.json', 'utf8')) as HorizonsReference,
+  };
+  for (const id of [...MOON_SPECS.map(m => m.id), ...DWARF_SYSTEM_IDS]) {
+    ephemerisTables.set(id, EphemerisTableSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, `solar-system/ephemeris/${id}.json`), 'utf8'))));
+    ephemerisChecks.set(id, JSON.parse(await readFile(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck);
   }
 
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
 
   const { index: exhibit, files } = await readExhibit(OUT_DIR);
-  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, moonTables, moonChecks, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
+  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, ephemerisTables, ephemerisChecks, dwarfs, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
 
   const generatedAt = output.bodies.generatedAt;
   const planetSheets = {} as DetailsInputs['planetSheets'];

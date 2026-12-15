@@ -14,7 +14,7 @@ const byId = new Map(bodies.map(body => [body.id, body]));
 const moons = bodies.filter(body => body.category === 'moon' && body.id !== 'moon');
 const tables = new Map<string, EphemerisTable>();
 for (const body of bodies) {
-  if (body.orbit.type === 'satellite') tables.set(body.id, EphemerisTableSchema.parse(read(body.orbit.table.file)));
+  if (body.orbit.type === 'satellite' || body.orbit.type === 'table') tables.set(body.id, EphemerisTableSchema.parse(read(body.orbit.table.file)));
 }
 const frame = createFrameState();
 updateBodies(frame, bodies, tables, 2461317.5);
@@ -31,12 +31,14 @@ function draw(camera: Vec3, selected?: string, mode: 'readable' | 'true' = 'read
 }
 
 describe('major moon display with the published orbit tables', () => {
-  it('hides the eleven unresolved moons, then restores the four Galileans near Jupiter', () => {
+  it('resolves the Galileans near Jupiter and Charon near Pluto', () => {
     draw(overview);
     expect(frame.bodyUnknown.size).toBe(0);
-    expect(frame.bodyHidden.size).toBe(11);
+    expect(frame.bodyHidden).toEqual(new Set(moons.map(moon => moon.id)));
     draw(add(frame.bodyPositionsKm.get('jupiter')!, [0, 0, 4e6]));
     for (const id of ['io', 'europa', 'ganymede', 'callisto']) expect(frame.bodyHidden.has(id), id).toBe(false);
+    draw(add(frame.bodyPositionsKm.get('pluto')!, [0, 0, 8e4]));
+    expect(frame.bodyHidden.has('charon')).toBe(false);
   });
 
   it('preserves selection and true scale, and hides a missing position even when selected', () => {

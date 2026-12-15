@@ -22,21 +22,24 @@ import {
 } from '../sources/quotedReference';
 import { planetSheetSpec, satelliteSheetSpec, toSource, type SourceSpec } from '../sources/registry';
 import { PLANET_SPECS } from './buildSolarSystem';
+import { DWARF_SYSTEM_IDS } from './dwarfOrbits';
+import { dwarfFactSheet } from './dwarfSpecs';
 import { MOON_SPECS } from './moonSpecs';
 
 export interface DetailsSheet {
-  kind: 'sun' | 'planet' | 'earth-moon' | 'satellite';
+  kind: 'sun' | 'planet' | 'earth-moon' | 'satellite' | 'catalogue';
   /** The sheet's key: `sun`, `moon`, a planet id, or the parent planet whose satellite page holds the moon's row. */
   sheet: string;
   /** The id of the registered source for that page. */
   sourceId: string;
 }
 
-/** Each body's fact sheet, from the planet and moon tables. The Sun and the Moon are the two bodies with a sheet of their own. */
+/** Each body's primary fact source. Some share a sheet with other members of their system. */
 const DETAILS_SHEETS: ReadonlyMap<string, DetailsSheet> = new Map<string, DetailsSheet>([
   ['sun', { kind: 'sun', sheet: 'sun', sourceId: 'nssdca-sun-fact-sheet' }],
   ['moon', { kind: 'earth-moon', sheet: 'moon', sourceId: 'nssdca-moon-fact-sheet' }],
   ...PLANET_SPECS.map((p): [string, DetailsSheet] => [p.id, { kind: 'planet', sheet: p.id, sourceId: planetSheetSpec(p.id, p.name).id }]),
+  ...DWARF_SYSTEM_IDS.map((id): [string, DetailsSheet] => [id, { kind: 'catalogue', ...dwarfFactSheet(id) }]),
   ...MOON_SPECS.map((m): [string, DetailsSheet] => [m.id, { kind: 'satellite', sheet: m.sheet, sourceId: satelliteSheetSpec(m.sheet, m.name).id }]),
 ]);
 
@@ -124,6 +127,7 @@ function convertFields(c: CuratedFields | undefined, magnetosphere: Magnetospher
 
 function convertDiscovery(d: NonNullable<MissionsFile['bodies'][string]>['discovery']): Discovery | null {
   if (!d) return null;
+  if (d.kind === 'reported') return { kind: 'reported', text: d.quote, sourceId: d.sourceId };
   if (d.kind === 'antiquity') return { kind: 'antiquity', sourceId: d.sourceId };
   return { kind: 'discovered', by: d.by, date: d.date, method: d.method, sourceId: d.sourceId };
 }
@@ -226,11 +230,11 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
     if (!info) { errors.push(`${p}: no fact sheet for this body`); continue; }
     const isSun = info.kind === 'sun';
     const isMoon = info.kind === 'earth-moon';
-    const isSatellite = info.kind === 'satellite';
-    const sheet = isSun ? inputs.sunSheet : isMoon ? inputs.moonSheet : isSatellite ? null : inputs.planetSheets[info.sheet as (typeof PLANET_SHEET_IDS)[number]];
+    const usesQuotes = info.kind === 'satellite' || info.kind === 'catalogue';
+    const sheet = isSun ? inputs.sunSheet : isMoon ? inputs.moonSheet : usesQuotes ? null : inputs.planetSheets[info.sheet as (typeof PLANET_SHEET_IDS)[number]];
     const text = sheet ? sheetText(sheet.text) : '';
     const sheetSourceId = info.sourceId;
-    // The Sun, the Moon and the satellites have no planet-sheet mean radius row to parse: use the catalogue's cited radius.
+    // Use the cited catalogue radius when there is no separate planetary radius row.
     const catalogueRadius = (): { value: number; sourceId: string } => {
       const mean = body.facts.meanRadiusKm;
       return typeof mean?.value === 'number' ? { value: mean.value, sourceId: mean.sourceId } : { value: body.shape.equatorialRadiusKm, sourceId: body.shape.sourceId };
@@ -244,25 +248,25 @@ export function buildDetails(inputs: DetailsInputs, generatedAt: string): { deta
     const interior = curated && curated.layers.length > 0 ? { radiusKm: radius, layers: curated.layers.map((l) => convertLayer(l, radiusKm)) } : null;
     // The Sun and Moon sheets are registered by the catalogue build; the planet sheets are registered here.
     if (info.kind === 'planet') addSource(planetSheetSpec(id, body.name), sheet!.retrievedAt);
-    // A satellite's atmosphere is a curated sentence or none (the curated reference files add it).
+    // For bodies without an atmospheric composition table, keep the source's wording.
     // Its note is the quoted sentence; the gases are not split out, since the sentence carries no table of them.
-    const atmosphere = isSatellite
+    const atmosphere = usesQuotes
       ? (curated?.atmosphere ? { basis: 'quoted', kind: curated.atmosphere.kind, major: [], minor: [], note: { text: curated.atmosphere.quote, sourceId: curated.atmosphere.sourceId } } : null)
       : isMoon
         ? parseMoonExosphere(sheet!.text, sheetSourceId)
         : parseComposition(text, isSun ? SUN_COMPOSITION_HEADING : PLANET_ATMOSPHERE_HEADING, sheetSourceId);
 
     // The planets and the Sun take these from their fact sheets: a curated sentence there would be silently ignored.
-    if (!isMoon && !isSatellite && curated?.magneticField) errors.push(`interiors.json: ${id} magneticField is used only for a moon; this body takes its field from its fact sheet`);
-    if (!isSatellite && curated?.atmosphere) errors.push(`interiors.json: ${id} atmosphere is used only for a moon; this body takes its atmosphere from its fact sheet`);
+    if (!isMoon && !usesQuotes && curated?.magneticField) errors.push(`interiors.json: ${id} magneticField is redundant because this body takes its field from its fact sheet`);
+    if (!usesQuotes && curated?.atmosphere) errors.push(`interiors.json: ${id} atmosphere is redundant because this body takes its atmosphere from its fact sheet`);
     let magnetosphere: Magnetosphere | null = null;
     const field = body.facts.hasGlobalMagneticField;
     if (info.kind === 'planet') magnetosphere = parseMagnetosphere(text, sheetSourceId);
-    if ((isMoon || isSatellite) && curated?.magneticField) magnetosphere = { kind: 'other', note: { text: curated.magneticField.text, sourceId: curated.magneticField.sourceId } };
+    if ((isMoon || usesQuotes) && curated?.magneticField) magnetosphere = { kind: 'other', note: { text: curated.magneticField.text, sourceId: curated.magneticField.sourceId } };
     if (!magnetosphere && field && field.value === false) magnetosphere = { kind: 'none', sourceId: field.sourceId };
     if (!magnetosphere && isSun) magnetosphere = parseSunField(text, sheetSourceId);
-    // A moon with no curated sentence: say that no source states it, rather than that it has no field.
-    if (!magnetosphere && isSatellite) magnetosphere = { kind: 'unstated' };
+    // Preserve the distinction between an unstated field and a measured absence.
+    if (!magnetosphere && usesQuotes) magnetosphere = { kind: 'unstated' };
     if (!magnetosphere) { errors.push(`${p}: no magnetosphere source`); continue; }
 
     const m = inputs.missions.bodies[id];

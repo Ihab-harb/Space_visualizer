@@ -11,6 +11,7 @@ import { imagerySpec } from '../textures/manifest';
 import { toSource } from '../sources/registry';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { FetchedText } from '../lib/fetchCached';
+import { checks as dwarfChecks, dwarfPages, tables as dwarfTables } from '../../src/test/dwarfCatalog';
 import { DESCRIPTION_PAGES } from '../sources/nasaScience';
 import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
 import { SATELLITE_SYNC_NOTE } from '../sources/nssdcSatelliteSheet';
@@ -27,18 +28,24 @@ const descriptions = Object.fromEntries(
 const horizons = JSON.parse(readFileSync('pipeline/reference/horizons-heliocentric.json', 'utf8')) as HorizonsReference;
 const moonTable = JSON.parse(readFileSync('public/data/solar-system/ephemeris/moon.json', 'utf8')) as ChebyshevFile;
 const moonCheck = JSON.parse(readFileSync('pipeline/reference/horizons-moon-check.json', 'utf8')) as HorizonsMoonCheck;
-// The eleven committed moon tables and their checks (about 7.5 MB read once).
-const moonTables = new Map<string, EphemerisTable>(MOON_SPECS.map(({ id }) =>
+const dwarfs = {
+  pages: dwarfPages,
+  plutoCentre: JSON.parse(readFileSync('pipeline/reference/horizons-pluto-centre.json', 'utf8')) as HorizonsReference,
+};
+// Include all committed tables and checks so a missing orbit fails the assembly test.
+const ephemerisTables = new Map<string, EphemerisTable>(MOON_SPECS.map(({ id }) =>
   [id, EphemerisTableSchema.parse(JSON.parse(readFileSync(`public/data/solar-system/ephemeris/${id}.json`, 'utf8')))]));
-const moonChecks = new Map<string, EphemerisCheck>(MOON_SPECS.map(({ id }) =>
+const ephemerisChecks = new Map<string, EphemerisCheck>(MOON_SPECS.map(({ id }) =>
   [id, JSON.parse(readFileSync(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck]));
-const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable],
-  ...MOON_SPECS.map(({ id }) => [`solar-system/ephemeris/${id}.json`, moonTables.get(id)] as [string, unknown])]);
+for (const [id, table] of dwarfTables) ephemerisTables.set(id, table);
+for (const [id, check] of dwarfChecks) ephemerisChecks.set(id, check);
+const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable]]);
+for (const [id, table] of ephemerisTables) ephemeris.set('solar-system/ephemeris/' + id + '.json', table);
 const imagery = JSON.parse(readFileSync('public/textures/imagery.json', 'utf8')) as ImageryFile;
 
 const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery,
   satelliteSheets: { mars: fixture('planets/marsfact.html'), jupiter: fixture('joviansatfact.html'), saturn: fixture('saturniansatfact.html'), neptune: fixture('neptuniansatfact.html') },
-  satPhysPage: fixture('jpl-sats-phys.html'), moonTables, moonChecks };
+  satPhysPage: fixture('jpl-sats-phys.html'), ephemerisTables, ephemerisChecks, dwarfs };
 const out = buildSolarSystem(inputs, '2026-10-04T12:00:00.000Z');
 const body = (id: string) => out.bodies.bodies.find((b) => b.id === id)!;
 
@@ -58,9 +65,10 @@ describe('buildSolarSystem', () => {
     expect(validateOutput(out, ephemeris)).toEqual([]);
   });
 
-  it('contains the Sun, the eight planets, the Moon and the eleven major moons in order', () => {
+  it('contains all 28 bodies in catalogue order', () => {
     expect(out.bodies.bodies.map((b) => b.id)).toEqual(['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon',
-      'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton']);
+      'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton',
+      'pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea']);
   });
 
   it('maps Jupiter facts with SI units and sources, omitting unknown values', () => {
@@ -206,7 +214,7 @@ describe('buildSolarSystem', () => {
     const jupiter = body('jupiter');
     const bodies = out.bodies.bodies.filter((b) => b.id !== 'jupiter').concat(jupiter);
     const sample = horizons.samples.find((s) => s.body === 'jupiter-centre' && s.jdTdb === 2451545.0)!;
-    const p = systemState(bodies, new Map([...moonTables, ['moon', moonTable]]), sample.jdTdb).get('jupiter')!.positionKm;
+    const p = systemState(bodies, new Map([...ephemerisTables, ['moon', moonTable]]), sample.jdTdb).get('jupiter')!.positionKm;
     // A reference 100 km sideways of the composed centre, at the same distance from the Sun.
     const r = Math.hypot(...p);
     const side: Vec3 = [-p[1], p[0], 0];
@@ -217,7 +225,7 @@ describe('buildSolarSystem', () => {
     const sideways = Math.hypot(...sub(p, ref));
     expect(sideways).toBeGreaterThan(99.9);
     const custom = { ...horizons, samples: [{ ...sample, positionKm: ref }] };
-    const check = centreCheck(bodies, new Map([...moonTables, ['moon', moonTable]]), custom, 'jupiter', 'jupiter-centre');
+    const check = centreCheck(bodies, new Map([...ephemerisTables, ['moon', moonTable]]), custom, 'jupiter', 'jupiter-centre');
     expect(check.sampleCount).toBe(1);
     expect(check.maxDistanceErrorKm).toBe(Math.round(sideways));
   });
@@ -226,8 +234,7 @@ describe('buildSolarSystem', () => {
     const bad = structuredClone(moonTable);
     bad.segments[0]![0]! += 50;
     const check: HorizonsMoonCheck = { ...moonCheck, heldOut: moonCheck.heldOut.slice(0, 5) };
-    const input = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), descriptions, horizons, imagery, satelliteSheets: inputs.satelliteSheets, satPhysPage: inputs.satPhysPage, moonTables, moonChecks };
-    expect(() => buildSolarSystem({ ...input, moonTable: bad, moonCheck: check }, '2026-10-04T12:00:00.000Z')).toThrow(/held-out/);
+    expect(() => buildSolarSystem({ ...inputs, moonTable: bad, moonCheck: check }, '2026-10-04T12:00:00.000Z')).toThrow(/held-out/);
   });
 
   it('checks every held-out lunar position inside the table and skips dates past its end', () => {
@@ -271,7 +278,7 @@ describe('buildSolarSystem', () => {
 
     it('count the held-out and the dense samples in the Horizons check, and span the table', () => {
       for (const spec of MOON_SPECS) {
-        const check = moonChecks.get(spec.id)!;
+        const check = ephemerisChecks.get(spec.id)!;
         const orbit = satellite(spec.id);
         expect(orbit.table.horizonsCheck).toMatchObject({ sourceId: 'jpl-horizons', sampleCount: check.heldOutSummary.sampleCount + check.denseSummary.sampleCount });
         expect(orbit.table.horizonsCheck.maxDistanceErrorKm).toBe(Math.max(check.heldOutSummary.maxDistanceErrorKm, check.denseSummary.maxDistanceErrorKm));

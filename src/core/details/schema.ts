@@ -122,6 +122,7 @@ export const MissionSchema = z.object({
 
 export const DiscoverySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('antiquity'), sourceId: SourceId }),
+  z.object({ kind: z.literal('reported'), text: z.string().min(1), sourceId: SourceId }),
   z.object({ kind: z.literal('discovered'), by: z.string().min(1), date: IsoDate, method: z.string().min(1), sourceId: SourceId }),
 ]);
 

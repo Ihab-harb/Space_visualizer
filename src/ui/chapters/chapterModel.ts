@@ -89,7 +89,9 @@ const overviewLead = (body: Body, details: BodyDetails, parent: Body | undefined
 const overviewBeats = (body: Body, details: BodyDetails, parent: Body | undefined): Beat[] => {
   const beats: Beat[] = [{ id: 'overview', scene: scene(), caption: overviewLead(body, details, parent) }];
   const d = details.discovery;
-  if (d?.kind === 'discovered') {
+  if (d?.kind === 'reported') {
+    beats.push({ id: 'overview-discovery', scene: scene(), caption: [quote(d.text, d.sourceId)] });
+  } else if (d?.kind === 'discovered') {
     beats.push({
       id: 'overview-discovery',
       scene: scene(),

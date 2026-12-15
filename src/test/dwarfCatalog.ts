@@ -21,15 +21,17 @@ const fetched = (text: string) => ({ text, retrievedAt: '2026-12-15', fromCache:
 const descriptions = {} as DwarfPages['descriptions'];
 for (const id of DWARF_SYSTEM_IDS) descriptions[id] = fetched(Object.values(quotes[id]).join(' '));
 
+export const dwarfPages: DwarfPages = {
+  pluto: fetched(fixture('plutofact.html')), asteroid: fetched(fixture('asteroidfact.html')),
+  parameters: fetched(fixture('jpl-astro-par.html')), descriptions,
+};
+
 /** Exercises the catalogue builder with trimmed source fixtures and the committed ephemerides. */
 export function makeDwarfCatalog() {
   const f = makeCatalogFiles();
   const { bodies, sources } = buildDwarfBodies({
     gm, tables, checks, pck: parsePckAssignments(fixture('pck00011.tpc')),
-    pages: {
-      pluto: fetched(fixture('plutofact.html')), asteroid: fetched(fixture('asteroidfact.html')),
-      parameters: fetched(fixture('jpl-astro-par.html')), descriptions,
-    },
+    pages: dwarfPages,
   });
   const pluto = bodies.find(b => b.id === 'pluto')!;
   if (pluto.orbit.type !== 'table') throw new Error('Expected Pluto table');

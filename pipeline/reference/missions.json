@@ -454,6 +454,62 @@
       "publisher": "NASA Space Place",
       "url": "https://spaceplace.nasa.gov/all-about-the-moon/en/",
       "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-ames-pluto-discovery",
+      "title": "Interesting Fact of the Month 2020",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2020/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-charon-history",
+      "title": "45 Years Ago: Astronomers Discover Pluto’s Moon Charon",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/history/45-years-ago-astronomers-discover-plutos-moon-charon/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-ceres-history",
+      "title": "Ceres: Keeping Well-Guarded Secrets for 215 Years",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/news/ceres-keeping-well-guarded-secrets-for-215-years/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-dawn-quick",
+      "title": "Dawn Quick Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/mission/dawn/toolkit/quick-facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-vesta",
+      "title": "Vesta - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-eris",
+      "title": "Eris - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/eris/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-makemake",
+      "title": "Makemake - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/makemake/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-haumea",
+      "title": "Haumea - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/haumea/",
+      "license": "NASA public domain (NASA media usage guidelines)"
     }
   ],
   "bodies": {
@@ -2105,6 +2161,145 @@
           ]
         }
       ]
+    },
+    "pluto": {
+      "discovery": {
+        "kind": "discovered",
+        "by": "Clyde Tombaugh",
+        "date": "1930-02-18",
+        "method": "by comparing photographs",
+        "sourceId": "nasa-ames-pluto-discovery",
+        "quote": "Tombaugh spent a year examining pairs of photographs, which contained anywhere from 150,000 to nearly a million stars. Then, on February 18, 1930 (just 90 years ago) he noticed a tiny displacement in an image taken a month before."
+      },
+      "missions": [
+        {
+          "id": "new-horizons",
+          "name": "New Horizons",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "2006-01-19",
+          "arrivalDate": "2015-07-14",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-new-horizons",
+          "quotes": [
+            "Key Dates Jan. 19, 2006 : Launch Feb. 28, 2007 : Jupiter Gravity Assist July 14, 2015 : Pluto Flyby",
+            "NASA's New Horizons spacecraft was the first spacecraft to explore Pluto up close, flying by the dwarf planet and its moons on July 14, 2015.",
+            "NASA's New Horizons captured this high-resolution enhanced color view of Charon just before closest approach on July 14, 2015."
+          ]
+        }
+      ]
+    },
+    "charon": {
+      "discovery": {
+        "kind": "discovered",
+        "by": "James W. Christy",
+        "date": "1978-06-22",
+        "method": "from photographs of Pluto",
+        "sourceId": "nasa-charon-history",
+        "quote": "On June 22, 1978, U.S. Naval Observatory astronomer James W. Christy, while trying to refine Pluto's orbital parameters, reviewed photographs of the planet taken with the 61-inch telescope at the observatory's Flagstaff Station in Arizona."
+      },
+      "missions": [
+        {
+          "id": "new-horizons",
+          "name": "New Horizons",
+          "agency": "NASA",
+          "type": "flyby",
+          "launchDate": "2006-01-19",
+          "arrivalDate": "2015-07-14",
+          "endDate": null,
+          "outcome": "ongoing",
+          "sourceId": "nasa-mission-new-horizons",
+          "quotes": [
+            "Key Dates Jan. 19, 2006 : Launch Feb. 28, 2007 : Jupiter Gravity Assist July 14, 2015 : Pluto Flyby",
+            "NASA's New Horizons spacecraft was the first spacecraft to explore Pluto up close, flying by the dwarf planet and its moons on July 14, 2015.",
+            "NASA's New Horizons captured this high-resolution enhanced color view of Charon just before closest approach on July 14, 2015."
+          ]
+        }
+      ]
+    },
+    "ceres": {
+      "discovery": {
+        "kind": "discovered",
+        "by": "Giuseppe Piazzi",
+        "date": "1801-01-01",
+        "method": "using a Ramsden Circle",
+        "sourceId": "nasa-ceres-history",
+        "quote": "Giuseppe Piazzi used this instrument, called a Ramsden Circle, to discover Ceres on January 1, 1801."
+      },
+      "missions": [
+        {
+          "id": "dawn",
+          "name": "Dawn",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2007-09-27",
+          "arrivalDate": "2015-03-06",
+          "endDate": "2018-11-01",
+          "outcome": "success",
+          "sourceId": "nasa-dawn-quick",
+          "quotes": [
+            "Mission Launch: Sept. 27, 2007, 7:34 a.m. EDT (4:34 a.m. PDT) from Cape Canaveral Air Force Station, Florida",
+            "Vesta arrival: July 16, 2011 EDT (July 15 PDT) Vesta departure: Sept. 5, 2012 EDT (Sept. 4 PDT) Ceres arrival: March 6, 2015",
+            "Second extended mission: October 2017 - November 2018 End of Mission : Nov. 1, 2018"
+          ]
+        }
+      ]
+    },
+    "vesta": {
+      "discovery": {
+        "kind": "discovered",
+        "by": "Heinrich Wilhelm Olbers",
+        "date": "1807-03-29",
+        "method": "while searching for fragments of a planet",
+        "sourceId": "nasa-science-vesta",
+        "quote": "Vesta was discovered at Bremen, Germany, on Mar. 29, 1807 by Heinrich Wilhelm Olbers, who had previously discovered Pallas. He proposed-incorrectly as it turned out-that Ceres and Pallas were fragments of a destroyed planet, and found Vesta as he searched for more such objects."
+      },
+      "missions": [
+        {
+          "id": "dawn",
+          "name": "Dawn",
+          "agency": "NASA",
+          "type": "orbiter",
+          "launchDate": "2007-09-27",
+          "arrivalDate": "2011-07-16",
+          "endDate": "2018-11-01",
+          "outcome": "success",
+          "sourceId": "nasa-dawn-quick",
+          "quotes": [
+            "Mission Launch: Sept. 27, 2007, 7:34 a.m. EDT (4:34 a.m. PDT) from Cape Canaveral Air Force Station, Florida",
+            "Vesta arrival: July 16, 2011 EDT (July 15 PDT) Vesta departure: Sept. 5, 2012 EDT (Sept. 4 PDT) Ceres arrival: March 6, 2015",
+            "Second extended mission: October 2017 - November 2018 End of Mission : Nov. 1, 2018"
+          ]
+        }
+      ]
+    },
+    "eris": {
+      "discovery": {
+        "kind": "discovered",
+        "by": "Mike Brown, Chad Trujillo and David Rabinowitz",
+        "date": "2005-01-05",
+        "method": "in a Palomar Observatory survey",
+        "sourceId": "nasa-science-eris",
+        "quote": "Eris was discovered on Jan. 5, 2005, from data obtained on Oct. 21, 2003, during a Palomar Observatory survey of the outer solar system by Mike Brown, a professor of planetary astronomy at the California Institute of Technology; Chad Trujillo of the Gemini Observatory; and David Rabinowitz of Yale University."
+      },
+      "missions": []
+    },
+    "makemake": {
+      "discovery": {
+        "kind": "reported",
+        "sourceId": "nasa-science-makemake",
+        "quote": "Makemake was first observed in March 2005 by M.E. Brown, C.A. Trujillo, and D.L. Rabinowitz at the Palomar Observatory, California."
+      },
+      "missions": []
+    },
+    "haumea": {
+      "discovery": {
+        "kind": "reported",
+        "sourceId": "nasa-science-haumea",
+        "quote": "The International Astronomical Union's Gazetteer of Planetary Nomenclature lists the discovery location as Sierra Nevada Observatory in Spain on March 7, 2003, but no official discoverer is listed."
+      },
+      "missions": []
     }
   }
 }

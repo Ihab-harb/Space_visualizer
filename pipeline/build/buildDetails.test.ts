@@ -81,7 +81,10 @@ describe('detailsSheet', () => {
     expect(detailsSheet('titan')?.sourceId).toBe('nssdca-saturnian-satellite-fact-sheet');
     expect(detailsSheet('triton')?.sourceId).toBe('nssdca-neptunian-satellite-fact-sheet');
     for (const m of MOON_SPECS) expect(detailsSheet(m.id)?.kind).toBe('satellite');
-    expect(detailsSheet('pluto')).toBeNull();
+    expect(detailsSheet('charon')?.sourceId).toBe('nssdca-pluto-fact-sheet');
+    expect(detailsSheet('vesta')?.sourceId).toBe('nssdca-asteroid-fact-sheet');
+    expect(detailsSheet('eris')?.sourceId).toBe('nasa-science-eris');
+    expect(detailsSheet('unknown')).toBeNull();
   });
 });
 
@@ -156,8 +159,8 @@ describe('buildDetails for a satellite', () => {
     const FQ = 'The crust and mantle of Mars extend about 1,566 kilometres deep according to this page text';
     const file: InteriorsFile = { sources: [src], bodies: { mars: { ...interiors().bodies.mars!, magneticField: { sourceId: 'test-page', quote: FQ, text: FQ }, atmosphere: { kind: 'atmosphere', sourceId: 'test-page', quote: FQ } } } };
     const { errors } = build({ interiors: file });
-    expect(errors).toContain('interiors.json: mars magneticField is used only for a moon; this body takes its field from its fact sheet');
-    expect(errors).toContain('interiors.json: mars atmosphere is used only for a moon; this body takes its atmosphere from its fact sheet');
+    expect(errors).toContain('interiors.json: mars magneticField is redundant because this body takes its field from its fact sheet');
+    expect(errors).toContain('interiors.json: mars atmosphere is redundant because this body takes its atmosphere from its fact sheet');
   });
 });
 

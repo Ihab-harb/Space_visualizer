@@ -125,6 +125,48 @@
       "name": "Triton",
       "category": "moon",
       "parentId": "neptune"
+    },
+    {
+      "id": "pluto",
+      "name": "Pluto",
+      "category": "dwarf-planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "charon",
+      "name": "Charon",
+      "category": "moon",
+      "parentId": "pluto"
+    },
+    {
+      "id": "ceres",
+      "name": "Ceres",
+      "category": "dwarf-planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "vesta",
+      "name": "Vesta",
+      "category": "asteroid",
+      "parentId": "sun"
+    },
+    {
+      "id": "eris",
+      "name": "Eris",
+      "category": "dwarf-planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "makemake",
+      "name": "Makemake",
+      "category": "dwarf-planet",
+      "parentId": "sun"
+    },
+    {
+      "id": "haumea",
+      "name": "Haumea",
+      "category": "dwarf-planet",
+      "parentId": "sun"
     }
   ],
   "places": [
@@ -787,6 +829,46 @@
       "id": "cassini-regio",
       "name": "Cassini Regio",
       "bodyId": "iapetus"
+    },
+    {
+      "id": "tombaugh-regio",
+      "name": "Tombaugh Regio",
+      "bodyId": "pluto"
+    },
+    {
+      "id": "sputnik-planitia",
+      "name": "Sputnik Planitia",
+      "bodyId": "pluto"
+    },
+    {
+      "id": "argo-chasma",
+      "name": "Argo Chasma",
+      "bodyId": "charon"
+    },
+    {
+      "id": "butler-mons",
+      "name": "Butler Mons",
+      "bodyId": "charon"
+    },
+    {
+      "id": "occator",
+      "name": "Occator",
+      "bodyId": "ceres"
+    },
+    {
+      "id": "ahuna-mons",
+      "name": "Ahuna Mons",
+      "bodyId": "ceres"
+    },
+    {
+      "id": "rheasilvia",
+      "name": "Rheasilvia",
+      "bodyId": "vesta"
+    },
+    {
+      "id": "veneneia",
+      "name": "Veneneia",
+      "bodyId": "vesta"
     }
   ]
 }

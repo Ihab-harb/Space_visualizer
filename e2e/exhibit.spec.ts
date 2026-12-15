@@ -36,12 +36,12 @@ async function mountedFacets(page: Page) {
   });
 }
 
-test('an Exhibit link mounts all 21 palette meshes and labels the selected body', async ({ page }) => {
+test('an Exhibit link mounts all 28 palette meshes and labels the selected body', async ({ page }) => {
   await open(page, 'target=mars&style=exhibit');
   await pressed(page, 'Exhibit');
   await ready(page);
   await expect(page.locator('.header .stylized-tag')).toHaveText('Stylized');
-  await expect.poll(() => mountedFacets(page)).toEqual({ models: 21, placeholders: 0 });
+  await expect.poll(() => mountedFacets(page)).toEqual({ models: 28, placeholders: 0 });
 });
 
 for (const body of ['io', 'deimos'] as const) {
@@ -54,7 +54,7 @@ for (const body of ['io', 'deimos'] as const) {
     if (body === 'io') {
       await expect(drawer.locator('a[href="#source-usgs-io-ssi-voyager-color"]').first()).toBeVisible();
     } else {
-      await expect(drawer.getByText('No official global map: shades of an illustrative colour.', { exact: true }).first()).toBeVisible();
+      await expect(drawer.getByText('This model uses shades of an illustrative colour without a surface map.', { exact: true }).first()).toBeVisible();
     }
     await page.screenshot({ path: testInfo.outputPath(`${body}.png`) });
   });
@@ -131,5 +131,5 @@ test('a missing Venus model keeps its placeholder and reports the missing data',
   await pressed(page, 'Exhibit');
   await page.keyboard.press('f');
   await expect(page.locator('.drawer').getByText('No stylized model', { exact: true })).toBeVisible();
-  await expect.poll(() => mountedFacets(page), { timeout: 30_000 }).toEqual({ models: 20, placeholders: 1 });
+  await expect.poll(() => mountedFacets(page), { timeout: 30_000 }).toEqual({ models: 27, placeholders: 1 });
 });

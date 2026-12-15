@@ -25,10 +25,10 @@ test('a shared layer setting can be switched back on', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Stars' })).not.toBeChecked();
   await expect(page.locator('.body-label')).toHaveCount(0);
   await labels.check();
-  await expect(page.locator('.body-label')).toHaveCount(21);
+  await expect(page.locator('.body-label')).toHaveCount(28);
 });
 
-test('Moon orbits toggles all eleven new lines and the Moon together', async ({ page }) => {
+test('Moon orbits toggles all thirteen lines together', async ({ page }) => {
   await page.goto('/?jd=2461317.5&quality=low&pause=1');
   await page.getByRole('button', { name: 'True scale' }).click();
   const lines = () => page.evaluate(() => {
@@ -39,7 +39,7 @@ test('Moon orbits toggles all eleven new lines and the Moon together', async ({ 
     });
     return ids.sort();
   });
-  const all = ['callisto', 'deimos', 'enceladus', 'europa', 'ganymede', 'iapetus', 'io', 'mimas', 'moon', 'phobos', 'titan', 'triton'];
+  const all = ['callisto', 'charon', 'deimos', 'enceladus', 'europa', 'ganymede', 'iapetus', 'io', 'mimas', 'moon', 'phobos', 'titan', 'triton'];
   await expect.poll(lines).toEqual(all);
   await page.getByText('Layers', { exact: true }).click();
   const moons = page.getByRole('checkbox', { name: 'Moon orbits' });

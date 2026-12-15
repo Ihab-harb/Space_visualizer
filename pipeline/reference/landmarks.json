@@ -867,6 +867,34 @@
       "publisher": "NASA Science",
       "url": "https://science.nasa.gov/photojournal/encountering-iapetus/",
       "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-pluto-color",
+      "title": "Pluto in True Color",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/image-article/apod-2019-september-10-pluto-in-true-color/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-charon-names",
+      "title": "Charon's First Official Feature Names",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/resource/charons-first-official-feature-names/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-ceres-features",
+      "title": "Occator and Ahuna",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/resource/occator-and-ahuna/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-vesta",
+      "title": "Vesta - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/",
+      "license": "NASA public domain (NASA media usage guidelines)"
     }
   ],
   "types": {
@@ -1068,6 +1096,54 @@
     ],
     "iapetus": [
       { "name": "Cassini Regio", "sourceId": "nasa-photojournal-encountering-iapetus", "quote": "The scene is dominated by a dark, heavily-cratered region, called Cassini Regio, that covers nearly an entire hemisphere of Iapetus." }
+    ],
+    "pluto": [
+      {
+        "name": "Tombaugh Regio",
+        "sourceId": "nasa-pluto-color",
+        "quote": "Visible in the image is the light-colored, heart-shaped, Tombaugh Regio , with the unexpectedly smooth Sputnik Planitia , made of frozen nitrogen , filling its western lobe."
+      },
+      {
+        "name": "Sputnik Planitia",
+        "sourceId": "nasa-pluto-color",
+        "quote": "Visible in the image is the light-colored, heart-shaped, Tombaugh Regio , with the unexpectedly smooth Sputnik Planitia , made of frozen nitrogen , filling its western lobe."
+      }
+    ],
+    "charon": [
+      {
+        "name": "Argo Chasma",
+        "sourceId": "nasa-charon-names",
+        "quote": "Argo Chasma is named for the ship sailed by Jason and the Argonauts, in the epic Latin poem Argonautica, during their quest for the Golden Fleece."
+      },
+      {
+        "name": "Butler Mons",
+        "sourceId": "nasa-charon-names",
+        "quote": "Butler Mons honors Octavia E. Butler, the first science fiction writer to win a MacArthur fellowship, and whose Xenogenesis trilogy describes humankind's departure from Earth and subsequent return."
+      }
+    ],
+    "ceres": [
+      {
+        "name": "Occator",
+        "sourceId": "nasa-ceres-features",
+        "quote": "Occator Crater and Ahuna Mons appear together in this view obtained by NASA's Dawn spacecraft on February 11, 2017."
+      },
+      {
+        "name": "Ahuna Mons",
+        "sourceId": "nasa-ceres-features",
+        "quote": "Ahuna Mons, on the limb at right, is a mountain 2.5 miles (4 kilometers) tall."
+      }
+    ],
+    "vesta": [
+      {
+        "name": "Rheasilvia",
+        "sourceId": "nasa-science-vesta",
+        "quote": "Vesta is believed to have lost about one percent of its mass less than a billion years ago in a massive collision responsible for the Rheasilvia crater, which is about 310 miles (500 kilometers) wide-some 95 percent of the asteroid's mean diameter."
+      },
+      {
+        "name": "Veneneia",
+        "sourceId": "nasa-science-vesta",
+        "quote": "Another huge crater is Veneneia, which is about 250 miles (400 km) in diameter."
+      }
     ]
   }
 }

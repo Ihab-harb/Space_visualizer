@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-13T13:20:32.441Z",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
   "bodies": [
     {
       "id": "sun",
@@ -818,9 +818,9 @@
         ],
         "centreCheck": {
           "sampleCount": 6,
+          "sourceId": "jpl-horizons",
           "maxAngularErrorArcsec": 11.8,
-          "maxDistanceErrorKm": 8541,
-          "sourceId": "jpl-horizons"
+          "maxDistanceErrorKm": 8541
         }
       },
       "rotation": {
@@ -1099,9 +1099,9 @@
         ],
         "centreCheck": {
           "sampleCount": 6,
+          "sourceId": "jpl-horizons",
           "maxAngularErrorArcsec": 65.8,
-          "maxDistanceErrorKm": 71563,
-          "sourceId": "jpl-horizons"
+          "maxDistanceErrorKm": 71563
         }
       },
       "rotation": {
@@ -1549,9 +1549,9 @@
         ],
         "centreCheck": {
           "sampleCount": 6,
+          "sourceId": "jpl-horizons",
           "maxAngularErrorArcsec": 309,
-          "maxDistanceErrorKm": 1149745,
-          "sourceId": "jpl-horizons"
+          "maxDistanceErrorKm": 1149745
         }
       },
       "rotation": {
@@ -1914,9 +1914,9 @@
         ],
         "centreCheck": {
           "sampleCount": 6,
+          "sourceId": "jpl-horizons",
           "maxAngularErrorArcsec": 544.9,
-          "maxDistanceErrorKm": 4395426,
-          "sourceId": "jpl-horizons"
+          "maxDistanceErrorKm": 4395426
         }
       },
       "rotation": {
@@ -2428,9 +2428,9 @@
         ],
         "centreCheck": {
           "sampleCount": 6,
+          "sourceId": "jpl-horizons",
           "maxAngularErrorArcsec": 45,
-          "maxDistanceErrorKm": 1463512,
-          "sourceId": "jpl-horizons"
+          "maxDistanceErrorKm": 1463512
         }
       },
       "rotation": {
@@ -3523,17 +3523,17 @@
       },
       "exhibit": {
         "file": "solar-system/exhibit/deimos.json",
-        "sha256": "4ef41bc735c07b37291de02fc150ac39435f5955fa1ba0759c5a05df79c04490",
-        "bytes": 27816,
+        "sha256": "8bb7b08d0c01352273c698461253c7b29c2a184f2826f3447d1adabd0a1b165b",
+        "bytes": 27830,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,
         "colour": {
           "sourceId": null,
-          "derivation": "No official global map: shades of an illustrative colour."
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
         },
         "illustrative": true,
-        "noData": "No official global map: shades of an illustrative colour."
+        "noData": "This model uses shades of an illustrative colour without a surface map."
       }
     },
     {
@@ -5476,6 +5476,879 @@
         },
         "illustrative": false,
         "noData": null
+      }
+    },
+    {
+      "id": "pluto",
+      "name": "Pluto",
+      "naifId": 999,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "dwarf-planet",
+      "facts": {
+        "massKg": {
+          "value": 1.303e+22,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "meanRadiusKm": {
+          "value": 1188,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "densityKgM3": {
+          "value": 1854,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "surfaceGravityMS2": {
+          "value": 0.62,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "escapeVelocityKmS": {
+          "value": 1.21,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "geometricAlbedo": {
+          "value": 0.52,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "moonCount": {
+          "value": 5,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "hasRingSystem": {
+          "value": false,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "orbitalPeriodDays": {
+          "value": 90560,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "perihelionKm": {
+          "value": 4434987000,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "aphelionKm": {
+          "value": 7304326000,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "meanOrbitalVelocityKmS": {
+          "value": 4.64,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "orbitalInclinationDeg": {
+          "value": 17.16,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "orbitalEccentricity": {
+          "value": 0.2444,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "siderealRotationHours": {
+          "value": -153.2928,
+          "sourceId": "nssdca-pluto-fact-sheet",
+          "note": "The negative sign indicates retrograde rotation."
+        },
+        "lengthOfDayHours": {
+          "value": 153.282,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "obliquityDeg": {
+          "value": 119.51,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 1188.3,
+        "polarRadiusKm": 1188.3,
+        "sourceId": "naif-pck00011"
+      },
+      "rotation": {
+        "sourceId": "naif-pck00011",
+        "poleRa": [
+          132.993,
+          0,
+          0
+        ],
+        "poleDec": [
+          -6.163,
+          0,
+          0
+        ],
+        "pm": [
+          302.695,
+          56.3625225,
+          0
+        ],
+        "nutPrecRa": [],
+        "nutPrecDec": [],
+        "nutPrecPm": [],
+        "nutPrecAngles": []
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "system-barycentre",
+        "table": {
+          "file": "solar-system/ephemeris/pluto.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19649613410149822,
+            "maxAngularErrorArcsec": 0.000008397808658537418
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "centreCheck": {
+          "sampleCount": 6,
+          "sourceId": "jpl-horizons",
+          "maxAngularErrorArcsec": 0.00016472286178701172,
+          "maxDistanceErrorKm": 4.864818362967769
+        }
+      },
+      "description": {
+        "text": "Pluto is a dwarf planet located in a distant region of our solar system beyond Neptune known as the Kuiper Belt.",
+        "sourceId": "nasa-science-pluto"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#d3a783",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/pluto.json",
+        "sha256": "aafa2af463717c0519575326b869f5adc1e508ce931c6191157280c8551f8d21",
+        "bytes": 27829,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "charon",
+      "name": "Charon",
+      "naifId": 901,
+      "regionId": "solar-system",
+      "parentId": "pluto",
+      "category": "moon",
+      "facts": {
+        "meanDistanceFromParentKm": {
+          "value": 19596,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "orbitalPeriodDays": {
+          "value": 6.3872,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "siderealRotationHours": {
+          "value": 153.2928,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "orbitalInclinationDeg": {
+          "value": 0.00005,
+          "sourceId": "nssdca-pluto-fact-sheet",
+          "note": "Relative to Pluto."
+        },
+        "orbitalEccentricity": {
+          "value": 0,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "massKg": {
+          "value": 1.586e+21,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "densityKgM3": {
+          "value": 1700,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "surfaceGravityMS2": {
+          "value": 0.29,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "escapeVelocityKmS": {
+          "value": 0.59,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        },
+        "geometricAlbedo": {
+          "value": 0.42,
+          "sourceId": "nssdca-pluto-fact-sheet"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 606,
+        "polarRadiusKm": 606,
+        "sourceId": "naif-pck00011"
+      },
+      "rotation": {
+        "sourceId": "naif-pck00011",
+        "poleRa": [
+          132.993,
+          0,
+          0
+        ],
+        "poleDec": [
+          -6.163,
+          0,
+          0
+        ],
+        "pm": [
+          122.695,
+          56.3625225,
+          0
+        ],
+        "nutPrecRa": [],
+        "nutPrecDec": [],
+        "nutPrecPm": [],
+        "nutPrecAngles": []
+      },
+      "orbit": {
+        "type": "satellite",
+        "table": {
+          "file": "solar-system/ephemeris/charon.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470475.6075,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 43835,
+            "maxDistanceErrorKm": 0.033976122603429366,
+            "maxAngularErrorArcsec": 0.3574208391877702
+          },
+          "kind": "ellipse-segments"
+        },
+        "meanElements": null,
+        "barycentre": {
+          "massRatio": {
+            "value": 0.10853919924160749,
+            "sourceId": "naif-gm-de440",
+            "note": "Charon's share of the Pluto system mass (DE440 GM values)."
+          }
+        }
+      },
+      "description": {
+        "text": "Charon is the largest of Pluto's five moons.",
+        "sourceId": "nasa-science-charon"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#a4a2a0",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/charon.json",
+        "sha256": "f83f1246176ad4a38ca1d047715b580da5e5b23125bad9a120525ddfc1c663c7",
+        "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "ceres",
+      "name": "Ceres",
+      "naifId": 2000001,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "dwarf-planet",
+      "facts": {
+        "massKg": {
+          "value": 939300000000000000000,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "Approximate mass."
+        },
+        "siderealRotationHours": {
+          "value": 9.074,
+          "sourceId": "nssdca-asteroid-fact-sheet"
+        },
+        "orbitalPeriodYears": {
+          "value": 4.6,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "semiMajorAxisAu": {
+          "value": 2.768,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "orbitalEccentricity": {
+          "value": 0.0758,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "orbitalInclinationDeg": {
+          "value": 10.59,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 487.3,
+        "polarRadiusKm": 446,
+        "sourceId": "naif-pck00011"
+      },
+      "rotation": {
+        "sourceId": "naif-pck00011",
+        "poleRa": [
+          291.418,
+          0,
+          0
+        ],
+        "poleDec": [
+          66.764,
+          0,
+          0
+        ],
+        "pm": [
+          170.65,
+          952.1532,
+          0
+        ],
+        "nutPrecRa": [],
+        "nutPrecDec": [],
+        "nutPrecPm": [],
+        "nutPrecAngles": []
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "table": {
+          "file": "solar-system/ephemeris/ceres.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19679848085843143,
+            "maxAngularErrorArcsec": 0.00010596768389974862
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "solution": {
+          "sourceId": "jpl-sbdb-1",
+          "solutionId": "48",
+          "conditionCode": 0,
+          "firstObservation": "1995-01-05",
+          "lastObservation": "2021-01-28",
+          "arcDays": 9520
+        }
+      },
+      "description": {
+        "text": "Dwarf planet Ceres is the largest object in the asteroid belt between Mars and Jupiter.",
+        "sourceId": "nasa-science-ceres"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#9a958d",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/ceres.json",
+        "sha256": "910436d9a1c3a9dc8424db34c4c22e0b8f9c9f28833ab3f1cd29b012d9c2961e",
+        "bytes": 27829,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "vesta",
+      "name": "Vesta",
+      "naifId": 2000004,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "asteroid",
+      "facts": {
+        "massKg": {
+          "value": 259000000000000000000,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "Approximate mass."
+        },
+        "siderealRotationHours": {
+          "value": 5.342,
+          "sourceId": "nssdca-asteroid-fact-sheet"
+        },
+        "orbitalPeriodYears": {
+          "value": 3.63,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "semiMajorAxisAu": {
+          "value": 2.362,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "orbitalEccentricity": {
+          "value": 0.0889,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        },
+        "orbitalInclinationDeg": {
+          "value": 7.14,
+          "sourceId": "nssdca-asteroid-fact-sheet",
+          "note": "NSSDCA orbit for 2016-01-13."
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 289,
+        "polarRadiusKm": 229,
+        "sourceId": "naif-pck00011",
+        "triaxialRadiiKm": [
+          289,
+          280,
+          229
+        ]
+      },
+      "rotation": {
+        "sourceId": "naif-pck00011",
+        "poleRa": [
+          309.031,
+          0,
+          0
+        ],
+        "poleDec": [
+          42.235,
+          0,
+          0
+        ],
+        "pm": [
+          285.39,
+          1617.3329428,
+          0
+        ],
+        "nutPrecRa": [],
+        "nutPrecDec": [],
+        "nutPrecPm": [],
+        "nutPrecAngles": []
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "table": {
+          "file": "solar-system/ephemeris/vesta.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19696483777616536,
+            "maxAngularErrorArcsec": 0.00012332397454587035
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "solution": {
+          "sourceId": "jpl-sbdb-4",
+          "solutionId": "36",
+          "conditionCode": 0,
+          "firstObservation": "1950-09-23",
+          "lastObservation": "2021-03-17",
+          "arcDays": 25743
+        }
+      },
+      "description": {
+        "text": "Vesta is the second most massive body in the main asteroid belt, accounting for almost 9% of the total mass of all asteroids.",
+        "sourceId": "nasa-science-vesta"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#b7a891",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/vesta.json",
+        "sha256": "be5f930626dbc58ac32b3efdb2645d224d4e6656a69bfd1f54bdaaf121b2d3ec",
+        "bytes": 27829,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "eris",
+      "name": "Eris",
+      "naifId": 20136199,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "dwarf-planet",
+      "facts": {
+        "equatorialDiameterKm": {
+          "value": 2400,
+          "sourceId": "nasa-science-eris",
+          "note": "Approximate diameter."
+        },
+        "meanDistanceFromSunKm": {
+          "value": 10000000000,
+          "sourceId": "nasa-science-eris",
+          "note": "Approximate distance."
+        },
+        "orbitalPeriodYears": {
+          "value": 557,
+          "sourceId": "nasa-science-eris",
+          "note": "Approximate period."
+        },
+        "siderealRotationHours": {
+          "value": 25.9,
+          "sourceId": "nasa-science-eris",
+          "note": "Approximate period. This model has no orientation data."
+        },
+        "moonCount": {
+          "value": 1,
+          "sourceId": "nasa-science-eris"
+        },
+        "hasRingSystem": {
+          "value": false,
+          "sourceId": "nasa-science-eris"
+        },
+        "massKg": {
+          "value": 1.646e+22,
+          "sourceId": "naif-gm-de440",
+          "conversionSourceId": "jpl-astro-parameters",
+          "note": "Estimated from the DE440 gravitational parameter divided by the gravitational constant."
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 1200,
+        "polarRadiusKm": 1200,
+        "sourceId": "nasa-science-eris"
+      },
+      "rotation": null,
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "table": {
+          "file": "solar-system/ephemeris/eris.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19645185758058759,
+            "maxAngularErrorArcsec": 0.0000034718106773252243
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "solution": {
+          "sourceId": "jpl-sbdb-136199",
+          "solutionId": "103",
+          "conditionCode": 3,
+          "firstObservation": "1954-09-03",
+          "lastObservation": "2026-02-06",
+          "arcDays": 26089
+        }
+      },
+      "description": {
+        "text": "Eris, like Pluto, is a little smaller than Earth's Moon.",
+        "sourceId": "nasa-science-eris"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#cfdae5",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/eris.json",
+        "sha256": "98428a779496f5a64d6db1f473644ae0b9d8020e466cbb361511cd63a3149624",
+        "bytes": 27828,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "makemake",
+      "name": "Makemake",
+      "naifId": 20136472,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "dwarf-planet",
+      "facts": {
+        "diameterKm": {
+          "value": 1430,
+          "sourceId": "nasa-science-makemake",
+          "note": "Approximate diameter."
+        },
+        "meanDistanceFromSunKm": {
+          "value": 6800000000,
+          "sourceId": "nasa-science-makemake",
+          "note": "Approximate distance."
+        },
+        "orbitalPeriodYears": {
+          "value": 305,
+          "sourceId": "nasa-science-makemake",
+          "note": "Approximate period."
+        },
+        "siderealRotationHours": {
+          "value": 22.5,
+          "sourceId": "nasa-science-makemake",
+          "note": "Approximate period. This model has no orientation data."
+        },
+        "moonCount": {
+          "value": 1,
+          "sourceId": "nasa-science-makemake",
+          "note": "Provisional moon."
+        },
+        "hasRingSystem": {
+          "value": false,
+          "sourceId": "nasa-science-makemake"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 715,
+        "polarRadiusKm": 715,
+        "sourceId": "nasa-science-makemake"
+      },
+      "rotation": null,
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "table": {
+          "file": "solar-system/ephemeris/makemake.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19618156367972575,
+            "maxAngularErrorArcsec": 0.000006985517725639326
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "solution": {
+          "sourceId": "jpl-sbdb-136472",
+          "solutionId": "130",
+          "conditionCode": 1,
+          "firstObservation": "1955-01-29",
+          "lastObservation": "2026-04-05",
+          "arcDays": 25999
+        }
+      },
+      "description": {
+        "text": "In 2016, NASA’s Hubble Space Telescope spotted a small, dark moon orbiting Makemake.",
+        "sourceId": "nasa-science-makemake"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#c58d73",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/makemake.json",
+        "sha256": "55f66dc4d51dde84157a4b01f8a939214c3a836c8214ddcccff857d2261ee1bf",
+        "bytes": 27832,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "haumea",
+      "name": "Haumea",
+      "naifId": 20136108,
+      "regionId": "solar-system",
+      "parentId": "sun",
+      "category": "dwarf-planet",
+      "facts": {
+        "equatorialDiameterKm": {
+          "value": 1740,
+          "sourceId": "nasa-science-haumea",
+          "note": "Approximate diameter."
+        },
+        "meanDistanceFromSunKm": {
+          "value": 6500000000,
+          "sourceId": "nasa-science-haumea",
+          "note": "Approximate distance."
+        },
+        "orbitalPeriodYears": {
+          "value": 285,
+          "sourceId": "nasa-science-haumea",
+          "note": "Approximate period."
+        },
+        "siderealRotationHours": {
+          "value": 4,
+          "sourceId": "nasa-science-haumea",
+          "note": "Approximate period. This model has no orientation data."
+        },
+        "moonCount": {
+          "value": 2,
+          "sourceId": "nasa-science-haumea"
+        },
+        "hasRingSystem": {
+          "value": true,
+          "sourceId": "nasa-science-haumea",
+          "note": "The ring is omitted from this model."
+        },
+        "massKg": {
+          "value": 3.979e+21,
+          "sourceId": "naif-gm-de440",
+          "conversionSourceId": "jpl-astro-parameters",
+          "note": "Estimated from the DE440 gravitational parameter divided by the gravitational constant."
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 870,
+        "polarRadiusKm": 870,
+        "sourceId": "nasa-science-haumea"
+      },
+      "rotation": null,
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "table": {
+          "file": "solar-system/ephemeris/haumea.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2378499.5,
+          "validToJdTdb": 2470275.5,
+          "horizonsCheck": {
+            "sourceId": "jpl-horizons",
+            "sampleCount": 23331,
+            "maxDistanceErrorKm": 0.19685340946577976,
+            "maxAngularErrorArcsec": 0.000007233215613693128
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        },
+        "solution": {
+          "sourceId": "jpl-sbdb-136108",
+          "solutionId": "132",
+          "conditionCode": 1,
+          "firstObservation": "1955-03-22",
+          "lastObservation": "2026-04-14",
+          "arcDays": 25956
+        }
+      },
+      "description": {
+        "text": "Haumea is an oval-shaped dwarf planet that is one of the fastest rotating large objects in our solar system.",
+        "sourceId": "nasa-science-haumea"
+      },
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#c7ccd5",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/haumea.json",
+        "sha256": "2ac0a7475e441932d1fb8d75bc3ca35079c0f7c2e2d189b50b2747c447052541",
+        "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
       }
     }
   ]

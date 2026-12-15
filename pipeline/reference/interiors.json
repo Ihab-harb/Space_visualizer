@@ -203,6 +203,55 @@
       "publisher": "NASA Science",
       "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
       "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-pluto-facts",
+      "title": "Pluto Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-ceres-facts",
+      "title": "Ceres Facts",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-vesta-interior",
+      "title": "Vesta's Internal Structure",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/images/pia15510-vestas-internal-structure/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-vesta",
+      "title": "Vesta - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-eris",
+      "title": "Eris - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/eris/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-makemake",
+      "title": "Makemake - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/makemake/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-science-haumea",
+      "title": "Haumea - NASA Science",
+      "publisher": "NASA",
+      "url": "https://science.nasa.gov/dwarf-planets/haumea/",
+      "license": "NASA public domain (NASA media usage guidelines)"
     }
   ],
   "bodies": {
@@ -1288,6 +1337,188 @@
         "kind": "atmosphere",
         "sourceId": "nasa-science-io-facts",
         "quote": "Sulfur dioxide is the primary constituent of a thin atmosphere on Io."
+      }
+    },
+    "pluto": {
+      "layers": [
+        {
+          "id": "mantle",
+          "name": "Mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "Water ice (probable)",
+            "sourceId": "nasa-pluto-facts",
+            "quote": "Pluto is about two-thirds the diameter of Earth's Moon and probably has a rocky core surrounded by a mantle of water ice."
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "Rock (probable)",
+            "sourceId": "nasa-pluto-facts",
+            "quote": "Pluto is about two-thirds the diameter of Earth's Moon and probably has a rocky core surrounded by a mantle of water ice."
+          },
+          "uncertain": true
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-pluto-facts",
+        "quote": "Pluto has a thin, tenuous atmosphere that expands when it comes closer to the Sun and collapses as it moves farther away - similar to a comet."
+      },
+      "magneticField": {
+        "text": "It isn't known whether Pluto has a magnetic field, but its small size and slow rotation suggest little or none.",
+        "sourceId": "nasa-pluto-facts",
+        "quote": "It isn't known whether Pluto has a magnetic field, but its small size and slow rotation suggest little or none."
+      }
+    },
+    "ceres": {
+      "layers": [
+        {
+          "id": "crust",
+          "name": "Crust",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "Rock, dust and salts",
+            "sourceId": "nasa-ceres-facts",
+            "quote": "Ceres' crust is rocky and dusty with large salt deposits."
+          },
+          "uncertain": true
+        },
+        {
+          "id": "mantle",
+          "name": "Mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "Water ice (probable)",
+            "sourceId": "nasa-ceres-facts",
+            "quote": "Ceres probably has a solid core and a mantle made of water ice."
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Core",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "solid",
+          "composition": null,
+          "uncertain": true,
+          "stateSource": {
+            "sourceId": "nasa-ceres-facts",
+            "quote": "Ceres probably has a solid core and a mantle made of water ice."
+          }
+        }
+      ],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-ceres-facts",
+        "quote": "Ceres has a very thin atmosphere, and there is evidence it contains water vapor."
+      },
+      "magneticField": {
+        "text": "Scientists don't think Ceres has a magnetosphere.",
+        "sourceId": "nasa-ceres-facts",
+        "quote": "Scientists don't think Ceres has a magnetosphere."
+      }
+    },
+    "vesta": {
+      "layers": [
+        {
+          "id": "crust",
+          "name": "Crust",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "Basalt",
+            "sourceId": "nasa-vesta-interior",
+            "quote": "Dawn shows that Vesta has an iron core that is about 68 miles (110 kilometers) in radius, suggesting that Vesta completely melted in its early history, allowing iron to sink to form the core and producing a basaltic crust."
+          },
+          "uncertain": true
+        },
+        {
+          "id": "mantle",
+          "name": "Mantle",
+          "from": "depth",
+          "sizeKind": "illustrative",
+          "state": "unknown",
+          "composition": {
+            "text": "A distinct mantle between the crust and core.",
+            "sourceId": "nasa-science-vesta",
+            "quote": "Unlike most known asteroids, Vesta has separated into crust, mantle and core (a characteristic known as being differentiated), much like Earth."
+          },
+          "uncertain": true
+        },
+        {
+          "id": "core",
+          "name": "Core",
+          "from": "radius",
+          "outer": {
+            "sourceId": "nasa-vesta-interior",
+            "quote": "Dawn shows that Vesta has an iron core that is about 68 miles (110 kilometers) in radius, suggesting that Vesta completely melted in its early history, allowing iron to sink to form the core and producing a basaltic crust.",
+            "min": 110,
+            "max": 110,
+            "about": true
+          },
+          "inner": {
+            "sourceId": "nasa-vesta-interior",
+            "quote": "Dawn shows that Vesta has an iron core that is about 68 miles (110 kilometers) in radius, suggesting that Vesta completely melted in its early history, allowing iron to sink to form the core and producing a basaltic crust.",
+            "min": 0,
+            "max": 0
+          },
+          "state": "unknown",
+          "composition": {
+            "text": "Iron",
+            "sourceId": "nasa-vesta-interior",
+            "quote": "Dawn shows that Vesta has an iron core that is about 68 miles (110 kilometers) in radius, suggesting that Vesta completely melted in its early history, allowing iron to sink to form the core and producing a basaltic crust."
+          },
+          "uncertain": true
+        }
+      ]
+    },
+    "eris": {
+      "layers": [],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-eris",
+        "quote": "The dwarf planet is often so far from the Sun that its atmosphere collapses and freezes, falling to the surface as snow."
+      },
+      "magneticField": {
+        "text": "Nothing is known about Eris' magnetosphere.",
+        "sourceId": "nasa-science-eris",
+        "quote": "Nothing is known about Eris' magnetosphere."
+      }
+    },
+    "makemake": {
+      "layers": [],
+      "atmosphere": {
+        "kind": "atmosphere",
+        "sourceId": "nasa-science-makemake",
+        "quote": "Makemake may develop a very thin atmosphere, most likely made of nitrogen, near perihelion - when it is closest to the Sun."
+      },
+      "magneticField": {
+        "text": "Scientists do not know if Makemake has a magnetosphere.",
+        "sourceId": "nasa-science-makemake",
+        "quote": "Scientists do not know if Makemake has a magnetosphere."
+      }
+    },
+    "haumea": {
+      "layers": [],
+      "magneticField": {
+        "text": "Scientists do not think Haumea has a magnetosphere.",
+        "sourceId": "nasa-science-haumea",
+        "quote": "Scientists do not think Haumea has a magnetosphere."
       }
     }
   }

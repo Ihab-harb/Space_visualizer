@@ -42,11 +42,15 @@ it('publishes a deterministic model for every catalogue body and preserves the l
     const snapshot = async () => Promise.all((await readdir(outDir)).sort().map(async name => [name, await readFile(path.join(outDir, name), 'utf8')]));
     const index = await buildExhibit(opts);
     const first = await snapshot();
-    expect(first).toHaveLength(22);
+    expect(first).toHaveLength(29); // 28 models and the index
     expect(ExhibitIndexSchema.parse(JSON.parse(await readFile(path.join(outDir, 'index.json'), 'utf8')))).toEqual(index);
     expect(index.bodies.io).toMatchObject({ reliefExaggeration: null, elevation: null, illustrative: false, colour: { sourceId: 'usgs-io-ssi-voyager-color' } });
     expect(index.bodies.io!.paletteSize).toBeLessThanOrEqual(8);
-    expect(index.bodies.deimos).toMatchObject({ reliefExaggeration: null, illustrative: true, noData: 'No official global map: shades of an illustrative colour.' });
+    for (const id of ['deimos', 'eris', 'haumea', 'makemake']) {
+      expect(index.bodies[id], id).toMatchObject({
+        reliefExaggeration: null, illustrative: true, noData: 'This model uses shades of an illustrative colour without a surface map.',
+      });
+    }
     for (const [id, ref] of Object.entries(index.bodies)) {
       const data = await readFile(path.join(outDir, id + '.json'));
       expect(createHash('sha256').update(data).digest('hex')).toBe(ref.sha256);
