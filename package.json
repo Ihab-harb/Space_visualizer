@@ -19,6 +19,7 @@
     "data:offline": "tsx pipeline/run.ts --offline",
     "horizons:reference": "tsx pipeline/scripts/fetchHorizonsReference.ts",
     "moon:ephemeris": "tsx pipeline/scripts/fetchMoonEphemeris.ts",
+    "small-bodies": "tsx pipeline/scripts/fetchSmallBodies.ts",
     "ephemerides": "tsx pipeline/scripts/fetchEphemerides.ts",
     "exhibit": "node --max-old-space-size=8192 --import tsx pipeline/exhibit/run.ts",
     "textures": "node --max-old-space-size=8192 --import tsx pipeline/textures/run.ts",
