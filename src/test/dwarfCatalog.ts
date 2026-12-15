@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { dwarfOrbit, dwarfSolutionSources, DWARF_SYSTEM_IDS, type DwarfSystemId } from '../../pipeline/build/dwarfOrbits';
+import { DWARF_SYSTEM_IDS } from '../../pipeline/build/dwarfOrbits';
+import { buildDwarfBodies, type DwarfPages } from '../../pipeline/build/dwarfSpecs';
+import { centreCheck } from '../../pipeline/build/buildSolarSystem';
+import { parsePckAssignments } from '../../pipeline/sources/naifPck';
+import quotes from '../../pipeline/reference/dwarf-facts.json' with { type: 'json' };
 import type { EphemerisCheck } from '../../pipeline/lib/tableCheck';
 import { parseGmKernel } from '../../pipeline/sources/naifGm';
 import { createCatalog } from '../core/catalog/catalog';
-import { EphemerisTableSchema, type Body } from '../core/catalog/schema';
-import { makeCatalogFiles, makeMoon } from './fixtures';
+import { EphemerisTableSchema } from '../core/catalog/schema';
+import { makeCatalogFiles } from './fixtures';
 
 export const gm = parseGmKernel(readFileSync('pipeline/fixtures/gm_de440.tpc', 'utf8'));
 export const tables = new Map(DWARF_SYSTEM_IDS.map(id =>
@@ -12,16 +16,26 @@ export const tables = new Map(DWARF_SYSTEM_IDS.map(id =>
 export const checks = new Map(DWARF_SYSTEM_IDS.map(id =>
   [id, JSON.parse(readFileSync(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck]));
 
-// Use real positions and masses even before the physical and descriptive catalogue is published.
+const fixture = (name: string) => readFileSync('pipeline/fixtures/' + name, 'utf8');
+const fetched = (text: string) => ({ text, retrievedAt: '2026-12-15', fromCache: true });
+const descriptions = {} as DwarfPages['descriptions'];
+for (const id of DWARF_SYSTEM_IDS) descriptions[id] = fetched(Object.values(quotes[id]).join(' '));
+
+/** Exercises the catalogue builder with trimmed source fixtures and the committed ephemerides. */
 export function makeDwarfCatalog() {
   const f = makeCatalogFiles();
-  const bodies = DWARF_SYSTEM_IDS.map((id: DwarfSystemId): Body => ({
-    ...makeMoon(), facts: {}, parentId: id === 'charon' ? 'pluto' : 'sun',
-    id, name: id[0]!.toUpperCase() + id.slice(1),
-    category: id === 'charon' ? 'moon' : id === 'vesta' ? 'asteroid' : 'dwarf-planet',
-    orbit: dwarfOrbit(id, tables.get(id)!, checks.get(id)!, gm),
-  }));
+  const { bodies, sources } = buildDwarfBodies({
+    gm, tables, checks, pck: parsePckAssignments(fixture('pck00011.tpc')),
+    pages: {
+      pluto: fetched(fixture('plutofact.html')), asteroid: fetched(fixture('asteroidfact.html')),
+      parameters: fetched(fixture('jpl-astro-par.html')), descriptions,
+    },
+  });
+  const pluto = bodies.find(b => b.id === 'pluto')!;
+  if (pluto.orbit.type !== 'table') throw new Error('Expected Pluto table');
+  const reference = JSON.parse(readFileSync('pipeline/reference/horizons-pluto-centre.json', 'utf8'));
+  pluto.orbit.centreCheck = centreCheck(bodies, tables, reference, 'pluto', 'pluto-centre');
   f.bodies.bodies.push(...bodies);
-  f.sources.sources.push(...dwarfSolutionSources(checks));
+  f.sources.sources.push(...sources);
   return createCatalog(f.regions, f.sources, [f.bodies], tables);
 }

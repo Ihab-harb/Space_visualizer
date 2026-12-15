@@ -20,6 +20,7 @@ export const SourcedValueSchema = z
     value: z.union([z.number(), z.string().min(1), z.boolean()]),
     unit: z.string().optional(),
     uncertainty: z.number().nonnegative().optional(),
+    conversionSourceId: SourceIdSchema.optional(),
     note: z.string().min(1).optional(),
     sourceId: SourceIdSchema,
   })

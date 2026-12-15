@@ -12,7 +12,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/data/sources.json', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    json.sources.push(...[...fixture.sources.values()].filter(s => s.id.startsWith('jpl-sbdb-')));
+    const known = new Set(json.sources.map((s: { id: string }) => s.id));
+    json.sources.push(...[...fixture.sources.values()].filter(s => !known.has(s.id)));
     await route.fulfill({ response, json });
   });
   const extra = fixture.bodies.filter(b => ids.includes(b.id) || b.id === 'charon');
@@ -83,7 +84,31 @@ test('Eris separates the table fit from the cited orbit solution', async ({ page
   const accuracy = page.locator('.info-panel__accuracy');
   await expect(accuracy).toContainText('JPL solution #103 has orbit condition code 3');
   await expect(accuracy).toContainText('26,089 days');
+  await expect(page.getByRole('button', { name: 'From-body' })).toBeDisabled();
+  const mass = page.locator('.facts__row').filter({ has: page.getByText('Mass', { exact: true }) });
+  await expect(mass.locator('a[href="#source-naif-gm-de440"]')).toHaveCount(1);
+  await expect(mass.locator('a[href="#source-jpl-astro-parameters"]')).toHaveCount(1);
   await expect(accuracy).toContainText('selected date');
   await expect(accuracy.locator('a[href="#source-jpl-sbdb-136199"]')).toHaveText(/^\[\d+\]$/);
   await expect(page.locator('#source-jpl-sbdb-136199 a')).toHaveAttribute('href', 'https://ssd-api.jpl.nasa.gov/sbdb.api?des=136199');
+});
+
+test('Haumea discloses the spherical model and omitted ring', async ({ page }) => {
+  await page.goto('/?target=haumea&pause=1&quality=low&jd=2461317.5');
+  await expect(page.getByRole('button', { name: 'From-body' })).toBeDisabled();
+  await page.getByRole('button', { name: /Facts & sources/ }).click();
+  const drawer = page.getByRole('complementary', { name: 'Body information' });
+  await expect(drawer).toContainText('sphere and omits its ring');
+  await expect(drawer).toContainText('plain colour');
+  await expect(drawer).toContainText('285 years');
+});
+
+test('Charon uses its own cited orbital period and supports From-body', async ({ page }) => {
+  await page.goto('/?target=charon&pause=1&quality=low&jd=2461317.5');
+  await expect(page.locator('.header__subtitle')).toContainText('Moon of Pluto');
+  await expect(page.getByRole('button', { name: 'From-body' })).toBeEnabled();
+  await page.getByRole('button', { name: /Facts & sources/ }).click();
+  const period = page.locator('.facts__row').filter({ hasText: 'Orbital period' });
+  await expect(period).toContainText('6.3872 days');
+  await expect(period.locator('a[href="#source-nssdca-pluto-fact-sheet"]')).toHaveCount(1);
 });

@@ -130,6 +130,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
                     <dd>
                       {formatFact(FACT_DEFS[key], fact.value)}
                       {cite(fact.sourceId)}
+                      {fact.conversionSourceId && cite(fact.conversionSourceId)}
                       {fact.note && <span className="facts__note">{fact.note}</span>}
                     </dd>
                   </div>

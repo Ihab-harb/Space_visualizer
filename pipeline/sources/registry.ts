@@ -24,6 +24,13 @@ export function sbdbSpec(command: string): SourceSpec {
 }
 
 export const SOURCE_SPECS = {
+  jplAstroParameters: {
+    id: 'jpl-astro-parameters',
+    title: 'Astrodynamic Parameters (Newtonian constant of gravitation)',
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: 'https://ssd.jpl.nasa.gov/astro_par.html',
+    license: JPL_CONTENT,
+  },
   jplApproxPos: {
     id: 'jpl-approx-pos',
     title: 'Approximate Positions of the Planets (E. M. Standish and J. G. Williams)',

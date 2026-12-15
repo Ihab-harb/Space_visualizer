@@ -11,7 +11,10 @@ export function citationOrder(body: Body): string[] {
     if (id && !ids.includes(id)) ids.push(id);
   };
   add(body.description?.sourceId);
-  for (const key of FACT_KEYS) add(body.facts[key]?.sourceId);
+  for (const key of FACT_KEYS) {
+    add(body.facts[key]?.sourceId);
+    add(body.facts[key]?.conversionSourceId);
+  }
   if (body.orbit.type === 'planet-approx') {
     add(body.orbit.sourceId);
     for (const table of body.orbit.tables) add(table.horizonsCheck?.sourceId);
