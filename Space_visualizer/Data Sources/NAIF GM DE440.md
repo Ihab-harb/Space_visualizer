@@ -33,3 +33,7 @@ For the M3 ellipse fits the generator reads the centre and satellite GM entries 
 | Neptune 8 | Triton 801 |
 
 The displayed masses come from [[NSSDCA satellite fact sheets]]. The position correction uses the kernel values directly.
+
+## M3.3 mass conversions
+
+The model uses BODY20136199_GM for Eris and BODY20136108_GM for Haumea. Convert km³/s² to m³/s² by multiplying by 10⁹ and divide by G from [JPL Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html). The fact stores both citations and four significant digits. The kernel gives no GM for Makemake. Its mass is left blank. See [[2026-12-15-m3-3-dwarf-planets]].
