@@ -62,6 +62,13 @@ export function buildNarrative(body: Body, stats: LiveStats, opts: { details?: B
     if (period && parentDistance) {
       sentences.push([t(`${body.name === 'Moon' ? 'The ' : ''}${body.name} orbits ${opts.parent.name} every `), v(formatPeriodDays(period.value), period.sourceId), t(' at an average '), v(formatKm(parentDistance.value), parentDistance.sourceId), t('. ')]);
     }
+  } else if (body.orbit.type === 'table' && body.orbit.smallBody && period) {
+    const diameter = numeric(f.diameterKm);
+    if (diameter) {
+      sentences.push([t(body.category === 'comet' ? 'The nucleus has a diameter of ' : 'This asteroid has a diameter of '),
+        v(`${formatNumber(diameter.value)} km`, diameter.sourceId), t('. Its orbital period at the cited epoch is '),
+        v(formatPeriodDays(period.value), period.sourceId), t('. ')]);
+    }
   } else if (period && sma) {
     const around = `${body.name} circles the Sun every `;
     sentences.push([t(around), v(formatPeriodDays(period.value), period.sourceId), t(' at an average '), v(`${sma.value.toFixed(2)} AU`, sma.sourceId), t('. ')]);

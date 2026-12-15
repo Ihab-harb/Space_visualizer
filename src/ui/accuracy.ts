@@ -49,10 +49,20 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       const barycentre = orbit.represents === 'system-barycentre';
       const subject = barycentre ? `the ${body.name} system barycentre` : body.name;
       const check = t.horizonsCheck;
-      const text = `The table for ${subject} covers ${span}. It fits JPL Horizons positions with Chebyshev polynomials. Across ${formatNumber(check.sampleCount)} checks, the fit differed by up to ${formatNumber(check.maxDistanceErrorKm)} km and ${formatAngle(check.maxAngularErrorArcsec)} as seen from the Sun.`;
+      const model = orbit.smallBody
+        ? 'It corrects a two-body orbit using differences fitted to JPL Horizons positions.'
+        : 'It fits JPL Horizons positions with Chebyshev polynomials.';
+      const text = `The table for ${subject} covers ${span}. ${model} Across ${formatNumber(check.sampleCount)} checks, the fit differed by up to ${formatNumber(check.maxDistanceErrorKm)} km and ${formatAngle(check.maxAngularErrorArcsec)} as seen from the Sun.`;
       const lines: AccuracyLine[] = [{ text, sourceIds }];
       const s = orbit.solution;
       if (s) {
+        const small = orbit.smallBody;
+        if (small) {
+          lines.unshift({
+            text: `${small.fullName} · JPL class ${small.orbitClass}. The orbital elements describe the orbit at JD ${small.epochJdTdb} TDB. Use this visualisation only for orientation, never for predicting close approaches.`,
+            sourceIds: [s.sourceId],
+          });
+        }
         lines.push({
           text: `JPL solution #${s.solutionId} has orbit condition code ${s.conditionCode}. Observations span ${formatNumber(s.arcDays)} days, from ${s.firstObservation} to ${s.lastObservation}. The fit above measures agreement with Horizons. The physical orbit has its own uncertainty.`,
           sourceIds: [s.sourceId],

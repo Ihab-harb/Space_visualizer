@@ -1,3 +1,4 @@
+import { buildSmallBodies, type SmallBodyReport } from './smallBodies';
 import type { FactKey } from '../../src/core/catalog/facts';
 import type { ExhibitIndex } from '../../src/core/exhibit/schema';
 import type { ApproxTable, Body, BodiesFile, ChebyshevFile, EphemerisTable, HorizonsCheck, ImageryFile, MeanElements, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
@@ -46,6 +47,7 @@ export interface PipelineInputs {
   /** public/data/solar-system/ephemeris/<id>.json and pipeline/reference/ephemeris-checks/<id>.json for the major moons and small bodies. */
   ephemerisTables: ReadonlyMap<string, EphemerisTable>;
   ephemerisChecks: ReadonlyMap<string, EphemerisCheck>;
+  smallBodyReports: ReadonlyMap<string, SmallBodyReport>;
   descriptions: Record<DescribedBody, FetchedText>;
   horizons: HorizonsReference;
   dwarfs: { pages: DwarfPages; plutoCentre: HorizonsReference };
@@ -463,6 +465,7 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
   const pck = parsePckAssignments(inputs.pck.text);
   const moonSheet = parseMoonFactSheet(inputs.moonSheet.text);
   const gm = parseGmKernel(inputs.gmKernel.text);
+  const small = buildSmallBodies(inputs.smallBodyReports, inputs.ephemerisTables, gm);
   const pckId = SOURCE_SPECS.naifPck.id;
   const description = (id: string) => {
     const page = inputs.descriptions[id as DescribedBody];
@@ -560,6 +563,7 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     toSource(SOURCE_SPECS.jplSatPhys, inputs.satPhysPage.retrievedAt),
     ...sheetIds.map((id) => toSource(satelliteSheetSpec(id, SATELLITE_SHEET_TITLES[id]), inputs.satelliteSheets[id].retrievedAt)),
     ...dwarfs.sources,
+    ...small.sources,
     ...MOON_SPECS.map((spec) => toSource(nasaScienceSpec(spec.id, spec.name, DESCRIPTION_PAGES[spec.id as DescribedBody]), inputs.descriptions[spec.id as DescribedBody].retrievedAt)),
     toSource(nasaScienceSpec('sun', 'The Sun', DESCRIPTION_PAGES.sun), inputs.descriptions.sun.retrievedAt),
     ...PLANET_SPECS.map((spec) =>
@@ -570,7 +574,7 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
   for (const s of [...inputs.imagery.sources, ...inputs.exhibit?.sources ?? []]) {
     if (!sources.some((x) => x.id === s.id)) sources.push(s);
   }
-  const bodies = [sun, ...planets, moon, ...moons, ...dwarfs.bodies];
+  const bodies = [sun, ...planets, moon, ...moons, ...dwarfs.bodies, ...small.bodies];
   if (inputs.exhibit) {
     for (const body of bodies) {
       const ref = inputs.exhibit.bodies[body.id];

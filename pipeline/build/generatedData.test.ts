@@ -6,6 +6,7 @@ import { SearchIndexSchema, searchCatalog } from '../../src/core/catalog/search'
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import type { BodyDetails } from '../../src/core/details/schema';
 import { DWARF_SYSTEM_IDS } from './dwarfOrbits';
+import { SMALL_BODIES } from '../sources/smallBodies';
 import { MOON_SPECS } from './moonSpecs';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(`public/data/${file}`, 'utf8')) as T;
@@ -16,7 +17,7 @@ const details = catalogue.map((b) => read<BodyDetails>(`solar-system/details/${b
 
 describe('generated data', () => {
   it('has a details file for every catalogue body, named for it', () => {
-    expect(catalogue.length).toBe(28);
+    expect(catalogue.length).toBe(34);
     expect(details.map((d) => d.bodyId)).toEqual(catalogue.map((b) => b.id));
   });
 
@@ -72,7 +73,7 @@ describe('generated data', () => {
     expect(moon.orbit.table.horizonsCheck.maxDistanceErrorKm).toBeLessThanOrEqual(1);
     const earth = bodies.find((b) => b.id === 'earth')!;
     expect(earth.orbit.type === 'planet-approx' && earth.orbit.centreCheck?.sampleCount).toBeGreaterThan(0);
-    expect(bodies.length).toBe(10 + MOON_SPECS.length + DWARF_SYSTEM_IDS.length);
+    expect(bodies.length).toBe(10 + MOON_SPECS.length + DWARF_SYSTEM_IDS.length + SMALL_BODIES.length);
   });
   it('gives every major moon at least one quoted landmark, unless it is listed with a reason', () => {
     for (const { id } of MOON_SPECS) {
@@ -98,6 +99,20 @@ describe('generated data', () => {
     const pluto = catalogue.find(b => b.id === 'pluto')!;
     expect(pluto.orbit.type === 'table' && pluto.orbit.centreCheck?.sampleCount).toBe(6);
     expect(catalogue.find(b => b.id === 'vesta')?.category).toBe('asteroid');
+  });
+  it('publishes six corrected small bodies without duplicating Vesta', () => {
+    const index = SearchIndexSchema.parse(read('solar-system/search.json'));
+    expect(catalogue.filter(b => b.id === 'vesta')).toHaveLength(1);
+    for (const spec of SMALL_BODIES) {
+      const b = catalogue.find(x => x.id === spec.id);
+      expect(b, spec.id).toBeDefined();
+      expect(searchCatalog(index, spec.des)[0]?.bodyId).toBe(spec.id);
+      if (b?.orbit.type !== 'table') throw Error(spec.id);
+      expect(b.orbit.smallBody).toMatchObject({ group: spec.group, designation: spec.des });
+      expect(b.shape.equatorialRadiusKm * 2).toBe(b.facts.diameterKm!.value);
+      expect(b.exhibit?.illustrative).toBe(true);
+      expect(b.orbit.table.horizonsCheck.maxDistanceErrorKm).toBeLessThanOrEqual(10);
+    }
   });
   it('lists every landmark in the search index', () => {
     const { places } = read<{ places: Array<{ name: string; bodyId: string }> }>('solar-system/search.json');

@@ -1,3 +1,4 @@
+import { readSmallBodyReports } from './smallBodies';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RAD } from '../../src/core/math/angles';
@@ -39,13 +40,17 @@ const ephemerisChecks = new Map<string, EphemerisCheck>(MOON_SPECS.map(({ id }) 
   [id, JSON.parse(readFileSync(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck]));
 for (const [id, table] of dwarfTables) ephemerisTables.set(id, table);
 for (const [id, check] of dwarfChecks) ephemerisChecks.set(id, check);
+const smallBodyReports = readSmallBodyReports();
+for (const id of smallBodyReports.keys()) {
+  ephemerisTables.set(id, EphemerisTableSchema.parse(JSON.parse(readFileSync(`public/data/solar-system/ephemeris/${id}.json`, 'utf8'))));
+}
 const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json', moonTable]]);
 for (const [id, table] of ephemerisTables) ephemeris.set('solar-system/ephemeris/' + id + '.json', table);
 const imagery = JSON.parse(readFileSync('public/textures/imagery.json', 'utf8')) as ImageryFile;
 
 const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery,
   satelliteSheets: { mars: fixture('planets/marsfact.html'), jupiter: fixture('joviansatfact.html'), saturn: fixture('saturniansatfact.html'), neptune: fixture('neptuniansatfact.html') },
-  satPhysPage: fixture('jpl-sats-phys.html'), ephemerisTables, ephemerisChecks, dwarfs };
+  satPhysPage: fixture('jpl-sats-phys.html'), ephemerisTables, ephemerisChecks, smallBodyReports, dwarfs };
 const out = buildSolarSystem(inputs, '2026-10-04T12:00:00.000Z');
 const body = (id: string) => out.bodies.bodies.find((b) => b.id === id)!;
 
@@ -65,10 +70,19 @@ describe('buildSolarSystem', () => {
     expect(validateOutput(out, ephemeris)).toEqual([]);
   });
 
-  it('contains all 28 bodies in catalogue order', () => {
+  it('rejects stale corrections and wrong SBDB solutions', () => {
+    const reports = structuredClone(smallBodyReports);
+    const record = reports.get('halley')!;
+    record.body.solution.solutionId = '99';
+    expect(() => buildSolarSystem({ ...inputs, smallBodyReports: reports }, out.bodies.generatedAt)).toThrow(/SBDB/);
+    record.sha256 = '0'.repeat(64);
+    expect(() => buildSolarSystem({ ...inputs, smallBodyReports: reports }, out.bodies.generatedAt)).toThrow(/correction/);
+  });
+
+  it('contains all 34 bodies in catalogue order', () => {
     expect(out.bodies.bodies.map((b) => b.id)).toEqual(['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon',
       'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton',
-      'pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea']);
+      'pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea', 'eros', 'itokawa', 'pallas', 'psyche', 'halley', '67p']);
   });
 
   it('maps Jupiter facts with SI units and sources, omitting unknown values', () => {

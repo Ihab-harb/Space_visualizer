@@ -101,6 +101,21 @@ describe('Sun-centred table accuracy', () => {
     expect(new Set(model.order).size).toBe(model.order.length);
   });
 
+  it('separates the SBDB epoch, corrected fit and uncertainty for a comet', () => {
+    const comet = makeTableBody();
+    comet.orbit.represents = 'body';
+    comet.orbit.smallBody = { group: 'comet', fullName: '67P/Churyumov-Gerasimenko', designation: '67P', orbitClass: 'JFc', epochJdTdb: 2457305.5 };
+    comet.orbit.solution = { solutionId: 'K284/1', sourceId: 'sbdb', firstObservation: '2008-06-01', lastObservation: '2025-06-21', conditionCode: 0, arcDays: 6229 };
+    const lines = accuracyLines(comet, catalog);
+    expect(lines[0]!.text).toContain('JD 2457305.5 TDB');
+    expect(lines[0]!.sourceIds).toEqual(['sbdb']);
+    expect(lines[1]!.text).toContain('corrects a two-body orbit');
+    expect(lines[2]!.text).toContain('K284/1');
+    expect(lines[2]!.text).toContain('uncertainty');
+    const model = citationModel(catalog, comet);
+    for (const source of lines.flatMap(l => l.sourceIds)) expect(model.numbers.has(source)).toBe(true);
+  });
+
   it('explains the dated ellipse without a centre correction for a direct table', () => {
     const ceres = makeTableBody();
     ceres.name = 'Ceres';

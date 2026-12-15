@@ -234,6 +234,54 @@
       "retrievedAt": "2026-12-15"
     },
     {
+      "id": "jpl-sbdb-433",
+      "title": "Small-Body Database orbit and physical data for 433",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=433&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-25143",
+      "title": "Small-Body Database orbit and physical data for 25143",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=25143&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-2",
+      "title": "Small-Body Database orbit and physical data for 2",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=2&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-16",
+      "title": "Small-Body Database orbit and physical data for 16",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=16&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-1p",
+      "title": "Small-Body Database orbit and physical data for 1P",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=1P&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "jpl-sbdb-67p",
+      "title": "Small-Body Database orbit and physical data for 67P",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=67P&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-15"
+    },
+    {
       "id": "nasa-science-phobos",
       "title": "Phobos - NASA Science",
       "publisher": "NASA",

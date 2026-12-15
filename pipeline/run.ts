@@ -5,6 +5,7 @@ import { buildSearchIndex } from '../src/core/catalog/search';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
+import { readSmallBodyReports } from './build/smallBodies';
 import { fetchDwarfPages } from './build/dwarfSpecs';
 import { DWARF_SYSTEM_IDS } from './build/dwarfOrbits';
 import { MOON_SPECS } from './build/moonSpecs';
@@ -68,10 +69,14 @@ try {
     ephemerisChecks.set(id, JSON.parse(await readFile(`pipeline/reference/ephemeris-checks/${id}.json`, 'utf8')) as EphemerisCheck);
   }
 
+  const smallBodyReports = readSmallBodyReports();
+  for (const id of smallBodyReports.keys()) {
+    ephemerisTables.set(id, EphemerisTableSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, `solar-system/ephemeris/${id}.json`), 'utf8'))));
+  }
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
 
   const { index: exhibit, files } = await readExhibit(OUT_DIR);
-  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, ephemerisTables, ephemerisChecks, dwarfs, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
+  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, ephemerisTables, ephemerisChecks, smallBodyReports, dwarfs, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
 
   const generatedAt = output.bodies.generatedAt;
   const planetSheets = {} as DetailsInputs['planetSheets'];

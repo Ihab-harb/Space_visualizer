@@ -48,7 +48,7 @@ it('publishes a deterministic model for every catalogue body and preserves the l
     const snapshot = async () => Promise.all((await readdir(outDir)).sort().map(async name => [name, await readFile(path.join(outDir, name), 'utf8')]));
     const index = await buildExhibit(opts);
     const first = await snapshot();
-    expect(first).toHaveLength(29); // 28 models and the index
+    expect(first).toHaveLength(35); // 34 models and the index
     expect(ExhibitIndexSchema.parse(JSON.parse(await readFile(path.join(outDir, 'index.json'), 'utf8')))).toEqual(index);
     expect(index.bodies.io).toMatchObject({ reliefExaggeration: null, elevation: null, illustrative: false, colour: { sourceId: 'usgs-io-ssi-voyager-color' } });
     expect(index.bodies.io!.paletteSize).toBeLessThanOrEqual(8);

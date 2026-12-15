@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-15T13:47:06.399Z",
+  "generatedAt": "2026-12-15T17:15:40.096Z",
   "bodies": [
     {
       "id": "sun",
@@ -6380,6 +6380,624 @@
         "file": "solar-system/exhibit/haumea.json",
         "sha256": "2ac0a7475e441932d1fb8d75bc3ca35079c0f7c2e2d189b50b2747c447052541",
         "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "eros",
+      "name": "Eros",
+      "category": "asteroid",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 20000433,
+      "facts": {
+        "diameterKm": {
+          "value": 16.84,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-433"
+        },
+        "semiMajorAxisAu": {
+          "value": 1.458243716760167,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-433"
+        },
+        "orbitalPeriodDays": {
+          "value": 643.1963890927677,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-433"
+        },
+        "orbitalEccentricity": {
+          "value": 0.2228779627700761,
+          "sourceId": "jpl-sbdb-433"
+        },
+        "orbitalInclinationDeg": {
+          "value": 10.82854410314273,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-433"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-433",
+          "solutionId": "659",
+          "conditionCode": 0,
+          "firstObservation": "1893-10-29",
+          "lastObservation": "2021-05-13",
+          "arcDays": 46582
+        },
+        "smallBody": {
+          "group": "near-earth",
+          "designation": "433",
+          "fullName": "433 Eros (A898 PA)",
+          "orbitClass": "AMO",
+          "epochJdTdb": 2461200.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/eros.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 15040,
+            "maxDistanceErrorKm": 0.014982877616500447,
+            "maxAngularErrorArcsec": 0.00001704381988410136,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 8.42,
+        "polarRadiusKm": 8.42,
+        "sourceId": "jpl-sbdb-433"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#c5a487",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/eros.json",
+        "sha256": "60aaf216364b1f60648b409052cd56ebfac08b76878ace11f34964692dd0ea6f",
+        "bytes": 27828,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "itokawa",
+      "name": "Itokawa",
+      "category": "asteroid",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 20025143,
+      "facts": {
+        "diameterKm": {
+          "value": 0.33,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-25143"
+        },
+        "semiMajorAxisAu": {
+          "value": 1.324052284342771,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-25143"
+        },
+        "orbitalPeriodDays": {
+          "value": 556.4884171058932,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-25143"
+        },
+        "orbitalEccentricity": {
+          "value": 0.2801776414987972,
+          "sourceId": "jpl-sbdb-25143"
+        },
+        "orbitalInclinationDeg": {
+          "value": 1.620940810523569,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-25143"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-25143",
+          "solutionId": "237",
+          "conditionCode": 0,
+          "firstObservation": "1998-09-19",
+          "lastObservation": "2024-12-19",
+          "arcDays": 9588
+        },
+        "smallBody": {
+          "group": "near-earth",
+          "designation": "25143",
+          "fullName": "25143 Itokawa (1998 SF36)",
+          "orbitClass": "APO",
+          "epochJdTdb": 2461200.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/itokawa.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 30080,
+            "maxDistanceErrorKm": 1.6061196875472257,
+            "maxAngularErrorArcsec": 0.001114257503416279,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 0.165,
+        "polarRadiusKm": 0.165,
+        "sourceId": "jpl-sbdb-25143"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#b9afa1",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/itokawa.json",
+        "sha256": "e8f64450469963708f2b2cb130b0e581d385767701b5570718fe9186c0333766",
+        "bytes": 27831,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "pallas",
+      "name": "Pallas",
+      "category": "asteroid",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 20000002,
+      "facts": {
+        "diameterKm": {
+          "value": 513,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-2"
+        },
+        "semiMajorAxisAu": {
+          "value": 2.769559010737709,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-2"
+        },
+        "orbitalPeriodDays": {
+          "value": 1683.504809564834,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-2"
+        },
+        "orbitalEccentricity": {
+          "value": 0.2307000995648547,
+          "sourceId": "jpl-sbdb-2"
+        },
+        "orbitalInclinationDeg": {
+          "value": 34.93279321851542,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-2"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-2",
+          "solutionId": "74",
+          "conditionCode": 0,
+          "firstObservation": "1804-08-27",
+          "lastObservation": "2025-12-14",
+          "arcDays": 80828
+        },
+        "smallBody": {
+          "group": "main-belt",
+          "designation": "2",
+          "fullName": "2 Pallas (A802 FA)",
+          "orbitClass": "MBA",
+          "epochJdTdb": 2461200.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/pallas.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 15040,
+            "maxDistanceErrorKm": 0.014060250841441968,
+            "maxAngularErrorArcsec": 0.000008583837648944943,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 256.5,
+        "polarRadiusKm": 256.5,
+        "sourceId": "jpl-sbdb-2"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#a3a7af",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/pallas.json",
+        "sha256": "920b03f81b157f875993506d519cd58bf361764ad01151b8c492a3cea3b17483",
+        "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "psyche",
+      "name": "Psyche",
+      "category": "asteroid",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 20000016,
+      "facts": {
+        "diameterKm": {
+          "value": 222,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-16"
+        },
+        "semiMajorAxisAu": {
+          "value": 2.925720466462538,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-16"
+        },
+        "orbitalPeriodDays": {
+          "value": 1827.87996016922,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-16"
+        },
+        "orbitalEccentricity": {
+          "value": 0.1349324738201893,
+          "sourceId": "jpl-sbdb-16"
+        },
+        "orbitalInclinationDeg": {
+          "value": 3.098749116151128,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-16"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-16",
+          "solutionId": "92",
+          "conditionCode": 0,
+          "firstObservation": "1984-06-22",
+          "lastObservation": "2024-12-11",
+          "arcDays": 14782
+        },
+        "smallBody": {
+          "group": "main-belt",
+          "designation": "16",
+          "fullName": "16 Psyche (A852 FA)",
+          "orbitClass": "MBA",
+          "epochJdTdb": 2461200.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/psyche.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 15040,
+            "maxDistanceErrorKm": 0.014154125721442468,
+            "maxAngularErrorArcsec": 0.000007574877060511224,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 111,
+        "polarRadiusKm": 111,
+        "sourceId": "jpl-sbdb-16"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#b6a694",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/psyche.json",
+        "sha256": "2edd556b95b79a4173e8fb9e07cff972afc326da9192804e13d9026c5592073e",
+        "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "halley",
+      "name": "1P/Halley",
+      "category": "comet",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 1000036,
+      "facts": {
+        "diameterKm": {
+          "value": 11,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-1p"
+        },
+        "semiMajorAxisAu": {
+          "value": 17.92863504856923,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-1p"
+        },
+        "orbitalPeriodDays": {
+          "value": 27728.04608790421,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-1p"
+        },
+        "orbitalEccentricity": {
+          "value": 0.9679359956953211,
+          "sourceId": "jpl-sbdb-1p"
+        },
+        "orbitalInclinationDeg": {
+          "value": 162.1905300439129,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-1p"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-1p",
+          "solutionId": "75",
+          "conditionCode": 0,
+          "firstObservation": "1835-08-21",
+          "lastObservation": "1994-01-11",
+          "arcDays": 57852
+        },
+        "smallBody": {
+          "group": "comet",
+          "designation": "1P",
+          "fullName": "1P/Halley",
+          "orbitClass": "HTC",
+          "epochJdTdb": 2439875.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/halley.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 30080,
+            "maxDistanceErrorKm": 4.100762452174677,
+            "maxAngularErrorArcsec": 0.00577117202107263,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 5.5,
+        "polarRadiusKm": 5.5,
+        "sourceId": "jpl-sbdb-1p"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#777376",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/halley.json",
+        "sha256": "21d01fe0a956fe8c6c2bd55335066297c577afc66d2df95126c06001f96cd137",
+        "bytes": 27830,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "67p",
+      "name": "67P/Churyumov-Gerasimenko",
+      "category": "comet",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 1000012,
+      "facts": {
+        "diameterKm": {
+          "value": 3.4,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-67p"
+        },
+        "semiMajorAxisAu": {
+          "value": 3.462249490129549,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-67p"
+        },
+        "orbitalPeriodDays": {
+          "value": 2353.076067903661,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-67p"
+        },
+        "orbitalEccentricity": {
+          "value": 0.6409081308996354,
+          "sourceId": "jpl-sbdb-67p"
+        },
+        "orbitalInclinationDeg": {
+          "value": 7.040294937543767,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-67p"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-67p",
+          "solutionId": "K284/1",
+          "conditionCode": 0,
+          "firstObservation": "2008-06-01",
+          "lastObservation": "2025-06-21",
+          "arcDays": 6229
+        },
+        "smallBody": {
+          "group": "comet",
+          "designation": "67P",
+          "fullName": "67P/Churyumov-Gerasimenko",
+          "orbitClass": "JFc",
+          "epochJdTdb": 2457305.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/67p.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 30080,
+            "maxDistanceErrorKm": 0.1019424488140535,
+            "maxAngularErrorArcsec": 0.00009648237394190259,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 1.7,
+        "polarRadiusKm": 1.7,
+        "sourceId": "jpl-sbdb-67p"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#897e73",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/67p.json",
+        "sha256": "ea8212c27f2bb721b9bcc3156e1961d4b3e55439880935af96d099370a499f0f",
+        "bytes": 27827,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,

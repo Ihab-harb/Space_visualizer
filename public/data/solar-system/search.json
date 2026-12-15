@@ -167,6 +167,48 @@
       "name": "Haumea",
       "category": "dwarf-planet",
       "parentId": "sun"
+    },
+    {
+      "id": "eros",
+      "name": "Eros",
+      "category": "asteroid",
+      "parentId": "sun",
+      "designation": "433 Eros (A898 PA)"
+    },
+    {
+      "id": "itokawa",
+      "name": "Itokawa",
+      "category": "asteroid",
+      "parentId": "sun",
+      "designation": "25143 Itokawa (1998 SF36)"
+    },
+    {
+      "id": "pallas",
+      "name": "Pallas",
+      "category": "asteroid",
+      "parentId": "sun",
+      "designation": "2 Pallas (A802 FA)"
+    },
+    {
+      "id": "psyche",
+      "name": "Psyche",
+      "category": "asteroid",
+      "parentId": "sun",
+      "designation": "16 Psyche (A852 FA)"
+    },
+    {
+      "id": "halley",
+      "name": "1P/Halley",
+      "category": "comet",
+      "parentId": "sun",
+      "designation": "1P/Halley"
+    },
+    {
+      "id": "67p",
+      "name": "67P/Churyumov-Gerasimenko",
+      "category": "comet",
+      "parentId": "sun",
+      "designation": "67P/Churyumov-Gerasimenko"
     }
   ],
   "places": [

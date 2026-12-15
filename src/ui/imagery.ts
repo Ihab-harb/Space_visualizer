@@ -94,6 +94,10 @@ export function illustrativeNotes(body: Body, { venusRadar = false, parent, styl
     if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');
     if (body.render.shader === 'earth' && body.imagery?.night) notes.push('Night-light tint is illustrative.');
   }
+  if (body.orbit.type === 'table' && body.orbit.smallBody) {
+    notes.push('The model uses a sphere based on the published diameter. Its shape and colour are illustrative.');
+    if (body.category === 'comet') notes.push('Only the nucleus is shown. The coma and tail are omitted.');
+  }
   if (body.id === 'haumea') notes.push('Haumea is elongated. This model uses a sphere and omits its ring.');
   if (body.render.atmosphere && body.render.atmosphere !== 'earth' && (style === 'realistic' || body.render.shader !== 'venus')) {
     notes.push('Atmosphere tint is illustrative.');

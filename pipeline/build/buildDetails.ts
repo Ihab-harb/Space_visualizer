@@ -1,3 +1,5 @@
+import { SMALL_BODIES } from '../sources/smallBodies';
+import { smallBodySpec } from '../sources/registry';
 import type { Body, Source } from '../../src/core/catalog/schema';
 import { collectSourceIds } from '../../src/core/catalog/references';
 import { featureId } from '../../src/core/details/featureId';
@@ -39,6 +41,7 @@ const DETAILS_SHEETS: ReadonlyMap<string, DetailsSheet> = new Map<string, Detail
   ['sun', { kind: 'sun', sheet: 'sun', sourceId: 'nssdca-sun-fact-sheet' }],
   ['moon', { kind: 'earth-moon', sheet: 'moon', sourceId: 'nssdca-moon-fact-sheet' }],
   ...PLANET_SPECS.map((p): [string, DetailsSheet] => [p.id, { kind: 'planet', sheet: p.id, sourceId: planetSheetSpec(p.id, p.name).id }]),
+  ...SMALL_BODIES.map(({ id, des }): [string, DetailsSheet] => [id, { kind: 'catalogue', sheet: id, sourceId: smallBodySpec(des).id }]),
   ...DWARF_SYSTEM_IDS.map((id): [string, DetailsSheet] => [id, { kind: 'catalogue', ...dwarfFactSheet(id) }]),
   ...MOON_SPECS.map((m): [string, DetailsSheet] => [m.id, { kind: 'satellite', sheet: m.sheet, sourceId: satelliteSheetSpec(m.sheet, m.name).id }]),
 ]);

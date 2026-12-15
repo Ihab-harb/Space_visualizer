@@ -8,7 +8,9 @@ it('publishes every catalogue body and landmark with the identifiers used by Exp
   const read = (path: string) => JSON.parse(readFileSync(`public/data/solar-system/${path}.json`, 'utf8'));
   const index = SearchIndexSchema.parse(read('search'));
   const { bodies } = BodiesFileSchema.parse(read('bodies'));
-  expect(index.bodies).toEqual(bodies.map(({ id, name, parentId, category }) => ({ id, name, parentId, category })));
+  expect(index.bodies).toEqual(bodies.map(({ id, name, parentId, category, orbit }) => ({
+    id, name, parentId, category, designation: orbit.type === 'table' ? orbit.smallBody?.fullName : undefined,
+  })));
   const places = bodies.flatMap(body => BodyDetailsSchema.parse(read(`details/${body.id}`)).landmarks.map(
     ({ id, name }) => ({ id, name, bodyId: body.id }),
   ));

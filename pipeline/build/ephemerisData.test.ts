@@ -1,3 +1,6 @@
+import { SMALL_BODIES } from '../sources/smallBodies';
+import { readSmallBodyReports } from './smallBodies';
+import { tableHash } from '../lib/smallBodyFit';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { EphemerisTableSchema } from '../../src/core/catalog/schema';
@@ -13,7 +16,24 @@ const tableDir = 'public/data/solar-system/ephemeris';
 const checkDir = 'pipeline/reference/ephemeris-checks';
 const idsIn = (directory: string) => readdirSync(directory)
   .filter(name => name.endsWith('.json')).map(name => name.slice(0, -5)).sort();
-const published = idsIn(tableDir).filter(id => id !== 'moon');
+const curatedIds = new Set<string>(SMALL_BODIES.map(b => b.id));
+const published = idsIn(tableDir).filter(id => id !== 'moon' && !curatedIds.has(id));
+
+it('pairs every M4 table with its report and reproduces the worst withheld date', () => {
+  const reports = readSmallBodyReports();
+  expect(idsIn('pipeline/reference/small-bodies')).toEqual([...curatedIds].sort());
+  for (const [id, report] of reports) {
+    const table = EphemerisTableSchema.parse(JSON.parse(readFileSync(`${tableDir}/${id}.json`, 'utf8')));
+    if (!('degree' in table)) throw Error(id);
+    expect(tableHash(table)).toBe(report.sha256);
+    expect(table.basis).toEqual(report.body.basis);
+    const measured = measureTable(table, [report.heldOut.worst]);
+    expect(measured.outside).toBe(0);
+    expect(measured.maxDistanceErrorKm).toBeCloseTo(report.heldOut.maxDistanceErrorKm, 5);
+    expect(report.maxJoinKm).toBeLessThanOrEqual(10);
+    expect(report.heldOut.maxDistanceErrorKm).toBeLessThanOrEqual(10);
+  }
+});
 
 it('pairs every published M3 table with its check file and fits the shared budget', () => {
   expect(published).toEqual(idsIn(checkDir));

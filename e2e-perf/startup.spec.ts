@@ -20,7 +20,7 @@ async function coldLoad(browser: Browser, url: string, fullCatalogue: boolean): 
     });
     await page.goto(url);
     await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
-    expect(count).toBe(fullCatalogue ? 28 : 10);
+    expect(count).toBe(fullCatalogue ? 34 : 10);
     const marks = await page.evaluate(() => performance.getEntriesByName('first-frame').map(entry => entry.startTime));
     expect(marks).toHaveLength(1);
     return marks[0]!;
@@ -29,7 +29,7 @@ async function coldLoad(browser: Browser, url: string, fullCatalogue: boolean): 
   }
 }
 
-test('the 18 M3 additions cost at most one second to first frame', async ({ browser }) => {
+test('the 24 M3 and M4 additions cost at most one second to first frame', async ({ browser }) => {
   // The other performance tests need the development server. This test measures dist/ separately.
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
   try {

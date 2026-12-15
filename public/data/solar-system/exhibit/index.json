@@ -609,6 +609,90 @@
       },
       "illustrative": true,
       "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "eros": {
+      "file": "solar-system/exhibit/eros.json",
+      "sha256": "60aaf216364b1f60648b409052cd56ebfac08b76878ace11f34964692dd0ea6f",
+      "bytes": 27828,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "itokawa": {
+      "file": "solar-system/exhibit/itokawa.json",
+      "sha256": "e8f64450469963708f2b2cb130b0e581d385767701b5570718fe9186c0333766",
+      "bytes": 27831,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "pallas": {
+      "file": "solar-system/exhibit/pallas.json",
+      "sha256": "920b03f81b157f875993506d519cd58bf361764ad01151b8c492a3cea3b17483",
+      "bytes": 27830,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "psyche": {
+      "file": "solar-system/exhibit/psyche.json",
+      "sha256": "2edd556b95b79a4173e8fb9e07cff972afc326da9192804e13d9026c5592073e",
+      "bytes": 27830,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "halley": {
+      "file": "solar-system/exhibit/halley.json",
+      "sha256": "21d01fe0a956fe8c6c2bd55335066297c577afc66d2df95126c06001f96cd137",
+      "bytes": 27830,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
+    "67p": {
+      "file": "solar-system/exhibit/67p.json",
+      "sha256": "ea8212c27f2bb721b9bcc3156e1961d4b3e55439880935af96d099370a499f0f",
+      "bytes": 27827,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
     }
   }
 }

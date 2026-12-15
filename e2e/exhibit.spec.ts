@@ -36,12 +36,12 @@ async function mountedFacets(page: Page) {
   });
 }
 
-test('an Exhibit link mounts all 28 palette meshes and labels the selected body', async ({ page }) => {
+test('an Exhibit link mounts all 34 palette meshes and labels the selected body', async ({ page }) => {
   await open(page, 'target=mars&style=exhibit');
   await pressed(page, 'Exhibit');
   await ready(page);
   await expect(page.locator('.header .stylized-tag')).toHaveText('Stylized');
-  await expect.poll(() => mountedFacets(page)).toEqual({ models: 28, placeholders: 0 });
+  await expect.poll(() => mountedFacets(page)).toEqual({ models: 34, placeholders: 0 });
 });
 
 for (const body of ['io', 'deimos'] as const) {
