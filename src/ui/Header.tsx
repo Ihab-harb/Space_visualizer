@@ -110,10 +110,11 @@ export function Header({ catalog }: { catalog: Catalog }) {
           ? `${CATEGORY[body.category]} of ${parent.name} · ${formatKm(stats.fromParentKm)}`
           : <>
               {CATEGORY[body.category]}
+              {body.orbit.type === 'table' && body.orbit.smallBody && ' · Illustrative sphere'}
               {distanceKm !== null ? ` · ${formatAu(distanceKm)} ${stats.fromEarthKm !== null ? 'from Earth' : 'from the Sun'}` : ''}
             </>}
       </p>
-      <h1 key={body.id} className="header__headline">{body.name}</h1>
+      <h1 key={body.id} className="header__headline" data-small-body={body.orbit.type === 'table' && body.orbit.smallBody ? true : undefined}>{body.name}</h1>
       <StylizedTag body={body} />
       {radarShown(body, venusRadar, style) && <p className="header__radar-tag">Radar view · not visible light</p>}
       <ul className="chips">

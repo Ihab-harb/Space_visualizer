@@ -10,6 +10,7 @@ import { updateBodies } from './frameState';
 export function FrameDriver({ catalog }: { catalog: Catalog }) {
   const frame = useFrameState();
   const firstFrame = useRef(true);
+  const previous = useRef(catalog);
   useFrame((state, delta) => {
     if (firstFrame.current) {
       firstFrame.current = false;
@@ -18,6 +19,18 @@ export function FrameDriver({ catalog }: { catalog: Catalog }) {
         unsubscribe();
         if (!performance.getEntriesByName('first-frame').length) performance.mark('first-frame');
       });
+    }
+    if (previous.current !== catalog) {
+      // The frame object survives filter changes. Drop old positions from counts and camera queries.
+      for (const id of previous.current.bodyById.keys()) {
+        if (catalog.bodyById.has(id)) continue;
+        frame.bodyPositionsKm.delete(id);
+        frame.bodyInValidRange.delete(id);
+        frame.bodyOrientation.delete(id);
+        frame.bodyRenderRadiusKm.delete(id);
+        frame.bodyHidden.delete(id);
+      }
+      previous.current = catalog;
     }
     const time = useTimeStore.getState();
     time.advance(delta);

@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { filterSmallBodies } from './core/catalog/smallBodyFilter';
+import { useLayers } from './state/layers';
+import { useEffect, useMemo, useState } from 'react';
 import { SceneRoot } from './scene/SceneRoot';
 import { useCatalogStore } from './state/catalogStore';
 import { applyUrlOverrides, parseUrlOverrides } from './state/urlParams';
@@ -15,6 +17,8 @@ export function App() {
   const [webgl] = useState(() => isWebGLAvailable());
   const status = useCatalogStore((s) => s.status);
   const catalog = useCatalogStore((s) => s.catalog);
+  const filter = useLayers(s => s.smallFilter);
+  const visible = useMemo(() => catalog && filterSmallBodies(catalog, filter), [catalog, filter]);
   const error = useCatalogStore((s) => s.error);
   const load = useCatalogStore((s) => s.load);
 
@@ -28,13 +32,13 @@ export function App() {
 
   if (!webgl) return <WebGLUnavailable />;
   if (status === 'error') return <ErrorScreen message={error ?? 'Unknown error'} onRetry={() => void load()} />;
-  if (status !== 'ready' || !catalog) return <LoadingScreen />;
+  if (status !== 'ready' || !visible) return <LoadingScreen />;
 
   return (
     <div className="app">
-      <SceneRoot catalog={catalog} />
-      <AppChrome catalog={catalog} />
-      <ExploreOverlay catalog={catalog} />
+      <SceneRoot catalog={visible} />
+      <AppChrome catalog={visible} />
+      <ExploreOverlay catalog={visible} />
     </div>
   );
 }

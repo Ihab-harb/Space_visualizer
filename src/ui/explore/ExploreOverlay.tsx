@@ -421,8 +421,10 @@ function Overlay({ catalog, body }: { catalog: Catalog; body: Body }) {
             <p className="explore-notes" data-explore-reserved="notes">
               {radarTag && <span className="header__radar-tag">Radar view · not visible light</span>}
               {lightTag && <span className="header__radar-tag">{FEATURE_LIGHT_LABEL}</span>}
-              {noFeatures && <span className="explore-note-text">No named surface features</span>}
-              {noInteriorData && !onInterior && <span className="explore-note-text">No interior model for {body.name}.</span>}
+              {noFeatures && <span className="explore-note-text">{body.orbit.type === 'table' && body.orbit.smallBody
+                ? 'Illustrative sphere. No surface map.' : 'No named surface features'}</span>}
+              {noInteriorData && !onInterior && <span className="explore-note-text">{body.orbit.type === 'table' && body.orbit.smallBody
+                ? 'No interior model.' : `No interior model for ${body.name}.`}</span>}
             </p>
           )}
           {onSurface && status === 'loading' && (

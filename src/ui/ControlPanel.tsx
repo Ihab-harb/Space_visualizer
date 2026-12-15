@@ -1,3 +1,4 @@
+import { matchesSmallFilter, parseSmallFilter, SMALL_FILTERS, type SmallFilter } from '../core/catalog/smallBodyFilter';
 import { hasGround } from '../camera/navigation';
 import { useCatalogStore } from '../state/catalogStore';
 import { useSelectionStore } from '../state/selectionStore';
@@ -43,7 +44,25 @@ export function ControlPanel() {
   const controlsOpen = useUiStore((s) => s.controlsOpen);
   const toggleControls = useUiStore((s) => s.toggleControls);
 
-  const { hidden, toggle } = useLayers();
+  const { hidden, toggle, smallFilter, setSmallFilter } = useLayers();
+  const changeFilter = (value: SmallFilter) => {
+    const url = new URL(window.location.href);
+    if (value === 'all') url.searchParams.delete('small');
+    else url.searchParams.set('small', value);
+    const linked = useCatalogStore.getState().catalog?.bodyById.get(url.searchParams.get('target') ?? '');
+    if (linked && !matchesSmallFilter(linked, value)) {
+      for (const key of ['target', 'dist', 'az', 'azSun', 'el', 'explore', 'view', 'feature', 'chapter']) url.searchParams.delete(key);
+    }
+    if (body && !matchesSmallFilter(body, value)) {
+      useSelectionStore.getState().select(null);
+      useUiStore.getState().setDrawerOpen(false);
+      if (view === 'follow' || view === 'ground') setView('orbit');
+    }
+    useSelectionStore.getState().hover(null);
+    setSmallFilter(value);
+    if (view === 'top') useViewStore.getState().fit();
+    window.history.replaceState(window.history.state, '', url);
+  };
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -117,10 +136,15 @@ export function ControlPanel() {
           Camera effects
         </label>
         <details className="layer-controls">
-          <summary>Layers</summary>
+          <summary><span>Layers</span>{smallFilter !== 'all' && <span className="active-small-filter"> · {SMALL_FILTERS[smallFilter]}</span>}</summary>
           <div>{layerIds.map(id => <label className="toggle" key={id}>
             <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />{LAYERS[id]}
           </label>)}</div>
+          <label className="small-filter">Small bodies
+            <select value={smallFilter} onChange={e => changeFilter(parseSmallFilter(e.currentTarget.value))}>
+              {Object.entries(SMALL_FILTERS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
         </details>
         <p className="control-panel__hint">{view === 'fly'
           ? 'WASD move · R/V up/down · Shift faster · arrows or drag look · Q quality · E effects · F facts · X explore · T tour'

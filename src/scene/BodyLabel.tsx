@@ -99,7 +99,8 @@ export function BodyLabel({ body, sunId }: { body: Body; sunId: string | undefin
       >
         {/* color sets the glow's currentColor: the body's display colour, not the text colour (carry-over row 89). */}
         <span className="body-label__dot" style={{ background: body.display.color, color: body.display.color }} />
-        <span className="body-label__name">{body.name}</span>
+        <span className="body-label__name">{body.category === 'comet' && body.orbit.type === 'table' && body.orbit.smallBody && body.name.length > 18
+          ? body.orbit.smallBody.designation : body.name}</span>
         <span ref={datum} className="body-label__datum num" />
       </button>
     </Html>

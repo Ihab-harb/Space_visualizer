@@ -509,6 +509,8 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
 }
 
 for (const view of [
+  { name: '67P', query: 'target=67p&dist=14&small=comet', panels: ['.header', '.control-panel', '.bottom-bar'] },
+  { name: 'Itokawa', query: 'target=itokawa&dist=1.3&small=near-earth', panels: ['.header', '.control-panel', '.bottom-bar'] },
   { name: 'Pluto system', query: 'target=pluto&dist=132000&azSun=50&el=15', panels: ['.header', '.control-panel', '.bottom-bar'] },
   { name: 'Eris', query: 'target=eris&dist=6500', panels: ['.header', '.control-panel', '.bottom-bar'] },
   { name: 'Charon in Explore', query: 'target=charon&explore=1&feature=butler-mons', panels: ['.explore-title', '.explore-switch', '.explore-leave', '.explore-card'] },
@@ -538,3 +540,21 @@ for (const view of [
     }
   });
 }
+
+test('phone filters stay inside Controls and can restore hidden bodies', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/?pause=1&quality=low&target=67p&small=comet');
+  const title = page.locator('.header h1');
+  await expect(title).toHaveText('67P/Churyumov-Gerasimenko');
+  expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await page.locator('.layer-controls summary').click();
+  const choice = page.getByRole('combobox', { name: 'Small bodies' });
+  const bounds = await box(choice);
+  expect(bounds.x).toBeGreaterThan(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(844);
+  await choice.selectOption('all');
+  await expect(page.locator('[data-label-id="eros"]')).toHaveCount(1);
+});

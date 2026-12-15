@@ -584,3 +584,36 @@ for (const view of DWARF_VIEWS) {
     expect(errors).toEqual([]);
   });
 }
+
+const SMALL_BODY_VIEWS = [
+  { name: '16-eros', query: 'target=eros&dist=57&azSun=55&el=14&small=near-earth', layers: true },
+  { name: '16b-main-belt', query: 'target=sun&cam=top&dist=3500000000&small=main-belt' },
+  { name: '16c-halley', query: 'target=halley&dist=37&azSun=48&el=12&small=comet', drawer: true },
+  { name: '16d-67p-exhibit', query: 'target=67p&style=exhibit&explore=1&small=comet', exhibit: true },
+  { name: '16e-phone-67p', query: 'target=67p&dist=14&azSun=55&el=12&small=comet', phone: true },
+  { name: '16f-phone-itokawa', query: 'target=itokawa&dist=1.3&azSun=55&el=12&small=near-earth', phone: true },
+] as const;
+for (const view of SMALL_BODY_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + view.query);
+    await expect(page.locator('.scene')).toHaveAttribute('exhibit' in view ? 'data-exhibit-ready' : 'data-textures-ready', 'true', { timeout: 30000 });
+    if ('exhibit' in view) {
+      await expect(page.locator('.explore-title')).toContainText('67P');
+      await expect(page.locator('.exhibit-plaque')).toContainText('Diameter 3.4 km');
+      await expect(page.locator('.exhibit-plaque')).not.toContainText('Equatorial radius');
+    } else {
+      await expect(page.locator('.header[aria-label="Selected body"]')).toBeVisible();
+    }
+    if ('layers' in view) await page.locator('.layer-controls summary').click();
+    if ('drawer' in view) {
+      await page.keyboard.press('f');
+      await expect(page.locator('.drawer')).toContainText('JPL solution');
+    }
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: 'test-results/golden/' + view.name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}

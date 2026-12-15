@@ -13,6 +13,12 @@ const f = makeCatalogFiles();
 const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
 
 describe('parseUrlOverrides', () => {
+  it('accepts the curated groups and falls back to all for a malformed filter', () => {
+    for (const id of ['near-earth', 'main-belt', 'comet', 'none']) {
+      expect(parseUrlOverrides('?small=' + id).smallFilter).toBe(id);
+    }
+    expect(parseUrlOverrides('?small=unknown').smallFilter).toBe('all');
+  });
   it('reads the camera, the From-body site and hidden layers, and ignores bad values', () => {
     for (const cam of ['orbit', 'follow', 'top', 'ground', 'fly'] as const) expect(parseUrlOverrides('?cam=' + cam).camera).toBe(cam);
     for (const cam of ['Top', 'ground2', '']) expect(parseUrlOverrides('?cam=' + cam)).not.toHaveProperty('camera');

@@ -1,3 +1,4 @@
+import type { SmallFilter } from '../core/catalog/smallBodyFilter';
 import { create } from 'zustand';
 import type { ViewId } from './viewStore';
 
@@ -6,11 +7,15 @@ export type LayerId = keyof typeof LAYERS;
 export const layerIds = Object.keys(LAYERS) as LayerId[];
 
 interface LayerState {
+  smallFilter: SmallFilter;
+  setSmallFilter(value: SmallFilter): void;
   hidden: ReadonlySet<LayerId>;
   setHidden(ids: readonly LayerId[]): void;
   toggle(id: LayerId): void;
 }
 export const useLayers = create<LayerState>()(set => ({
+  smallFilter: 'all',
+  setSmallFilter: smallFilter => set({ smallFilter }),
   hidden: new Set(),
   setHidden: ids => set({ hidden: new Set(ids) }),
   toggle: id => set(state => {
