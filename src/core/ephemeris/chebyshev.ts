@@ -1,5 +1,18 @@
-import type { ChebyshevFile } from '../catalog/schema';
-import type { Vec3 } from '../math/vec3';
+import type { ChebyshevFile, SmallBodyBasis } from '../catalog/schema';
+import { add, type Vec3 } from '../math/vec3';
+import { DEG } from '../math/angles';
+import { AU_KM } from '../units';
+import { positionAtEccentricAnomaly } from './conic';
+import { solveKeplerElliptic } from './kepler';
+
+/** The same two-body position is subtracted at fit time and added at display time. */
+export function smallBodyPosition(basis: SmallBodyBasis, jdTdb: number): Vec3 {
+  const mean = basis.meanAnomalyDeg + (jdTdb - basis.epochJdTdb) * basis.meanMotionDegDay;
+  return positionAtEccentricAnomaly({
+    aKm: basis.aAu * AU_KM, e: basis.e, iRad: basis.iDeg * DEG,
+    nodeRad: basis.nodeDeg * DEG, argPeriRad: basis.argPeriDeg * DEG,
+  }, solveKeplerElliptic(mean * DEG, basis.e));
+}
 
 export function chebyshevRange(file: ChebyshevFile): { fromJdTdb: number; toJdTdb: number } {
   return { fromJdTdb: file.startJdTdb, toJdTdb: file.startJdTdb + file.segments.length * file.segmentDays };
@@ -27,5 +40,6 @@ export function evaluateChebyshev(file: ChebyshevFile, jdTdb: number): Vec3 | nu
   const tau = (2 * (jdTdb - fromJdTdb - k * L)) / L - 1;
   const seg = file.segments[k]!;
   const m = file.degree + 1;
-  return [clenshaw(seg, 0, file.degree, tau), clenshaw(seg, m, file.degree, tau), clenshaw(seg, 2 * m, file.degree, tau)];
+  const offset: Vec3 = [clenshaw(seg, 0, file.degree, tau), clenshaw(seg, m, file.degree, tau), clenshaw(seg, 2 * m, file.degree, tau)];
+  return file.basis ? add(smallBodyPosition(file.basis, jdTdb), offset) : offset;
 }

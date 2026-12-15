@@ -145,6 +145,13 @@ export const TableOrbitSchema = z.object({
   represents: z.enum(['body', 'system-barycentre']),
   table: OrbitTableRefSchema,
   solution: SmallBodySolutionSchema.optional(),
+  smallBody: z.object({
+    group: z.enum(['near-earth', 'main-belt', 'comet']),
+    designation: z.string().min(1),
+    fullName: z.string().min(1),
+    orbitClass: z.string().min(1),
+    epochJdTdb: z.number().positive(),
+  }).optional(),
   /** Independent measurement of the corrected centre when the file gives a system barycentre. */
   centreCheck: HorizonsCheckSchema.optional(),
   /** Gravitational parameter of the central body, km³/s². */
@@ -311,11 +318,16 @@ const TableHeaderSchema = z.object({
 export const ChebyshevFileSchema = TableHeaderSchema
   .extend({
     kind: z.literal('chebyshev').optional(),
+    // With an SBDB basis the coefficients represent offsets from the propagated ellipse.
+    basis: SmallBodyBasisSchema.optional(),
     degree: z.number().int().min(1).max(30),
     // Each segment: x coefficients, then y, then z (3 * (degree + 1) numbers).
     segments: z.array(z.array(z.number().finite())).min(1),
   })
   .superRefine((f, ctx) => {
+    if (f.basis && f.centreId !== 'sun') {
+      ctx.addIssue({ code: 'custom', path: ['basis'], message: 'SBDB corrections must be heliocentric' });
+    }
     const want = 3 * (f.degree + 1);
     f.segments.forEach((s, i) => {
       if (s.length !== want) {

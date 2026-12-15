@@ -24,6 +24,12 @@ export function tableReferenceError(
   const expectedKind = orbit.type === 'satellite' ? orbit.table.kind : 'chebyshev';
   const kind = table.kind ?? 'chebyshev';
   if (kind !== expectedKind) return `kind '${kind}' does not match '${expectedKind}'`;
+  const basis = 'basis' in table ? table.basis : undefined;
+  const small = orbit.type === 'table' && orbit.smallBody;
+  if (small) {
+    if (!basis || basis.epochJdTdb !== small.epochJdTdb || basis.sourceId !== orbit.solution?.sourceId ||
+        basis.solutionId !== orbit.solution.solutionId) return 'missing or mismatched SBDB basis';
+  } else if (basis) return 'unexpected SBDB basis';
   const centre = orbit.type === 'satellite' ? body.parentId : 'sun';
   if (table.centreId !== centre) return `centreId '${table.centreId}' does not match '${centre}'`;
   if (table.sourceId !== orbit.table.sourceId) return `sourceId '${table.sourceId}' does not match '${orbit.table.sourceId}'`;
