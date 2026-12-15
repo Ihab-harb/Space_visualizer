@@ -114,9 +114,25 @@ export const SatelliteOrbitSchema = z.object({
     .nullable(),
 });
 
+const SolutionIdSchema = z.string().regex(/^(?:\d+|[A-Z]\d+\/\d+)$/);
+
+export const SmallBodyBasisSchema = z.object({
+  sourceId: SourceIdSchema,
+  solutionId: SolutionIdSchema,
+  epochJdTdb: z.number().positive(),
+  aAu: z.number().positive(),
+  e: z.number().min(0).lt(1),
+  iDeg: z.number().min(0).max(180),
+  nodeDeg: z.number().min(0).lt(360),
+  argPeriDeg: z.number().min(0).lt(360),
+  meanAnomalyDeg: z.number(),
+  meanMotionDegDay: z.number().positive(),
+});
+export type SmallBodyBasis = z.infer<typeof SmallBodyBasisSchema>;
+
 export const SmallBodySolutionSchema = z.object({
   sourceId: SourceIdSchema,
-  solutionId: z.string().regex(/^\d+$/),
+  solutionId: SolutionIdSchema,
   conditionCode: z.number().int().min(0).max(9),
   firstObservation: z.iso.date(),
   lastObservation: z.iso.date(),

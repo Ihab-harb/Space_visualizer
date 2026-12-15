@@ -23,6 +23,17 @@ export function sbdbSpec(command: string): SourceSpec {
   };
 }
 
+export function smallBodySpec(des: string): SourceSpec {
+  if (!/^\d+P?$/.test(des)) throw new Error('Invalid curated designation');
+  return {
+    id: `jpl-sbdb-${des.toLowerCase()}`,
+    title: `Small-Body Database orbit and physical data for ${des}`,
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: `https://ssd-api.jpl.nasa.gov/sbdb.api?des=${des}&full-prec=true&phys-par=true`,
+    license: JPL_CONTENT,
+  };
+}
+
 export const SOURCE_SPECS = {
   jplAstroParameters: {
     id: 'jpl-astro-parameters',
