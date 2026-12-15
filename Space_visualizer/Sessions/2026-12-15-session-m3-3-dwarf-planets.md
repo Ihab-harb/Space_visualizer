@@ -8,7 +8,7 @@ tags: [session, m3]
 
 [[Home]] · [[2026-12-15-m3-3-dwarf-planets|Plan and execution record]] · [[2026-11-28-m3-moons-and-dwarf-planets-design|Design]] · [[2026-11-27-next-ten-steps|Programme]]
 
-The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. Tasks 1 to 6 are complete. The public catalogue now has 28 bodies and 313 cited sources. No push or merge.
+The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. Tasks 1 to 8 are complete. The public catalogue now has 28 bodies and 317 cited sources. No push or merge.
 
 ## Results
 
@@ -44,6 +44,23 @@ Discovery gained the `reported` variant. The drawer and overview quote the verif
 - Built the seven illustrative models first with a temporary manifest to meet the existing publication checks. Then ran `npm run exhibit -- --offline` against the published catalogue and `npm run data:offline`. The 28 models total 921,738 bytes. Offline data, typecheck, production build and all 2,315 tests in 210 files passed. The existing Vite config and chunk size warnings remain.
 - All 19 Chromium checks passed with one worker across `dwarfs.spec.ts`, `search-layers.spec.ts` and `exhibit.spec.ts`. The tests use the actual catalogue. They include Vesta’s search group, the Dawn details and core radius, opening Ahuna Mons, 28 labels, all 13 moon orbits and the missing-model fallback.
 
+## Tasks 7 and 8, maps and Exhibit
+
+Commit `b8ebae6` added the [New Horizons](https://astrogeology.usgs.gov/search/map/new-horizon-global-mosaics) and [Dawn](https://astrogeology.usgs.gov/search/map/dawn-space-probe) mosaics. Interrupted Pluto and Vesta transfers were recovered in 8 MiB ranges. The multipart digests matched the server ETags before the cache accepted them. The texture pipeline rebuilt offline. The eight new WebPs add 2,164,590 bytes. The full committed texture tree including the manifest is 26,430,914 bytes. All 127 texture tests passed. See [[USGS moon and dwarf planet mosaics#New Horizons and Dawn placement on December 15|Placement checks]].
+
+Commit `c4a0f6c` made the Exhibit build read `public/textures/imagery.json` so a new map is picked up even when `bodies.json` still lists a plain colour. Rebuild in order with `npm run textures -- --offline`, `npm run exhibit -- --offline` and `npm run data:offline`. The 28 models total 922,600 bytes. The 28 details files were unchanged apart from build time and retain their original timestamps. Regenerating [[Sources register]] found no unused sources.
+
+| Body | Unmapped Exhibit faces | Lightness correlation | Strongest wrong orientation |
+|---|---:|---:|---:|
+| Pluto | 4,528 | 0.968 | 0.530 |
+| Charon | 5,134 | 0.952 | 0.332 |
+| Ceres | 44 | 0.850 | 0.391 |
+| Vesta | 0 | 0.957 | 0.625 |
+
+The comparison uses 20,480 faces and the 1k map. The tests require correlation at least 0.80 in the correct orientation and at most 0.70 for a mirror, half-turn or vertical flip. Black fill is excluded before averaging. Empty cells get one grey shade. No elevation was added. Eris, Makemake and Haumea retain the illustrative colours.
+
+The 29 focused browser cases passed. Charon kept Butler Mons selected across styles. Both Pluto system labels disappeared outside the date range. Review exposed an unsupported atmosphere claim on Charon. The strip now distinguishes missing data from a cited zero pressure and the interior notice describes model availability. A concurrent cache publication test hit Windows `EPERM`. Commit `aa2393c` retries the atomic pointer rename for a maximum of 150 ms while preserving the old pointer. Typecheck, production build and the full 2,329 tests in 211 files passed. Vite still warns about the config import and large chunks.
+
 ## Next
 
-Task 7 checks the four [[USGS moon and dwarf planet mosaics]] for Pluto, Charon, Ceres and Vesta. Check placement against the named features above, gaps and file budgets. All seven currently use illustrative colours. Eris, Makemake and Haumea will keep them. Rebuild Exhibit with the maps in Task 8. Full browser and performance runs belong to Task 9.
+Task 9 reviews desktop and phone views, then runs the browser and hardware suites serially. Task 10 covers the M3 closeout and Step 10 handoff.

@@ -2,7 +2,7 @@
 title: USGS moon and dwarf planet mosaics
 publisher: USGS Astrogeology Science Center (NASA Galileo, Voyager, Cassini, Viking, Mars Express, New Horizons and Dawn data)
 url: https://planetarymaps.usgs.gov/mosaic/
-used-for: [M3.2 moon colour maps, planned M3.3 dwarf planet maps]
+used-for: [M3.2 moon colour maps, M3.3 New Horizons and Dawn maps]
 tags: [data-source]
 ---
 
@@ -12,7 +12,7 @@ Back to [[Home]] · Spec: [[2026-11-28-m3-moons-and-dwarf-planets-design]] §7
 
 - **Publisher:** USGS Astrogeology Science Center. The mosaics are built from NASA mission data (and ESA Mars Express and DLR processing for some).
 - **URL:** https://planetarymaps.usgs.gov/mosaic/ (it redirects to the bucket listing https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/). The nine standalone moon TIFFs have mapping labels. Mimas carries the projection inside its archived GeoTIFF.
-- **Status.** Ten moon products used in M3.2. The dwarf planet products remain planned for M3.3.
+- **Status.** M3.2 uses ten moon products. M3.3 adds the New Horizons mosaics of Pluto and Charon and the Dawn mosaics of Ceres and Vesta.
 - **Checked on 2026-11-28** (bucket listing; sizes are the listed object sizes):
 
 | Body | File (under `mosaic/`) | Size | Notes |
@@ -59,3 +59,20 @@ The Mimas archive member `Cassini_DLR/MI_170630_DLR_basemap.tif` uses equidistan
 For Herschel, Stickney, Baghdad Sulcus and Cay, a uniform bright or dark floor is an unreliable orientation check. The regression fixture records the mean grey of 25 one-degree terrain cells from each original TIFF. To reproduce it, verify the source SHA-256, decode the original to luminance with Pillow, then box-average to 360 × 180. Start at the cell containing the catalogue feature centre. Sample a centred 5 × 5 grid in south-to-north row order, moving east within each row. The step is 3° except at Baghdad Sulcus near the pole, which uses 1°. Use the longitude bounds above for the source columns. Each released map matches its reference within 3% mean absolute luminance error and fails that tolerance when mirrored or turned 180°.
 
 The other guards use Loki Patera, Pwyll’s dark inner ejecta, Galileo Regio and Osiris, Valhalla’s bright 600 km centre, Xanadu and Cassini Regio. Shangri-La is absent from the committed feature list. Some polar regions are black in the original mosaics. Enceladus emphasizes relief through high-pass filtering. Triton includes filled regions as well as gaps. [Pwyll crater](https://science.nasa.gov/missions/europa-clipper/europa-clipper-resources/pwyll-crater/) · [Callisto mosaic](https://science.nasa.gov/resource/callisto-mosaic/)
+
+## New Horizons and Dawn placement on December 15
+
+All four products are single-band 8-bit GeoTIFFs. Their ISIS labels are in `pipeline/fixtures/labels/`. The image axis runs eastward. Use the minimum and maximum longitudes in the mapping group. The `LongitudeDomain` field alone is ambiguous on Pluto and Ceres.
+
+| Body | Pixels | Longitude range | Rotation | Terrain check | Mean error, correct / mirror / half-turn |
+|---|---|---|---|---|---|
+| Pluto | 24,888 × 12,444 | 0° to 360° | 180° | Al-Idrisi Montes | 0.61% / 10.82% / 10.12% |
+| Charon | 12,693 × 6,347 | −180° to 180° | 0° | Butler Mons | 0.45% / 20.30% / 10.37% |
+| Ceres | 7,383 × 3,691 | 0° to 360° | 180° | Occator | 0.69% / 7.95% / 7.92% |
+| Vesta | 26,704 × 13,352 | −180° to 180° | 0° | Marcia | 0.20% / 8.25% / 7.25% |
+
+For these four fixtures, read the original band from the one-based `StartByte` in each label. The first TIFF strip offset matches `StartByte − 1`. Average the raw pixel centres in each one-degree cell, excluding zero. Sample the 5 × 5 grid described above at a 3° step. Compare to the 1k WebP reduced to 360 × 180. The threshold is 3% of the full brightness scale. The SHA-256 values in `terrain-samples.json` also identify the inputs to the Exhibit models.
+
+[New Horizons images](https://science.nasa.gov/photojournal/global-mosaics-of-pluto-and-charon/) vary in resolution. The south was in darkness during the encounter. [Pluto](https://www.usgs.gov/media/images/pluto-global-mosaic-new-horizons-july-2017) and [Charon](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m) use flat grey for uncovered areas. [Dawn’s Ceres mosaic](https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif) also has polar gaps. The four TIFFs mark zero as missing. The resampler drops only those pixels and preserves observations as dark as 1. An entirely empty cell gets the same grey as Exhibit’s missing-data faces. No terrain is extrapolated.
+
+[USGS’s Vesta HAMO product](https://astrogeology.usgs.gov/search/map/vesta_dawn_fc_hamo_global_mosaic_60m) already incorporates the 150° shift placing [Claudia at 146° east](https://planetarynames.wr.usgs.gov/Feature/14877). Applying it again would misplace the surface. The dark northern pixels have nonzero values. The drawer calls out that appearance.
