@@ -11,6 +11,18 @@ export interface SourceSpec {
 const NASA_PUBLIC_DOMAIN = 'NASA public domain (NASA media usage guidelines)';
 const JPL_CONTENT = 'NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)';
 
+export function sbdbSpec(command: string): SourceSpec {
+  const designation = /^(\d+);$/.exec(command)?.[1];
+  if (!designation) throw new Error(`Expected a numbered small-body command, got ${command}`);
+  return {
+    id: `jpl-sbdb-${designation}`,
+    title: `Small-Body Database orbit for object ${designation}`,
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: `https://ssd-api.jpl.nasa.gov/sbdb.api?des=${designation}`,
+    license: JPL_CONTENT,
+  };
+}
+
 export const SOURCE_SPECS = {
   jplApproxPos: {
     id: 'jpl-approx-pos',

@@ -25,6 +25,7 @@ export function citationOrder(body: Body): string[] {
   } else if (body.orbit.type === 'table') {
     add(body.orbit.table.sourceId);
     add(body.orbit.table.horizonsCheck.sourceId);
+    add(body.orbit.solution?.sourceId);
     add(body.orbit.osculatingGm.sourceId);
   }
   add(body.rotation?.sourceId);

@@ -8,7 +8,14 @@ type Composer = { passes: { scene: Scene; camera: Camera }[] };
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Task 6 removes this route once the public catalogue contains the seven orbit records.
-  const extra = makeDwarfCatalog().bodies.filter(b => ids.includes(b.id) || b.id === 'charon');
+  const fixture = makeDwarfCatalog();
+  await page.route('**/data/sources.json', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.sources.push(...[...fixture.sources.values()].filter(s => s.id.startsWith('jpl-sbdb-')));
+    await route.fulfill({ response, json });
+  });
+  const extra = fixture.bodies.filter(b => ids.includes(b.id) || b.id === 'charon');
   await page.route('**/data/solar-system/bodies.json', async route => {
     const response = await route.fetch();
     const json = await response.json();
@@ -68,4 +75,15 @@ for (const width of [1280, 390]) {
 test('past the tables the solar paths are hidden', async ({ page }) => {
   await page.goto('/?target=sun&pause=1&quality=low&cam=top&date=2053-01-01T12:00:00');
   await expect.poll(() => paths(page), { timeout: 20000 }).toEqual(ids.map(() => 'hidden'));
+});
+
+test('Eris separates the table fit from the cited orbit solution', async ({ page }) => {
+  await page.goto('/?target=eris&pause=1&quality=low&jd=2461317.5');
+  await page.getByRole('button', { name: /Facts & sources/ }).click();
+  const accuracy = page.locator('.info-panel__accuracy');
+  await expect(accuracy).toContainText('JPL solution #103 has orbit condition code 3');
+  await expect(accuracy).toContainText('26,089 days');
+  await expect(accuracy).toContainText('selected date');
+  await expect(accuracy.locator('a[href="#source-jpl-sbdb-136199"]')).toHaveText(/^\[\d+\]$/);
+  await expect(page.locator('#source-jpl-sbdb-136199 a')).toHaveAttribute('href', 'https://ssd-api.jpl.nasa.gov/sbdb.api?des=136199');
 });

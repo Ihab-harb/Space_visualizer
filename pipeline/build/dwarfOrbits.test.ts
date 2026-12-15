@@ -7,10 +7,13 @@ import { NO_MODEL } from '../../src/core/ephemeris/types';
 import { distance, sub } from '../../src/core/math/vec3';
 import { checks, gm, makeDwarfCatalog, tables } from '../../src/test/dwarfCatalog';
 import type { HorizonsReference } from '../sources/horizons';
+import { accuracyLines } from '../../src/ui/accuracy';
+import { citationModel } from '../../src/ui/citations';
 import { centreCheck } from './buildSolarSystem';
 import { DWARF_SYSTEM_IDS, dwarfOrbit } from './dwarfOrbits';
 
-const { bodies, bodyById } = makeDwarfCatalog();
+const catalog = makeDwarfCatalog();
+const { bodies, bodyById } = catalog;
 
 describe.each(DWARF_SYSTEM_IDS)('%s orbit', id => {
   const table = tables.get(id)!;
@@ -76,4 +79,26 @@ it('checks Pluto’s corrected centre against six independent Horizons 999 vecto
   expect(check.sampleCount).toBe(6);
   expect(check.maxDistanceErrorKm).toBeCloseTo(4.86482, 4);
   expect(check.maxAngularErrorArcsec).toBeGreaterThan(0);
+});
+
+it.each(['ceres', 'vesta', 'eris', 'makemake', 'haumea'] as const)('keeps the matched solution and its citation for %s', id => {
+  const check = checks.get(id)!;
+  const sbdb = check.sbdb!;
+  const body = bodyById.get(id)!;
+  const orbit = OrbitSchema.parse(body.orbit);
+  expect(orbit).toMatchObject({ solution: sbdb.solution });
+  expect(sbdb.solution.solutionId).toBe(sbdb.horizonsSolutionId);
+  const source = catalog.sources.get(sbdb.solution.sourceId)!;
+  expect(source.retrievedAt).toBe(sbdb.retrievedAt);
+  expect(source.url).toBe('https://ssd-api.jpl.nasa.gov/sbdb.api?des=' + check.query.COMMAND.replace(/[';]/g, ''));
+  const line = accuracyLines(body, catalog).find(l => l.sourceIds.includes(source.id))!;
+  expect(line.text).toContain('condition code ' + sbdb.solution.conditionCode);
+  expect(line.text).toContain(sbdb.solution.firstObservation);
+  expect(line.text).toContain(sbdb.solution.lastObservation);
+  expect(line.text).toContain('uncertainty');
+  expect(citationModel(catalog, body).numbers.has(source.id)).toBe(true);
+  const wrong = { ...sbdb, horizonsSolutionId: '999' };
+  for (const record of [undefined, wrong]) {
+    expect(() => dwarfOrbit(id, tables.get(id)!, { ...check, sbdb: record }, gm)).toThrow(/SBDB/);
+  }
 });

@@ -113,10 +113,21 @@ export const SatelliteOrbitSchema = z.object({
     .nullable(),
 });
 
+export const SmallBodySolutionSchema = z.object({
+  sourceId: SourceIdSchema,
+  solutionId: z.string().regex(/^\d+$/),
+  conditionCode: z.number().int().min(0).max(9),
+  firstObservation: z.iso.date(),
+  lastObservation: z.iso.date(),
+  arcDays: z.number().int().positive(),
+}).refine(v => v.firstObservation <= v.lastObservation, { message: 'Observation dates out of order' });
+export type SmallBodySolution = z.infer<typeof SmallBodySolutionSchema>;
+
 export const TableOrbitSchema = z.object({
   type: z.literal('table'),
   represents: z.enum(['body', 'system-barycentre']),
   table: OrbitTableRefSchema,
+  solution: SmallBodySolutionSchema.optional(),
   /** Independent measurement of the corrected centre when the file gives a system barycentre. */
   centreCheck: HorizonsCheckSchema.optional(),
   /** Gravitational parameter of the central body, km³/s². */

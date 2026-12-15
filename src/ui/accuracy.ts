@@ -43,13 +43,6 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
   if (orbit.type === 'fixed') return [{ text: orbit.note, sourceIds: [] }];
   if (orbit.type === 'satellite' || orbit.type === 'table') {
     const t = orbit.table;
-    const centre = body.parentId && catalog.bodyById.get(body.parentId)?.name || 'Sun';
-    const kind = orbit.type === 'satellite' ? orbit.table.kind : 'chebyshev';
-    const fit = {
-      'ellipse-segments': 'fitted as precessing ellipses',
-      'orbital-harmonics': 'fitted with orbital harmonics',
-      chebyshev: 'compressed to Chebyshev polynomials',
-    }[kind];
     const span = body.id === 'moon' ? '1800–2050' : `${jdToCalendar(t.validFromJdTdb).year}–${jdToCalendar(t.validToJdTdb).year}`;
     const sourceIds = [...new Set([t.sourceId, t.horizonsCheck.sourceId])];
     if (orbit.type === 'table') {
@@ -58,6 +51,13 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       const check = t.horizonsCheck;
       const text = `The table for ${subject} covers ${span}. It fits JPL Horizons positions with Chebyshev polynomials. Across ${formatNumber(check.sampleCount)} checks, the fit differed by up to ${formatNumber(check.maxDistanceErrorKm)} km and ${formatAngle(check.maxAngularErrorArcsec)} as seen from the Sun.`;
       const lines: AccuracyLine[] = [{ text, sourceIds }];
+      const s = orbit.solution;
+      if (s) {
+        lines.push({
+          text: `JPL solution #${s.solutionId} has orbit condition code ${s.conditionCode}. Observations span ${formatNumber(s.arcDays)} days, from ${s.firstObservation} to ${s.lastObservation}. The fit above measures agreement with Horizons. The physical orbit has its own uncertainty.`,
+          sourceIds: [s.sourceId],
+        });
+      }
       if (barycentre) {
         const correction = centreCorrection(body, catalog, orbit.centreCheck);
         if (correction) lines.push(correction);
@@ -68,6 +68,13 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       });
       return lines;
     }
+    const centre = body.parentId && catalog.bodyById.get(body.parentId)?.name || 'Sun';
+    const kind = orbit.table.kind;
+    const fit = {
+      'ellipse-segments': 'fitted as precessing ellipses',
+      'orbital-harmonics': 'fitted with orbital harmonics',
+      chebyshev: 'compressed to Chebyshev polynomials',
+    }[kind];
     const lines: AccuracyLine[] = [
       {
         text: `${span}: JPL Horizons, ${fit}. Measured against Horizons at ${t.horizonsCheck.sampleCount} times: up to ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km and ${formatAngle(t.horizonsCheck.maxAngularErrorArcsec)} as seen from ${centre}'s centre.`,

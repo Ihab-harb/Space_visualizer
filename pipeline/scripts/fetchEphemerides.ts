@@ -13,6 +13,7 @@ import { chooseSetting, fitSamplesPerSegment, gridSamples, measureTable, type Ep
 import { DENSE_WINDOW_STARTS, EPHEMERIS_BODIES, EPHEMERIS_SPAN, ephemerisByteLimit, fetchEndJd, MIN_FIT_SAMPLES, type EphemerisBodySpec, type EphemerisTrial } from '../sources/ephemerisBodies';
 import { acceptHorizons, HORIZONS_GAP_MS, HORIZONS_RETRY_DELAYS_MS, horizonsChunkUrl, horizonsListUrl, parseHorizonsStateTable, parseHorizonsVectorTable, REFERENCE_QUERY } from '../sources/horizons';
 import { parseGmKernel } from '../sources/naifGm';
+import { fetchSbdb, horizonsSolutionId } from '../sources/sbdb';
 import { SOURCE_SPECS } from '../sources/registry';
 
 const rawDir = path.resolve('pipeline/raw');
@@ -39,6 +40,7 @@ type Trial = EphemerisTrial & {
 
 async function loadBody(body: EphemerisBodySpec) {
   let retrievedAt = '';
+  let solutionId: string | undefined;
   async function chunk<T extends PositionSample>(
     url: string, name: string, count: number, first: number, stepDays: number, parse: (result: string) => T[],
   ) {
@@ -51,7 +53,9 @@ async function loadBody(body: EphemerisBodySpec) {
         const reason = validate(text);
         if (reason) return reason;
         try {
-          rows = gridSamples(parse(JSON.parse(text).result), first, stepDays, count, filename);
+          const result = JSON.parse(text).result;
+          rows = gridSamples(parse(result), first, stepDays, count, filename);
+          if (body.command.endsWith(';')) solutionId = horizonsSolutionId(result, body.command, solutionId);
           return null;
         } catch (error) { return String(error); }
       },
@@ -104,7 +108,8 @@ async function loadBody(body: EphemerisBodySpec) {
     }
     seed = { firstState: initialState, gmKm3S2, periodDays: body.periodDays };
   }
-  return { grid, dense, seed, fitPole, ellipseSamples, loadGrid, retrievedAt: () => retrievedAt };
+  const sbdb = solutionId ? await fetchSbdb(body.command, solutionId, { rawDir, offline, cacheFirst: true }) : undefined;
+  return { grid, dense, seed, fitPole, ellipseSamples, loadGrid, sbdb, retrievedAt: () => retrievedAt };
 }
 
 function fitTrial(body: EphemerisBodySpec, setting: EphemerisTrial, grid: Grid, data: Awaited<ReturnType<typeof loadBody>>): Trial {
@@ -190,7 +195,7 @@ async function build(body: EphemerisBodySpec, previousBytes: number) {
     const size = Math.min(1000, inRange.length);
     const chosen = { segmentDays: trial.segmentDays, degree: trial.degree };
     const check: EphemerisCheck = {
-      bodyId: body.id, retrievedAt: data.retrievedAt(),
+      bodyId: body.id, retrievedAt: data.retrievedAt(), sbdb: data.sbdb,
       query: { ...REFERENCE_QUERY, COMMAND: `'${body.command}'`, CENTER: `'500@${body.centre === 'sun' ? 10 : body.centre}'`, STEP_SIZE: `'${stepMinutes} m'` },
       kind: trial.degree === undefined ? 'ellipse-segments' : 'chebyshev', targetKm: body.targetKm, met, rung, chosen,
       heldOutSummary, denseSummary, heldOutWorst: heldOutWorst!, denseWorst: denseWorst!, trials,

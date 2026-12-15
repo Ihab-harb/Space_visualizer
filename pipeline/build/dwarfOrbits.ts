@@ -1,9 +1,9 @@
-import type { EphemerisTable, SatelliteOrbit, TableOrbit } from '../../src/core/catalog/schema';
+import { SmallBodySolutionSchema, type EphemerisTable, type SatelliteOrbit, type TableOrbit } from '../../src/core/catalog/schema';
 import { tableRange, tableReferenceError } from '../../src/core/ephemeris/tables';
 import { horizonsCheckFrom, type EphemerisCheck } from '../lib/tableCheck';
 import { EPHEMERIS_BODIES } from '../sources/ephemerisBodies';
 import { systemMassRatio } from '../sources/naifGm';
-import { SOURCE_SPECS } from '../sources/registry';
+import { SOURCE_SPECS, sbdbSpec, toSource } from '../sources/registry';
 
 export const DWARF_SYSTEM_IDS = ['pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea'] as const;
 export type DwarfSystemId = typeof DWARF_SYSTEM_IDS[number];
@@ -46,5 +46,20 @@ export function dwarfOrbit(
       || check.chosen.segmentDays !== file.segmentDays || !check.met || table.horizonsCheck.maxDistanceErrorKm > spec.targetKm) {
     throw new Error(`${id}: missing or inconsistent ephemeris check`);
   }
+  if (orbit.type === 'table' && spec.command.endsWith(';')) {
+    const sbdb = check.sbdb;
+    if (!sbdb || sbdb.solution.solutionId !== sbdb.horizonsSolutionId || sbdb.solution.sourceId !== sbdbSpec(spec.command).id) {
+      throw new Error(`${id}: missing or mismatched SBDB solution`);
+    }
+    orbit.solution = SmallBodySolutionSchema.parse(sbdb.solution);
+  }
   return orbit;
+}
+
+/** Cite the record used at fit time even if a newer solution has since been published. */
+export function dwarfSolutionSources(checks: ReadonlyMap<string, EphemerisCheck>) {
+  return EPHEMERIS_BODIES.flatMap(spec => {
+    const record = checks.get(spec.id)?.sbdb;
+    return record && spec.command.endsWith(';') ? [toSource(sbdbSpec(spec.command), record.retrievedAt)] : [];
+  });
 }

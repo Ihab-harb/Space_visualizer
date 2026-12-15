@@ -1,4 +1,4 @@
-import type { EphemerisTable, HorizonsCheck } from '../../src/core/catalog/schema';
+import type { EphemerisTable, HorizonsCheck, SmallBodySolution } from '../../src/core/catalog/schema';
 import { evaluateTable } from '../../src/core/ephemeris/tables';
 import { ARCSEC } from '../../src/core/math/angles';
 import { angleBetween, distance, type Vec3 } from '../../src/core/math/vec3';
@@ -17,6 +17,8 @@ export interface EphemerisCheck {
   retrievedAt: string;
   query: Record<string, string>;
   bodyId: string;
+  /** Target solution from the Horizons headers, paired with the SBDB record at fit time. */
+  sbdb?: { horizonsSolutionId: string; retrievedAt: string; solution: SmallBodySolution };
   kind: NonNullable<EphemerisTable['kind']>;
   targetKm: number;
   met: boolean;

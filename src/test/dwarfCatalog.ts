@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dwarfOrbit, DWARF_SYSTEM_IDS, type DwarfSystemId } from '../../pipeline/build/dwarfOrbits';
+import { dwarfOrbit, dwarfSolutionSources, DWARF_SYSTEM_IDS, type DwarfSystemId } from '../../pipeline/build/dwarfOrbits';
 import type { EphemerisCheck } from '../../pipeline/lib/tableCheck';
 import { parseGmKernel } from '../../pipeline/sources/naifGm';
 import { createCatalog } from '../core/catalog/catalog';
@@ -22,5 +22,6 @@ export function makeDwarfCatalog() {
     orbit: dwarfOrbit(id, tables.get(id)!, checks.get(id)!, gm),
   }));
   f.bodies.bodies.push(...bodies);
+  f.sources.sources.push(...dwarfSolutionSources(checks));
   return createCatalog(f.regions, f.sources, [f.bodies], tables);
 }
