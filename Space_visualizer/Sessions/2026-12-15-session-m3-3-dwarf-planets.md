@@ -8,7 +8,7 @@ tags: [session, m3]
 
 [[Home]] · [[2026-12-15-m3-3-dwarf-planets|Plan and execution record]] · [[2026-11-28-m3-moons-and-dwarf-planets-design|Design]] · [[2026-11-27-next-ten-steps|Programme]]
 
-The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. Tasks 1 to 5 are complete. The public catalogue still has 21 bodies. The test catalogue uses the seven new orbits and physical models. No push or merge.
+The user asked to continue after the [[2026-12-11-session-m3-2-major-moons|M3.2 handoff]]. Work is local on `m3-3-dwarf-planets`, stacked on `a90cf78`. Tasks 1 to 6 are complete. The public catalogue now has 28 bodies and 313 cited sources. No push or merge.
 
 ## Results
 
@@ -23,6 +23,27 @@ The user asked to continue. Commit `8836fb5` builds 59 facts from [Pluto and Cha
 
 The complete cached responses produced the same seven models as the trimmed fixtures. The 2,297 unit tests passed in 210 files. Typecheck, production build and all six focused Chromium tests passed. Reviewed the phone and desktop Fit views again with the new models. The Vite import and chunk warnings remain.
 
+## Task 6, catalogue and details
+
+Commit `f9253ab` publishes the seven bodies together. The pipeline requires all seven orbit tables, their independent checks and the six Pluto centre samples. The same catalogue drives search, the details drawer, chapters and the browser tests. The 21 existing details files matched their previous contents except for build time, so they retain their original timestamps.
+
+| Body | Gazetteer features | Searchable landmarks | Encounter |
+|---|---:|---|---|
+| Pluto | 73 | Tombaugh Regio, Sputnik Planitia | New Horizons |
+| Charon | 15 | Argo Chasma, Butler Mons | New Horizons |
+| Ceres | 149 | Occator, Ahuna Mons | Dawn |
+| Vesta | 106 | Rheasilvia, Veneneia | Dawn |
+
+[NASA’s New Horizons page](https://science.nasa.gov/mission/new-horizons/) identifies both Pluto and Charon. [Dawn Quick Facts](https://science.nasa.gov/mission/dawn/toolkit/quick-facts/) gives separate arrival dates and a shared mission end. [JPL’s Vesta interior](https://www.jpl.nasa.gov/images/pia15510-vestas-internal-structure/) gives an approximate 110 km core radius. The crust and mantle thicknesses are illustrative. Pluto and Ceres also have cited layers with illustrative sizes. [Charon’s icy exterior](https://science.nasa.gov/photojournal/plutos-hulk-like-moon-charon-a-possible-ancient-ocean/) and a possible ancient ocean do not establish a complete present-day interior, so the cutaway remains absent.
+
+Discovery gained the `reported` variant. The drawer and overview quote the verified account when a precise day or an agreed discoverer is missing. [Makemake](https://science.nasa.gov/dwarf-planets/makemake/) has a month and year. [Haumea](https://science.nasa.gov/dwarf-planets/haumea/) has no officially listed discoverer. The other five have dated discoveries. The regenerated [[Sources register]] groups the SBDB API with JPL Solar System Dynamics. All 313 sources have uses.
+
+### Verification
+
+- The first generated-data checks failed against 21 bodies. The first full unit run exposed an old Exhibit count and a moon visibility test that loaded Charon without Pluto’s table. The updated test verifies Charon near Pluto. A browser fallback test also needed to expect 27 models plus the one missing Venus model.
+- Built the seven illustrative models first with a temporary manifest to meet the existing publication checks. Then ran `npm run exhibit -- --offline` against the published catalogue and `npm run data:offline`. The 28 models total 921,738 bytes. Offline data, typecheck, production build and all 2,315 tests in 210 files passed. The existing Vite config and chunk size warnings remain.
+- All 19 Chromium checks passed with one worker across `dwarfs.spec.ts`, `search-layers.spec.ts` and `exhibit.spec.ts`. The tests use the actual catalogue. They include Vesta’s search group, the Dawn details and core radius, opening Ahuna Mons, 28 labels, all 13 moon orbits and the missing-model fallback.
+
 ## Next
 
-At Task 6, wire `dwarfOrbit`, `dwarfSolutionSources` and the Pluto `centreCheck` into the catalogue builder. Use the separate 999 reference. Remove the temporary catalogue routes in `e2e/dwarfs.spec.ts` when the seven records ship, then rerun the same browser assertions. Update the generated sources register with the new public sources.
+Task 7 checks the four [[USGS moon and dwarf planet mosaics]] for Pluto, Charon, Ceres and Vesta. Check placement against the named features above, gaps and file budgets. All seven currently use illustrative colours. Eris, Makemake and Haumea will keep them. Rebuild Exhibit with the maps in Task 8. Full browser and performance runs belong to Task 9.

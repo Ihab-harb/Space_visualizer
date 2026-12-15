@@ -50,7 +50,7 @@ function summary(id) {
 
 /** The family a source belongs to, by host, with the reason the project trusts it. */
 const FAMILIES = [
-  [/naif\.jpl\.nasa\.gov|ssd\.jpl\.nasa\.gov/, 'NASA JPL and NAIF (ephemerides, constants, rotation)', 'JPL Solar System Dynamics and NAIF publish the ephemerides and constants that NASA missions themselves use; positions, rotation models and mass ratios come from here so the app agrees with Horizons.'],
+  [/naif\.jpl\.nasa\.gov|ssd(?:-api)?\.jpl\.nasa\.gov/, 'NASA JPL and NAIF (ephemerides, constants, rotation)', 'JPL Solar System Dynamics and NAIF publish the ephemerides, small-body orbit solutions and constants used to calculate positions, rotation models and mass ratios.'],
   [/nssdc\.gsfc\.nasa\.gov/, 'NASA NSSDCA fact sheets and archive', 'NASA\'s archive of record for planetary facts, mission records and composition tables; one consistent, parseable set of numbers for every body.'],
   [/planetarynames\.wr\.usgs\.gov/, 'USGS and IAU Gazetteer of Planetary Nomenclature', 'The IAU\'s own register of approved feature names, kept by USGS: the only authority for names, positions and sizes of features on other worlds.'],
   [/astrogeology\.usgs\.gov|planetarymaps\.usgs\.gov/, 'USGS Astrogeology maps', 'USGS builds the standard global mosaics and elevation models from NASA mission data; used for surface imagery and relief.'],
