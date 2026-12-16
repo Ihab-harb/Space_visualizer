@@ -117,6 +117,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0014-small-body-orbit-corrections]]
 
 ## Assets
+- [[2026-12-16-session-m4-2-filters#Reviewed views|M4.2 screenshots]] in `Assets/m4-2/` show the controls, saving a preset and Jupiter’s four moons.
 - [[2026-12-15-session-m4-1-small-bodies#Reviewed views|M4.1 screenshots]] in `Assets/m4-1/` include four desktop and three phone views.
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)
 - M2a.2 golden screenshots: `Assets/m2a2-golden/` (nine golden views plus the phone view, AgX, `quality=high&fx=1`)
