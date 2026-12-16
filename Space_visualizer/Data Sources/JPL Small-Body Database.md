@@ -30,12 +30,13 @@ For Ceres and Vesta, query by numbered designation. The SBDB SPK identifiers and
 
 ## M4.1 elements and sizes
 
-The following [API records](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) use numbered designations, full precision and physical parameters. The table records the December 15 build. All six solutions reported condition code 0. Live links can move to later solutions.
+The following [API records](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) use numbered designations, full precision and physical parameters. The table records the December 15 build and the December 16 addition of Ryugu. All seven solutions reported condition code 0. Live links can move to later solutions.
 
 | Object | Class | Solution | Epoch, JD TDB | Diameter, km | Observation dates | Arc, days |
 |---|---|---|---:|---:|---|---:|
 | [433 Eros (A898 PA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=433&full-prec=true&phys-par=true) | AMO | 659 | 2461200.5 | 16.84 | 1893-10-29 to 2021-05-13 | 46,582 |
 | [25143 Itokawa (1998 SF36)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=25143&full-prec=true&phys-par=true) | APO | 237 | 2461200.5 | 0.33 | 1998-09-19 to 2024-12-19 | 9,588 |
+| [162173 Ryugu (1999 JU3)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=162173&full-prec=true&phys-par=true) | APO | 270 | 2461200.5 | 0.896 | 1986-04-14 to 2025-07-23 | 14,345 |
 | [2 Pallas (A802 FA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=2&full-prec=true&phys-par=true) | MBA | 74 | 2461200.5 | 513 | 1804-08-27 to 2025-12-14 | 80,828 |
 | [16 Psyche (A852 FA)](https://ssd-api.jpl.nasa.gov/sbdb.api?des=16&full-prec=true&phys-par=true) | MBA | 92 | 2461200.5 | 222 | 1984-06-22 to 2024-12-11 | 14,782 |
 | [1P/Halley](https://ssd-api.jpl.nasa.gov/sbdb.api?des=1P&full-prec=true&phys-par=true) | HTC | 75 | 2439875.5 | 11 | 1835-08-21 to 1994-01-11 | 57,852 |
@@ -43,4 +44,4 @@ The following [API records](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) use numb
 
 `pipeline/sources/smallBodies.ts` reads the semimajor axis in au, eccentricity, inclination, ascending node, argument of perihelion, mean anomaly in degrees and mean motion in degrees per day. It verifies the period in days against the daily motion. The drawer shows the source diameter. The renderer uses half that diameter to draw an illustrative sphere. No shape model follows from this value.
 
-Use the JPL class and near-Earth flag together for asteroids. Keep numbered comets in their own group. The near-Earth flag alone cannot establish a hazard. Preserve solution IDs as text, including the slash in `K284/1`. Run `npm run small-bodies` to build the six orbit tables and reports, or append `-- --offline` for the cached snapshot. [[0014-small-body-orbit-corrections#Measurements|Validation results]]
+Use the JPL class and near-Earth flag together for asteroids. Keep numbered comets in their own group. The near-Earth flag alone cannot establish a hazard. Preserve solution IDs as text, including the slash in `K284/1`. Run `npm run small-bodies` to build the seven orbit tables and reports, or append `-- --offline` for the cached snapshot. [[0014-small-body-orbit-corrections#Measurements|Validation results]]

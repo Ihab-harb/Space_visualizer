@@ -422,3 +422,8 @@ The remaining review items are grouped by the code that would change. See [[2026
 
 - **Timing.** Profile the main render pass for Surface, Exploded, Section and Chapters. All four remain over 14 ms at Medium. Watch the two intermittent High submission gaps and the Fly texture timeout. Compare active distance filters separately if the catalogue grows. [[2026-12-16-m4-2-filters#Hardware measurements]]
 - **Products.** The 34-body catalogue and 323 sources are unchanged. Review further M4 objects and mapping evidence separately. [[2026-12-16-session-m4-2-filters#Handoff]]
+
+## From M4.2 products
+
+- Review Hayabusa2 products for Ryugu next. Eros and Itokawa have [[NAIF asteroid shapes|measured models]] in their own viewer. Check registration and valid pixels before any projected imagery. No verified dated attitude was added. Bennu still lacks a matching solution in the tested request. [[2026-12-16-session-m4-2-small-body-products#Handoff]]
+- Profile the four outstanding Medium views from the filter section. Recheck the whole browser and hardware suites before release. [[2026-12-16-m4-2-small-body-products#Verification]]

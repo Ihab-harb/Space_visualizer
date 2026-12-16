@@ -140,3 +140,7 @@ The atmosphere strip distinguishes missing information from a cited zero pressur
 ## Catalogue controls
 
 `FilterDialog` opens a modal from Controls. A form drafts category, parent, small-body and property constraints. Its preview count follows the simulation date. Apply commits the draft and Reset clears it. Escape restores focus without committing. `FilterPresets` loads built-ins or named local presets. A storage failure leaves ordinary filters usable. The facts drawer and labels can still use hidden physical references. [[2026-12-16-session-m4-2-filters]]
+
+## Mission shapes
+
+The drawer offers **View 3D shape** only with a model and a matching source. A native modal isolates keyboard shortcuts and returns focus on close. Its request starts on opening, times out after 20 seconds and is cancelled on unmount. A failed request offers Retry. The header gives the instrument and frame. The model and diameter have separate citations. [[2026-12-16-session-m4-2-small-body-products#Reviewed views]]

@@ -307,3 +307,7 @@ Added Eros, Itokawa, Pallas, Psyche, Halley and 67P. The catalogue has 34 entrie
 ## 2026-12-16 — M4.2 filters and presets
 
 Added categories, radius, Sun distance, period, discovery year, parent and per-property unknown options. The match count, search, scene and Fit follow the same selection. Added three built-in presets and named local presets with shareable settings. [[2026-12-16-session-m4-2-filters]]
+
+## 2026-12-16 — M4.2 small-body products
+
+Inspect the measured shapes of Eros and Itokawa from Facts & sources. Added Ryugu with JPL solution 270. The catalogue has 35 bodies and 326 cited sources. The orbital views still use labelled illustrative spheres for the seven M4 objects. [[2026-12-16-session-m4-2-small-body-products]]

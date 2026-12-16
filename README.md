@@ -23,7 +23,7 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Fields and aurora (M2b.4b):** in Explore, a **Fields** tab draws each planet's magnetic field from its cited tilt, with flowing particles, the magnetopause at its quoted distance toward the Sun, and aurora ovals where an official sentence says the planet has aurora. The shapes are illustrative and labelled; a card cites every number.
 - **The Moon (M2b.2):** at its real position for 1800 to 2051 (JPL Horizons vectors as a Chebyshev table, within 1 km), with the Earth-Moon barycentre, phase, earthshine, eclipses, NASA's Moon Kit imagery, and cited interior, exosphere and missions. Outside that range the position comes from JPL mean elements and the app shows how far off they are.
 
-- **The catalogue has 34 bodies** including 13 moons, five dwarf planets, five asteroids and two comets. Each body has an Exhibit model. JPL Horizons tables for the M3 additions start on 4 January 1800 and cover 2050. Outside a table’s range the app hides that body and explains the missing position.
+- **The catalogue has 35 bodies** including 13 moons, five dwarf planets, six asteroids and two comets. Each body has an Exhibit model. JPL Horizons tables for the M3 additions start on 4 January 1800 and cover 2050. Outside a table’s range the app hides that body and explains the missing position.
 - **Pluto and Charon** orbit a common centre of mass. The solar orbit line follows that centre. The globe marks Pluto itself. In Facts & sources, the error against Horizons for the orbit and the error for Pluto’s centre appear separately.
 - **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
@@ -128,13 +128,15 @@ Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit 
 
 | Filter | Bodies | Example link after the app address |
 |---|---|---|
-| Near-Earth asteroids | Eros, Itokawa | `?small=near-earth&target=eros&dist=57&pause=1` |
+| Near-Earth asteroids | Eros, Itokawa, Ryugu | `?small=near-earth&target=eros&dist=57&pause=1` |
 | Main-belt asteroids | Vesta, Pallas, Psyche | `?small=main-belt&cam=top&target=sun&dist=3500000000&pause=1` |
 | Comets | 1P/Halley, 67P/Churyumov-Gerasimenko | `?small=comet&target=67p&dist=14&pause=1` |
 
-Use `?small=none` to hide all seven. Choose **All small bodies** or omit `small` to clear this shortcut. A filter that hides the selected body clears the selection.
+Use `?small=none` to hide all eight. Choose **All small bodies** or omit `small` to clear this shortcut. A filter that hides the selected body clears the selection.
 
-Vesta has a Dawn map. The six additions use illustrative spheres sized from JPL diameters. Comets show only the nucleus. Positions cover 1 January 1980 through the start of 10 May 2062 in TDB. **Facts & sources** gives the element epoch, JPL solution and measured fit error. These tracks are for visualization. They cannot predict close approaches.
+Select **Eros** or **Itokawa** and open **Facts & sources → View 3D shape** to inspect a measured model from NEAR or Hayabusa. Drag or use the arrow keys on the model. Zoom with the buttons, wheel or pinch. Side, End and Top use model axes. Reset restores the starting view. The lighting is illustrative and the model is independent of the simulation date.
+
+Search for **Ryugu** or **162173** to see the latest addition. Vesta has a Dawn map. The other seven small bodies use illustrative spheres sized from JPL diameters in the simulation. Comets show only the nucleus. Positions cover 1 January 1980 through the start of 10 May 2062 in TDB. **Facts & sources** gives the element epoch, JPL solution and measured fit error. These tracks are for visualization. They cannot predict close approaches.
 
 ## Commands
 
@@ -146,7 +148,8 @@ Vesta has a Dawn map. The six additions use illustrative spheres sized from JPL 
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run e2e` | Runs the end-to-end browser tests (first run `npx playwright install chromium`) |
 | `npm run build` then `npm run perf` | Production startup comparison and real GPU frame timings. See [setup](docs/SETUP.md) and `test-results/perf/perf.json`. |
-| `npm run small-bodies` | Rebuilds the six corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
+| `npm run shapes` | Rebuilds the two measured shapes. See [Python setup](docs/SETUP.md#mission-geometry). |
+| `npm run small-bodies` | Rebuilds the seven corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
 
 **[docs/SETUP.md](docs/SETUP.md)** has the full guide: installation, every command, how to use the app, refreshing the data, and troubleshooting.
@@ -157,7 +160,8 @@ Vesta has a Dawn map. The six additions use illustrative spheres sized from JPL 
 |---|---|
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet, asteroid and comet positions and separate samples to measure errors |
-| [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | Orbit solutions, condition codes and observation arcs, plus elements and diameters for the six additions |
+| NASA PDS and JPL/NAIF · [Eros](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) and [Itokawa](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | Gaskell and collaborators’ 64Q mission shapes for the independent 3D viewer |
+| [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | Orbit solutions, condition codes and observation arcs, plus elements and diameters for the seven additions |
 | [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Mean radii and uncertainties of the eleven new moons |
 | [NAIF DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) | Gravitational parameters used to locate planet centres |
 | [USGS planetary mosaics](https://planetarymaps.usgs.gov/mosaic/) | Ten colour maps and four greyscale mosaics for Realistic and Exhibit |

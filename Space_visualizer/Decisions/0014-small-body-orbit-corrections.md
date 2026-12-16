@@ -37,3 +37,7 @@ The six tables total 1,351,176 bytes. Every one of the 135,360 comparison dates 
 ## Consequences
 
 Hide unavailable positions, labels and paths outside the interval. Keep the source record searchable. Rebuild the elements and vectors together when JPL replaces a solution. Reproduce with `npm run small-bodies -- --offline` using the local cache. See [[2026-12-15-m4-1-small-bodies#Execution record]] for alternatives and the release checks.
+
+## M4.2 extension
+
+On December 16 Ryugu passed the same checks with JPL solution 270. The 183,264-byte table uses 64-day segments, degree 14 and two-day fit spacing. The maximum difference at the 15,040 omitted days was 1.25015 km and the largest join was 0.03269 km. Together the seven tables cover 150,400 comparison dates in 1,534,440 bytes. The Bennu request still returned a mission source. [[2026-12-16-m4-2-small-body-products#Ryugu]]

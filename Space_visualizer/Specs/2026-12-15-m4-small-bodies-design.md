@@ -47,3 +47,9 @@ Match any checked category and require every active property constraint. The sma
 Hide excluded bodies and places in search and exclude those bodies from the drawing and Fit. Continue to calculate their positions so a moon can remain visible and navigable when its parent is hidden. Keep a way back from an empty result. Let users preview counts, cancel edits or apply the draft.
 
 Include built-in presets and named local presets. Save filter values, camera mode, selection, observing site for From-body and layer switches. The settings travel in existing query links. Names remain local. Retain the time when loading a preset. Review the additional object and imagery work separately after the controls.
+
+## M4.2 reviewed products
+
+[[2026-12-16-m4-2-small-body-products|Implementation plan]] · [[NAIF asteroid shapes]] · [[2026-12-16-session-m4-2-small-body-products|Session]]
+
+Add Ryugu as a third near-Earth example after the existing JPL identity and correction checks. Continue to distinguish orbital position from shape and orientation. Allow a measured shape to be inspected in Facts & sources without a registered texture. Keep the seven new simulation spheres labelled. An inertial orientation and a coverage review are still required before using the shapes with dated lighting and mapped surfaces.

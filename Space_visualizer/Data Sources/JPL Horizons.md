@@ -36,3 +36,7 @@ The shared end date above is the required coverage. Some fitted segments extend 
 `pipeline/scripts/fetchSmallBodies.ts` requests heliocentric geometric positions following the [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html). Select numbered asteroids with a trailing semicolon and periodic comets with `DES=1P;CAP;` or `DES=67P;CAP;`. The direct 67P lookup ended in 2016. Check the full target name, JPL solution, Sun 10, ecliptic J2000, KM-S, TDB and the complete grid on every chunk.
 
 Each report in `pipeline/reference/small-bodies/` retains the query URLs, retrieval dates, [[JPL Small-Body Database#M4.1 elements and sizes|element record]], trial measurements, worst comparison vector and table digest. See [[0014-small-body-orbit-corrections#Measurements]].
+
+## December 16 checks
+
+For JD 2461317.5 and 2461318.5 TDB the same heliocentric query with command `101955;` again named Bennu but used `ORX_merged_DE424`. [[JPL Small-Body Database]] returned 118. Reject this combination. Command `162173;` named Ryugu with JPL solution 270. Both chunks of the full grid matched. The saved report includes the precise query parameters. [[2026-12-16-m4-2-small-body-products#Ryugu]]

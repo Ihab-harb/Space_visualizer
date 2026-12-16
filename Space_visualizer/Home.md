@@ -28,6 +28,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
+- [[2026-12-16-m4-2-small-body-products|M4.2 Shapes and Ryugu]] · [[2026-12-16-session-m4-2-small-body-products#Handoff|Current handoff]]
 - [[2026-12-16-m4-2-filters|M4.2 Catalogue filters and presets]] · [[2026-12-16-session-m4-2-filters|Session]]
 - [[2026-10-04-m1-foundation|M1 Foundation]] — complete (merged, PR #1)
 - [[2026-10-04-m2a1-imagery-and-shading|M2a.1 Imagery and Realistic shading]] — complete (merged, PR #2)
@@ -69,6 +70,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[JPL Approximate Positions of the Planets]]
 - [[JPL Horizons]]
 - [[JPL Small-Body Database]]
+- [[NAIF asteroid shapes]]
 - [[NSSDCA Planetary Fact Sheet]]
 - [[NSSDCA satellite fact sheets]]
 - [[JPL satellite physical parameters]]
@@ -117,6 +119,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0014-small-body-orbit-corrections]]
 
 ## Assets
+- [[2026-12-16-session-m4-2-small-body-products#Reviewed views|Eros, Itokawa and Ryugu]] in `Assets/m4-2-products/`.
 - [[2026-12-16-session-m4-2-filters#Reviewed views|M4.2 screenshots]] in `Assets/m4-2/` show the controls, saving a preset and Jupiter’s four moons.
 - [[2026-12-15-session-m4-1-small-bodies#Reviewed views|M4.1 screenshots]] in `Assets/m4-1/` include four desktop and three phone views.
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)
@@ -136,6 +139,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 
 ## Sessions
 
+- [[2026-12-16-session-m4-2-small-body-products]] covers the two measured shape models and Ryugu. The catalogue has 35 bodies and 326 sources.
 - [[2026-12-16-session-m4-2-filters]] covers property filters, missing values and saved presets.
 
 - [[2026-12-15-session-m4-1-small-bodies]] closes the programme and records the handoff to M4.2.

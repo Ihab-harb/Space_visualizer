@@ -134,3 +134,9 @@ The physical records combine fact sheets, PCK radii and rotation, the [[NAIF GM 
 `npm run small-bodies` reads [[JPL Small-Body Database#M4.1 elements and sizes|six numbered records]] and fetches matching [[JPL Horizons#M4.1 geometric vectors|heliocentric vectors]]. `smallBodyFit.ts` fits offsets and tests the reconstructed positions. The generator uses the shared output lock and publishes each table with its check report. A replay uses `-- --offline`.
 
 The normal catalogue build reads the committed reports in `pipeline/reference/small-bodies/`. `pipeline/build/smallBodies.ts` checks each digest, element set, solution, group and worst sample. It uses solar GM for the orbit line and the cited diameter for the display sphere. Both styles have an illustrative colour. No texture download is needed for the six additions. [[0014-small-body-orbit-corrections]]
+
+## M4.2 products
+
+The seven M4 orbit fits include [[2026-12-16-m4-2-small-body-products#Ryugu|Ryugu]]. New bodies without maps can now enter the Exhibit build before their first catalogue publication. It reads the shared illustrative colour when no current body exists. A mapped product still needs catalogue radii. The index follows catalogue order on both builds.
+
+`npm run shapes` converts [[NAIF asteroid shapes]] independently of the catalogue build. The ignored cache holds the kernels. The checked-in files start with ASCII DSK1 and a little-endian uint32 designation, followed by 24,578 float32 xyz triples in km and 49,152 uint16 index triples, all little-endian. `pipeline/sources/missionShapes.ts` checks SHA-256 and designation before publishing a model reference. No Python dependency is needed to run the app or validate the committed products.

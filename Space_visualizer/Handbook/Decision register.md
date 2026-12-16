@@ -217,3 +217,7 @@ The visualizer advances JPL elements and adds a measured correction to match the
 ## Visibility and orbital references
 
 Keep the full catalogue for physics and factual references. Apply filters to the rendered and searchable set. Removing a hidden planet from the calculation would break its moons. Use only structured dates for year comparisons and keep unknowns independent per field. A shared link carries preset settings without a device-local name. [[2026-12-16-m4-2-filters#Execution record]]
+
+## Asteroid shape and attitude
+
+Expose measured shape independently of simulated spin, colour and the diameter used for the scene. The [[NAIF asteroid shapes|geometry review]] admitted two closed meshes. It left both map products open. [[2026-12-16-m4-2-small-body-products]]

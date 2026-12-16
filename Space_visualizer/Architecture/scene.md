@@ -117,3 +117,7 @@ For a selected body without rings, the caption goes below the projected disc if 
 ## Filtered systems
 
 `SceneRoot` passes all bodies to the frame driver, lighting calculations and physical reference frames. The visible subset controls meshes, paths, screen counts, Sun glare and texture readiness. A hidden planet no longer suppresses its moons at readable scale. Hiding the Sun clears the flare and rays. The hidden Sun is still the source of daylight. [[2026-12-16-m4-2-filters]]
+
+## Independent shape viewer
+
+`src/scene/missionShape.ts` mounts a separate orthographic view on demand. It centres and normalises a copy of the mesh and fits width and height across the available rotations. Only a resize or input redraws it. Closing releases buffers, material and context. The orbit scene and Exhibit keep their illustrative spheres. [[NAIF asteroid shapes]]
