@@ -319,3 +319,7 @@ Ryugu joins Eros and Itokawa in the on-demand 3D shape viewer. The JAXA map guid
 ## 2026-12-16 — Eros reflectance
 
 Added the optional **950 nm albedo** view to Eros’s measured shape. It shows relative near-infrared brightness with explicit gaps. The 35-body catalogue now cites 329 sources. [[2026-12-16-session-m4-2-eros-registration]]
+
+## 2026-12-16 — Medium rendering
+
+Reduced the cost of lighting and interior textures. Surface, Exploded, Section and Chapters returned below 14 ms median GPU time on the reference machine. The controls, quality settings and catalogue are unchanged. [[2026-12-16-session-m4-2-medium-render]]

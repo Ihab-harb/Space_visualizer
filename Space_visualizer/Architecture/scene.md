@@ -123,3 +123,9 @@ For a selected body without rings, the caption goes below the projected disc if 
 `src/scene/missionShape.ts` mounts a separate orthographic view on demand. It centres and normalises a copy of the mesh and fits width and height across the available rotations. Only a resize or input redraws it. Closing releases buffers, material and context. The orbit scene and Exhibit keep their illustrative spheres. [[NAIF asteroid shapes]]
 
 `src/scene/erosAlbedo.ts` samples Eros’s optional grid in an unlit shader. Interpolate the original body-fixed coordinates and compute longitude and latitude per fragment. This preserves the DSK origin when centring the display copy and avoids interpolating across the longitude seam. Five nearest samples within a screen pixel reduce aliasing. Where any tap is masked, keep the centre sample. Zero appears cyan. Dispose of the grid and both materials on close. [[NAIF asteroid shapes#Eros near-infrared layer]]
+
+## Medium rendering costs
+
+After ranking the four sunward occluders, `useBodyUniforms` works in the same body frame as the shader. It includes any Explore lift. `retainPossibleShadows` removes only disjoint angular cones. It expands both spheres by the outer sample radius, including clouds, atmosphere or rings. The filtered list preserves the original order and atmospheric flags. Empty lists skip the eclipse loops. This applies at every quality level.
+
+Interior parts share a 578 × 1 RGBA float texture. Each lattice corner fetches the same final permutation and gradient that the simplex noise code computes directly on other materials. The table belongs to the interior model and is disposed on unmount. It contains no mission data. [[2026-12-16-m4-2-medium-render#Execution record]]

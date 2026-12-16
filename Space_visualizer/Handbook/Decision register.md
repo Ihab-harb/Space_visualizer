@@ -225,3 +225,7 @@ Expose measured shape independently of simulated spin, colour and the diameter u
 ## Eros near-infrared contrast
 
 Expose one measured band in the independent viewer. The two meshes agree closely enough to show regional variation. Individual locations can differ by tens of metres. Distinguish the missing and multiply mapped areas from dark terrain. Keep studio lighting off in this mode so it cannot be confused with reflectance. [[NAIF asteroid shapes#Eros near-infrared layer]] · [[2026-12-16-m4-2-eros-registration#Execution record]]
+
+## Realistic rendering performance
+
+Keep eclipse ranking, the partial shadow model and the quality presets. Only evaluate eclipses when an overlap can reach the rendered object. Keep the five octaves of interior grain and cache the fixed simplex gradients. The controlled measurements identified both costs in the main scene pass. [[2026-12-16-m4-2-medium-render#Execution record]]

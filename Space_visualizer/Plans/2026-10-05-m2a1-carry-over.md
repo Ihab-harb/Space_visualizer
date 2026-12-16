@@ -438,3 +438,7 @@ The remaining review items are grouped by the code that would change. See [[2026
 
 - The [[NAIF asteroid shapes#Eros near-infrared layer|Eros review]] supports one approximate layer in the independent viewer. Keep other bands, a visible composite and dated lighting on hold. The earlier Ryugu and Itokawa map questions remain open.
 - The four Medium cases from [[2026-12-16-m4-2-filters#Hardware measurements]] reproduced in the [[2026-12-16-m4-2-eros-registration#Medium GPU check|targeted rerun]]. Next isolate the extra main render cost in Surface and Exploded. Recheck Section and Chapters as well. Keep full browser and hardware runs on the release checklist.
+
+## From Medium rendering
+
+The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2-medium-render#Hardware verification|targeted comparison]]. Keep the complete browser and hardware runs on the release checklist. Check Auto, the timer-off submission gaps, and other styles and bodies. In particular, recheck Exploded because it had the smallest margin. Earlier holds on unverified small-body maps and attitude remain in place.
