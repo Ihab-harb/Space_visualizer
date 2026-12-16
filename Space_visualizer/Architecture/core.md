@@ -91,3 +91,7 @@ The six M3 Chebyshev tables give the positions of the Pluto system barycentre, C
 `evaluateChebyshev` adds `smallBodyPosition` only when the table includes an SBDB basis. The same function computes the reference ellipse during fitting and at runtime. `tableReferenceError` checks the basis against the catalogue epoch, source and solution. The ordinary table range still applies. `solarOrbitAt` uses the corrected positions for its date-specific path. [[0014-small-body-orbit-corrections]]
 
 `filterSmallBodies` returns a catalogue with a matching body list, ID map and search index. The ephemerides and sources stay loaded. Vesta remains a single M3 entry in the main belt. Exact numbered designations take priority over partial matches in longer numbers.
+
+### Catalogue filters
+
+`bodyFilters.ts` combines checked categories with the M4.1 group, direct parent and inclusive ranges. It reads shape radius and published period from the body. `buildSearchIndex` adds a discovery year only for a structured date. A distance constraint computes the full system at the simulation JD and tests each heliocentric vector in AU. `NO_MODEL` has no distance. A real zero remains valid. The unfiltered path returns the original catalogue. [[2026-12-16-m4-2-filters]]

@@ -73,4 +73,10 @@ A moon can remain selected beyond its table range. `bodyUnknown` suppresses its 
 
 ## Small-body visibility
 
-`useLayers.smallFilter` reads `small=all|near-earth|main-belt|comet|none`. The default and invalid values show all. `applyUrlOverrides` ignores a filtered target before entering Explore. A change through Controls updates the URL, clears any hidden selection, closes its drawer and requests Fit in Top-down. Orbit and label switches still apply independently. `FrameDriver` clears stale positions and visibility flags when the visible catalogue changes. [[2026-12-15-m4-1-small-bodies]]
+`useLayers.smallFilter` reads `small=all|near-earth|main-belt|comet|none`. The default and invalid values show all. `applyUrlOverrides` ignores a filtered target before entering Explore. A change through Controls updates the URL, clears any hidden selection, closes its drawer and requests Fit in Top-down. Orbit and label switches still apply independently. `FrameDriver` retains the complete system during filtering. [[2026-12-15-m4-1-small-bodies]]
+
+## Catalogue filters and presets
+
+`catalogFilters.ts` subscribes to simulation time with a selector that retains the previous catalogue if the same bodies still match. Static filters skip the ephemeris calculation. Hidden selections and hovers clear. The app exits Follow and From-body when the target drops out. Top-down refits when the visible set changes.
+
+The query uses `cat`, `parent`, `radius`, `distance`, `period`, `year` and `unknown` alongside `small`. Each range takes two comma-separated endpoints with either end optional. Malformed fields are ignored individually. `filterPresets.ts` validates each local record under `space-visualizer.filter-presets.v1`. A loaded preset writes the settings into the URL and leaves out the name. [[2026-12-16-m4-2-filters#Execution record]]

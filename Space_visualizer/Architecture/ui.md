@@ -136,3 +136,7 @@ The atmosphere strip distinguishes missing information from a cited zero pressur
 ## Small bodies
 
 **Layers → Small bodies** filters by group. `App` passes the same visible catalogue to the scene, UI and Explore. The active filter appears in the collapsed summary. The drawer keeps the element epoch and measured fit separate from observation dates. Header and Explore identify illustrative spheres. The 67P label is short on the canvas and the full heading wraps on phones. [[2026-12-15-session-m4-1-small-bodies#Reviewed views]]
+
+## Catalogue controls
+
+`FilterDialog` opens a modal from Controls. A form drafts category, parent, small-body and property constraints. Its preview count follows the simulation date. Apply commits the draft and Reset clears it. Escape restores focus without committing. `FilterPresets` loads built-ins or named local presets. A storage failure leaves ordinary filters usable. The facts drawer and labels can still use hidden physical references. [[2026-12-16-session-m4-2-filters]]

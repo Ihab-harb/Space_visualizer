@@ -37,3 +37,13 @@ For the user to read. Choose two new examples per group and retain Vesta’s map
 ## Amended while building
 
 The 67P drift test justified [[0014-small-body-orbit-corrections|fitting corrections]]. Itokawa and the two comets use daily fitting. The filter also offers **Hide small bodies**. The Exhibit plaque gives the source diameter. The 67P scene label uses the designation while the heading and drawer keep the full name.
+
+## M4.2 filters and presets
+
+[[2026-12-16-m4-2-filters|Implementation plan]] · [[2026-12-16-session-m4-2-filters|Session]]
+
+Match any checked category and require every active property constraint. The small-body group only narrows asteroids and comets. Each property has a separate choice for unknown values. Discovery requires a structured year. Use heliocentric distance at the simulation date. Keep unavailable ephemerides searchable when the matching rules allow it. Never draw a placeholder position at the origin.
+
+Hide excluded bodies and places in search and exclude those bodies from the drawing and Fit. Continue to calculate their positions so a moon can remain visible and navigable when its parent is hidden. Keep a way back from an empty result. Let users preview counts, cancel edits or apply the draft.
+
+Include built-in presets and named local presets. Save filter values, camera mode, selection, observing site for From-body and layer switches. The settings travel in existing query links. Names remain local. Retain the time when loading a preset. Review the additional object and imagery work separately after the controls.

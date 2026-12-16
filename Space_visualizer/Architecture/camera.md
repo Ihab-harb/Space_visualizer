@@ -54,3 +54,7 @@ Lab and the interior views fit the model and stand in the space above the chapte
 ## M3.3 Top-down Fit
 
 `topSystemFit` keeps the target at the centre of the free rectangle after label margins. It uses the existing radius rule for the planets and sampled satellite paths. For a Sun-centred table, `solarOrbitAt` gives Fit and the line renderer the same ellipse at the selected date. Fit solves the horizontal and vertical perspective constraints at each line vertex and takes the largest required distance. The calculation runs when fitting, with the original 12% margin. Explicit link distances still override Fit. Missing and expired paths contribute nothing. See [[2026-12-15-m3-3-dwarf-planets]].
+
+## Filtering and Fit
+
+A moon-only result around one planet uses that planet’s position as the Top-down origin even if the planet is hidden. Fit includes offsets of visible bodies around hidden centres. Fly uses visible obstacles. A tour without the Sun can visit the matching bodies with available positions. [[2026-12-16-m4-2-filters]]

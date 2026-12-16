@@ -95,9 +95,36 @@ Search for Pluto, Ceres, Eris, Makemake, Haumea or Vesta. The **Orbits** layer c
 | Butler Mons on Charon in Exhibit | `?jd=2461317.5&pause=1&target=charon&explore=1&feature=butler-mons&style=exhibit` |
 | Occator on Ceres | `?jd=2461317.5&pause=1&target=ceres&explore=1&feature=occator` |
 
+### Filters and presets
+
+Open **Filters** or **Controls → Filters** on a phone. Check the categories you want and set any combination of minimum, maximum and parent body. The match count previews the result. **Apply filters** updates the scene, paths, labels, Top-down Fit and search together. **Esc** discards edits. **Reset filters** restores all bodies and keeps your camera mode and layer switches.
+
+| Property | How matching works |
+|---|---|
+| Radius | Model equatorial radius in km, including half the cited diameter for spherical approximations |
+| Sun distance | Heliocentric distance in AU at the simulation date. Results can change while time runs. |
+| Orbital period | Published period in days around the parent |
+| Discovery year | Year from a structured discovery date. Antiquity and narrative accounts have no numeric year. |
+| Parent body | Direct parent. **Include unknown** also admits a body without a parent. |
+
+Bounds are inclusive. Blank ranges allow all values. Each active range excludes missing values unless you check **Include unknown** for that row. Bodies outside their position tables can still match search, but have no position to draw. Filtering a planet out keeps its moons’ positions and distances intact.
+
+Choose **Inner planets**, **Moons of Jupiter** or **Comets**, then **Load**. **Save a preset** stores a named combination of filters, layers, camera mode, selection and any From-body site in this browser. Presets keep the current simulation time. Free camera position and zoom are outside the preset. To remove a local preset, select it and choose **Delete**, then **Confirm delete**.
+
+Links carry filter settings. A preset name stays on this device. Use a comma between the two ends of a range.
+
+| View | Query |
+|---|---|
+| Jupiter’s moons, with Jupiter hidden | `?parent=jupiter&cam=top&hide=orbits` |
+| Planets within 2 AU of the Sun | `?cat=planet&distance=,2&cam=top` |
+| Moons with periods up to five days, including unknown periods | `?cat=moon&period=,5&unknown=period` |
+| Bodies up to 2,000 km in radius discovered from 1800 through 1900 | `?radius=,2000&year=1800,1900` |
+
+Use `cat=star,planet,dwarf-planet,moon,asteroid,comet` to choose categories or `cat=none` for an empty selection. The optional `unknown` list accepts the active fields `radius,distance,period,year,parent`.
+
 ### Asteroids and comets
 
-Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit and search together. On a phone, open **Controls** first. Planets, moons and dwarf planets remain visible. Search by name or try a numbered designation such as `433`, `2`, `1P` or `67P`.
+Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit and search together. On a phone, open **Controls** first. This shortcut leaves other categories unchanged. The main Filters panel can narrow them further. Search by name or try a numbered designation such as `433`, `2`, `1P` or `67P`.
 
 | Filter | Bodies | Example link after the app address |
 |---|---|---|
@@ -105,7 +132,7 @@ Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit 
 | Main-belt asteroids | Vesta, Pallas, Psyche | `?small=main-belt&cam=top&target=sun&dist=3500000000&pause=1` |
 | Comets | 1P/Halley, 67P/Churyumov-Gerasimenko | `?small=comet&target=67p&dist=14&pause=1` |
 
-Use `?small=none` to hide all seven. Choose **All small bodies** or omit `small` to restore them. A filter that hides the selected body clears the selection.
+Use `?small=none` to hide all seven. Choose **All small bodies** or omit `small` to clear this shortcut. A filter that hides the selected body clears the selection.
 
 Vesta has a Dawn map. The six additions use illustrative spheres sized from JPL diameters. Comets show only the nucleus. Positions cover 1 January 1980 through the start of 10 May 2062 in TDB. **Facts & sources** gives the element epoch, JPL solution and measured fit error. These tracks are for visualization. They cannot predict close approaches.
 

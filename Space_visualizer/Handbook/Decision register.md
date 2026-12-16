@@ -213,3 +213,7 @@ The M3 design uses fitted JPL Horizons tables for the twelve additional moons an
 ## Curated asteroids and comets
 
 The visualizer advances JPL elements and adds a measured correction to match the same Horizons solution. This keeps orbital drift and observational uncertainty separate. The six new bodies appear as illustrative spheres in both styles. [[0014-small-body-orbit-corrections]] · [[JPL Small-Body Database#M4.1 elements and sizes]]
+
+## Visibility and orbital references
+
+Keep the full catalogue for physics and factual references. Apply filters to the rendered and searchable set. Removing a hidden planet from the calculation would break its moons. Use only structured dates for year comparisons and keep unknowns independent per field. A shared link carries preset settings without a device-local name. [[2026-12-16-m4-2-filters#Execution record]]

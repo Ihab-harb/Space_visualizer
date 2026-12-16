@@ -413,7 +413,7 @@ The remaining review items are grouped by the code that would change. See [[2026
 
 ## From M4.1
 
-- **M4.2** covers property ranges, missing values, saved presets and further verified products. All six additions currently have illustrative spheres. No verified shapes, surfaces, tails, poles, interior layers or mission chapters were added for them.
+- **M4.2** now has [[2026-12-16-m4-2-filters|property ranges, missing values and saved presets]]. Additional objects and verified products still need separate review. All six additions currently have illustrative spheres. No verified shapes, surfaces, tails, poles, interior layers or mission chapters were added for them.
 - **Orbit limits.** Review Bennu again only with a matched JPL solution. Objects on parabolic or hyperbolic orbits need separate propagation and open orbit lines. Keep bulk populations for M5. [[0014-small-body-orbit-corrections]]
 
 - **Medium GPU time.** Surface, Exploded, Section and Chapters remain over 14 ms at 15.68, 15.46, 14.17 and 14.07 ms. The main render pass still accounts for most of the difference from Earth. [[2026-12-15-m4-1-small-bodies#GPU medians on December 15]]

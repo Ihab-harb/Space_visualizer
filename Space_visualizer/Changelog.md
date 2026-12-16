@@ -303,3 +303,7 @@ Prepared the seven orbit records, verified Pluto’s centre and matched the five
 ## 2026-12-15 — M4.1 curated small bodies
 
 Added Eros, Itokawa, Pallas, Psyche, Halley and 67P. The catalogue has 34 entries. Search by designation or filter by group. Both styles show the six additions as illustrative spheres. The drawer separates the cited element epoch, source uncertainty and measured agreement with Horizons. [[2026-12-15-session-m4-1-small-bodies]] · [[0014-small-body-orbit-corrections]]
+
+## 2026-12-16 — M4.2 filters and presets
+
+Added categories, radius, Sun distance, period, discovery year, parent and per-property unknown options. The match count, search, scene and Fit follow the same selection. Added three built-in presets and named local presets with shareable settings. [[2026-12-16-session-m4-2-filters]]
