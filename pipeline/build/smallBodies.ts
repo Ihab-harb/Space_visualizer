@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { SmallBodyBasisSchema, SmallBodySolutionSchema, type Body, type EphemerisTable, type Source } from '../../src/core/catalog/schema';
 import { chebyshevRange, evaluateChebyshev } from '../../src/core/ephemeris/chebyshev';
 import { distance } from '../../src/core/math/vec3';
+import { missionShape } from '../sources/missionShapes';
 import { tableHash } from '../lib/smallBodyFit';
 import { smallBodySpec, SOURCE_SPECS, toSource } from '../sources/registry';
 import { SMALL_BODIES, type SmallBodySpec } from '../sources/smallBodies';
@@ -57,6 +58,8 @@ export function buildSmallBodies(reports: ReadonlyMap<string, SmallBodyReport>, 
       throw Error('Invalid held-out comparison for ' + id);
     }
     sources.push(toSource(source, report.retrievedAt));
+    const shape = missionShape(id, des);
+    if (shape) sources.push(shape.source);
     const radius = diameterKm / 2;
     return {
       id, name: group === 'comet' ? body.fullName : spec.name,
@@ -79,7 +82,7 @@ export function buildSmallBodies(reports: ReadonlyMap<string, SmallBodyReport>, 
         },
         osculatingGm: { value: sun, unit: 'km³/s²', sourceId: SOURCE_SPECS.naifGm.id },
       },
-      shape: { equatorialRadiusKm: radius, polarRadiusKm: radius, sourceId }, rotation: null,
+      shape: { equatorialRadiusKm: radius, polarRadiusKm: radius, sourceId, ...(shape && { model: shape.model }) }, rotation: null,
       description: null, imagery: null,
       render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 1, normalStrength: 0, bandFlow: false },
       display: { color: colours[id], note: 'illustrative' },

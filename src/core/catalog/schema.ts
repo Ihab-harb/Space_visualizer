@@ -229,6 +229,16 @@ export const ExhibitRefSchema = z.strictObject({
 });
 export type ExhibitRef = z.infer<typeof ExhibitRefSchema>;
 
+export const MissionShapeSchema = z.strictObject({
+  number: z.int().positive(),
+  file: z.string().regex(/^solar-system\/shapes\/[a-z0-9-]+\.bin$/),
+  frame: z.string().min(1),
+  instrument: z.string().min(1),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  sourceId: SourceIdSchema,
+});
+export type MissionShape = z.infer<typeof MissionShapeSchema>;
+
 export const BodySchema = z
   .object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -243,6 +253,7 @@ export const BodySchema = z
   shape: z.object({
     equatorialRadiusKm: z.number().positive(),
     polarRadiusKm: z.number().positive(),
+    model: MissionShapeSchema.optional(),
     triaxialRadiiKm: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).optional(),
     sourceId: SourceIdSchema,
   }),

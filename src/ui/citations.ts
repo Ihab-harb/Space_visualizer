@@ -33,6 +33,7 @@ export function citationOrder(body: Body): string[] {
   }
   add(body.rotation?.sourceId);
   add(body.shape.sourceId);
+  add(body.shape.model?.sourceId);
   for (const imageryLine of imageryLines(body)) add(imageryLine.sourceId);
   add(body.imagery?.rings?.innerKm.sourceId);
   add(body.imagery?.rings?.outerKm.sourceId);

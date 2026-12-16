@@ -8,13 +8,14 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (323 on 2026-12-15), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (325 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
 | [[#NASA JPL and NAIF (ephemerides, constants, rotation)]] | 18 |
 | [[#NASA NSSDCA fact sheets and archive]] | 31 |
 | [[#NASA science and mission pages]] | 193 |
+| [[#NASA PDS shape models]] | 2 |
 | [[#USGS Astrogeology maps]] | 20 |
 | [[#NASA imagery (Visible Earth, Scientific Visualization Studio)]] | 10 |
 | [[#Hubble OPAL global maps]] | 1 |
@@ -286,6 +287,15 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `nasa-ceres-features` | [Occator and Ahuna](https://science.nasa.gov/resource/occator-and-ahuna/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-12-15 | details · ceres: landmarks.quote |
 | `nasa-image-earths-magnetosphere` | [Earth's Magnetosphere](https://www.nasa.gov/image-article/earths-magnetosphere/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · earth: fields.magnetopause |
 | `nasa-webb-neptune-auroras` | [NASA's Webb Captures Neptune's Auroras For First Time](https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · neptune: fields.aurora |
+
+## NASA PDS shape models
+
+**Why this family:** JPL/NAIF distributes triangular shape models derived from NEAR and Hayabusa images. The viewer uses their coordinates and plate connectivity.
+
+| Id | Title | Publisher | Licence | Retrieved | Supplies |
+|---|---|---|---|---|---|
+| `naif-dsk-eros` | [Gaskell (2008), Eros shape model V1.0 · NEAR-A-MSI-5-EROSSHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · eros: shape.model |
+| `naif-dsk-itokawa` | [Gaskell et al. (2008), Itokawa shape model V1.0 · HAY-A-AMICA-5-ITOKAWASHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · itokawa: shape.model |
 
 ## USGS Astrogeology maps
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-15T17:15:40.096Z",
+  "generatedAt": "2026-12-16T12:46:10.817Z",
   "bodies": [
     {
       "id": "sun",
@@ -6463,7 +6463,15 @@
       "shape": {
         "equatorialRadiusKm": 8.42,
         "polarRadiusKm": 8.42,
-        "sourceId": "jpl-sbdb-433"
+        "sourceId": "jpl-sbdb-433",
+        "model": {
+          "number": 433,
+          "frame": "EROS_FIXED",
+          "instrument": "NEAR MSI",
+          "sha256": "f44df422ff83176b0f106eb634afd50105378ab4d0e7d5096d9119d55ef014a7",
+          "sourceId": "naif-dsk-eros",
+          "file": "solar-system/shapes/eros.bin"
+        }
       },
       "rotation": null,
       "description": null,
@@ -6566,7 +6574,15 @@
       "shape": {
         "equatorialRadiusKm": 0.165,
         "polarRadiusKm": 0.165,
-        "sourceId": "jpl-sbdb-25143"
+        "sourceId": "jpl-sbdb-25143",
+        "model": {
+          "number": 25143,
+          "frame": "IAU_ITOKAWA",
+          "instrument": "Hayabusa AMICA",
+          "sha256": "3b4111f45ee62b035f05398b8fc82b211db0941f8e42b790d89be7270cc65972",
+          "sourceId": "naif-dsk-itokawa",
+          "file": "solar-system/shapes/itokawa.bin"
+        }
       },
       "rotation": null,
       "description": null,

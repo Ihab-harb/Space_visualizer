@@ -242,12 +242,28 @@
       "retrievedAt": "2026-12-15"
     },
     {
+      "id": "naif-dsk-eros",
+      "title": "Gaskell (2008), Eros shape model V1.0 · NEAR-A-MSI-5-EROSSHAPE-V1.0 · 64Q",
+      "publisher": "NASA PDS · JPL/NAIF",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/",
+      "retrievedAt": "2026-12-16",
+      "license": "PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF."
+    },
+    {
       "id": "jpl-sbdb-25143",
       "title": "Small-Body Database orbit and physical data for 25143",
       "publisher": "NASA/JPL Solar System Dynamics",
       "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=25143&full-prec=true&phys-par=true",
       "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
       "retrievedAt": "2026-12-15"
+    },
+    {
+      "id": "naif-dsk-itokawa",
+      "title": "Gaskell et al. (2008), Itokawa shape model V1.0 · HAY-A-AMICA-5-ITOKAWASHAPE-V1.0 · 64Q",
+      "publisher": "NASA PDS · JPL/NAIF",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/",
+      "retrievedAt": "2026-12-16",
+      "license": "PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF."
     },
     {
       "id": "jpl-sbdb-2",
