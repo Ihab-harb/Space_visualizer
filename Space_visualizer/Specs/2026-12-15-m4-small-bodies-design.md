@@ -53,3 +53,7 @@ Include built-in presets and named local presets. Save filter values, camera mod
 [[2026-12-16-m4-2-small-body-products|Implementation plan]] · [[NAIF asteroid shapes]] · [[2026-12-16-session-m4-2-small-body-products|Session]]
 
 Add Ryugu as a third near-Earth example after the existing JPL identity and correction checks. Continue to distinguish orbital position from shape and orientation. Allow a measured shape to be inspected in Facts & sources without a registered texture. Keep the seven new simulation spheres labelled. An inertial orientation and a coverage review are still required before using the shapes with dated lighting and mapped surfaces.
+
+### Hayabusa2 review
+
+Ryugu now has a measured shape in the independent viewer. Link to the mission’s map guide separately. Leave the simulation sphere in place pending verified orientation and registration. [[2026-12-16-m4-2-ryugu-products]]

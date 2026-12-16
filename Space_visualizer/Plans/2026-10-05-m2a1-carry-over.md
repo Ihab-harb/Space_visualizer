@@ -427,3 +427,9 @@ The remaining review items are grouped by the code that would change. See [[2026
 
 - Review Hayabusa2 products for Ryugu next. Eros and Itokawa have [[NAIF asteroid shapes|measured models]] in their own viewer. Check registration and valid pixels before any projected imagery. No verified dated attitude was added. Bennu still lacks a matching solution in the tested request. [[2026-12-16-session-m4-2-small-body-products#Handoff]]
 - Profile the four outstanding Medium views from the filter section. Recheck the whole browser and hardware suites before release. [[2026-12-16-m4-2-small-body-products#Verification]]
+
+## From the Ryugu review
+
+- **Eros next.** Check the 2020 control shape and pixel masks against the earlier 64Q model. [[NAIF asteroid shapes#Map decisions]]
+- **Ryugu.** The measured shape is available. The JAXA maps remain external. Confirm the frame relationship, check visibility in concavities and resolve 135,231 zero albedo pixels before using them. [[2026-12-16-m4-2-ryugu-products#Map review]]
+- **Performance.** The cold-start test passed. The full frame-time suite and the four existing Medium cases still need review. [[2026-12-16-m4-2-filters#Hardware measurements]]

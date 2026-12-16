@@ -220,4 +220,4 @@ Keep the full catalogue for physics and factual references. Apply filters to the
 
 ## Asteroid shape and attitude
 
-Expose measured shape independently of simulated spin, colour and the diameter used for the scene. The [[NAIF asteroid shapes|geometry review]] admitted two closed meshes. It left both map products open. [[2026-12-16-m4-2-small-body-products]]
+Expose measured shape independently of simulated spin, colour and the diameter used for the scene. The [[NAIF asteroid shapes|geometry review]] admitted three closed meshes. Surface registration remains open. Ryugu links to the JAXA map guide separately. [[2026-12-16-m4-2-ryugu-products]] [[2026-12-16-m4-2-small-body-products]]

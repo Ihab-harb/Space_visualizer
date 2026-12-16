@@ -311,3 +311,7 @@ Added categories, radius, Sun distance, period, discovery year, parent and per-p
 ## 2026-12-16 — M4.2 small-body products
 
 Inspect the measured shapes of Eros and Itokawa from Facts & sources. Added Ryugu with JPL solution 270. The catalogue has 35 bodies and 326 cited sources. The orbital views still use labelled illustrative spheres for the seven M4 objects. [[2026-12-16-session-m4-2-small-body-products]]
+
+## 2026-12-16 — Hayabusa2 shape
+
+Ryugu joins Eros and Itokawa in the on-demand 3D shape viewer. The JAXA map guide is available from the viewer and Imagery. The 35-body catalogue now cites 328 sources. [[2026-12-16-session-m4-2-ryugu-products]]

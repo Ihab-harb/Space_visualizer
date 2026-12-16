@@ -140,3 +140,7 @@ The normal catalogue build reads the committed reports in `pipeline/reference/sm
 The seven M4 orbit fits include [[2026-12-16-m4-2-small-body-products#Ryugu|Ryugu]]. New bodies without maps can now enter the Exhibit build before their first catalogue publication. It reads the shared illustrative colour when no current body exists. A mapped product still needs catalogue radii. The index follows catalogue order on both builds.
 
 `npm run shapes` converts [[NAIF asteroid shapes]] independently of the catalogue build. The ignored cache holds the kernels. The checked-in files start with ASCII DSK1 and a little-endian uint32 designation, followed by 24,578 float32 xyz triples in km and 49,152 uint16 index triples, all little-endian. `pipeline/sources/missionShapes.ts` checks SHA-256 and designation before publishing a model reference. No Python dependency is needed to run the app or validate the committed products.
+
+### Hayabusa2
+
+The converter checks each surface ID independently of its centre and frame. Ryugu uses a PDS4 mission kernel with a distinct surface ID. `missionShape` returns the checked model and its sources. The optional `mapsSourceId` points to a separate map guide. It never triggers a raster download. [[NAIF asteroid shapes#Ryugu and Hayabusa2]]

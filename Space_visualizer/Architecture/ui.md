@@ -144,3 +144,5 @@ The atmosphere strip distinguishes missing information from a cited zero pressur
 ## Mission shapes
 
 The drawer offers **View 3D shape** only with a model and a matching source. A native modal isolates keyboard shortcuts and returns focus on close. Its request starts on opening, times out after 20 seconds and is cancelled on unmount. A failed request offers Retry. The header gives the instrument and frame. The model and diameter have separate citations. [[2026-12-16-session-m4-2-small-body-products#Reviewed views]]
+
+Ryugu opens near the equator to show the ridge. The viewer and the Imagery section expose a separate external reference when `shape.model.mapsSourceId` resolves in the catalogue. [[2026-12-16-session-m4-2-ryugu-products#Reviewed views]]
