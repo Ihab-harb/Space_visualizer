@@ -11,7 +11,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the small-body filter keeps search, paths, labels, selection and shared URLs together', async ({ page }) => {
+  // Navigation can finish before the catalogue and scene are mounted.
+  const firstFrame = () => page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
   await page.goto(url + '&target=eros&dist=60&small=near-earth');
+  await firstFrame();
   await expect(page.locator('.header h1')).toHaveText('Eros');
   await expect.poll(() => paths(page)).toEqual(['eros', 'itokawa', 'ryugu']);
   await page.getByText('Layers', { exact: true }).click();
@@ -31,6 +34,7 @@ test('the small-body filter keeps search, paths, labels, selection and shared UR
   await filter.selectOption('comet');
   await expect.poll(() => paths(page)).toEqual(['halley','67p']);
   await page.reload();
+  await firstFrame();
   await expect.poll(() => paths(page)).toEqual(['halley','67p']);
   await page.getByText('Layers', { exact: true }).click();
   await filter.selectOption('none');
