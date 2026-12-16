@@ -20,6 +20,24 @@ const products = {
   },
 } as const;
 
+const erosMaps: Source = {
+  id: 'usgs-eros-msi-albedo',
+  title: 'Golish et al. (2023) · NEAR MSI albedo mosaics',
+  publisher: 'USGS Astrogeology',
+  url: 'https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics',
+  retrievedAt: '2026-12-16',
+  license: 'USGS use constraint: cite the authors. D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina.',
+};
+
+function erosAlbedo() {
+  const label = readFileSync('pipeline/reference/eros_nearmsi_filter4.lbl', 'utf8');
+  const band = /FilterNumber\s*= 4\s+Center\s*= (\d+) <nm>/.exec(label);
+  const file = 'solar-system/shapes/eros-albedo.bin' as const;
+  const sha256 = createHash('sha256').update(readFileSync('public/data/' + file)).digest('hex');
+  if (!band || sha256 !== '10fee6a8e8b6caf048bfaee4af38f6fabe8257e14f8494bcabf575955329e601') throw Error('Wrong Eros albedo product');
+  return { file, wavelengthNm: Number(band[1]), sha256 };
+}
+
 const ryuguMaps: Source = {
   id: 'jaxa-ryugu-maps',
   title: 'Ryugu maps · ONC mosaics and false-colour albedo',
@@ -48,13 +66,17 @@ export function missionShape(id: string, designation: string): { model: MissionS
       }, ryuguMaps],
     };
   }
-  return {
-    model,
-    sources: [{
-      id: sourceId, title, publisher: 'NASA PDS · JPL/NAIF',
-      url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/' + id + '/',
-      retrievedAt: '2026-12-16',
-      license: 'PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF.',
-    }],
-  };
+  const sources: Source[] = [{
+    id: sourceId, title, publisher: 'NASA PDS · JPL/NAIF',
+    url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/' + id + '/',
+    retrievedAt: '2026-12-16',
+    license: 'PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF.',
+  }];
+  if (id === 'eros') {
+    return {
+      model: { ...model, mapsSourceId: erosMaps.id, albedo: erosAlbedo() },
+      sources: [...sources, erosMaps],
+    };
+  }
+  return { model, sources };
 }

@@ -1,5 +1,21 @@
 import type { MissionShape } from './schema';
 
+export const ALBEDO_WIDTH = 1024;
+export const ALBEDO_HEIGHT = ALBEDO_WIDTH / 2;
+
+async function sha256(data: ArrayBuffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  return Array.from(digest, n => n.toString(16).padStart(2, '0')).join('');
+}
+
+export async function decodeAlbedo(data: ArrayBuffer, ref: NonNullable<MissionShape['albedo']>) {
+  if (data.byteLength !== ALBEDO_WIDTH * ALBEDO_HEIGHT ||
+      (globalThis.crypto?.subtle && await sha256(data) !== ref.sha256)) {
+    throw Error('Invalid albedo data');
+  }
+  return new Uint8Array(data);
+}
+
 // These products share vertex and triangle counts. DSK1 stores the number, then
 // xyz (km) and zero-based triangle indices, all little-endian.
 const coordinates = 24578 * 3;
@@ -12,8 +28,7 @@ export async function decodeMissionShape(data: ArrayBuffer, model: MissionShape)
   }
   // Web Crypto is available on HTTPS and localhost. The offline build always checks the hash.
   if (globalThis.crypto?.subtle) {
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
-    if (Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') !== model.sha256) {
+    if (await sha256(data) !== model.sha256) {
       throw Error('Damaged shape product');
     }
   }

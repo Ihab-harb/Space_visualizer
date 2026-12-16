@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-16T17:46:48.811Z",
+  "generatedAt": "2026-12-16T18:18:01.710Z",
   "bodies": [
     {
       "id": "sun",
@@ -6470,7 +6470,13 @@
           "instrument": "NEAR MSI",
           "sha256": "f44df422ff83176b0f106eb634afd50105378ab4d0e7d5096d9119d55ef014a7",
           "sourceId": "naif-dsk-eros",
-          "file": "solar-system/shapes/eros.bin"
+          "file": "solar-system/shapes/eros.bin",
+          "mapsSourceId": "usgs-eros-msi-albedo",
+          "albedo": {
+            "file": "solar-system/shapes/eros-albedo.bin",
+            "wavelengthNm": 950,
+            "sha256": "10fee6a8e8b6caf048bfaee4af38f6fabe8257e14f8494bcabf575955329e601"
+          }
         }
       },
       "rotation": null,

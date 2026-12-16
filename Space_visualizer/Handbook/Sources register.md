@@ -8,7 +8,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (328 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (329 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
@@ -16,8 +16,8 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | [[#NASA NSSDCA fact sheets and archive]] | 31 |
 | [[#NASA science and mission pages]] | 193 |
 | [[#NASA PDS shape models]] | 2 |
+| [[#USGS Astrogeology maps]] | 21 |
 | [[#ISAS/JAXA Hayabusa2]] | 2 |
-| [[#USGS Astrogeology maps]] | 20 |
 | [[#NASA imagery (Visible Earth, Scientific Visualization Studio)]] | 10 |
 | [[#Hubble OPAL global maps]] | 1 |
 | [[#USGS and IAU Gazetteer of Planetary Nomenclature]] | 20 |
@@ -299,21 +299,13 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `naif-dsk-eros` | [Gaskell (2008), Eros shape model V1.0 · NEAR-A-MSI-5-EROSSHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · eros: shape.model |
 | `naif-dsk-itokawa` | [Gaskell et al. (2008), Itokawa shape model V1.0 · HAY-A-AMICA-5-ITOKAWASHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · itokawa: shape.model |
 
-## ISAS/JAXA Hayabusa2
-
-**Why this family:** The Hayabusa2 team supplies the Ryugu shape through the JPL archive. JAXA publishes the separate map guide.
-
-| Id | Title | Publisher | Licence | Retrieved | Supplies |
-|---|---|---|---|---|---|
-| `naif-dsk-ryugu` | [ISAS/JAXA · Hirata, Tanaka & Nishikawa · Ryugu SPC 49K v20200323](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | ISAS/JAXA · Hayabusa2 Shape Model Team · JPL/NAIF | ISAS Data Policy (https://www.isas.jaxa.jp/en/researchers/data-policy/). Converted DSK vertices to float32 and reindexed the triangles. | 2026-12-16 | bodies.json · ryugu: shape.model |
-| `jaxa-ryugu-maps` | [Ryugu maps · ONC mosaics and false-colour albedo](https://jlpeda.jaxa.jp/en/product/archive/detail_02/) | ISAS/JAXA · JLPEDA | External reference only. See https://www.isas.jaxa.jp/en/imagepolicy for image terms. | 2026-12-16 | bodies.json · ryugu: shape.model |
-
 ## USGS Astrogeology maps
 
 **Why this family:** USGS builds the standard global mosaics and elevation models from NASA mission data; used for surface imagery and relief.
 
 | Id | Title | Publisher | Licence | Retrieved | Supplies |
 |---|---|---|---|---|---|
+| `usgs-eros-msi-albedo` | [Golish et al. (2023) · NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) | USGS Astrogeology | USGS use constraint: cite the authors. D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina. | 2026-12-16 | bodies.json · eros: shape.model |
 | `usgs-io-ssi-voyager-color` | [Io GalileoSSI-Voyager Global Mosaic ClrMerge 1km](https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif) | USGS Astrogeology Science Center (NASA Galileo and Voyager data) | USGS public domain (U.S. Government work) | 2026-12-11 | bodies.json · io: imagery.color, exhibit.colour; Exhibit · io: io-color; imagery.json: bodies.io |
 | `usgs-europa-voyager-ssi` | [Europa Voyager GalileoSSI global mosaic 500m](https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif) | USGS Astrogeology Science Center (NASA Voyager and Galileo data) | USGS public domain (U.S. Government work) | 2026-12-11 | bodies.json · europa: imagery.color, exhibit.colour; Exhibit · europa: europa-color; imagery.json: bodies.europa |
 | `usgs-ganymede-voyager-ssi-color` | [Ganymede Voyager GalileoSSI Global ClrMosaic 1435m](https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif) | USGS Astrogeology Science Center (NASA Voyager and Galileo data) | USGS public domain (U.S. Government work) | 2026-12-11 | bodies.json · ganymede: imagery.color, exhibit.colour; Exhibit · ganymede: ganymede-color; imagery.json: bodies.ganymede |
@@ -334,6 +326,15 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `usgs-mercury-dem` | [Mercury MESSENGER USGS DEM 665 m](https://planetarymaps.usgs.gov/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif) | USGS Astrogeology Science Center (NASA MESSENGER data) | USGS public domain (U.S. Government work) | 2026-10-04 | bodies.json · mercury: imagery.normal, exhibit.elevation; Exhibit · mercury: mercury-dem; imagery.json: bodies.mercury |
 | `usgs-venus-magellan-c3` | [Venus Magellan Global C3-MDIR Mosaic 2025m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m) | USGS Astrogeology Science Center (NASA Magellan data) | USGS public domain (U.S. Government work) | 2026-10-07 | bodies.json · venus: imagery.radar, exhibit.colour; Exhibit · venus: venus-radar; imagery.json: bodies.venus |
 | `usgs-venus-magellan-topography` | [Venus Magellan Global Topography 4641m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) | USGS Astrogeology Science Center (NASA Magellan data; Magellan Team) | USGS public domain (U.S. Government work); please cite the Magellan Team | 2026-12-02 | bodies.json · venus: exhibit.elevation; Exhibit · venus: venus-topography |
+
+## ISAS/JAXA Hayabusa2
+
+**Why this family:** The Hayabusa2 team supplies the Ryugu shape through the JPL archive. JAXA publishes the separate map guide.
+
+| Id | Title | Publisher | Licence | Retrieved | Supplies |
+|---|---|---|---|---|---|
+| `naif-dsk-ryugu` | [ISAS/JAXA · Hirata, Tanaka & Nishikawa · Ryugu SPC 49K v20200323](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | ISAS/JAXA · Hayabusa2 Shape Model Team · JPL/NAIF | ISAS Data Policy (https://www.isas.jaxa.jp/en/researchers/data-policy/). Converted DSK vertices to float32 and reindexed the triangles. | 2026-12-16 | bodies.json · ryugu: shape.model |
+| `jaxa-ryugu-maps` | [Ryugu maps · ONC mosaics and false-colour albedo](https://jlpeda.jaxa.jp/en/product/archive/detail_02/) | ISAS/JAXA · JLPEDA | External reference only. See https://www.isas.jaxa.jp/en/imagepolicy for image terms. | 2026-12-16 | bodies.json · ryugu: shape.model |
 
 ## NASA imagery (Visible Earth, Scientific Visualization Studio)
 

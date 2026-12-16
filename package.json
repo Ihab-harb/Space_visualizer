@@ -19,6 +19,7 @@
     "data:offline": "tsx pipeline/run.ts --offline",
     "horizons:reference": "tsx pipeline/scripts/fetchHorizonsReference.ts",
     "moon:ephemeris": "tsx pipeline/scripts/fetchMoonEphemeris.ts",
+    "eros:albedo": "python pipeline/scripts/eros_albedo.py",
     "shapes": "python pipeline/scripts/mission_shapes.py",
     "small-bodies": "tsx pipeline/scripts/fetchSmallBodies.ts",
     "ephemerides": "tsx pipeline/scripts/fetchEphemerides.ts",

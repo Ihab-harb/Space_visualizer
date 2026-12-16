@@ -235,9 +235,15 @@ export const MissionShapeSchema = z.strictObject({
   frame: z.string().min(1),
   instrument: z.string().min(1),
   mapsSourceId: SourceIdSchema.optional(),
+  albedo: z.strictObject({
+    file: z.literal('solar-system/shapes/eros-albedo.bin'),
+    wavelengthNm: z.int().positive(),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  }).optional(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   sourceId: SourceIdSchema,
-});
+}).refine(m => !m.albedo || (m.number === 433 && m.frame === 'EROS_FIXED' && !!m.mapsSourceId),
+  { message: 'Albedo requires the Eros reference frame and a map citation' });
 export type MissionShape = z.infer<typeof MissionShapeSchema>;
 
 export const BodySchema = z

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Body, BodySchema, SourcesFileSchema } from '../../src/core/catalog/schema';
-import { decodeMissionShape } from '../../src/core/catalog/missionShape';
+import { decodeMissionShape, decodeAlbedo } from '../../src/core/catalog/missionShape';
 import { citationOrder } from '../../src/ui/citations';
 
 const bodies: Body[] = JSON.parse(readFileSync('public/data/solar-system/bodies.json', 'utf8')).bodies.map((b: unknown) => BodySchema.parse(b));
@@ -44,6 +44,24 @@ describe('mission shapes', () => {
     }
     expect(edges.size).toBe(indices.length);
     expect([...edges].every(e => edges.has((e % x.length) * x.length + Math.floor(e / x.length)))).toBe(true);
+  });
+
+  it('ships one cited 950 nm layer restricted to the Eros inspector', async () => {
+    expect(bodies.filter(b => b.shape.model?.albedo).map(b => b.id)).toEqual(['eros']);
+    const body = bodies.find(b => b.id === 'eros')!;
+    const model = body.shape.model!;
+    const map = model.albedo!;
+    expect(citationOrder(body)).toContain(model.mapsSourceId);
+    expect(sources.find(s => s.id === model.mapsSourceId)?.url).toContain('astrogeology.usgs.gov/');
+    expect(map.wavelengthNm).toBe(950);
+    const bytes = Uint8Array.from(readFileSync('public/data/' + map.file));
+    const grid = await decodeAlbedo(bytes.buffer, map);
+    expect(grid).toHaveLength(1024 * 512);
+    expect(grid.filter(x => !x)).toHaveLength(2414);
+    expect(grid.includes(255)).toBe(true);
+    await expect(decodeAlbedo(bytes.buffer.slice(0, -1), map)).rejects.toThrow();
+    bytes[42] ^= 1;
+    await expect(decodeAlbedo(bytes.buffer, map)).rejects.toThrow();
   });
 
   it('rejects a swapped, short or damaged file', async () => {

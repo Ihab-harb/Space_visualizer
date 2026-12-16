@@ -250,6 +250,14 @@
       "license": "PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF."
     },
     {
+      "id": "usgs-eros-msi-albedo",
+      "title": "Golish et al. (2023) · NEAR MSI albedo mosaics",
+      "publisher": "USGS Astrogeology",
+      "url": "https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics",
+      "retrievedAt": "2026-12-16",
+      "license": "USGS use constraint: cite the authors. D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina."
+    },
+    {
       "id": "jpl-sbdb-25143",
       "title": "Small-Body Database orbit and physical data for 25143",
       "publisher": "NASA/JPL Solar System Dynamics",
