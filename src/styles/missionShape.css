@@ -19,7 +19,7 @@
 .shape-dialog h2 { margin: 4px 0 0; font-size: 22px; letter-spacing: -.025em; }
 .shape-stage {
   position: relative;
-  height: clamp(220px, 100dvh - 318px, 460px);
+  height: clamp(220px, 100dvh - 352px, 460px);
   background: radial-gradient(ellipse at 45% 48%, #18263b, #050911 76%);
   border-block: 1px solid var(--hairline);
 }
@@ -32,10 +32,12 @@
 .shape-dialog footer { color: #afbdd0; font-size: 13px; }
 .shape-actions { color: var(--text); font-size: 14px; }
 .shape-dialog footer p { margin: 7px 0; }
+.shape-dialog footer p:last-child { margin-bottom: 0; }
+.shape-maps { border-top: 1px solid var(--hairline); padding-top: 9px; }
 .shape-dialog a { color: var(--accent); }
 @media (max-width: 540px) {
   .shape-dialog header, .shape-dialog footer { padding: 14px; }
-  .shape-stage { height: clamp(195px, 100dvh - 375px, 360px); }
+  .shape-stage { height: clamp(195px, 100dvh - 416px, 360px); }
   .shape-actions { flex-wrap: wrap; gap: 4px; }
   .shape-actions button { padding: 6px 8px; }
 }

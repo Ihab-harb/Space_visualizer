@@ -8,7 +8,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (326 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (328 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
@@ -16,6 +16,7 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | [[#NASA NSSDCA fact sheets and archive]] | 31 |
 | [[#NASA science and mission pages]] | 193 |
 | [[#NASA PDS shape models]] | 2 |
+| [[#ISAS/JAXA Hayabusa2]] | 2 |
 | [[#USGS Astrogeology maps]] | 20 |
 | [[#NASA imagery (Visible Earth, Scientific Visualization Studio)]] | 10 |
 | [[#Hubble OPAL global maps]] | 1 |
@@ -297,6 +298,15 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 |---|---|---|---|---|---|
 | `naif-dsk-eros` | [Gaskell (2008), Eros shape model V1.0 · NEAR-A-MSI-5-EROSSHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · eros: shape.model |
 | `naif-dsk-itokawa` | [Gaskell et al. (2008), Itokawa shape model V1.0 · HAY-A-AMICA-5-ITOKAWASHAPE-V1.0 · 64Q](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | NASA PDS · JPL/NAIF | PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF. | 2026-12-16 | bodies.json · itokawa: shape.model |
+
+## ISAS/JAXA Hayabusa2
+
+**Why this family:** The Hayabusa2 team supplies the Ryugu shape through the JPL archive. JAXA publishes the separate map guide.
+
+| Id | Title | Publisher | Licence | Retrieved | Supplies |
+|---|---|---|---|---|---|
+| `naif-dsk-ryugu` | [ISAS/JAXA · Hirata, Tanaka & Nishikawa · Ryugu SPC 49K v20200323](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | ISAS/JAXA · Hayabusa2 Shape Model Team · JPL/NAIF | ISAS Data Policy (https://www.isas.jaxa.jp/en/researchers/data-policy/). Converted DSK vertices to float32 and reindexed the triangles. | 2026-12-16 | bodies.json · ryugu: shape.model |
+| `jaxa-ryugu-maps` | [Ryugu maps · ONC mosaics and false-colour albedo](https://jlpeda.jaxa.jp/en/product/archive/detail_02/) | ISAS/JAXA · JLPEDA | External reference only. See https://www.isas.jaxa.jp/en/imagepolicy for image terms. | 2026-12-16 | bodies.json · ryugu: shape.model |
 
 ## USGS Astrogeology maps
 

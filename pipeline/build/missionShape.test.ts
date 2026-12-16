@@ -10,18 +10,27 @@ const read = (id: string) => Uint8Array.from(readFileSync('public/data/solar-sys
 
 describe('mission shapes', () => {
   it('keeps separate citations for the diameter and the measured model', () => {
-    expect(bodies.filter(b => b.shape.model).map(b => b.id)).toEqual(['eros', 'itokawa']);
+    expect(bodies.filter(b => b.shape.model).map(b => b.id)).toEqual(['eros', 'itokawa', 'ryugu']);
     for (const body of bodies.filter(b => b.shape.model)) {
       const model = body.shape.model!;
       expect(body.shape.sourceId).toMatch(/^jpl-sbdb-/);
       expect(citationOrder(body)).toContain(model.sourceId);
-      expect(sources.find(s => s.id === model.sourceId)?.url).toContain('naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/' + body.id + '/');
+      const source = sources.find(s => s.id === model.sourceId);
+      if (body.id === 'ryugu') {
+        expect(source?.url).toBe('https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/');
+        expect(source?.publisher).toContain('ISAS/JAXA');
+        expect(citationOrder(body)).toContain(model.mapsSourceId);
+        expect(sources.find(s => s.id === model.mapsSourceId)?.url).toBe('https://jlpeda.jaxa.jp/en/product/archive/detail_02/');
+        expect(model).toMatchObject({ frame: 'RYUGU_FIXED', number: 162173, instrument: 'Hayabusa2 ONC' });
+      } else {
+        expect(source?.url).toContain('naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/' + body.id + '/');
+      }
       expect(body.rotation).toBeNull();
       expect(body.imagery).toBeNull();
     }
   });
 
-  it.each([['eros', 32.65842], ['itokawa', 0.56167]] as const)('preserves the %s DSK extent in kilometres and closed plate mesh', async (id, width) => {
+  it.each([['eros', 32.65842], ['itokawa', 0.56167], ['ryugu', 1.01936]] as const)('preserves the %s DSK extent in kilometres and closed plate mesh', async (id, width) => {
     const model = bodies.find(b => b.id === id)!.shape.model!;
     const { positions, indices } = await decodeMissionShape(read(id), model);
     const x = positions.filter((_, i) => i % 3 === 0);
@@ -40,6 +49,7 @@ describe('mission shapes', () => {
   it('rejects a swapped, short or damaged file', async () => {
     const model = bodies.find(b => b.id === 'eros')!.shape.model!;
     const data = read('eros');
+    await expect(decodeMissionShape(read('ryugu'), model)).rejects.toThrow();
     await expect(decodeMissionShape(read('itokawa'), model)).rejects.toThrow();
     await expect(decodeMissionShape(data.slice(1), model)).rejects.toThrow();
     new Uint16Array(data).fill(65535, -1);

@@ -58,7 +58,7 @@ export function buildSmallBodies(reports: ReadonlyMap<string, SmallBodyReport>, 
     }
     sources.push(toSource(source, report.retrievedAt));
     const shape = missionShape(id, des);
-    if (shape) sources.push(shape.source);
+    if (shape) sources.push(...shape.sources);
     const radius = diameterKm / 2;
     return {
       id, name: group === 'comet' ? body.fullName : spec.name,

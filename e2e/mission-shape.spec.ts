@@ -1,5 +1,10 @@
 import sharp from 'sharp';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// SwiftShader screenshots can take longer than the default poll interval under load.
+async function expectRedraw(view: Locator, previous: Buffer) {
+  await expect.poll(async () => (await view.screenshot()).equals(previous), { timeout: 15000 }).toBe(false);
+}
 
 const launch = (page: Page) => page.getByRole('button', { name: 'View 3D shape' });
 const drawer = async (page: Page, id: string) => {
@@ -12,11 +17,16 @@ const drawer = async (page: Page, id: string) => {
 for (const [id, name, frame, width, height] of [
   ['eros', 'Eros', 'EROS_FIXED', 1280, 800],
   ['itokawa', 'Itokawa', 'IAU_ITOKAWA', 390, 844],
+  ['ryugu', 'Ryugu', 'RYUGU_FIXED', 1280, 800],
+  ['ryugu', 'Ryugu', 'RYUGU_FIXED', 390, 844],
 ] as const) {
-  test(name + ' opens a separate, cited shape only on request', async ({ page }) => {
+  const key = id + (width < 500 ? '-phone' : '');
+  test(key + ' opens a separate, cited shape only on request', async ({ page }) => {
     test.setTimeout(100_000);
     await page.setViewportSize({ width, height });
     const requests: string[] = [];
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
     page.on('request', r => { if (r.url().includes('/shapes/')) requests.push(r.url()); });
     await drawer(page, id);
     await expect(launch(page)).toBeVisible();
@@ -24,13 +34,19 @@ for (const [id, name, frame, width, height] of [
     await launch(page).click();
     const dialog = page.getByRole('dialog', { name: name + ' shape' });
     await expect(dialog).toContainText(frame);
-    await expect(dialog.getByRole('link')).toHaveAttribute('href', new RegExp('/asteroids/' + id + '/$'));
+    if (id === 'ryugu') {
+      await expect(dialog.getByRole('link', { name: /ISAS\/JAXA/ })).toHaveAttribute('href', 'https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/');
+      await expect(dialog).toContainText('Converted');
+      await expect(dialog.getByRole('link', { name: /Ryugu maps/ })).toHaveAttribute('href', 'https://jlpeda.jaxa.jp/en/product/archive/detail_02/');
+    } else {
+      await expect(dialog.getByRole('link')).toHaveAttribute('href', new RegExp('/asteroids/' + id + '/$'));
+    }
     const view = dialog.getByRole('img');
     await expect(view.locator('canvas')).toBeVisible();
     expect(requests).toHaveLength(1);
     expect(requests.every(url => url.endsWith('/' + id + '.bin'))).toBe(true);
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
-    await page.screenshot({ path: 'test-results/shapes/' + id + '.png' });
+    await page.screenshot({ path: 'test-results/shapes/' + key + '.png' });
     // A canvas can be interactive while the near plane cuts away almost the entire rock.
     const { data, info } = await sharp(await view.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let litPixels = 0;
@@ -39,28 +55,31 @@ for (const [id, name, frame, width, height] of [
     await view.focus();
     const first = await view.screenshot();
     await page.keyboard.press('ArrowRight');
-    await expect.poll(async () => (await view.screenshot()).equals(first)).toBe(false);
+    await expectRedraw(view, first);
     await dialog.getByRole('button', { name: 'Reset' }).click();
     const reset = await view.screenshot();
     await dialog.getByRole('button', { name: 'Zoom in' }).click();
-    await expect.poll(async () => (await view.screenshot()).equals(reset)).toBe(false);
+    await expectRedraw(view, reset);
+    const zoomed = await view.screenshot();
     await dialog.getByRole('button', { name: 'Top' }).click();
-    await expect.poll(async () => (await view.screenshot()).equals(reset)).toBe(false);
+    await expectRedraw(view, zoomed);
     const box = (await view.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    if (id === 'ryugu') await page.screenshot({ path: 'test-results/shapes/' + key + '-top.png' });
     const top = await view.screenshot();
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 3, box.y + box.height * .6, { steps: 3 });
     await page.mouse.up();
-    await expect.poll(async () => (await view.screenshot()).equals(top)).toBe(false);
+    await expectRedraw(view, top);
     await dialog.getByRole('button', { name: 'End' }).click();
-    await page.screenshot({ path: 'test-results/shapes/' + id + '-end.png' });
+    await page.screenshot({ path: 'test-results/shapes/' + key + '-end.png' });
     await dialog.getByRole('button', { name: 'Side' }).click();
-    await page.screenshot({ path: 'test-results/shapes/' + id + '-side.png' });
+    await page.screenshot({ path: 'test-results/shapes/' + key + '-side.png' });
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(launch(page)).toBeFocused();
     await expect(page.locator('.header h1')).toHaveText(name);
+    expect(errors).toEqual([]);
   });
 }
 

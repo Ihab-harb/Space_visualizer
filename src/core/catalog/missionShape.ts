@@ -1,6 +1,6 @@
 import type { MissionShape } from './schema';
 
-// Both 64Q products use the same closed topology. DSK1 stores the number, then
+// These products share vertex and triangle counts. DSK1 stores the number, then
 // xyz (km) and zero-based triangle indices, all little-endian.
 const coordinates = 24578 * 3;
 const indices = 49152 * 3;

@@ -234,6 +234,7 @@ export const MissionShapeSchema = z.strictObject({
   file: z.string().regex(/^solar-system\/shapes\/[a-z0-9-]+\.bin$/),
   frame: z.string().min(1),
   instrument: z.string().min(1),
+  mapsSourceId: SourceIdSchema.optional(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   sourceId: SourceIdSchema,
 });

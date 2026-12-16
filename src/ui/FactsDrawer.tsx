@@ -92,6 +92,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
   const shape = body.shape.model;
   const shapeSource = shape && catalog.sources.get(shape.sourceId);
+  const maps = shape?.mapsSourceId ? catalog.sources.get(shape.mapsSourceId) : undefined;
   const modelState = exhibitListState(body, style, exhibit);
   const live = liveStats(catalog, body, jdTdb);
   const liveSource = live.sourceId;
@@ -114,7 +115,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
       {open && shape && shapeSource && (
         <div className="shape-launch">
           <span>{shape.instrument}{cite(shape.sourceId)}</span>
-          <ShapeButton key={body.id} name={body.name} model={shape} source={shapeSource} />
+          <ShapeButton key={body.id} name={body.name} model={shape} source={shapeSource} maps={maps} />
         </div>
       )}
 
@@ -212,6 +213,11 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
 
       <section>
         <h3>Imagery</h3>
+        {maps && (
+          <p>
+            <a href={maps.url} target="_blank" rel="noreferrer">{maps.title} ↗</a>{cite(maps.id)}
+          </p>
+        )}
         {imageryLines(body).length > 0 && (
           <ul className="info-panel__imagery">
             {imageryLines(body).map((l) => (

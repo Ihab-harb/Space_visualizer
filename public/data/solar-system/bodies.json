@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-16T14:47:28.156Z",
+  "generatedAt": "2026-12-16T17:46:48.811Z",
   "bodies": [
     {
       "id": "sun",
@@ -6685,7 +6685,16 @@
       "shape": {
         "equatorialRadiusKm": 0.448,
         "polarRadiusKm": 0.448,
-        "sourceId": "jpl-sbdb-162173"
+        "sourceId": "jpl-sbdb-162173",
+        "model": {
+          "number": 162173,
+          "frame": "RYUGU_FIXED",
+          "instrument": "Hayabusa2 ONC",
+          "sha256": "154e5057ab44052eeb1ecb95e98b550c3db6b2be5acbff9c19eeb641846aa15f",
+          "sourceId": "naif-dsk-ryugu",
+          "file": "solar-system/shapes/ryugu.bin",
+          "mapsSourceId": "jaxa-ryugu-maps"
+        }
       },
       "rotation": null,
       "description": null,

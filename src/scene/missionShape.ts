@@ -8,7 +8,9 @@ export const shapeViews = ['Reset', 'Side', 'End', 'Top'] as const;
 type View = typeof shapeViews[number];
 
 /** Static studio lights. No scene clock, simulated orientation or continuous frame loop. */
-export function mountShape(canvas: HTMLCanvasElement, data: ShapeMesh) {
+export function mountShape(canvas: HTMLCanvasElement, data: ShapeMesh, designation: number) {
+  // Start near Ryugu’s equator so its ridge is visible in silhouette.
+  const pitch = designation === 162173 ? -1.38 : -.34;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new Scene();
@@ -63,7 +65,7 @@ export function mountShape(canvas: HTMLCanvasElement, data: ShapeMesh) {
   function view(name: View) {
     // The archive's Z axis is up in side and end views. Top looks down +Z.
     const quarter = Math.PI / 2;
-    if (name === 'Reset') rock.rotation.set(-.34, -.22, tilt, 'YXZ');
+    if (name === 'Reset') rock.rotation.set(pitch, -.22, tilt, 'YXZ');
     else rock.rotation.set(name === 'Top' ? 0 : -quarter, name === 'End' ? -quarter : 0, 0, 'YXZ');
     magnify(1 / zoom);
   }

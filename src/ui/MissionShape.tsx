@@ -5,7 +5,7 @@ import type { MissionShape, Source } from '../core/catalog/schema';
 import { mountShape, shapeViews } from '../scene/missionShape';
 import '../styles/missionShape.css';
 
-type Props = { name: string; model: MissionShape; source: Source };
+type Props = { name: string; model: MissionShape; source: Source; maps?: Source };
 
 export function ShapeButton(props: Props) {
   const [open, setOpen] = useState(false);
@@ -15,7 +15,7 @@ export function ShapeButton(props: Props) {
   </>;
 }
 
-function ShapeDialog({ name, model, source, close }: Props & { close: () => void }) {
+function ShapeDialog({ name, model, source, maps, close }: Props & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const viewer = useRef<ReturnType<typeof mountShape> | null>(null);
@@ -41,7 +41,7 @@ function ShapeDialog({ name, model, source, close }: Props & { close: () => void
       if (!active) return;
       const canvas = document.createElement('canvas');
       surface.current!.append(canvas);
-      viewer.current = mountShape(canvas, mesh);
+      viewer.current = mountShape(canvas, mesh, model.number);
       setStatus('ready');
     }
     load().catch(() => {
@@ -115,8 +115,10 @@ function ShapeDialog({ name, model, source, close }: Props & { close: () => void
           <button type="button" aria-label="Zoom in" disabled={status !== 'ready'} onClick={() => viewer.current?.magnify(1.25)}>+</button>
         </div>
         <p id="shape-hint">Drag or use arrow keys to turn the model.</p>
-        <p>Lighting is illustrative. The model shows no surface map and does not follow the simulation time.</p>
+        <p>Illustrative lighting. No surface map or time-based rotation.</p>
         <a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>
+        <p>Converted to a compact mesh with all original triangles.</p>
+        {maps && <p className="shape-maps"><a href={maps.url} target="_blank" rel="noreferrer">{maps.title} ↗</a></p>}
       </footer>
     </dialog>, document.body,
   );

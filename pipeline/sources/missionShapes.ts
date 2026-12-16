@@ -13,22 +13,48 @@ const products = {
     title: 'Gaskell et al. (2008), Itokawa shape model V1.0 · HAY-A-AMICA-5-ITOKAWASHAPE-V1.0 · 64Q',
     sha256: '3b4111f45ee62b035f05398b8fc82b211db0941f8e42b790d89be7270cc65972',
   },
+  ryugu: {
+    number: 162173, frame: 'RYUGU_FIXED', instrument: 'Hayabusa2 ONC',
+    title: 'ISAS/JAXA · Hirata, Tanaka & Nishikawa · Ryugu SPC 49K v20200323',
+    sha256: '154e5057ab44052eeb1ecb95e98b550c3db6b2be5acbff9c19eeb641846aa15f',
+  },
 } as const;
 
-export function missionShape(id: string, designation: string): { model: MissionShape; source: Source } | undefined {
-  if (id !== 'eros' && id !== 'itokawa') return;
+const ryuguMaps: Source = {
+  id: 'jaxa-ryugu-maps',
+  title: 'Ryugu maps · ONC mosaics and false-colour albedo',
+  publisher: 'ISAS/JAXA · JLPEDA',
+  url: 'https://jlpeda.jaxa.jp/en/product/archive/detail_02/',
+  retrievedAt: '2026-12-16',
+  license: 'External reference only. See https://www.isas.jaxa.jp/en/imagepolicy for image terms.',
+};
+
+export function missionShape(id: string, designation: string): { model: MissionShape; sources: Source[] } | undefined {
+  if (id !== 'eros' && id !== 'itokawa' && id !== 'ryugu') return;
   const { title, ...product } = products[id];
   const file = 'solar-system/shapes/' + id + '.bin';
   const digest = createHash('sha256').update(readFileSync('public/data/' + file)).digest('hex');
   if (String(product.number) !== designation || digest !== product.sha256) throw Error('Wrong mission shape for ' + id);
   const sourceId = 'naif-dsk-' + id;
+  const model = { ...product, sourceId, file };
+  if (id === 'ryugu') {
+    return {
+      model: { ...model, mapsSourceId: ryuguMaps.id },
+      sources: [{
+        id: sourceId, title, publisher: 'ISAS/JAXA · Hayabusa2 Shape Model Team · JPL/NAIF',
+        url: 'https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/',
+        retrievedAt: '2026-12-16',
+        license: 'ISAS Data Policy (https://www.isas.jaxa.jp/en/researchers/data-policy/). Converted DSK vertices to float32 and reindexed the triangles.',
+      }, ryuguMaps],
+    };
+  }
   return {
-    model: { ...product, sourceId, file },
-    source: {
+    model,
+    sources: [{
       id: sourceId, title, publisher: 'NASA PDS · JPL/NAIF',
       url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/' + id + '/',
       retrievedAt: '2026-12-16',
       license: 'PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF.',
-    },
+    }],
   };
 }

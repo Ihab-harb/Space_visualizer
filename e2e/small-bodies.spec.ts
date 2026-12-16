@@ -81,5 +81,5 @@ test('Ryugu opens from its designation with a matching solution, citation and sp
   const drawer = page.locator('.drawer');
   await expect(drawer).toContainText('270');
   await expect(drawer.locator('a[href*="sbdb.api?des=162173"]')).toHaveCount(1);
-  await expect(drawer.getByRole('button', { name: 'View 3D shape' })).toHaveCount(0);
+  await expect(drawer.getByRole('button', { name: 'View 3D shape' })).toBeVisible();
 });
