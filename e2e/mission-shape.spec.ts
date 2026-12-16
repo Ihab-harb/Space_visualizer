@@ -39,7 +39,7 @@ for (const [id, name, frame, width, height] of [
       await expect(dialog).toContainText('Converted');
       await expect(dialog.getByRole('link', { name: /Ryugu maps/ })).toHaveAttribute('href', 'https://jlpeda.jaxa.jp/en/product/archive/detail_02/');
     } else {
-      await expect(dialog.getByRole('link')).toHaveAttribute('href', new RegExp('/asteroids/' + id + '/$'));
+      await expect(dialog.getByRole('link', { name: /Gaskell/ })).toHaveAttribute('href', new RegExp('/asteroids/' + id + '/$'));
     }
     const view = dialog.getByRole('img');
     await expect(view.locator('canvas')).toBeVisible();
@@ -99,3 +99,55 @@ test('a body without an approved model has no launch control', async ({ page }) 
   await drawer(page, 'pallas');
   await expect(launch(page)).toHaveCount(0);
 });
+
+for (const phone of [false, true]) {
+  test('Eros albedo stays optional, labelled and separate on ' + (phone ? 'phone' : 'desktop'), async ({ page }) => {
+    test.setTimeout(100_000);
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', msg => { if (/Shader Error|THREE.WebGLProgram/.test(msg.text())) errors.push(msg.text()); });
+    let hits = 0;
+    await page.route('**/eros-albedo.bin', route => {
+      hits++;
+      return hits === 1 ? route.fulfill({ body: 'truncated' }) : route.continue();
+    });
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+    await drawer(page, 'eros');
+    await launch(page).click();
+    const dialog = page.getByRole('dialog');
+    const toggle = dialog.getByRole('button', { name: '950 nm albedo', exact: true });
+    const image = dialog.getByRole('img');
+    await expect(toggle).toBeEnabled();
+    const original = await image.screenshot();
+    expect(hits).toBe(0);
+    await toggle.click();
+    await expect(dialog.getByRole('alert')).toContainText('map');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
+    await expectRedraw(image, original);
+    await expect(dialog).toContainText('approximate');
+    const pixels = await sharp(await image.screenshot()).removeAlpha().raw().toBuffer();
+    let cyan = 0, grey = 0;
+    for (let i = 0; i < pixels.length; i += 3) {
+      const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+      if (r < 40 && g > 160 && b > 195) cyan++;
+      if (r > 60 && r === g && g === b) grey++;
+    }
+    expect(cyan).toBeGreaterThan(100);
+    expect(grey).toBeGreaterThan(pixels.length / 3 * .055);
+    await expect(dialog.getByRole('link', { name: /Golish/ })).toHaveAttribute('href', /astrogeology.usgs.gov/);
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    const prefix = 'test-results/shapes/eros-albedo' + (phone ? '-phone' : '');
+    await page.screenshot({ path: prefix + '.png' });
+    await dialog.getByRole('button', { name: 'Top', exact: true }).click();
+    await page.screenshot({ path: prefix + '-top.png' });
+    await toggle.click();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(hits).toBe(2);
+    await page.keyboard.press('Escape');
+    await expect(launch(page)).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+}

@@ -41,3 +41,37 @@
   .shape-actions { flex-wrap: wrap; gap: 4px; }
   .shape-actions button { padding: 6px 8px; }
 }
+
+.shape-albedo {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+  min-height: 36px;
+  font-size: 13px;
+  background: #0d1422ed;
+}
+.albedo-indicator {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.shape-albedo[aria-pressed=true] .albedo-indicator {
+  color: var(--accent);
+  background: currentColor;
+}
+.albedo-note { white-space: nowrap; }
+.albedo-key {
+  display: inline-block;
+  width: 64px;
+  height: 9px;
+  margin-right: 3px;
+  border: 1px solid #586071;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1d1d1d, #fafafa);
+}
+.albedo-gap { color: var(--accent); }
+.shape-dialog footer [role=alert] { color: var(--warning); }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { decodeMissionShape } from '../core/catalog/missionShape';
+import { decodeAlbedo, decodeMissionShape } from '../core/catalog/missionShape';
 import type { MissionShape, Source } from '../core/catalog/schema';
 import { mountShape, shapeViews } from '../scene/missionShape';
 import '../styles/missionShape.css';
@@ -21,6 +21,41 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
   const viewer = useRef<ReturnType<typeof mountShape> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [layer, setLayer] = useState<'off' | 'loading' | 'on' | 'error'>('off');
+  const albedo = useRef<Uint8Array | null>(null);
+  const request = useRef<AbortController | null>(null);
+
+  async function toggleAlbedo() {
+    const ref = model.albedo;
+    const scene = viewer.current;
+    if (!ref || !scene || layer === 'loading') return;
+    if (layer === 'on') {
+      scene.albedo();
+      setLayer('off');
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      if (!albedo.current) {
+        setLayer('loading');
+        const response = await fetch(import.meta.env.BASE_URL + 'data/' + ref.file, { signal: controller.signal });
+        if (!response.ok) throw Error('Missing albedo map');
+        const grid = await decodeAlbedo(await response.arrayBuffer(), ref);
+        if (request.current !== controller) return;
+        albedo.current = grid;
+      }
+      scene.albedo(albedo.current);
+      setLayer('on');
+    } catch {
+      if (request.current === controller) setLayer('error');
+    } finally {
+      clearTimeout(timeout);
+      if (request.current === controller) request.current = null;
+    }
+  }
+
   const points = useRef(new Map<number, { x: number; y: number }>()).current;
   useLayoutEffect(() => {
     const el = dialog.current!;
@@ -58,6 +93,8 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
       active = false;
       controller.abort();
       clearTimeout(timeout);
+      request.current?.abort();
+      request.current = null;
       viewer.current?.dispose();
       viewer.current = null;
       el.replaceChildren();
@@ -75,7 +112,13 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
         <button type="button" aria-label="Close shape" onClick={close}>×</button>
       </header>
       <div className="shape-stage">
-        <div ref={surface} tabIndex={0} role="img" aria-label={'Interactive shape of ' + name} aria-describedby="shape-hint"
+        {maps && model.albedo && (
+          <button type="button" className="shape-albedo" aria-pressed={layer === 'on'}
+            disabled={status !== 'ready' || layer === 'loading'} onClick={toggleAlbedo}>
+            <span className="albedo-indicator" aria-hidden="true" />{model.albedo.wavelengthNm} nm albedo
+          </button>
+        )}
+        <div ref={surface} tabIndex={0} role="img" aria-label={'Interactive shape of ' + name} aria-describedby="shape-hint shape-light"
           onKeyDown={e => {
             const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
             const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp');
@@ -102,6 +145,7 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
             }
             points.set(e.pointerId, { x, y });
           }} />
+        {layer === 'loading' && <p role="status">Loading map…</p>}
         {status === 'loading' && <p role="status">Loading shape…</p>}
         {status === 'error' && <p role="alert">Could not display this shape.{' '}
           <button type="button" onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>Retry</button>
@@ -115,7 +159,13 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
           <button type="button" aria-label="Zoom in" disabled={status !== 'ready'} onClick={() => viewer.current?.magnify(1.25)}>+</button>
         </div>
         <p id="shape-hint">Drag or use arrow keys to turn the model.</p>
-        <p>Illustrative lighting. No surface map or time-based rotation.</p>
+        {layer === 'error' && <p role="alert">Could not load the map. Select albedo to retry.</p>}
+        <p id="shape-light" aria-live="polite">
+          {layer === 'on' ? <>
+            <span className="albedo-key" aria-hidden="true" /> Near-infrared reflectance, low to high.<br />
+            <span className="albedo-gap">Cyan</span> marks missing or ambiguous data. <span className="albedo-note">Alignment is approximate.</span>
+          </> : 'Illustrative lighting. No surface map or time-based rotation.'}
+        </p>
         <a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>
         <p>Converted to a compact mesh with all original triangles.</p>
         {maps && <p className="shape-maps"><a href={maps.url} target="_blank" rel="noreferrer">{maps.title} ↗</a></p>}

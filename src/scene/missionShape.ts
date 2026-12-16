@@ -1,7 +1,8 @@
 import {
   BufferAttribute, BufferGeometry, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
-  OrthographicCamera, Scene, WebGLRenderer,
+  OrthographicCamera, Scene, WebGLRenderer, type Material,
 } from 'three';
+import { erosAlbedo } from './erosAlbedo';
 import type { ShapeMesh } from '../core/catalog/missionShape';
 
 export const shapeViews = ['Reset', 'Side', 'End', 'Top'] as const;
@@ -24,7 +25,9 @@ export function mountShape(canvas: HTMLCanvasElement, data: ShapeMesh, designati
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   const radius = geometry.boundingSphere!.radius;
-  const rock = new Mesh(geometry, new MeshStandardMaterial({ color: 0xbbb6ad, roughness: 1 }));
+  const studio = new MeshStandardMaterial({ color: 0xbbb6ad, roughness: 1 });
+  const rock = new Mesh<BufferGeometry, Material>(geometry, studio);
+  let mapped: Material | undefined;
   rock.scale.setScalar(1 / radius);
   scene.add(rock, new HemisphereLight(0xc7ddff, 0xa59ab2, 0.48));
   const key = new DirectionalLight(0xfff0d7, 3.15);
@@ -80,10 +83,20 @@ export function mountShape(canvas: HTMLCanvasElement, data: ShapeMesh, designati
   resize();
   return {
     turn, view, magnify,
+    albedo(values?: Uint8Array) {
+      if (values && !mapped) {
+        // Projection uses the DSK origin. geometry.center() moved the display copy.
+        geometry.setAttribute('fixedPosition', new BufferAttribute(data.positions, 3));
+        mapped = erosAlbedo(values);
+      }
+      rock.material = values && mapped ? mapped : studio;
+      draw();
+    },
     dispose() {
       observer.disconnect();
       geometry.dispose();
-      rock.material.dispose();
+      studio.dispose();
+      mapped?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },
