@@ -80,7 +80,7 @@ export function placeMoonLabels(boxes: LabelBox[], cover: LabelBox[], viewport: 
 
   const parent = centre(planet);
   // Keep the caption clear of the rings where possible, then try the globe alone.
-  // A lone moon keeps a centred caption. Multiple moons use side labels below.
+  // Prefer a centred caption for a lone moon when it fits.
   const belowDisc = (body: LabelBox, satellites: LabelBox[]) => {
     if (!body.discPx || (!body.ringsPx && body.discPx <= 4)) return;
     const origin = centre(body);
@@ -101,8 +101,17 @@ export function placeMoonLabels(boxes: LabelBox[], cover: LabelBox[], viewport: 
     }
   };
   belowDisc(planet, moons);
-  if (moons.length === 1) belowDisc(moons[0]!, []);
-  if (moons.length < 2) return offsets;
+  if (!moons.length) return offsets;
+  if (moons.length === 1) {
+    const moon = moons[0]!;
+    const originalTop = moon.top;
+    belowDisc(moon, []);
+    // Near conjunction the centred Moon caption can collide with Earth's even at Fit.
+    // In Top-down, fall back to the same side placement as a multi-moon system.
+    if (view !== 'top' || resolveOverlaps([planet, moon], 8, cover).has(moon.id)) return offsets;
+    moon.top = originalTop;
+    offsets.delete(moon.id);
+  }
   const anchors: LabelAnchor[] = moons.map(moon => {
     const { x, y } = centre(moon);
     return { id: moon.id, x, y, side: x < parent.x ? 'left' : 'right', priority: moon.priority, full: moon, collapsed: moon };

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { filterCatalog, writeFilters, type BodyFilters } from '../core/catalog/bodyFilters';
 import type { Catalog } from '../core/catalog/catalog';
 import type { SmallFilter } from '../core/catalog/smallBodyFilter';
@@ -51,11 +51,16 @@ export function useVisibleCatalog(catalog: Catalog | null) {
   const group = useLayers(s => s.smallFilter);
   const select = useMemo(() => visibleSelector(catalog, filters, group), [catalog, filters, group]);
   const visible = useTimeStore(select);
+  const previous = useRef<Catalog | null>(null);
   useLayoutEffect(() => {
     if (!visible) return;
     const selection = useSelectionStore.getState();
     const view = useViewStore.getState();
-    if (useTourStore.getState().active) useTourStore.getState().stop();
+    // T can start the tour while the first catalogue is still loading.
+    if (previous.current && previous.current !== visible && useTourStore.getState().active) {
+      useTourStore.getState().stop();
+    }
+    previous.current = visible;
     if (selection.hoveredId && !visible.bodyById.has(selection.hoveredId)) selection.hover(null);
     if (selection.selectedId && !visible.bodyById.has(selection.selectedId)) {
       selection.select(null);

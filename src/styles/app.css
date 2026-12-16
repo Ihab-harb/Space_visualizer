@@ -622,6 +622,11 @@ button[aria-pressed='true'] {
 
 /* The modal lives outside the fading app chrome and keeps the actions within reach. */
 .filter-launch { font-size: 12px; padding: 4px 9px; }
+@media (max-width: 1140px) {
+  /* Keep the panel footprint used by Top-down Fit unchanged on narrow screens. */
+  .control-panel.is-open .control-panel__body { position: relative; }
+  .control-panel.is-open .filter-launch { position: absolute; right: 2px; bottom: calc(100% + 1px); min-height: 32px; }
+}
 .filter-launch span, .filter-dialog [role=status] { color: var(--accent); }
 .filter-dialog {
   width: min(610px, calc(100vw - 24px));

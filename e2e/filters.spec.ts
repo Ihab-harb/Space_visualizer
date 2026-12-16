@@ -126,7 +126,14 @@ for (const phone of [false, true]) {
     const viewport = phone ? { width: 390, height: 844 } : { width: 1280, height: 720 };
     await page.setViewportSize(viewport);
     await page.goto(url + '&target=earth&dist=39000');
-    if (phone) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+    if (phone) {
+      const trigger = page.getByRole('button', { name: 'Controls', exact: true });
+      await trigger.click();
+      const row = (await trigger.boundingBox())!;
+      const button = (await filters(page).boundingBox())!;
+      expect(button.x).toBeGreaterThan(row.x + row.width);
+      expect(Math.abs(row.y - button.y)).toBeLessThan(5);
+    }
     await filters(page).click();
     const panel = page.getByRole('dialog');
     await panel.getByLabel('Maximum radius (km)').fill('2000');
