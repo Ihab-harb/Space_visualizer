@@ -144,3 +144,7 @@ The seven M4 orbit fits include [[2026-12-16-m4-2-small-body-products#Ryugu|Ryug
 ### Hayabusa2
 
 The converter checks each surface ID independently of its centre and frame. Ryugu uses a PDS4 mission kernel with a distinct surface ID. `missionShape` returns the checked model and its sources. The optional `mapsSourceId` points to a separate map guide. It never triggers a raster download. [[NAIF asteroid shapes#Ryugu and Hayabusa2]]
+
+### Eros MSI map
+
+`npm run eros:albedo` uses the same Python environment and the cached 64Q geometry. It verifies a 512Q reference kernel and the detached labels and GeoTIFF for filter 4. HTTP range requests retrieve just those entries from the USGS ZIP. Replay with `-- --offline`. The grid in `public/data/solar-system/shapes/eros-albedo.bin` holds 1,024 × 512 unsigned bytes in north-first row order, east from 0°. The catalogue builder checks the display digest and reads the wavelength from the archived ISIS label. [[NAIF asteroid shapes#Eros near-infrared layer]]

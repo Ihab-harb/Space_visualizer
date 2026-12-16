@@ -146,3 +146,5 @@ The atmosphere strip distinguishes missing information from a cited zero pressur
 The drawer offers **View 3D shape** only with a model and a matching source. A native modal isolates keyboard shortcuts and returns focus on close. Its request starts on opening, times out after 20 seconds and is cancelled on unmount. A failed request offers Retry. The header gives the instrument and frame. The model and diameter have separate citations. [[2026-12-16-session-m4-2-small-body-products#Reviewed views]]
 
 Ryugu opens near the equator to show the ridge. The viewer and the Imagery section expose a separate external reference when `shape.model.mapsSourceId` resolves in the catalogue. [[2026-12-16-session-m4-2-ryugu-products#Reviewed views]]
+
+On Eros, **950 nm albedo** requests the layer only on first selection. The dialog preserves zoom and rotation. A failed or truncated map leaves the lit model available and the same control retries. Closing aborts the download. A legend explains the greys, cyan exclusions and approximate placement. [[2026-12-16-session-m4-2-eros-registration#Reviewed views]]

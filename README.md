@@ -134,7 +134,9 @@ Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit 
 
 Use `?small=none` to hide all eight. Choose **All small bodies** or omit `small` to clear this shortcut. A filter that hides the selected body clears the selection.
 
-Select **Eros**, **Itokawa** or **Ryugu** and open **Facts & sources → View 3D shape** to inspect a measured model from NEAR, Hayabusa or Hayabusa2. Drag or use the arrow keys on the model. Zoom with the buttons, wheel or pinch. Side, End and Top use model axes. Reset restores the starting view. The lighting is illustrative and the model is independent of the simulation date.
+Select **Eros**, **Itokawa** or **Ryugu** and open **Facts & sources → View 3D shape** to inspect a measured model from NEAR, Hayabusa or Hayabusa2. Drag or use the arrow keys on the model. Zoom with the buttons, wheel or pinch. Side, End and Top use model axes. Reset restores the starting view. The default lighting is illustrative and the model is independent of the simulation date.
+
+On Eros, select **950 nm albedo** to see relative near-infrared reflectance from NEAR MSI. Brighter greys indicate higher reflectance. Cyan marks missing data or locations where a single map sample could belong to several surfaces. Alignment is approximate. Toggle the layer off to see the relief under studio lighting again.
 
 Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate mosaics and false-colour maps](https://jlpeda.jaxa.jp/en/product/archive/detail_02/). Vesta has a Dawn map. The other seven small bodies use illustrative spheres sized from JPL diameters in the simulation. Comets show only the nucleus. Positions cover 1 January 1980 through the start of 10 May 2062 in TDB. **Facts & sources** gives the element epoch, JPL solution and measured fit error. These tracks are for visualization. They cannot predict close approaches.
 
@@ -148,6 +150,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run e2e` | Runs the end-to-end browser tests (first run `npx playwright install chromium`) |
 | `npm run build` then `npm run perf` | Production startup comparison and real GPU frame timings. See [setup](docs/SETUP.md) and `test-results/perf/perf.json`. |
+| `npm run eros:albedo` | Rebuilds the optional Eros reflectance layer after `npm run shapes`. |
 | `npm run shapes` | Rebuilds the three measured shapes. See [Python setup](docs/SETUP.md#mission-geometry). |
 | `npm run small-bodies` | Rebuilds the seven corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
@@ -161,6 +164,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet, asteroid and comet positions and separate samples to measure errors |
 | ISAS/JAXA · [Hayabusa2 Shape Model Team via JPL/NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | Hirata, Tanaka and Nishikawa’s Ryugu SPC 49K v20200323 model. Converted to single-precision coordinates and reindexed with all original triangles. |
+| USGS Astrogeology · [NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) | D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina (2023). Filter 4, resampled, masked and contrast stretched for display. |
 | NASA PDS and JPL/NAIF · [Eros](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) and [Itokawa](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | Gaskell and collaborators’ 64Q mission shapes for the independent 3D viewer |
 | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | Orbit solutions, condition codes and observation arcs, plus elements and diameters for the seven additions |
 | [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Mean radii and uncertainties of the eleven new moons |

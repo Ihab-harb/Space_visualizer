@@ -57,3 +57,7 @@ Add Ryugu as a third near-Earth example after the existing JPL identity and corr
 ### Hayabusa2 review
 
 Ryugu now has a measured shape in the independent viewer. Link to the mission’s map guide separately. Leave the simulation sphere in place pending verified orientation and registration. [[2026-12-16-m4-2-ryugu-products]]
+
+### Eros registration review
+
+Allow an optional 950 nm reflectance layer in the independent shape viewer. Tell readers that registration is approximate, display gaps explicitly and retain the geometry without the map on failure. Leave the orbit scene, Exhibit and time-based orientation unchanged. [[2026-12-16-m4-2-eros-registration]]

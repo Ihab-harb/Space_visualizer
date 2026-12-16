@@ -27,7 +27,7 @@ The viewer recentres a copy and fits each body separately. Studio lighting and s
 
 ## Map decisions
 
-- **Eros.** The [USGS NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) ask for author citation. Golish and collaborators supply seven photometric bands with Simple Cylindrical and Sinusoidal products. The metadata for the 10,682 × 5,341 cylindrical grid specifies planetocentric latitude from −90° to +90° and positive east longitude from 0° to 360°. It identifies a Gaskell 2020 control shape with 3,145,728 plates and reports average surface misregistration of 10–30 m. Global bounds alone do not verify coverage. We have not established registration to the 2008 64Q model, checked individual valid-pixel masks or selected a photometrically justified colour combination. Hold the map.
+- **Eros.** The initial hold is lifted for [[#Eros near-infrared layer|one near-infrared layer]] in the independent viewer. The remaining filters, visible colour and dated illumination are outside this review.
 - **Itokawa.** The [JAXA DARTS shape archive](https://data.darts.isas.jaxa.jp/pub/hayabusa/shape/) and [PDS Hayabusa archive](https://sbnarchive.psi.edu/pds3/hayabusa/) identify shapes and camera data. The reviewed products did not establish a global, calibrated map with known registration, projection, coverage and redistribution terms. Hold the map.
 - **Projection risk.** With outward winding, the dot product of a triangle normal and its position from the DSK origin is negative on 28 Eros and 767 Itokawa plates. A longitude and latitude lookup can assign the same sample to different surfaces in a concavity. Check visibility against the control mesh before assigning any imagery. Do not fill missing pixels by stretching neighbouring data.
 
@@ -42,3 +42,23 @@ The [Ryugu frame kernel](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_s
 The [ISAS Data Policy](https://www.isas.jaxa.jp/en/researchers/data-policy/) allows copying and adaptation of open data subject to credit, a description of changes and any additional third-party conditions. The [DARTS FAQ](https://darts.isas.jaxa.jp/en/faq) directs users to those conditions. The cited restriction in the kernel concerns the software used to construct the model. Only the released numeric data enter our conversion. Credit ISAS/JAXA and the model authors. We compact the vertex list, use single-precision coordinates and renumber the triangle indices without decimation. The viewer centres and scales a copy and smooths the normals for display.
 
 The `naif-dsk-ryugu` and `jaxa-ryugu-maps` citations distinguish model data from [JAXA’s map guide](https://jlpeda.jaxa.jp/en/product/archive/detail_02/). We link to the publisher for the imagery. No JAXA raster is shipped. See [[2026-12-16-m4-2-ryugu-products#Map review]] for the coverage measurements.
+
+## Eros near-infrared layer
+
+[NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics), D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina (USGS Astrogeology, 2023). The publisher requests author citation. The app cites the map separately as `usgs-eros-msi-albedo`. Filter 4 measures near-infrared albedo at 950 nm. The 10–30 m average misregistration reported by USGS concerns the source images. It gives no bound on placement on the display mesh.
+
+Both shape kernels have centre, surface and frame 2000433. The [512Q notes](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/near-a-msi-5-erosshape-v1_0_512q.cmt) and [PDS4 record](https://sbn.psi.edu/pds/resource/doi/erosshape_1.0.html) distinguish preparation in 2008 from publication in 2020. The 512Q kernel has 1,579,014 vertices and 3,145,728 plates. A discrepancy in the published voxel counts prevents assuming file identity. [[2026-12-16-m4-2-eros-registration#Execution record|Control review]]
+
+| Distance at corresponding ICQ grid positions | Median | 95th percentile | Maximum |
+|---|---:|---:|---:|
+| 25,350 shared vertices including duplicate borders | 0.097 m | 0.664 m | 16.52 m |
+| Fine vertices against interpolation on the 64Q triangles | 4.39 m | 19.20 m | 85.70 m |
+
+These are positional differences in the fixed frame. They do not measure nearest-surface distance or navigation accuracy.
+
+The cylindrical GeoTIFF has 10,682 × 5,341 little-endian float32 samples from byte offset 32,709. The ISIS label uses a 17,000 m projection radius and 10 m spacing on that reference sphere. The upper-left edge is (−53,410 m, 26,710 m). Add a half pixel inward before calculating latitude and east longitude relative to the 180° meridian. The first row lies beyond the north pole and is entirely null. The GeoTIFF and ISIS coordinates take precedence over the conflicting XML display direction.
+
+- Of 57,052,562 samples, 36,631 are null and none are zero. Binning by source centre masks 1,732 cells with incomplete coverage.
+- A ray from the origin can cross more than one surface in a concavity. The 64Q mesh has 28 inward radial crossings by plate orientation, and 512Q has 8,636. Their conservative angular boxes mask 136 and 656 cells respectively, with overlaps. The final union including missing inputs is 2,414 of 524,288 cells (0.46% of the grid, without area weighting).
+- The [Gazetteer](https://planetarynames.wr.usgs.gov/SearchResults?Feature+Type=9_Crater%2C+craters&Target=137_Eros) places Psyche at 31.6° N, 94.6° E. [NEAR images](https://science.nasa.gov/photojournal/a-look-at-psyche/) show bright wall material. Within a 10° neighbourhood the 90th percentile is 0.264, compared with 0.236 after east–west reversal, 0.220 after north–south reversal and 0.245 after a half turn. This supports the axes at coarse scale.
+- Retain only relative contrast. Clip the valid means at their 2nd and 98th percentiles (0.15555 and 0.26514) and quantise to 1–255. Zero denotes excluded locations. Do not use the display grid for readings, visible colour or dated lighting. [[2026-12-16-session-m4-2-eros-registration#Reviewed views]]

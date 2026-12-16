@@ -315,3 +315,7 @@ Inspect the measured shapes of Eros and Itokawa from Facts & sources. Added Ryug
 ## 2026-12-16 — Hayabusa2 shape
 
 Ryugu joins Eros and Itokawa in the on-demand 3D shape viewer. The JAXA map guide is available from the viewer and Imagery. The 35-body catalogue now cites 328 sources. [[2026-12-16-session-m4-2-ryugu-products]]
+
+## 2026-12-16 — Eros reflectance
+
+Added the optional **950 nm albedo** view to Eros’s measured shape. It shows relative near-infrared brightness with explicit gaps. The 35-body catalogue now cites 329 sources. [[2026-12-16-session-m4-2-eros-registration]]

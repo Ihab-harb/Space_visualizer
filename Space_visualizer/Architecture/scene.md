@@ -121,3 +121,5 @@ For a selected body without rings, the caption goes below the projected disc if 
 ## Independent shape viewer
 
 `src/scene/missionShape.ts` mounts a separate orthographic view on demand. It centres and normalises a copy of the mesh and fits width and height across the available rotations. Only a resize or input redraws it. Closing releases buffers, material and context. The orbit scene and Exhibit keep their illustrative spheres. [[NAIF asteroid shapes]]
+
+`src/scene/erosAlbedo.ts` samples Eros’s optional grid in an unlit shader. Interpolate the original body-fixed coordinates and compute longitude and latitude per fragment. This preserves the DSK origin when centring the display copy and avoids interpolating across the longitude seam. Five nearest samples within a screen pixel reduce aliasing. Where any tap is masked, keep the centre sample. Zero appears cyan. Dispose of the grid and both materials on close. [[NAIF asteroid shapes#Eros near-infrared layer]]

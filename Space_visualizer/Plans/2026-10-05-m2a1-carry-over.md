@@ -433,3 +433,8 @@ The remaining review items are grouped by the code that would change. See [[2026
 - **Eros next.** Check the 2020 control shape and pixel masks against the earlier 64Q model. [[NAIF asteroid shapes#Map decisions]]
 - **Ryugu.** The measured shape is available. The JAXA maps remain external. Confirm the frame relationship, check visibility in concavities and resolve 135,231 zero albedo pixels before using them. [[2026-12-16-m4-2-ryugu-products#Map review]]
 - **Performance.** The cold-start test passed. The full frame-time suite and the four existing Medium cases still need review. [[2026-12-16-m4-2-filters#Hardware measurements]]
+
+## From Eros registration
+
+- The [[NAIF asteroid shapes#Eros near-infrared layer|Eros review]] supports one approximate layer in the independent viewer. Keep other bands, a visible composite and dated lighting on hold. The earlier Ryugu and Itokawa map questions remain open.
+- The four Medium cases from [[2026-12-16-m4-2-filters#Hardware measurements]] reproduced in the [[2026-12-16-m4-2-eros-registration#Medium GPU check|targeted rerun]]. Next isolate the extra main render cost in Surface and Exploded. Recheck Section and Chapters as well. Keep full browser and hardware runs on the release checklist.

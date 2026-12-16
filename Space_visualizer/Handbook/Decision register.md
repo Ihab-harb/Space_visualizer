@@ -220,4 +220,8 @@ Keep the full catalogue for physics and factual references. Apply filters to the
 
 ## Asteroid shape and attitude
 
-Expose measured shape independently of simulated spin, colour and the diameter used for the scene. The [[NAIF asteroid shapes|geometry review]] admitted three closed meshes. Surface registration remains open. Ryugu links to the JAXA map guide separately. [[2026-12-16-m4-2-ryugu-products]] [[2026-12-16-m4-2-small-body-products]]
+Expose measured shape independently of simulated spin, colour and the diameter used for the scene. The [[NAIF asteroid shapes|geometry review]] admitted three closed meshes. The initial review left surface registration open. Ryugu links to the JAXA map guide separately. [[2026-12-16-m4-2-ryugu-products]] [[2026-12-16-m4-2-small-body-products]]
+
+## Eros near-infrared contrast
+
+Expose one measured band in the independent viewer. The two meshes agree closely enough to show regional variation. Individual locations can differ by tens of metres. Distinguish the missing and multiply mapped areas from dark terrain. Keep studio lighting off in this mode so it cannot be confused with reflectance. [[NAIF asteroid shapes#Eros near-infrared layer]] · [[2026-12-16-m4-2-eros-registration#Execution record]]
