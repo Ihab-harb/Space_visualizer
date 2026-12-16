@@ -417,3 +417,8 @@ The remaining review items are grouped by the code that would change. See [[2026
 - **Orbit limits.** Review Bennu again only with a matched JPL solution. Objects on parabolic or hyperbolic orbits need separate propagation and open orbit lines. Keep bulk populations for M5. [[0014-small-body-orbit-corrections]]
 
 - **Medium GPU time.** Surface, Exploded, Section and Chapters remain over 14 ms at 15.68, 15.46, 14.17 and 14.07 ms. The main render pass still accounts for most of the difference from Earth. [[2026-12-15-m4-1-small-bodies#GPU medians on December 15]]
+
+## From M4.2 filters
+
+- **Timing.** Profile the main render pass for Surface, Exploded, Section and Chapters. All four remain over 14 ms at Medium. Watch the two intermittent High submission gaps and the Fly texture timeout. Compare active distance filters separately if the catalogue grows. [[2026-12-16-m4-2-filters#Hardware measurements]]
+- **Products.** The 34-body catalogue and 323 sources are unchanged. Review further M4 objects and mapping evidence separately. [[2026-12-16-session-m4-2-filters#Handoff]]

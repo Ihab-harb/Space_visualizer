@@ -31,3 +31,11 @@ The saved preset includes the layer and camera settings. The name stays in local
 The Jupiter preset keeps the four moons and their paths in view while hiding their parent. The labels still measure distance from Jupiter. Crowded labels yield to one another.
 
 ![[17e-jupiter-moons.png|850]]
+
+## Handoff
+
+The M4.2 filter and preset work is complete locally on `m4-2-filters`. The first hardware run passed 159 of 162 cases. The three High-quality cases passed on repeat. Auto finished at Medium in all 21 views. Four Medium views still exceed 14 ms. [[2026-12-16-m4-2-filters#Hardware measurements|Results and limits]]
+
+The next M4 work is a separate review of additional objects and official map products. Start with Eros and Itokawa. Check the product licence, coordinate frame, projection, shape and coverage before deciding whether a texture is suitable. Keep the six illustrative spheres labelled until products pass review. A new object also needs matching JPL elements and Horizons solutions. Bennu’s previous request returned a mission trajectory. [[0014-small-body-orbit-corrections]] · [[2026-10-05-m2a1-carry-over#From M4.2 filters|Open items]]
+
+The local commits include code, tests and vault evidence. No push, merge or pull request. The pre-existing Obsidian appearance and graph changes remain uncommitted.

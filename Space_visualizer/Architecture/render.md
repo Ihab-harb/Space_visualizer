@@ -246,3 +246,7 @@ The December 15 run compared the original Sun, planets and Earth’s Moon with a
 ## M4.1 real GPU checks
 
 Intel UHD at 1600 × 900 measured 12.48 ms for Earth at Medium. Auto ended at Medium across 21 views. All 162 hardware checks passed. The full 34-body catalogue added 197.6 ms to median cold startup against the original ten. [[2026-12-15-m4-1-small-bodies#GPU medians on December 15|Measurements and four remaining Medium targets]]
+
+## M4.2 filter checks
+
+Earth took 13.15 ms per frame at Medium on Intel UHD at 1600 × 900. Auto settled at Medium in all 21 views. The first run exceeded the 250 ms submission limit in Surface and Section at High. Both passed on repeat. Fly High also needed a repeat after a texture timeout. [[2026-12-16-m4-2-filters#Hardware measurements]]
