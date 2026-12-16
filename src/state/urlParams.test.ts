@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
 import { makeCatalogFiles } from '../test/fixtures';
+import { useLayers } from './layers';
 import { useChapterStore } from './chapterStore';
 import { useExploreStore } from './exploreStore';
 import { useRenderStore } from './renderStore';
@@ -156,4 +157,16 @@ describe('chapter parameter', () => {
     expect(useExploreStore.getState().active).toBe(false);
     expect(useChapterStore.getState().bodyId).toBeNull();
   });
+});
+
+it('restores category and property filters before resolving a camera or Explore link', () => {
+  useSelectionStore.getState().select(null);
+  useViewStore.getState().setView('orbit');
+  applyUrlOverrides(parseUrlOverrides('?cat=moon&period=,5&unknown=period&cam=follow&target=jupiter&explore=1'), catalog);
+  expect(useLayers.getState().filters).toEqual({ categories: ['moon'], period: { max: 5 }, unknown: ['period'] });
+  expect(useSelectionStore.getState().selectedId).toBeNull();
+  expect(useViewStore.getState().view).toBe('orbit');
+  expect(useExploreStore.getState().active).toBe(false);
+  applyUrlOverrides({}, catalog);
+  expect(useLayers.getState().filters).toEqual({});
 });

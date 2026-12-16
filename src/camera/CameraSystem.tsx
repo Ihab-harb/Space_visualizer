@@ -75,7 +75,7 @@ function featureLatLon(bodyId: string, featureId: string): { latLon: { latDeg: n
   return { latLon: featureEntry(entry.details, featureId), pending: false };
 }
 
-export function CameraSystem({ catalog }: { catalog: Catalog }) {
+export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog; visible?: Catalog }) {
   const frame = useFrameState();
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
@@ -102,7 +102,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     };
   }, []);
   const matrix = useMemo(() => new Matrix4(), []);
-  const flyObstacles = useMemo(() => ({ pool: catalog.bodies.map((): Obstacle => ({ centre: [0, 0, 0], radius: 0 })), list: [] as Obstacle[] }), [catalog]);
+  const flyObstacles = useMemo(() => ({ pool: visible.bodies.map((): Obstacle => ({ centre: [0, 0, 0], radius: 0 })), list: [] as Obstacle[] }), [visible]);
   useEffect(() => input.attach(gl.domElement, gl.domElement.closest<HTMLElement>('.scene') ?? gl.domElement), [gl, input]);
 
   const rig = useRef<Rig | null>(null);
@@ -155,7 +155,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
     const tourState = useTourStore.getState();
     if (tourState.active) {
       if (!r.tour || r.tour.seq !== tourState.seq) {
-        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(catalog.bodies), lastPhase: null, flightFrom: r.lastPose };
+        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(visible.bodies), lastPhase: null, flightFrom: r.lastPose };
         useViewStore.getState().setView('orbit');
         r.activeView = 'orbit';
         r.transition = null;
@@ -403,7 +403,7 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       // Refilled in place each frame: no allocation while flying.
       const obstacles = flyObstacles.list;
       obstacles.length = 0;
-      catalog.bodies.forEach((b, i) => {
+      visible.bodies.forEach((b, i) => {
         const centre = ctx.bodyPosition(b.id);
         if (!centre || frame.bodyUnknown.has(b.id)) return;
         const o = flyObstacles.pool[i]!;
@@ -414,15 +414,17 @@ export function CameraSystem({ catalog }: { catalog: Catalog }) {
       const touch = Math.max(-1, Math.min(1, -deltas.zoom / 16));
       pose = flyPose(r.fly, deltas, keys.current, delta, obstacles, useViewStore.getState().throttle + touch);
     } else if (view === 'top') {
-      const id = selectedId ?? 'sun';
+      const parent = visible.bodies[0]?.parentId;
+      const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
+      const id = selectedId ?? (singleSystem ? parent : 'sun');
       const fitSeq = useViewStore.getState().fitSeq;
       if (id !== r.top.target || r.top.fitSeq !== fitSeq) {
         const hidden = useLayers.getState().hidden;
         // Frame the system, with room for its labels, in the area the header, controls, drawer and bottom bar leave free.
         const viewport = { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight };
         const free = labelSafeRect(largestFreeRect(viewport.width, viewport.height, panelRects(gl.domElement)));
-        const fit = topSystemFit(catalog, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
-          frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined);
+        const fit = topSystemFit(visible, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
+          frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined, frame.bodyPositionsKm);
         r.top = { target: id, fitSeq, ...fit };
       }
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);

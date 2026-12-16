@@ -37,7 +37,7 @@ const CLICK_DRAG_TOLERANCE_PX = 4;
  */
 const POSITION_PRIORITY = -0.5;
 
-export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+export function BodyMesh({ body, bodies, parentVisible = true }: { body: Body; bodies: readonly Body[]; parentVisible?: boolean }) {
   const labels = useLayers(s => !s.hidden.has('labels'));
   const selected = useSelectionStore(s => s.selectedId === body.id);
   const groundView = useViewStore(s => s.view === 'ground');
@@ -86,7 +86,7 @@ export function BodyMesh({ body, bodies }: { body: Body; bodies: readonly Body[]
     if (!position || !group.current || !mesh.current) return;
     const rel = sub(position, frame.cameraPositionKm);
     group.current.position.set(rel[0], rel[1], rel[2]);
-    const radius = updateBodyDisplay(frame, body, parent, rel, useViewStore.getState().scaleMode, selected,
+    const radius = updateBodyDisplay(frame, body, parentVisible ? parent : undefined, rel, useViewStore.getState().scaleMode, selected,
       stagedHides(stage, body.id, useExploreStore.getState().bodyId));
     const shown = !frame.bodyHidden.has(body.id);
     group.current.visible = shown;

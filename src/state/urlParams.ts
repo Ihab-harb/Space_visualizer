@@ -1,4 +1,5 @@
-import { matchesSmallFilter, parseSmallFilter, type SmallFilter } from '../core/catalog/smallBodyFilter';
+import { filterCatalog, parseFilters, type BodyFilters } from '../core/catalog/bodyFilters';
+import { parseSmallFilter, type SmallFilter } from '../core/catalog/smallBodyFilter';
 import { hasGround } from '../camera/navigation';
 import { layerIds, useLayers, type LayerId } from './layers';
 import type { Catalog } from '../core/catalog/catalog';
@@ -21,6 +22,7 @@ export interface UrlOverrides {
   longitude?: number;
   hiddenLayers?: LayerId[];
   smallFilter?: SmallFilter;
+  filters?: BodyFilters;
   style?: BodyStyle;
   jdTdb?: number;
   paused?: boolean;
@@ -47,6 +49,8 @@ export function parseBodyStyle(value: string | null): BodyStyle | undefined {
 export function parseUrlOverrides(search: string): UrlOverrides {
   const p = new URLSearchParams(search);
   const o: UrlOverrides = {};
+  const filters = parseFilters(p);
+  if (Object.keys(filters).length) o.filters = filters;
   const camera = p.get('cam');
   if (camera === 'orbit' || camera === 'follow' || camera === 'top' || camera === 'ground' || camera === 'fly') o.camera = camera;
   if (p.has('small')) o.smallFilter = parseSmallFilter(p.get('small'));
@@ -105,9 +109,13 @@ export function parseUrlOverrides(search: string): UrlOverrides {
 
 export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
   const filter = o.smallFilter ?? 'all';
-  useLayers.getState().setSmallFilter(filter);
-  const target = o.target && catalog.bodyById.get(o.target);
-  if (target && !matchesSmallFilter(target, filter)) o = { ...o, target: undefined };
+  const filters = { ...o.filters };
+  if (filters.parent && !catalog.bodyById.has(filters.parent)) delete filters.parent;
+  useLayers.getState().setFilters(filters, filter);
+  const visible = filterCatalog(catalog, filters, filter, o.jdTdb ?? useTimeStore.getState().jdTdb);
+  if (o.target && !visible.bodyById.has(o.target)) {
+    o = { ...o, target: undefined, camera: o.camera === 'follow' || o.camera === 'ground' ? 'orbit' : o.camera };
+  }
   if (o.latitude !== undefined || o.longitude !== undefined) useViewStore.getState().setSite(o.latitude ?? 0, o.longitude ?? 0);
   if (o.camera && (o.camera !== 'ground' || hasGround(catalog.bodyById.get(o.target ?? '')))) useViewStore.getState().setView(o.camera);
   if (o.hiddenLayers) useLayers.getState().setHidden(o.hiddenLayers);

@@ -43,7 +43,7 @@ const onEmptyClick = () => {
 const hasSatelliteOrbit = (b: Body): b is Body & { orbit: SatelliteOrbit } => b.orbit.type === 'satellite';
 
 /** Publishes how many bodies are on screen at about 2 Hz (NDC in [-1, 1]^2, in front of the camera). */
-function BodiesInView() {
+function BodiesInView({ visible }: { visible: Catalog }) {
   const frame = useFrameState();
   const camera = useThree((s) => s.camera);
   const scratch = useRef(new Vector3());
@@ -57,7 +57,7 @@ function BodiesInView() {
     const cam = frame.cameraPositionKm;
     let count = 0;
     for (const [id, p] of frame.bodyPositionsKm) {
-      if (frame.bodyHidden.has(id)) continue;
+      if (!visible.bodyById.has(id) || frame.bodyHidden.has(id)) continue;
       v.set(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]);
       v.applyMatrix4(camera.matrixWorldInverse);
       if (v.z >= 0) continue;
@@ -69,7 +69,7 @@ function BodiesInView() {
   return null;
 }
 
-export function SceneRoot({ catalog }: { catalog: Catalog }) {
+export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; visible?: Catalog }) {
   const stage = useStage();
   const hidden = useLayers(s => s.hidden);
   const view = useViewStore(s => s.view);
@@ -100,28 +100,28 @@ export function SceneRoot({ catalog }: { catalog: Catalog }) {
           <FrameStateProvider>
             <SkyBackground hidden={stage !== null || hidden.has('stars')} />
             <FrameDriver catalog={catalog} />
-            <CameraSystem catalog={catalog} />
+            <CameraSystem catalog={catalog} visible={visible} />
             <ExploreDriver catalog={catalog} />
             <InteriorLabelProjector bridge={interiorLabels} />
             {!hidden.has('pins') && <FeaturePinProjector bridge={featurePins} />}
             <QualityGovernor />
             <FrameCostProbe />
-            <BodiesInView />
-            {catalog.bodies.map((body) => (
-              <BodyMesh key={body.id} body={body} bodies={catalog.bodies} />
+            <BodiesInView visible={visible} />
+            {visible.bodies.map((body) => (
+              <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
             <ExhibitStage catalog={catalog} />
-            {lines.orbits && catalog.bodies.filter(hasSolarOrbit).map((body) => (
+            {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
             ))}
-            {lines.moonOrbits && catalog.bodies.filter(hasSatelliteOrbit).map((body) => (
+            {lines.moonOrbits && visible.bodies.filter(hasSatelliteOrbit).map((body) => (
               <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
             ))}
-            <EffectsStack bodies={catalog.bodies} />
+            <EffectsStack bodies={visible.bodies} />
           </FrameStateProvider>
         </LabelLayerContext.Provider>
       </Canvas>
-      <TextureReadiness target={sceneRef} bodies={catalog.bodies} />
+      <TextureReadiness target={sceneRef} bodies={visible.bodies} />
       <RenderStateAttributes target={sceneRef} />
       <div className="label-layer" ref={labelLayer}>
         <InteriorLabels bridge={interiorLabels} catalog={catalog} />

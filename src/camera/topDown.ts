@@ -2,7 +2,7 @@ import type { Catalog } from '../core/catalog/catalog';
 import { orbitPolylineInto } from '../core/ephemeris/conic';
 import { hasSolarOrbit, solarOrbitAt, SOLAR_ORBIT_SEGMENTS } from '../core/ephemeris/solarOrbit';
 import { satelliteOrbitPathKm } from '../core/ephemeris/system';
-import { add, length, type Vec3 } from '../core/math/vec3';
+import { add, distance as separation, length, type Vec3 } from '../core/math/vec3';
 import { MAX_DISTANCE_KM, ZOOM_PER_UNIT } from './orbitController';
 import type { CameraPose, InputDeltas } from './types';
 
@@ -11,6 +11,7 @@ const FIT_MARGIN = 1.12;
 export function topSystemFit(
   catalog: Catalog, id: string, jd: number, orbits: boolean, moons: boolean,
   fov: number, viewport: { width: number; height: number }, free: ScreenRect, distance?: number,
+  positions?: ReadonlyMap<string, Vec3>,
 ): TopState {
   if (distance !== undefined) return topFit(1, fov, viewport, free, distance);
   const unit = topFit(1, fov, viewport, free, 1);
@@ -22,6 +23,11 @@ export function topSystemFit(
   // Charon's file has a longer final segment than Pluto's. No parent position means no moon line.
   if (target && hasSolarOrbit(target) && !solarOrbitAt(target, catalog.ephemerisTables, jd)) return topFit(radius, fov, viewport, free);
   for (const b of catalog.bodies) {
+    // With a filter, visible moons may be the only evidence of a hidden system.
+    if (positions && b.parentId && (b.parentId === id || id === 'sun') && !catalog.bodyById.has(b.parentId)) {
+      const point = positions.get(b.id), centre = positions.get(id);
+      if (point && centre) radius = Math.max(radius, separation(point, centre) + b.shape.equatorialRadiusKm);
+    }
     if (b.parentId !== id) continue;
     if (orbits && hasSolarOrbit(b)) {
       const at = solarOrbitAt(b, catalog.ephemerisTables, jd);

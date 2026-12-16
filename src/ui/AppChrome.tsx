@@ -63,7 +63,7 @@ export function AppChrome({ catalog }: { catalog: Catalog }) {
   return (
     <div className="app-chrome" data-state={phase} inert={leaving} aria-hidden={leaving || undefined}>
       <Header catalog={catalog} />
-      <ControlPanel />
+      <ControlPanel count={catalog.search.bodies.length} />
       <FactsDrawer catalog={catalog} />
       <BottomBar catalog={catalog} />
     </div>

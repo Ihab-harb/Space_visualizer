@@ -1,5 +1,4 @@
-import { filterSmallBodies } from './core/catalog/smallBodyFilter';
-import { useLayers } from './state/layers';
+import { useVisibleCatalog } from './state/catalogFilters';
 import { useEffect, useMemo, useState } from 'react';
 import { SceneRoot } from './scene/SceneRoot';
 import { useCatalogStore } from './state/catalogStore';
@@ -17,8 +16,9 @@ export function App() {
   const [webgl] = useState(() => isWebGLAvailable());
   const status = useCatalogStore((s) => s.status);
   const catalog = useCatalogStore((s) => s.catalog);
-  const filter = useLayers(s => s.smallFilter);
-  const visible = useMemo(() => catalog && filterSmallBodies(catalog, filter), [catalog, filter]);
+  const visible = useVisibleCatalog(catalog);
+  // Facts, citations and live stats still need Earth and hidden relatives.
+  const info = useMemo(() => catalog && visible && { ...catalog, search: visible.search }, [catalog, visible]);
   const error = useCatalogStore((s) => s.error);
   const load = useCatalogStore((s) => s.load);
 
@@ -32,13 +32,13 @@ export function App() {
 
   if (!webgl) return <WebGLUnavailable />;
   if (status === 'error') return <ErrorScreen message={error ?? 'Unknown error'} onRetry={() => void load()} />;
-  if (status !== 'ready' || !visible) return <LoadingScreen />;
+  if (status !== 'ready' || !visible || !catalog || !info) return <LoadingScreen />;
 
   return (
     <div className="app">
-      <SceneRoot catalog={visible} />
-      <AppChrome catalog={visible} />
-      <ExploreOverlay catalog={visible} />
+      <SceneRoot catalog={catalog} visible={visible} />
+      <AppChrome catalog={info} />
+      <ExploreOverlay catalog={catalog} />
     </div>
   );
 }

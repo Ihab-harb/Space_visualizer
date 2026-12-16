@@ -71,7 +71,8 @@ export function useSunFx(opts: {
   const occluders = useMemo<Array<{ posKm: Vec3; radiusKm: number }>>(() => [], []);
   useFrame((state, delta) => {
     const { sun, bodies, proxy, flare, godRays } = opts;
-    if (stagedSunHidden(stage)) {
+    if (!sun || stagedSunHidden(stage)) {
+      frame.fx.skyDim = damp(frame.fx.skyDim, sceneExposure(0, 0).skyDim, EXPOSURE.damping, delta);
       flare.uniforms.get('opacity')!.value = 1;
       if (godRays.current) godRays.current.blendMode.opacity.value = 0;
       frame.fx.exposure = damp(frame.fx.exposure, sceneExposure(0, 0).exposure, EXPOSURE.damping, delta);
