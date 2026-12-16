@@ -172,6 +172,7 @@ float occluderVisibility(int i, vec3 p, vec3 toSun, float dSun, float as, out fl
 }
 /** Sunlight fraction at a point (true-radius units, body centre at origin) behind up to 4 occluders. */
 float eclipseFactor(vec3 p) {
+  if (uOccluderCount == 0) return 1.0;
   vec3 toSun = uSunDirObj * uSunDistTrue - p;
   float dSun = length(toSun);
   float as = asin(clamp(uSunRadiusTrue / dSun, 0.0, 1.0));
@@ -189,6 +190,7 @@ float eclipseFactor(vec3 p) {
  * (illustrative: sunlight bent into the umbra by the atmosphere), dimmed by centreDarkening toward the umbra's axis.
  */
 vec3 eclipseLight(vec3 p) {
+  if (uOccluderCount == 0) return vec3(1.0);
   vec3 toSun = uSunDirObj * uSunDistTrue - p;
   float dSun = length(toSun);
   float as = asin(clamp(uSunRadiusTrue / dSun, 0.0, 1.0));

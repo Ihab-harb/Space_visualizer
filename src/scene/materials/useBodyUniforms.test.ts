@@ -6,6 +6,7 @@ import { cross, length, normalize, scale, sub, type Vec3 } from '../../core/math
 import { rayHitsEllipsoid } from '../../core/shadows/eclipse';
 import { createFrameState, updateBodies } from '../frameState';
 import { makeEarth, makeJupiter, makeMoon, makeSun } from '../../test/fixtures';
+import { computeBodyFrameUniforms, retainPossibleShadows } from './bodyUniforms';
 import { createOccluderBuffer, pickOccluders } from './useBodyUniforms';
 
 describe('pickOccluders', () => {
@@ -94,8 +95,24 @@ it('puts Io first at the reference shadow transit and the Moon first at the 2024
   const frame = createFrameState();
   const positions = frame.bodyPositionsKm;
   const first = (id: string) => pickOccluders(id, bodies, positions, positions.get('sun')!, frame.bodyUnknown)[0]?.id;
+  const shadows = (id: string) => {
+    const radius = (bodyId: string) => bodies.find(b => b.id === bodyId)!.shape.equatorialRadiusKm;
+    const u = computeBodyFrameUniforms({
+      bodyPosKm: positions.get(id)!, cameraPosKm: [0, 0, 0], sunPosKm: positions.get('sun')!,
+      orientation: frame.bodyOrientation.get(id)!, sunRadiusKm: radius('sun'),
+      renderRadiusKm: radius(id), trueRadiusKm: radius(id),
+      occluders: pickOccluders(id, bodies, positions, positions.get('sun')!, frame.bodyUnknown),
+    });
+    retainPossibleShadows(u, 1);
+    return u.occluders;
+  };
+  updateBodies(frame, bodies, tables, 2461317.5);
+  expect(shadows('earth')).toHaveLength(0);
+  updateBodies(frame, bodies, tables, 2460748.79108);
+  expect(shadows('moon')[0]?.atmosphere).toBe(true);
   updateBodies(frame, bodies, tables, 2460409.26261);
   expect(first('earth')).toBe('moon');
+  expect(shadows('earth')[0]?.atmosphere).toBe(false);
 
   const shape = bodies.find(body => body.id === 'jupiter')!.shape;
   const radius = shape.equatorialRadiusKm;
@@ -114,4 +131,5 @@ it('puts Io first at the reference shadow transit and the Moon first at the 2024
   }
   expect(transit).toBeCloseTo(2461044.8333333335, 7);
   expect(first('jupiter')).toBe('io');
+  expect(shadows('jupiter')[0]?.radiusTrue).toBeCloseTo(bodies.find(b => b.id === 'io')!.shape.equatorialRadiusKm / radius, 10);
 });

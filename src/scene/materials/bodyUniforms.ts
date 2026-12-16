@@ -1,5 +1,5 @@
 import { apply, transpose, type Mat3 } from '../../core/math/mat3';
-import { angleBetween, length, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
+import { angleBetween, dot, length, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { EARTHSHINE } from './illustrative';
 
 export interface BodyFrameInput {
@@ -43,6 +43,30 @@ export function computeBodyFrameUniforms(i: BodyFrameInput): BodyFrameUniforms {
     })),
     earthshine: i.earthPosKm ? earthshine(i.earthPosKm, i.bodyPosKm, i.sunPosKm, toBody) : null,
   };
+}
+
+/**
+ * Prune only after the original ranking and body transform (including any Explore lift).
+ * A ray from anywhere in the receiver must lie inside both cones from the origin
+ * to the Sun and occluder, each enlarged by the receiver radius. Disjoint cones
+ * rule out partial shadows too. Keep uncertain cases for the fragment shader.
+ */
+export function retainPossibleShadows(u: BodyFrameUniforms, receiverRadius: number): void {
+  const sinSun = (u.sunRadiusTrue + receiverRadius) / u.sunDistTrue;
+  if (!(sinSun < 1)) return;
+  const cosSun = Math.sqrt(1 - sinSun * sinSun);
+  let kept = 0;
+  for (const occ of u.occluders) {
+    const distance = length(occ.posTrue);
+    const sinOcc = (occ.radiusTrue + receiverRadius) / distance;
+    if (sinOcc < 1) {
+      const cosSum = cosSun * Math.sqrt(1 - sinOcc * sinOcc) - sinSun * sinOcc;
+      // Leave a margin for float32 uniforms and grazing contacts.
+      if (dot(u.sunDirObj, occ.posTrue) < distance * (cosSum - 1e-6)) continue;
+    }
+    u.occluders[kept++] = occ;
+  }
+  u.occluders.length = kept;
 }
 
 function earthshine(earth: Vec3, body: Vec3, sun: Vec3, toBody: (v: Vec3) => Vec3): { dirObj: Vec3; strength: number } | null {

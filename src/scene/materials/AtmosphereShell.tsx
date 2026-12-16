@@ -137,6 +137,6 @@ export function AtmosphereShell({ body, bodies }: { body: Body; bodies: readonly
   }, [material, samples]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
-  useBodyUniforms(body, [material], bodies);
+  useBodyUniforms(body, [material], bodies, preset.outer);
   return <mesh geometry={geometry} material={material} scale={preset.outer} raycast={() => null} renderOrder={2} />;
 }

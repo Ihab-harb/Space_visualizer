@@ -108,7 +108,7 @@ export function RingShell({ body, bodies }: { body: Body; bodies: readonly Body[
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
   material.uniforms.uRingMap!.value = texture;
-  useBodyUniforms(body, [material], bodies);
+  useBodyUniforms(body, [material], bodies, geometry.parameters.outerRadius);
   useStudioUniforms(material, body);
   // Hidden while its own body is opened in Explore, so the rings never cross the cut (spec §6).
   const frame = useFrameState();

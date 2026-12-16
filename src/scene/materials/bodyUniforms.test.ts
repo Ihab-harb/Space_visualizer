@@ -1,7 +1,8 @@
 import { SphereGeometry, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { rotZ, transpose } from '../../core/math/mat3';
-import { computeBodyFrameUniforms, uvForLonLat } from './bodyUniforms';
+import { occluderVisibility } from './eclipseMath';
+import { computeBodyFrameUniforms, retainPossibleShadows, uvForLonLat } from './bodyUniforms';
 import { EARTHSHINE } from './illustrative';
 
 const base = { bodyPosKm: [10, 0, 0] as const, cameraPosKm: [10, 0, 5] as const, sunPosKm: [0, 0, 0] as const, renderRadiusKm: 1, trueRadiusKm: 1, sunRadiusKm: 0.1, occluders: [] };
@@ -73,5 +74,45 @@ describe('occluder atmosphere flag', () => {
   it('passes each occluder’s atmosphere flag through to the shader uniforms', () => {
     const u = computeBodyFrameUniforms({ ...base, occluders: [{ posKm: [11, 0, 0], radiusKm: 0.25, atmosphere: true }, { posKm: [12, 0, 0], radiusKm: 0.25, atmosphere: false }] });
     expect(u.occluders.map((o) => o.atmosphere)).toEqual([true, false]);
+  });
+});
+
+describe('shadow bounds', () => {
+  const frame = (offsets: number[]) => computeBodyFrameUniforms({
+    ...base, bodyPosKm: [0, 0, 0], sunPosKm: [1000, 0, 0], sunRadiusKm: 20, renderRadiusKm: 200,
+    occluders: offsets.map(y => ({ posKm: [10, y, 0], radiusKm: 1, atmosphere: y === 0 })),
+  });
+
+  it('preserves candidate order and atmospheric flags, including partial shadows at the limb', () => {
+    const u = frame([5, 2.1, 0, -5]);
+    const [, limb, centre] = u.occluders;
+    retainPossibleShadows(u, 1);
+    expect(u.occluders).toEqual([limb, centre]);
+    expect(u.occluders[1]!.atmosphere).toBe(true);
+  });
+
+  it('includes the extra reach of an atmosphere and rings in true equatorial radii', () => {
+    for (const [radius, count] of [[1, 0], [1.035, 1], [3, 2]] as const) {
+      const u = frame([2.23, 4]);
+      retainPossibleShadows(u, radius);
+      expect(u.occluders).toHaveLength(count);
+    }
+  });
+
+  it('keeps every candidate that shades a sample in the reference eclipse model', () => {
+    let rejected = 0;
+    for (let i = -120; i <= 120; i++) {
+      const u = frame([i / 40]);
+      const occ = u.occluders[0]!;
+      retainPossibleShadows(u, 1);
+      if (u.occluders.length) continue;
+      rejected++;
+      for (let j = 0; j < 128; j++) {
+        const x = Math.cos(j * Math.PI / 64), y = Math.sin(j * Math.PI / 64);
+        const sample = occluderVisibility([x, y, 0], [1000 - x, -y, 0], Math.hypot(1000 - x, y), 20, occ);
+        expect(sample).toEqual({ visible: 1, umbra: 0 });
+      }
+    }
+    expect(rejected).toBeGreaterThan(50);
   });
 });

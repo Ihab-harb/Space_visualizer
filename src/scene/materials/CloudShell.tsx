@@ -10,12 +10,14 @@ import { createBodyMaterial } from './createBodyMaterial';
 import { CLOUD_DRIFT_PER_DAY } from './EarthMaterial';
 import { useBodyUniforms } from './useBodyUniforms';
 
+const CLOUD_RADIUS = 1.006;
+
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uCloudMap;
 uniform sampler2D uNightMap;
 uniform float uCloudDrift;
 void main() {
-  vec3 s = surfacePoint(vUnit) * 1.006;
+  vec3 s = surfacePoint(vUnit) * ${CLOUD_RADIUS};
   vec3 n = surfaceNormal(vUnit);
   vec3 v = normalize(uCamObj - s);
   float geo = dot(n, uSunDirObj);
@@ -40,14 +42,14 @@ export function CloudShell({ body, bodies }: { body: Body; bodies: readonly Body
     return g;
   }, [widthSegments, heightSegments]);
   const material = useMemo(
-    () => createBodyMaterial({ fragment: FRAGMENT, uniforms: { uCloudMap: { value: null }, uNightMap: { value: null }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY } }, transparent: true, depthWrite: false, clipScale: 1.006 }),
+    () => createBodyMaterial({ fragment: FRAGMENT, uniforms: { uCloudMap: { value: null }, uNightMap: { value: null }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY } }, transparent: true, depthWrite: false, clipScale: CLOUD_RADIUS }),
     [],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
   material.uniforms.uCloudMap!.value = clouds;
   material.uniforms.uNightMap!.value = night;
-  useBodyUniforms(body, [material], bodies);
+  useBodyUniforms(body, [material], bodies, CLOUD_RADIUS);
   if (!clouds) return null;
-  return <mesh geometry={geometry} material={material} scale={1.006} raycast={() => null} renderOrder={1} />;
+  return <mesh geometry={geometry} material={material} scale={CLOUD_RADIUS} raycast={() => null} renderOrder={1} />;
 }

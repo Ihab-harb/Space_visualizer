@@ -8,7 +8,7 @@ import { add, scale, ZERO, type Vec3 } from '../../core/math/vec3';
 import { J2000_JD } from '../../core/units';
 import { useFrameState } from '../FrameStateContext';
 import { useRenderStore } from '../../state/renderStore';
-import { computeBodyFrameUniforms } from './bodyUniforms';
+import { computeBodyFrameUniforms, retainPossibleShadows } from './bodyUniforms';
 import { advanceSpot, CINEMATIC_FILL, receivesEarthshine } from './illustrative';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
@@ -88,7 +88,7 @@ export function spotFeature(bodyId: string, explore: { active: boolean; bodyId: 
 }
 
 /** Writes object-space lighting uniforms into the given materials every frame (after BodyMesh positions, before render). */
-export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | null>, bodies: readonly Body[]): void {
+export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | null>, bodies: readonly Body[], outerRadius = 1): void {
   const frame = useFrameState();
   const occluders = useMemo(() => createOccluderBuffer(), []);
   const sun = bodies.find((b) => b.category === 'star');
@@ -133,6 +133,9 @@ export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | nu
       occluders: pickOccluders(body.id, bodies, frame.bodyPositionsKm, sunPos, frame.bodyUnknown, 4, occluders),
       ...(earthshineFrom && frame.bodyPositionsKm.has(earthshineFrom) ? { earthPosKm: frame.bodyPositionsKm.get(earthshineFrom)! } : {}),
     });
+    const flattening = body.shape.polarRadiusKm / body.shape.equatorialRadiusKm;
+    const ratio = equatorialRatio(body.shape);
+    retainPossibleShadows(u, outerRadius * Math.max(1, flattening, ratio));
     // The overlay labels the light while it shows. Only the body that is lit, or was just lit, reports.
     if (sp.id !== null || sp.strength > 0) {
       const shown = featureLightShown(sp.strength, sp.dir, u.sunDirObj);
@@ -153,8 +156,8 @@ export function useBodyUniforms(body: Body, materials: Array<ShaderMaterial | nu
       });
       un.uEarthshine!.value = u.earthshine?.strength ?? 0;
       if (u.earthshine) un.uEarthshineDir!.value.set(...u.earthshine.dirObj);
-      un.uEquatorialRatio!.value = equatorialRatio(body.shape);
-      un.uFlattening!.value = body.shape.polarRadiusKm / body.shape.equatorialRadiusKm;
+      un.uEquatorialRatio!.value = ratio;
+      un.uFlattening!.value = flattening;
       un.uFill!.value = effects ? CINEMATIC_FILL : 0;
       un.uTime!.value = state.clock.elapsedTime;
       un.uSimDays!.value = frame.jdTdb - J2000_JD;
