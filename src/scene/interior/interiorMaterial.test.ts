@@ -38,3 +38,24 @@ describe('interior materials', () => {
 
 const r = (v: number) => ({ min: v, max: v, sourceId: 's', from: 'percent', stated: { min: v, max: v } });
 const illus = (id: string) => ({ id, name: id, from: 'percent', sizeKind: 'illustrative', state: 'unknown', composition: null, uncertain: false });
+
+it('shares the full simplex gradient table across interior parts and preserves all five octaves', () => {
+  const shared = createSharedUniforms();
+  const texture = shared.uGradients!.value;
+  const data = texture.image.data as Float32Array;
+  expect(data.length).toBe(578 * 4);
+  for (let i = 0; i < 289; i++) {
+    const gradient = data.subarray(i * 4, i * 4 + 3);
+    expect(gradient).toEqual(data.subarray((i + 289) * 4, (i + 289) * 4 + 3));
+    expect(Math.hypot(...gradient)).toBeGreaterThan(0.65);
+    expect(Math.hypot(...gradient)).toBeLessThanOrEqual(1.001);
+  }
+  for (const part of ['face', 'shell', 'hollow'] as const) {
+    const material = createInteriorMaterial(part, shared, 0);
+    expect(material.uniforms.uGradients!.value).toBe(texture);
+    expect(material.fragmentShader).toContain('texelFetch(uGradients');
+    expect(material.fragmentShader).toContain('i < 5');
+    material.dispose();
+  }
+  texture.dispose();
+});

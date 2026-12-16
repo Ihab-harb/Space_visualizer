@@ -50,7 +50,7 @@ varying vec2 vPlane;
 `;
 
 /** 3D simplex noise: Ian McEwan & Stefan Gustavson (Ashima Arts), MIT licence (webgl-noise). */
-export const NOISE = /* glsl */ `
+const simplexNoise = (gradients: string) => /* glsl */ `
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -68,7 +68,22 @@ float snoise(vec3 v) {
   vec3 x2 = x0 - i2 + C.yyy;
   vec3 x3 = x0 - D.yyy;
   i = mod289(i);
-  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  vec4 p = permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0);
+${gradients}
+  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}
+float fbm(vec3 p) {
+  float sum = 0.0;
+  float amp = 0.5;
+  for (int i = 0; i < 5; i++) { sum += amp * snoise(p); p *= 2.02; amp *= 0.5; }
+  return sum;
+}
+`;
+
+export const NOISE = simplexNoise(/* glsl */ `
+  p = permute(p);
   float n_ = 0.142857142857;
   vec3 ns = n_ * D.wyz - D.xzx;
   vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
@@ -90,17 +105,15 @@ float snoise(vec3 v) {
   vec3 p3 = vec3(a1.zw, h.w);
   vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
   p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
-  m = m * m;
-  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-}
-float fbm(vec3 p) {
-  float sum = 0.0;
-  float amp = 0.5;
-  for (int i = 0; i < 5; i++) { sum += amp * snoise(p); p *= 2.02; amp *= 0.5; }
-  return sum;
-}
-`;
+`);
+
+/** Identical lattice and octaves. The interior caches the last permutation and gradient construction. */
+export const INTERIOR_NOISE = 'uniform highp sampler2D uGradients;\n' + simplexNoise(/* glsl */ `
+  vec3 p0 = texelFetch(uGradients, ivec2(int(p.x), 0), 0).xyz;
+  vec3 p1 = texelFetch(uGradients, ivec2(int(p.y), 0), 0).xyz;
+  vec3 p2 = texelFetch(uGradients, ivec2(int(p.z), 0), 0).xyz;
+  vec3 p3 = texelFetch(uGradients, ivec2(int(p.w), 0), 0).xyz;
+`);
 
 export const SURFACE_POINT = /* glsl */ `
 uniform float uEquatorialRatio;

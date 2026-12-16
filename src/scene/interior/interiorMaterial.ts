@@ -1,7 +1,7 @@
-import { BackSide, DoubleSide, FrontSide, Matrix4, ShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
+import { BackSide, DataTexture, DoubleSide, FloatType, FrontSide, RGBAFormat, Matrix4, ShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { MAX_INTERIOR_LAYERS } from '../../core/details/checks';
 import type { DrawnLayer } from '../../core/interior/geometry';
-import { NOISE } from '../materials/chunks';
+import { INTERIOR_NOISE } from '../materials/chunks';
 import { layerColours, type InteriorKind } from './interiorPalette';
 
 /** Most layers an interior may have (the data has at most four); the details build fails above it (checkDetails). */
@@ -43,9 +43,35 @@ export const INTERIOR_LOOK = {
   negativeFloor: 0.25,
 } as const;
 
+/**
+ * Ashima simplex noise (see chunks.ts). The final permutation input is
+ * [0,288] + [0,288] + a corner bit. Cache all 578 normalized gradients.
+ * Float32 rounding matters on the fold of the octahedral projection.
+ */
+function gradientTable() {
+  const data = new Float32Array(578 * 4);
+  const f = Math.fround;
+  const coord = (i: number) => f(f(i * f(2 / 7)) + f(-13 / 14));
+  for (let i = 0; i < 578; i++) {
+    const j = ((34 * i + 1) * i) % 289 % 49;
+    let x = coord(Math.floor(j / 7)), y = coord(j % 7);
+    const z = f(f(1 - Math.abs(x)) - Math.abs(y));
+    if (z <= 0) {
+      x -= Math.sign(x);
+      y -= Math.sign(y);
+    }
+    const norm = 1.79284291400159 - 0.85373472095314 * (x * x + y * y + z * z);
+    data.set([x * norm, y * norm, z * norm, 0], i * 4);
+  }
+  const texture = new DataTexture(data, 578, 1, RGBAFormat, FloatType);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /** Uniforms shared by every interior material of one body (layer table, cut plane, light). */
 export function createSharedUniforms(): Record<string, IUniform> {
   return {
+    uGradients: { value: gradientTable() },
     uCount: { value: 0 },
     uOuter: { value: new Array(MAX_LAYERS).fill(0) },
     uInner: { value: new Array(MAX_LAYERS).fill(0) },
@@ -133,7 +159,7 @@ uniform vec3 uCamObj;
 uniform int uLayer;
 uniform float uClipOn;
 varying vec3 vBody;
-${NOISE}
+${INTERIOR_NOISE}
 /** Ellipsoidal radius: 1 on the surface, layer boundaries at their drawn fractions. */
 ${INTERIOR_RADIUS}
 /** Colour and glow of layer i at radius r (top to bottom gradient). */
@@ -147,7 +173,10 @@ vec3 layerColour(int i, float r, out float glow) {
 /** Grain and flow: rock is grainy, deep hot layers swirl slowly; the Sun's outer zone shows cells. All illustrative. */
 float texture3(int i, vec3 p, float r, float glow) {
   float grain = fbm(p * 14.0) * 0.22 * (1.0 - clamp(glow - 1.0, 0.0, 0.7));
-  float swirl = snoise(vec3(p.xy * 5.0, p.z * 5.0) + vec3(0.0, 0.0, uTime * 0.03)) * 0.06 * clamp(glow - 0.6, 0.0, 1.0);
+  float swirl = 0.0;
+  if (glow > 0.6) {
+    swirl = snoise(p * 5.0 + vec3(0.0, 0.0, uTime * 0.03)) * 0.06 * clamp(glow - 0.6, 0.0, 1.0);
+  }
   float cells = 0.0;
   if (uCells > 0.5 && i == 0) {
     vec3 dir = normalize(p);

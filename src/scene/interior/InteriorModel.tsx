@@ -45,6 +45,7 @@ export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies
   useEffect(() => () => sphere.dispose(), [sphere]);
   useEffect(() => () => disc.dispose(), [disc]);
   const shared = useMemo(createSharedUniforms, []);
+  useEffect(() => () => shared.uGradients!.value.dispose(), [shared]);
   useEffect(() => writeLayerTable(shared, drawn, kind), [shared, drawn, kind]);
   const parts = useMemo(
     () =>
