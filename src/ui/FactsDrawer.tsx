@@ -9,6 +9,7 @@ import { useViewStore } from '../state/viewStore';
 import { useExhibitStore } from '../state/exhibitStore';
 import { useUiStore } from '../state/uiStore';
 import { accuracyLines } from './accuracy';
+import { ShapeButton } from './MissionShape';
 import { DetailsSections } from './DetailsSections';
 import { citationModel } from './citations';
 import { formatDistanceKm, formatFact, formatLightTime } from './format';
@@ -89,6 +90,8 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
     </sup>
   );
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
+  const shape = body.shape.model;
+  const shapeSource = shape && catalog.sources.get(shape.sourceId);
   const modelState = exhibitListState(body, style, exhibit);
   const live = liveStats(catalog, body, jdTdb);
   const liveSource = live.sourceId;
@@ -107,6 +110,13 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
           ×
         </button>
       </header>
+
+      {open && shape && shapeSource && (
+        <div className="shape-launch">
+          <span>{shape.instrument}{cite(shape.sourceId)}</span>
+          <ShapeButton key={body.id} name={body.name} model={shape} source={shapeSource} />
+        </div>
+      )}
 
       {body.description && (
         <blockquote className="info-panel__description">

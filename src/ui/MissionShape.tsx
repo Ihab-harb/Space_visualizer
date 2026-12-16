@@ -1,0 +1,123 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { decodeMissionShape } from '../core/catalog/missionShape';
+import type { MissionShape, Source } from '../core/catalog/schema';
+import { mountShape, shapeViews } from '../scene/missionShape';
+import '../styles/missionShape.css';
+
+type Props = { name: string; model: MissionShape; source: Source };
+
+export function ShapeButton(props: Props) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>View 3D shape</button>
+    {open && <ShapeDialog {...props} close={() => setOpen(false)} />}
+  </>;
+}
+
+function ShapeDialog({ name, model, source, close }: Props & { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const viewer = useRef<ReturnType<typeof mountShape> | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const points = useRef(new Map<number, { x: number; y: number }>()).current;
+  useLayoutEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    let active = true;
+    async function load() {
+      // Strict Mode replays effects. Skip a request if this mount already ended.
+      await Promise.resolve();
+      if (!active) return;
+      const response = await fetch(import.meta.env.BASE_URL + 'data/' + model.file, { signal: controller.signal });
+      if (!response.ok) throw Error('Missing shape model');
+      const mesh = await decodeMissionShape(await response.arrayBuffer(), model);
+      if (!active) return;
+      const canvas = document.createElement('canvas');
+      surface.current!.append(canvas);
+      viewer.current = mountShape(canvas, mesh);
+      setStatus('ready');
+    }
+    load().catch(() => {
+      if (active) setStatus('error');
+    }).finally(() => clearTimeout(timeout));
+    const el = surface.current!;
+    function wheel(e: WheelEvent) {
+      e.preventDefault();
+      viewer.current?.magnify(Math.exp(-e.deltaY * .002));
+    }
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', wheel);
+      active = false;
+      controller.abort();
+      clearTimeout(timeout);
+      viewer.current?.dispose();
+      viewer.current = null;
+      el.replaceChildren();
+    };
+  }, [model, attempt]);
+
+  return createPortal(
+    <dialog ref={dialog} className="shape-dialog" aria-labelledby="shape-title" onCancel={close}
+      onKeyDown={e => e.stopPropagation()}>
+      <header>
+        <div>
+          <span>{model.instrument} · {model.frame}</span>
+          <h2 id="shape-title">{name} shape</h2>
+        </div>
+        <button type="button" aria-label="Close shape" onClick={close}>×</button>
+      </header>
+      <div className="shape-stage">
+        <div ref={surface} tabIndex={0} role="img" aria-label={'Interactive shape of ' + name} aria-describedby="shape-hint"
+          onKeyDown={e => {
+            const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
+            const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp');
+            if (!dx && !dy) return;
+            e.preventDefault();
+            viewer.current?.turn(dx * .2, dy * .2);
+          }}
+          onPointerDown={e => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }}
+          onLostPointerCapture={e => points.delete(e.pointerId)}
+          onPointerMove={e => {
+            const last = points.get(e.pointerId);
+            if (!last) return;
+            const x = e.clientX, y = e.clientY;
+            if (points.size === 1) {
+              viewer.current?.turn((x - last.x) * .012, (y - last.y) * .012);
+            } else if (points.size === 2) {
+              const other = [...points.values()].find(p => p !== last)!;
+              const previous = Math.hypot(other.x - last.x, other.y - last.y);
+              if (previous > 0) viewer.current?.magnify(Math.hypot(other.x - x, other.y - y) / previous);
+            }
+            points.set(e.pointerId, { x, y });
+          }} />
+        {status === 'loading' && <p role="status">Loading shape…</p>}
+        {status === 'error' && <p role="alert">Could not display this shape.{' '}
+          <button type="button" onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>Retry</button>
+        </p>}
+      </div>
+      <footer>
+        <div className="shape-actions">
+          {shapeViews.map(view => <button type="button" key={view} disabled={status !== 'ready'}
+            onClick={() => viewer.current?.view(view)}>{view}</button>)}
+          <button type="button" aria-label="Zoom out" disabled={status !== 'ready'} onClick={() => viewer.current?.magnify(.8)}>−</button>
+          <button type="button" aria-label="Zoom in" disabled={status !== 'ready'} onClick={() => viewer.current?.magnify(1.25)}>+</button>
+        </div>
+        <p id="shape-hint">Drag or use arrow keys to turn the model.</p>
+        <p>Lighting is illustrative. The model shows no surface map and does not follow the simulation time.</p>
+        <a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>
+      </footer>
+    </dialog>, document.body,
+  );
+}
