@@ -15,8 +15,9 @@ const ids = (filters: BodyFilters, jd = 2461317.5) => filterCatalog(all, filters
 it('preserves the unfiltered fast path and combines category, group and size', () => {
   expect(filterCatalog(all, {}, 'all', 2451545)).toBe(all);
   const visible = filterCatalog(all, { categories: ['asteroid'], radius: { max: 9 } }, 'near-earth', 2451545);
-  expect([...visible.bodyById.keys()]).toEqual(['eros', 'itokawa']);
+  expect([...visible.bodyById.keys()]).toEqual(['eros', 'itokawa', 'ryugu']);
   expect(searchCatalog(visible.search, 'Rheasilvia')).toHaveLength(0);
+  expect(searchCatalog(visible.search, '162173')[0]?.bodyId).toBe('ryugu');
   expect(searchCatalog(visible.search, '433')[0]?.bodyId).toBe('eros');
   expect(ids({ radius: { min: 8.42, max: 8.42 } })).toEqual(['eros']);
   expect(ids({ categories: [] })).toEqual([]);

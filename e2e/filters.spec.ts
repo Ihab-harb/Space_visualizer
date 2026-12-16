@@ -12,7 +12,7 @@ test('a parent filter keeps moons functional with no visible Sun, Earth or paren
   await filters(page).click();
   const panel = page.getByRole('dialog');
   await panel.getByLabel('Parent body').selectOption('jupiter');
-  await expect(panel.getByRole('status')).toContainText('4 of 34');
+  await expect(panel.getByRole('status')).toContainText('4 of 35');
   await panel.getByRole('button', { name: 'Apply filters' }).click();
   await expect(labels(page)).toHaveCount(4);
   await expect(page.locator('.header h1')).toHaveText('Solar System');
@@ -42,7 +42,7 @@ test('distance follows the date, updates search and drops an excluded selection'
   await expect(page.getByRole('button', { name: 'Orbit', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await filters(page).click();
   await page.getByRole('button', { name: 'Reset filters' }).click();
-  await expect(labels(page)).toHaveCount(34);
+  await expect(labels(page)).toHaveCount(35);
 });
 
 test('unknowns, conflicting bounds, keyboard dismissal and an empty result', async ({ page }) => {
@@ -54,7 +54,7 @@ test('unknowns, conflicting bounds, keyboard dismissal and an empty result', asy
   await expect(panel.getByRole('alert')).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Apply filters' })).toBeDisabled();
   await panel.getByLabel('Maximum discovery year').fill('');
-  await expect(panel.getByRole('status')).toContainText('0 of 34');
+  await expect(panel.getByRole('status')).toContainText('0 of 35');
   await panel.getByLabel('Include unknown discovery year').check();
   await expect(panel.getByRole('status')).not.toContainText(/^0 of/);
   await panel.getByLabel('Include unknown discovery year').uncheck();
@@ -118,7 +118,8 @@ test('blocked storage leaves the filter form usable', async ({ page }) => {
   await panel.getByText('Save and apply').click();
   await expect(panel.getByRole('alert')).toContainText('storage is unavailable');
   await panel.getByRole('button', { name: 'Apply filters' }).click();
-  await expect(labels(page)).toHaveCount(1);
+  await expect(labels(page)).toHaveCount(2);
+  for (const id of ['itokawa', 'ryugu']) await expect(page.locator(`[data-label-id="${id}"]`)).toHaveCount(1);
 });
 
 for (const phone of [false, true]) {
@@ -150,7 +151,8 @@ for (const phone of [false, true]) {
     await expect(panel.getByText('Save and apply')).toBeInViewport();
     await page.screenshot({ path: 'test-results/golden/' + (phone ? '17d-phone-save' : '17c-save') + '.png' });
     await panel.getByRole('button', { name: 'Apply filters' }).click();
-    await expect(page.locator('.filter-launch')).toContainText('15');
+    await expect(page.locator('.filter-launch')).toContainText('16');
+    await expect(page.locator('[data-label-id="ryugu"]')).toHaveCount(1);
     if (phone) await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('[data-label-id="halley"]')).toHaveCount(0);
   });

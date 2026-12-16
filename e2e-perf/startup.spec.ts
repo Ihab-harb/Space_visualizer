@@ -7,6 +7,10 @@ async function coldLoad(browser: Browser, url: string, fullCatalogue: boolean): 
   try {
     const page = await context.newPage();
     let count = 0;
+    const shapeRequests: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/solar-system/shapes/')) shapeRequests.push(request.url());
+    });
     // Intercept both arms so routing and HTTP cache behaviour are identical.
     await page.route('**/data/solar-system/bodies.json', async route => {
       const response = await route.fetch();
@@ -20,16 +24,17 @@ async function coldLoad(browser: Browser, url: string, fullCatalogue: boolean): 
     });
     await page.goto(url);
     await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
-    expect(count).toBe(fullCatalogue ? 34 : 10);
+    expect(count).toBe(fullCatalogue ? 35 : 10);
     const marks = await page.evaluate(() => performance.getEntriesByName('first-frame').map(entry => entry.startTime));
     expect(marks).toHaveLength(1);
+    expect(shapeRequests).toEqual([]);
     return marks[0]!;
   } finally {
     await context.close();
   }
 }
 
-test('the 24 M3 and M4 additions cost at most one second to first frame', async ({ browser }) => {
+test('the 25 M3 and M4 additions cost at most one second to first frame', async ({ browser }) => {
   // The other performance tests need the development server. This test measures dist/ separately.
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
   try {

@@ -79,10 +79,10 @@ describe('buildSolarSystem', () => {
     expect(() => buildSolarSystem({ ...inputs, smallBodyReports: reports }, out.bodies.generatedAt)).toThrow(/correction/);
   });
 
-  it('contains all 34 bodies in catalogue order', () => {
+  it('contains all 35 bodies in catalogue order', () => {
     expect(out.bodies.bodies.map((b) => b.id)).toEqual(['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon',
       'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton',
-      'pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea', 'eros', 'itokawa', 'pallas', 'psyche', 'halley', '67p']);
+      'pluto', 'charon', 'ceres', 'vesta', 'eris', 'makemake', 'haumea', 'eros', 'itokawa', 'ryugu', 'pallas', 'psyche', 'halley', '67p']);
   });
 
   it('maps Jupiter facts with SI units and sources, omitting unknown values', () => {

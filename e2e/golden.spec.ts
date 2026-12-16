@@ -592,6 +592,8 @@ const SMALL_BODY_VIEWS = [
   { name: '16d-67p-exhibit', query: 'target=67p&style=exhibit&explore=1&small=comet', exhibit: true },
   { name: '16e-phone-67p', query: 'target=67p&dist=14&azSun=55&el=12&small=comet', phone: true },
   { name: '16f-phone-itokawa', query: 'target=itokawa&dist=1.3&azSun=55&el=12&small=near-earth', phone: true },
+  { name: '16h-ryugu', query: 'target=ryugu&dist=3.7&azSun=55&el=14&small=near-earth', drawer: true },
+  { name: '16i-phone-ryugu', query: 'target=ryugu&dist=4.3&azSun=55&el=14&small=near-earth', phone: true },
   { name: '16g-phone-filters', query: 'target=eros&dist=57&azSun=55&el=14&small=near-earth', phone: true, layers: true },
 ] as const;
 for (const view of SMALL_BODY_VIEWS) {
@@ -616,6 +618,7 @@ for (const view of SMALL_BODY_VIEWS) {
     if ('drawer' in view) {
       await page.keyboard.press('f');
       await expect(page.locator('.drawer')).toContainText('JPL solution');
+      if (view.name === '16h-ryugu') await expect(page.locator('.drawer')).toContainText('270');
     }
     await page.waitForTimeout(1500);
     await page.screenshot({ path: 'test-results/golden/' + view.name + '.png' });

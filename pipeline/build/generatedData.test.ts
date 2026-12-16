@@ -17,7 +17,7 @@ const details = catalogue.map((b) => read<BodyDetails>(`solar-system/details/${b
 
 describe('generated data', () => {
   it('has a details file for every catalogue body, named for it', () => {
-    expect(catalogue.length).toBe(34);
+    expect(catalogue.length).toBe(35);
     expect(details.map((d) => d.bodyId)).toEqual(catalogue.map((b) => b.id));
   });
 
@@ -100,7 +100,7 @@ describe('generated data', () => {
     expect(pluto.orbit.type === 'table' && pluto.orbit.centreCheck?.sampleCount).toBe(6);
     expect(catalogue.find(b => b.id === 'vesta')?.category).toBe('asteroid');
   });
-  it('publishes six corrected small bodies without duplicating Vesta', () => {
+  it('publishes corrected small bodies without duplicating Vesta', () => {
     const index = SearchIndexSchema.parse(read('solar-system/search.json'));
     expect(catalogue.filter(b => b.id === 'vesta')).toHaveLength(1);
     for (const spec of SMALL_BODIES) {

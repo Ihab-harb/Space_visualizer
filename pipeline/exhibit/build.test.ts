@@ -42,17 +42,19 @@ it('publishes a deterministic model for every catalogue body and preserves the l
     // The texture manifest can be newer than bodies.json between the texture and catalogue builds.
     const catalogue = JSON.parse(await readFile('public/data/solar-system/bodies.json', 'utf8'));
     catalogue.bodies.find((b: { id: string }) => b.id === 'io').imagery = null;
+    // A new small body needs an Exhibit model before the catalogue will publish it.
+    catalogue.bodies = catalogue.bodies.filter((b: { id: string }) => b.id !== 'ryugu');
     const bodiesFile = path.join(root, 'bodies.json');
     await writeFile(bodiesFile, JSON.stringify(catalogue));
     const opts = { readers, rawDir, outDir, offline: true, bodiesFile, imageryFile: 'public/textures/imagery.json', log() {} };
     const snapshot = async () => Promise.all((await readdir(outDir)).sort().map(async name => [name, await readFile(path.join(outDir, name), 'utf8')]));
     const index = await buildExhibit(opts);
     const first = await snapshot();
-    expect(first).toHaveLength(35); // 34 models and the index
+    expect(first).toHaveLength(36); // 35 models and the index
     expect(ExhibitIndexSchema.parse(JSON.parse(await readFile(path.join(outDir, 'index.json'), 'utf8')))).toEqual(index);
     expect(index.bodies.io).toMatchObject({ reliefExaggeration: null, elevation: null, illustrative: false, colour: { sourceId: 'usgs-io-ssi-voyager-color' } });
     expect(index.bodies.io!.paletteSize).toBeLessThanOrEqual(8);
-    for (const id of ['deimos', 'eris', 'haumea', 'makemake']) {
+    for (const id of ['deimos', 'eris', 'haumea', 'makemake', 'ryugu']) {
       expect(index.bodies[id], id).toMatchObject({
         reliefExaggeration: null, illustrative: true, noData: 'This model uses shades of an illustrative colour without a surface map.',
       });
@@ -69,7 +71,8 @@ it('publishes a deterministic model for every catalogue body and preserves the l
         expect(index.sources.some(source => source.id === input.sourceId)).toBe(true);
       }
     }
-    await buildExhibit(opts);
+    // Publishing Ryugu in the catalogue must not change the next build or index order.
+    await buildExhibit({ ...opts, bodiesFile: 'public/data/solar-system/bodies.json' });
     expect(await snapshot()).toEqual(first);
     readers.elevation = async (_, input) => input.product === 'mars-dem' ? new Float32Array(n) : heights;
     await expect(buildExhibit(opts)).rejects.toThrow(/mars: relief span/);

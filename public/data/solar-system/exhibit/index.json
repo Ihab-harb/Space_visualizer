@@ -638,6 +638,20 @@
       "illustrative": true,
       "noData": "This model uses shades of an illustrative colour without a surface map."
     },
+    "ryugu": {
+      "file": "solar-system/exhibit/ryugu.json",
+      "sha256": "023e22b757fac847cf97df3e82d28db29d0b2c26bd56ec652cf68aaabf15e182",
+      "bytes": 27829,
+      "paletteSize": 8,
+      "reliefExaggeration": null,
+      "elevation": null,
+      "colour": {
+        "sourceId": null,
+        "derivation": "This model uses shades of an illustrative colour without a surface map."
+      },
+      "illustrative": true,
+      "noData": "This model uses shades of an illustrative colour without a surface map."
+    },
     "pallas": {
       "file": "solar-system/exhibit/pallas.json",
       "sha256": "920b03f81b157f875993506d519cd58bf361764ad01151b8c492a3cea3b17483",

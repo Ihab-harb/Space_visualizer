@@ -7,6 +7,7 @@ import { BodiesFileSchema, ImageryFileSchema } from '../../src/core/catalog/sche
 import { encodeInt16, encodeUint8 } from '../../src/core/exhibit/codec';
 import { exhibitSphere } from '../../src/core/exhibit/icosphere';
 import { EXHIBIT_BUDGET, ExhibitIndexSchema, ExhibitModelSchema, type ExhibitIndex, type ExhibitModelFile } from '../../src/core/exhibit/schema';
+import { SMALL_BODY_COLOURS, SMALL_BODIES } from '../sources/smallBodies';
 import { LAYER_JOBS } from '../textures/build';
 import { toSource } from '../sources/registry';
 import { fetchBinaryCached } from '../textures/fetchBinary';
@@ -119,7 +120,13 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
     return entry;
   }
 
-  for (const body of bodies) {
+  // A new curated object has no published body until this build supplies its
+  // Exhibit reference. Its illustrative model needs only the shared colour.
+  const existing = new Map(bodies.map(b => [b.id, b]));
+  const curated = SMALL_BODIES.map(({ id }) =>
+    existing.get(id) ?? { id, display: { color: SMALL_BODY_COLOURS[id] } });
+  const others = bodies.filter(b => !Object.hasOwn(SMALL_BODY_COLOURS, b.id));
+  for (const body of [...others, ...curated]) {
     const { id } = body;
     opts.log(`Building Exhibit model for ${id}`);
     const inputs: RawInput[] = [];
@@ -134,6 +141,7 @@ async function buildModels(opts: Options, publish: (files: ReadonlyMap<string, s
       core = buildIllustrativeModel(body.display.color, sphere);
       colour = { sourceId: null, derivation: DERIVATIONS.illustrative };
     } else {
+      if (!('shape' in body)) throw Error('Mapped model requires catalogue radii for ' + id);
       const job = LAYER_JOBS.find(layer => layer.body === id && layer.layer === 'color');
       const c: ColourInput | undefined = isRocky(id) || isGiant(id) ? COLOUR_INPUTS[id]
         : job && { product: job.product, kind: 'rgb', desaturate: job.desaturate };

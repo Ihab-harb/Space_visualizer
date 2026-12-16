@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "regionId": "solar-system",
-  "generatedAt": "2026-12-16T12:46:10.817Z",
+  "generatedAt": "2026-12-16T14:47:28.156Z",
   "bodies": [
     {
       "id": "sun",
@@ -6602,6 +6602,109 @@
         "file": "solar-system/exhibit/itokawa.json",
         "sha256": "e8f64450469963708f2b2cb130b0e581d385767701b5570718fe9186c0333766",
         "bytes": 27831,
+        "paletteSize": 8,
+        "reliefExaggeration": null,
+        "elevation": null,
+        "colour": {
+          "sourceId": null,
+          "derivation": "This model uses shades of an illustrative colour without a surface map."
+        },
+        "illustrative": true,
+        "noData": "This model uses shades of an illustrative colour without a surface map."
+      }
+    },
+    {
+      "id": "ryugu",
+      "name": "Ryugu",
+      "category": "asteroid",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": 20162173,
+      "facts": {
+        "diameterKm": {
+          "value": 0.896,
+          "unit": "km",
+          "sourceId": "jpl-sbdb-162173"
+        },
+        "semiMajorAxisAu": {
+          "value": 1.190918932702464,
+          "unit": "AU",
+          "sourceId": "jpl-sbdb-162173"
+        },
+        "orbitalPeriodDays": {
+          "value": 474.7027265420688,
+          "unit": "days",
+          "sourceId": "jpl-sbdb-162173"
+        },
+        "orbitalEccentricity": {
+          "value": 0.1910730046480051,
+          "sourceId": "jpl-sbdb-162173"
+        },
+        "orbitalInclinationDeg": {
+          "value": 5.866442486408568,
+          "unit": "°",
+          "sourceId": "jpl-sbdb-162173"
+        }
+      },
+      "orbit": {
+        "type": "table",
+        "represents": "body",
+        "solution": {
+          "sourceId": "jpl-sbdb-162173",
+          "solutionId": "270",
+          "conditionCode": 0,
+          "firstObservation": "1986-04-14",
+          "lastObservation": "2025-07-23",
+          "arcDays": 14345
+        },
+        "smallBody": {
+          "group": "near-earth",
+          "designation": "162173",
+          "fullName": "162173 Ryugu (1999 JU3)",
+          "orbitClass": "APO",
+          "epochJdTdb": 2461200.5
+        },
+        "table": {
+          "file": "solar-system/ephemeris/ryugu.json",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2444239.5,
+          "validToJdTdb": 2474319.5,
+          "horizonsCheck": {
+            "sampleCount": 15040,
+            "maxDistanceErrorKm": 1.2501539253276188,
+            "maxAngularErrorArcsec": 0.0017785641590080633,
+            "sourceId": "jpl-horizons"
+          }
+        },
+        "osculatingGm": {
+          "value": 132712440041.27942,
+          "unit": "km³/s²",
+          "sourceId": "naif-gm-de440"
+        }
+      },
+      "shape": {
+        "equatorialRadiusKm": 0.448,
+        "polarRadiusKm": 0.448,
+        "sourceId": "jpl-sbdb-162173"
+      },
+      "rotation": null,
+      "description": null,
+      "imagery": null,
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 1,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#898580",
+        "note": "illustrative"
+      },
+      "exhibit": {
+        "file": "solar-system/exhibit/ryugu.json",
+        "sha256": "023e22b757fac847cf97df3e82d28db29d0b2c26bd56ec652cf68aaabf15e182",
+        "bytes": 27829,
         "paletteSize": 8,
         "reliefExaggeration": null,
         "elevation": null,

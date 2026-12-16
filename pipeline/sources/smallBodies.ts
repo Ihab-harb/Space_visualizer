@@ -6,12 +6,15 @@ import { smallBodySpec } from './registry';
 export const SMALL_BODIES = [
   { id: 'eros', des: '433', name: 'Eros', group: 'near-earth' },
   { id: 'itokawa', des: '25143', name: 'Itokawa', group: 'near-earth' },
+  { id: 'ryugu', des: '162173', name: 'Ryugu', group: 'near-earth' },
   { id: 'pallas', des: '2', name: 'Pallas', group: 'main-belt' },
   { id: 'psyche', des: '16', name: 'Psyche', group: 'main-belt' },
   { id: 'halley', des: '1P', name: 'Halley', group: 'comet' },
   { id: '67p', des: '67P', name: 'Churyumov-Gerasimenko', group: 'comet' },
 ] as const;
 export type SmallBodySpec = (typeof SMALL_BODIES)[number];
+
+export const SMALL_BODY_COLOURS: Record<SmallBodySpec['id'], string> = { eros: '#c5a487', itokawa: '#b9afa1', ryugu: '#898580', pallas: '#a3a7af', psyche: '#b6a694', halley: '#777376', '67p': '#897e73' };
 
 const numeric = z.string().regex(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/).transform(Number).pipe(z.number());
 const parameter = z.object({ name: z.string(), value: z.string().nullable(), units: z.string().nullable() });

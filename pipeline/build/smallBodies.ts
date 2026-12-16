@@ -7,9 +7,8 @@ import { distance } from '../../src/core/math/vec3';
 import { missionShape } from '../sources/missionShapes';
 import { tableHash } from '../lib/smallBodyFit';
 import { smallBodySpec, SOURCE_SPECS, toSource } from '../sources/registry';
-import { SMALL_BODIES, type SmallBodySpec } from '../sources/smallBodies';
+import { SMALL_BODY_COLOURS, SMALL_BODIES, type SmallBodySpec } from '../sources/smallBodies';
 
-const colours = { eros: '#c5a487', itokawa: '#b9afa1', pallas: '#a3a7af', psyche: '#b6a694', halley: '#777376', '67p': '#897e73' };
 const reportSchema = z.object({
   body: z.object({
     id: z.string(), des: z.string(), name: z.string(), group: z.enum(['near-earth', 'main-belt', 'comet']),
@@ -85,7 +84,7 @@ export function buildSmallBodies(reports: ReadonlyMap<string, SmallBodyReport>, 
       shape: { equatorialRadiusKm: radius, polarRadiusKm: radius, sourceId, ...(shape && { model: shape.model }) }, rotation: null,
       description: null, imagery: null,
       render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 1, normalStrength: 0, bandFlow: false },
-      display: { color: colours[id], note: 'illustrative' },
+      display: { color: SMALL_BODY_COLOURS[id], note: 'illustrative' },
     };
   });
   return { bodies, sources };

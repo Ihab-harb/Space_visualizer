@@ -201,6 +201,13 @@
       "designation": "25143 Itokawa (1998 SF36)"
     },
     {
+      "id": "ryugu",
+      "name": "Ryugu",
+      "category": "asteroid",
+      "parentId": "sun",
+      "designation": "162173 Ryugu (1999 JU3)"
+    },
+    {
       "id": "pallas",
       "name": "Pallas",
       "category": "asteroid",

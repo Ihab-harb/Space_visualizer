@@ -266,6 +266,14 @@
       "license": "PDS archive data, public domain (https://pds-ppi.igpp.ucla.edu/faq.jsp). Credit the model authors and JPL/NAIF."
     },
     {
+      "id": "jpl-sbdb-162173",
+      "title": "Small-Body Database orbit and physical data for 162173",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?des=162173&full-prec=true&phys-par=true",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-16"
+    },
+    {
       "id": "jpl-sbdb-2",
       "title": "Small-Body Database orbit and physical data for 2",
       "publisher": "NASA/JPL Solar System Dynamics",
