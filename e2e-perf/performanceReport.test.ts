@@ -4,7 +4,7 @@ import { PERF_VIEWS } from './perfViews';
 
 function result(ms: number) {
   const gpu = { frames: 300, medianMs: ms };
-  return { cost: { source: 'gpu-timer', gpu }, maxSubmissionGapMs: 20 };
+  return { frames: 360, medianMs: 16.7, p95Ms: 33.4, cost: { source: 'gpu-timer', gpu }, maxSubmissionGapMs: 20 };
 }
 
 const trace = (level: string) => ({ levels: Array(90).fill(level) });
@@ -27,6 +27,28 @@ describe('saved performance measurements', () => {
     }
     data.views.sun.medium = result(16.01);
     expect(performanceReport(data).overBudget).toEqual(['earth', 'sun']);
+  });
+
+  it('checks Medium frame cadence separately from GPU time in H1 and H2 views', () => {
+    const data = fixture();
+    const medium = (medianMs: number, p95Ms: number) => ({ ...result(13), medianMs, p95Ms });
+    data.views.earth = { ...data.views.earth, medium: medium(16.700000000001, 33.400000000001) };
+    data.views.chapters = { ...data.views.chapters, medium: medium(16.7, 33.5) };
+    data.views.sun = { ...data.views.sun, medium: medium(33.3, 50) };
+    data.views.overview = { ...data.views.overview, medium: medium(16.7, 50) };
+    data.views.fly = { ...data.views.fly, medium: medium(33.3, 50) };
+    const report = performanceReport(data);
+    expect(report.frameIssues).toEqual(['sun', 'chapters']);
+    expect(report.overBudget).toEqual([]);
+  });
+
+  it('reports missing callback statistics without losing a GPU overrun', () => {
+    const data = fixture();
+    const { cost } = result(15);
+    const views = { ...data.views, earth: { ...data.views.earth, medium: { cost } } };
+    const report = performanceReport({ ...data, views });
+    expect(report.incomplete).toEqual(['earth']);
+    expect(report.overBudget).toEqual(['earth']);
   });
 
   it('reports an absent GPU timer or empty sample set as missing, never as zero', () => {

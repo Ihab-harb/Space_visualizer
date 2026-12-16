@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
 import { autoRecordedOnly, PERF_VIEWS, t4Applies, type PerfViewId } from './perfViews';
@@ -14,6 +15,7 @@ const ms = z.number().nonnegative();
 const timed = z.object({
   cost: z.object({ source: z.literal('gpu-timer'), gpu: z.object({ frames: z.int().positive(), medianMs: ms }) }),
 });
+const cadence = z.object({ frames: z.int().positive(), medianMs: ms, p95Ms: ms });
 const gap = z.object({ maxSubmissionGapMs: ms });
 const trace = z.array(z.enum(['low', 'medium', 'high'])).length(90);
 const fmt = (n: number | undefined) => n?.toFixed(2) ?? '—';
@@ -23,6 +25,17 @@ const fmt = (n: number | undefined) => n?.toFixed(2) ?? '—';
 function mediumBudget(id: PerfViewId) {
   if (id === 'from-body-sun' || id === 'exhibit-overview') return undefined;
   return id === 'overview' || id === 'sun' ? 16 : 14;
+}
+
+// H1 T2 applies to the six original Sun-offscreen views. H2 S2 specifies
+// only a median for the other two. Allow for floating-point timestamp subtraction.
+const t2Views = new Set<PerfViewId>([
+  'earth', 'explore-surface', 'explore-exploded', 'explore-section', 'explore-fields', 'chapters',
+]);
+function missesFrameTarget(id: PerfViewId, { medianMs, p95Ms }: z.infer<typeof cadence>) {
+  const late = medianMs > 16.7 + 1e-6;
+  if (id === 'sun' || id === 'overview') return late;
+  return t2Views.has(id) && (late || p95Ms > 33.4 + 1e-6);
 }
 
 function maxGap(samples: Record<string, unknown> | undefined) {
@@ -35,13 +48,14 @@ function maxGap(samples: Record<string, unknown> | undefined) {
 /** Summarise a single perf.json. Keep repeat runs separate from the first observations. */
 export function performanceReport(input: unknown) {
   const data = file.parse(input);
-  const overBudget: string[] = [], incomplete: string[] = [], gaps: string[] = [], autoIssues: string[] = [];
+  const overBudget: string[] = [], frameIssues: string[] = [];
+  const incomplete: string[] = [], gaps: string[] = [], autoIssues: string[] = [];
   const lines = [
     data.gpu, '',
-    'GPU medians and maximum scene submission gaps in milliseconds. Gaps cover High and Medium.',
+    'All times are in milliseconds. Frame median and p95 use Medium. Maximum submission gaps cover High and Medium.',
     '',
-    '| View | High | Medium | Low | Medium limit | Auto | Gap | Gap without timer |',
-    '|---|---:|---:|---:|---:|---|---:|---:|',
+    '| View | High GPU | Medium GPU | Low GPU | Medium limit | Frame | p95 | Auto | Gap | Gap without timer |',
+    '|---|---:|---:|---:|---:|---:|---:|---|---:|---:|',
   ];
   for (const { id } of PERF_VIEWS) {
     const view = data.views[id];
@@ -49,6 +63,9 @@ export function performanceReport(input: unknown) {
     const limit = mediumBudget(id);
     const medium = medians[1];
     if (medium !== undefined && limit !== undefined && medium > limit) overBudget.push(id);
+
+    const frames = cadence.safeParse(view?.medium).data;
+    if (frames && missesFrameTarget(id, frames)) frameIssues.push(id);
 
     const levels = trace.safeParse(data.auto[id]?.levels).data;
     const auto = levels && analyseAutoLevels(levels);
@@ -59,19 +76,24 @@ export function performanceReport(input: unknown) {
     const on = check ? maxGap(view) : undefined;
     const off = check ? maxGap(data.timerOff[id]) : undefined;
     if ((on?.max ?? 0) > 250 || (off?.max ?? 0) > 250) gaps.push(id);
-    if (medians.includes(undefined) || !auto || (check && (!on?.complete || !off?.complete))) incomplete.push(id);
+    if (medians.includes(undefined) || !frames || !auto || (check && (!on?.complete || !off?.complete))) incomplete.push(id);
 
-    lines.push('| ' + [id, ...medians.map(fmt), limit ?? '—', auto?.final ?? '—', fmt(on?.max), fmt(off?.max)].join(' | ') + ' |');
+    const row = [
+      id, ...medians.map(fmt), limit ?? '—', fmt(frames?.medianMs), fmt(frames?.p95Ms),
+      auto?.final ?? '—', fmt(on?.max), fmt(off?.max),
+    ];
+    lines.push('| ' + row.join(' | ') + ' |');
   }
   lines.push('', 'A dash indicates unavailable or inapplicable data. Check the full Playwright results separately.', '');
   for (const [label, ids] of [
-    ['Over Medium GPU limit', overBudget], ['Auto issues', autoIssues],
+    ['Over Medium GPU limit', overBudget], ['Missed frame targets', frameIssues],
+    ['Auto issues', autoIssues],
     ['Gaps over 250 ms', gaps], ['Incomplete rows', incomplete],
   ] as const) lines.push('- **' + label + '** ' + (ids.join(', ') || 'None'));
-  return { markdown: lines.join('\n'), overBudget, autoIssues, gaps, incomplete };
+  return { markdown: lines.join('\n'), overBudget, frameIssues, autoIssues, gaps, incomplete };
 }
 
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const path = process.argv[2] ?? 'test-results/perf/perf.json';
   console.log(performanceReport(JSON.parse(readFileSync(path, 'utf8'))).markdown);
 }
