@@ -1,3 +1,4 @@
+import { filterCatalog } from '../core/catalog/bodyFilters';
 import { describe, expect, it } from 'vitest';
 import { orbitPolylineInto } from '../core/ephemeris/conic';
 import { hasSolarOrbit, solarOrbitAt } from '../core/ephemeris/solarOrbit';
@@ -75,4 +76,12 @@ describe.each([fromJdTdb, 2451545, jd, toJdTdb])('solar orbits at JD %f', date =
       expect(margin, b.id).toBeGreaterThan(0);
     }
   });
+});
+
+it('fits visible Charon around the hidden Pluto centre even with orbit lines off', () => {
+  const visible = filterCatalog(catalog, { parent: 'pluto' }, 'all', jd);
+  const fit = topSystemFit(visible, 'pluto', jd, false, false, fov, square, square, undefined,
+    new Map([['pluto', [1e9, 0, 0]], ['charon', [1e9 + 19000, 0, 0]]]));
+  expect(fit.distance).toBeGreaterThan(topFit(19000, fov, square, square).distance);
+  expect(fit.distance).toBeLessThan(topFit(21000, fov, square, square).distance);
 });

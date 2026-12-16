@@ -52,13 +52,13 @@ test('unknowns, conflicting bounds, keyboard dismissal and an empty result', asy
   await panel.getByLabel('Minimum discovery year').fill('2006');
   await panel.getByLabel('Maximum discovery year').fill('2005');
   await expect(panel.getByRole('alert')).toBeVisible();
-  await expect(panel.getByText('Apply filters')).toBeDisabled();
+  await expect(panel.getByRole('button', { name: 'Apply filters' })).toBeDisabled();
   await panel.getByLabel('Maximum discovery year').fill('');
   await expect(panel.getByRole('status')).toContainText('0 of 34');
   await panel.getByLabel('Include unknown discovery year').check();
   await expect(panel.getByRole('status')).not.toContainText(/^0 of/);
   await panel.getByLabel('Include unknown discovery year').uncheck();
-  await panel.getByText('Apply filters').click();
+  await panel.getByRole('button', { name: 'Apply filters' }).click();
   await expect(labels(page)).toHaveCount(0);
   await expect(page.locator('.filter-launch')).toContainText('0');
   await filters(page).click();
@@ -70,3 +70,81 @@ test('unknowns, conflicting bounds, keyboard dismissal and an empty result', asy
   await expect(page.locator('.filter-launch')).toContainText('0');
   await expect(labels(page)).toHaveCount(0);
 });
+
+test('named presets restore camera, layers and filters locally, links work without storage', async ({ page }) => {
+  await page.goto(url + '&cam=top&hide=stars,labels');
+  await filters(page).click();
+  const panel = page.getByRole('dialog');
+  await panel.getByLabel('Parent body').selectOption('mars');
+  await panel.getByText('Save a preset').click();
+  await panel.getByLabel('Preset name').fill('Red moons');
+  await panel.getByText('Save and apply').click();
+  await expect(panel).toHaveCount(0);
+  expect(page.url()).not.toContain('Red');
+  await page.goto(url);
+  await filters(page).click();
+  const choice = panel.getByLabel('Preset', { exact: true });
+  await choice.selectOption('Red moons');
+  await panel.getByText('Load', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Top-down' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.filter-launch')).toContainText('2');
+  await expect(labels(page)).toHaveCount(0);
+  const shared = page.url();
+  await filters(page).click();
+  await choice.selectOption('Red moons');
+  await panel.getByText('Delete', { exact: true }).click();
+  await panel.getByText('Confirm delete').click();
+  await choice.selectOption('Moons of Jupiter');
+  await panel.getByText('Load', { exact: true }).click();
+  await expect(labels(page)).toHaveCount(4);
+  await expect(page.locator('[data-label-id="europa"]')).toBeVisible();
+  await page.waitForTimeout(750);
+  await page.screenshot({ path: 'test-results/golden/17e-jupiter-moons.png' });
+  await page.goto(shared);
+  await expect(page.locator('.filter-launch')).toContainText('2');
+  await expect(labels(page)).toHaveCount(0);
+  await filters(page).click();
+  await expect(choice.locator('option', { hasText: 'Red moons' })).toHaveCount(0);
+});
+
+test('blocked storage leaves the filter form usable', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+  await page.goto(url);
+  await filters(page).click();
+  const panel = page.getByRole('dialog');
+  await panel.getByLabel('Maximum radius (km)').fill('1');
+  await panel.getByText('Save a preset').click();
+  await panel.getByLabel('Preset name').fill('Small');
+  await panel.getByText('Save and apply').click();
+  await expect(panel.getByRole('alert')).toContainText('storage is unavailable');
+  await panel.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(labels(page)).toHaveCount(1);
+});
+
+for (const phone of [false, true]) {
+  test('filters fit the ' + (phone ? 'phone' : 'desktop') + ' viewport', async ({ page }) => {
+    const viewport = phone ? { width: 390, height: 844 } : { width: 1280, height: 720 };
+    await page.setViewportSize(viewport);
+    await page.goto(url + '&target=earth&dist=39000');
+    if (phone) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+    await filters(page).click();
+    const panel = page.getByRole('dialog');
+    await panel.getByLabel('Maximum radius (km)').fill('2000');
+    await panel.getByRole('checkbox', { name: 'Comets' }).uncheck();
+    await panel.getByLabel('Minimum discovery year').fill('1800');
+    await panel.getByLabel('Include unknown discovery year').check();
+    await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
+    expect(await panel.evaluate(el => [el, ...el.querySelectorAll('.filter-scroll, fieldset, .filter-row')].every(n => n.scrollWidth <= n.clientWidth + 1))).toBe(true);
+    await expect(panel.getByRole('button', { name: 'Apply filters' })).toBeInViewport();
+    await expect(panel.getByLabel('Parent body')).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: 'test-results/golden/' + (phone ? '17b-phone-filters' : '17-filters') + '.png' });
+    await panel.getByText('Save a preset').click();
+    await panel.getByLabel('Preset name').fill('Small discoveries');
+    await expect(panel.getByText('Save and apply')).toBeInViewport();
+    await page.screenshot({ path: 'test-results/golden/' + (phone ? '17d-phone-save' : '17c-save') + '.png' });
+    await panel.getByRole('button', { name: 'Apply filters' }).click();
+    await expect(page.locator('.filter-launch')).toContainText('15');
+    if (phone) await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-label-id="halley"]')).toHaveCount(0);
+  });
+}

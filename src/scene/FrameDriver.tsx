@@ -21,7 +21,7 @@ export function FrameDriver({ catalog }: { catalog: Catalog }) {
       });
     }
     if (previous.current !== catalog) {
-      // The frame object survives filter changes. Drop old positions from counts and camera queries.
+      // Only a catalogue replacement drops positions. Filtering keeps hidden parents in the simulation.
       for (const id of previous.current.bodyById.keys()) {
         if (catalog.bodyById.has(id)) continue;
         frame.bodyPositionsKm.delete(id);

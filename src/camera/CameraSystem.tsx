@@ -155,7 +155,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     const tourState = useTourStore.getState();
     if (tourState.active) {
       if (!r.tour || r.tour.seq !== tourState.seq) {
-        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(visible.bodies), lastPhase: null, flightFrom: r.lastPose };
+        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(visible.bodies.filter(b => !frame.bodyUnknown.has(b.id))), lastPhase: null, flightFrom: r.lastPose };
         useViewStore.getState().setView('orbit');
         r.activeView = 'orbit';
         r.transition = null;

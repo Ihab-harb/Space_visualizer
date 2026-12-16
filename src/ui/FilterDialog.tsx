@@ -4,9 +4,11 @@ import { filterCatalog, ranges, type BodyFilters } from '../core/catalog/bodyFil
 import type { Catalog } from '../core/catalog/catalog';
 import { BODY_CATEGORIES, type BodyCategory } from '../core/catalog/schema';
 import { parseSmallFilter, SMALL_FILTERS, type SmallFilter } from '../core/catalog/smallBodyFilter';
+import { FilterPresets } from './FilterPresets';
 import { changeFilters } from '../state/catalogFilters';
 import { useCatalogStore } from '../state/catalogStore';
 import { useLayers } from '../state/layers';
+import { useUiStore } from '../state/uiStore';
 import { useTimeStore } from '../state/timeStore';
 
 const labels = { radius: 'Radius (km)', distance: 'Sun distance (AU)', period: 'Orbital period (days)', year: 'Discovery year' };
@@ -53,18 +55,27 @@ function FilterDialog({ catalog, close }: { catalog: Catalog; close(): void }) {
     el.showModal();
     return () => el.close();
   }, []);
+  function finish() {
+    close();
+    const ui = useUiStore.getState();
+    if (ui.controlsOpen) {
+      ui.toggleControls();
+      document.querySelector<HTMLButtonElement>('.control-panel__toggle')?.focus();
+    }
+  }
   function apply(next: BodyFilters, small: SmallFilter) {
     changeFilters(next, small);
-    close();
+    finish();
   }
   return createPortal(
     <dialog ref={dialog} className="filter-dialog" aria-labelledby="filter-title" onCancel={close}
       onKeyDown={event => event.stopPropagation()}>
       <header>
-        <div><span className="group__label">Catalogue</span><h2 id="filter-title">Filter bodies</h2></div>
+        <h2 id="filter-title">Filter bodies</h2>
         <button type="button" aria-label="Close filters" onClick={close}>×</button>
       </header>
       <div className="filter-scroll">
+        <FilterPresets catalog={catalog} filters={filters} group={group} invalid={!!error} close={finish} />
         <form id="body-filters" onChange={e => setDraft(readDraft(e.currentTarget, categories))}
           onSubmit={e => { e.preventDefault(); if (!error) apply(filters, group); }}>
           <fieldset>
@@ -102,7 +113,7 @@ function FilterDialog({ catalog, close }: { catalog: Catalog; close(): void }) {
               <input type="checkbox" name="parentUnknown" aria-label="Include bodies without a parent" defaultChecked={filters.unknown?.includes('parent')} />
             </div>
           </div>
-          <p>Distance follows the simulation date. Radius uses the model’s equator or half the cited diameter. Unknown values count only when checked for a filtered property.</p>
+          <p>Distance follows the date. Radius uses the model shape. Leave ranges blank to include all values.</p>
         </form>
       </div>
       <footer>

@@ -41,7 +41,7 @@ const radiiStop = (b: Body): TourStop => ({ targetId: b.id, selectId: b.id, dist
 
 export function buildTour(bodies: readonly Body[]): TourStop[] {
   const sun = bodies.find((b) => b.category === 'star');
-  if (!sun) return [];
+  if (!sun) return bodies.map(radiiStop);
   const planets = bodies.filter((b) => b.category === 'planet').sort((a, b) => semiMajorAxis(a) - semiMajorAxis(b));
   return [
     { targetId: sun.id, selectId: sun.id, distanceKm: sun.shape.equatorialRadiusKm * TOUR.sunDistanceRadii, elevationRad: TOUR.elevationRad },

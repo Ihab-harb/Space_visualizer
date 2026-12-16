@@ -35,6 +35,10 @@ describe('tour', () => {
     expect(stops.map((s) => s.selectId)).toEqual(['sun', 'earth', 'moon', 'jupiter', null]);
     expect(stops[2]!.distanceKm).toBeCloseTo(1737.4 * TOUR.distanceRadii, 6);
   });
+  it('can tour a filtered selection with its parent and the Sun hidden', () => {
+    expect(buildTour([makeMoon()]).map(s => s.selectId)).toEqual(['moon']);
+    expect(buildTour([])).toEqual([]);
+  });
   it('alternates flight and dwell for each stop, then ends', () => {
     const per = TOUR.flightS + TOUR.dwellS;
     expect(tourPhase(4, 0)).toEqual({ index: 0, phase: 'flight', t: 0 });

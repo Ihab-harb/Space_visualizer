@@ -624,8 +624,8 @@ button[aria-pressed='true'] {
 .filter-launch { font-size: 12px; padding: 4px 9px; }
 .filter-launch span, .filter-dialog [role=status] { color: var(--accent); }
 .filter-dialog {
-  width: min(552px, calc(100vw - 24px));
-  max-height: min(90dvh, 780px);
+  width: min(610px, calc(100vw - 24px));
+  max-height: min(96dvh, 810px);
   padding: 0;
   color: var(--text);
   background: linear-gradient(145deg, #111e2e, #090e18 60%);
@@ -637,11 +637,16 @@ button[aria-pressed='true'] {
 .filter-dialog[open] { display: flex; flex-direction: column; }
 .filter-dialog::backdrop { background: #01050bb8; }
 .filter-dialog header, .filter-dialog footer, .filter-pair { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.filter-dialog header, .filter-dialog footer { padding: 14px 20px; flex-shrink: 0; }
+.filter-dialog header, .filter-dialog footer { padding: 10px 20px; flex-shrink: 0; }
 .filter-dialog header { border-bottom: 1px solid var(--hairline); }
-.filter-dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.filter-dialog h2 { margin: 0; font-size: 20px; letter-spacing: -.025em; }
 .filter-dialog header button { font-size: 20px; line-height: 1; }
-.filter-scroll { padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.filter-scroll { padding: 12px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.filter-presets { border-bottom: 1px solid var(--hairline); padding-bottom: 12px; margin-bottom: 14px; }
+.filter-presets > div, .filter-presets form { display: flex; align-items: center; gap: 8px; }
+.filter-presets button { flex-shrink: 0; }
+.filter-presets summary { color: var(--accent); margin-top: 9px; cursor: pointer; width: fit-content; }
+.filter-presets form { margin-top: 8px; }
 .filter-dialog fieldset { border: 0; padding: 0; margin: 0 0 14px; }
 .filter-dialog legend { padding: 0; font-weight: 600; }
 .filter-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 4px; margin-top: 10px; }
@@ -651,6 +656,7 @@ button[aria-pressed='true'] {
 .filter-dialog .filter-pair select { width: auto; max-width: 63%; }
 .filter-ranges { margin-top: 16px; border-top: 1px solid var(--hairline); }
 .filter-row { display: grid; align-items: center; gap: 8px; grid-template-columns: 1.55fr 1fr 1fr 84px; margin-top: 10px; }
+.filter-row input[type=checkbox] { cursor: pointer; }
 .filter-row > :last-child { justify-self: center; text-align: center; }
 .filter-row select { grid-column: span 2; }
 .filter-dialog p { color: var(--text-muted); font-size: 12px; margin: 12px 0 0; }
@@ -658,9 +664,21 @@ button[aria-pressed='true'] {
 .filter-dialog footer strong { margin-right: auto; font-weight: 500; }
 .filter-dialog [role=alert] { color: #ffb898; }
 .filter-dialog button:disabled { opacity: .5; cursor: not-allowed; }
+@media (min-width: 561px) and (max-height: 780px) {
+  .filter-dialog input:not([type=checkbox]), .filter-dialog select { padding: 6px 8px; }
+  .filter-row { margin-top: 7px; }
+  .filter-ranges { margin-top: 10px; }
+  .filter-dialog fieldset { margin-bottom: 10px; }
+  .filter-presets { padding-bottom: 9px; margin-bottom: 9px; }
+}
 @media (max-width: 560px) {
   .filter-dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 18px 18px 0 0; max-height: 94dvh; }
-  .filter-dialog header, .filter-dialog footer, .filter-scroll { padding: 12px 14px; }
+  .filter-dialog header, .filter-dialog footer, .filter-scroll { padding: 10px 14px; }
+  .filter-dialog:has(.filter-presets details[open]) .filter-row { margin-top: 6px; }
+  .filter-dialog:has(.filter-presets details[open]) :is(.filter-presets, fieldset) { margin-bottom: 8px; }
+  .filter-dialog:has(.filter-presets details[open]) p { margin-top: 6px; }
+  .filter-dialog:has(.filter-presets details[open]) .filter-ranges { margin-top: 10px; }
+  .filter-dialog input[type=checkbox] { height: 18px; width: 18px; }
   .filter-dialog footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .filter-dialog footer strong { flex-basis: 100%; }
   .filter-dialog footer button { flex: 1; min-height: 40px; }
