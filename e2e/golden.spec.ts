@@ -54,8 +54,8 @@ test.afterEach(() => {
 for (const view of VIEWS) {
   test(`golden ${view.name}`, async ({ page }) => {
     await page.goto(view.url);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
     await expect(page.locator('canvas')).toBeVisible();
-    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForTimeout(1500);
     // The radar view must say on screen that it is not a photograph, drawer closed or not.
     if (view.name === '0b-venus-radar') await expect(page.getByText('Radar view · not visible light')).toBeVisible();

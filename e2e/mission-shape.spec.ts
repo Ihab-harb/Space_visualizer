@@ -6,6 +6,12 @@ async function expectRedraw(view: Locator, previous: Buffer) {
   await expect.poll(async () => (await view.screenshot()).equals(previous), { timeout: 15000 }).toBe(false);
 }
 
+// The main scene may still be fetching maps while the dialog builds its own WebGL context.
+// Reset is enabled once the viewer mounts. Use the same deadline as the model fetch.
+async function expectShapeReady(dialog: Locator) {
+  await expect(dialog.getByRole('button', { name: 'Reset', exact: true })).toBeEnabled({ timeout: 20_000 });
+}
+
 const launch = (page: Page) => page.getByRole('button', { name: 'View 3D shape' });
 const drawer = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -42,6 +48,7 @@ for (const [id, name, frame, width, height] of [
       await expect(dialog.getByRole('link', { name: /Gaskell/ })).toHaveAttribute('href', new RegExp('/asteroids/' + id + '/$'));
     }
     const view = dialog.getByRole('img');
+    await expectShapeReady(dialog);
     await expect(view.locator('canvas')).toBeVisible();
     expect(requests).toHaveLength(1);
     expect(requests.every(url => url.endsWith('/' + id + '.bin'))).toBe(true);
@@ -90,6 +97,7 @@ test('a damaged shape stays local to the viewer and can be retried', async ({ pa
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('alert')).toBeVisible();
   await dialog.getByRole('button', { name: 'Retry' }).click();
+  await expectShapeReady(dialog);
   await expect(dialog.locator('canvas')).toBeVisible();
   await dialog.getByRole('button', { name: 'Close shape' }).click();
   await expect(launch(page)).toBeFocused();
@@ -117,6 +125,7 @@ for (const phone of [false, true]) {
     const dialog = page.getByRole('dialog');
     const toggle = dialog.getByRole('button', { name: '950 nm albedo', exact: true });
     const image = dialog.getByRole('img');
+    await expectShapeReady(dialog);
     await expect(toggle).toBeEnabled();
     const original = await image.screenshot();
     expect(hits).toBe(0);

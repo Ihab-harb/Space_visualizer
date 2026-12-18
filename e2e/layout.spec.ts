@@ -150,8 +150,9 @@ for (const vp of VIEWPORTS) {
   test(`no horizontal scroll at ${vp.width}x${vp.height}`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     await page.goto('/?target=jupiter&pause=1&quality=low');
+    await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
     await expect(page.locator('canvas')).toBeVisible();
-    await page.waitForTimeout(500);
+    await page.evaluate(async () => { await document.fonts.ready; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.close();
   });
