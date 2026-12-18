@@ -33,26 +33,43 @@ export const builtInPresets: FilterPreset[] = [
 
 const STORAGE_KEY = 'space-visualizer.filter-presets.v1';
 
-export function decodePresets(text: string | null): FilterPreset[] {
+function decodeRecords(text: string | null): unknown[] {
   if (!text) return [];
   try {
     const data: unknown = JSON.parse(text);
-    if (!Array.isArray(data)) return [];
-    return data.flatMap(item => {
-      const parsed = presetSchema.safeParse(item);
-      return parsed.success ? [parsed.data] : [];
-    });
+    return Array.isArray(data) ? data : [];
   } catch { return []; }
 }
+
+const readable = (records: unknown[]) => records.flatMap(item => {
+  const parsed = presetSchema.safeParse(item);
+  return parsed.success ? [parsed.data] : [];
+});
+
+export const decodePresets = (text: string | null): FilterPreset[] => readable(decodeRecords(text));
 
 export function loadPresets() {
   try { return decodePresets(window.localStorage.getItem(STORAGE_KEY)); }
   catch { return []; }
 }
 
-export function storePresets(presets: FilterPreset[]) {
+// Another tab may have saved since this one read the list. Each change reads storage again and touches one entry,
+// so other presets stay, and so do records that this version cannot read.
+export function savePreset(preset: FilterPreset): 'saved' | 'taken' | 'failed' {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    const records = decodeRecords(window.localStorage.getItem(STORAGE_KEY));
+    const name = preset.name.toLowerCase();
+    if ([...builtInPresets, ...readable(records)].some(p => p.name.toLowerCase() === name)) return 'taken';
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...records, preset]));
+    return 'saved';
+  } catch { return 'failed'; }
+}
+
+export function removePreset(name: string): boolean {
+  try {
+    const records = decodeRecords(window.localStorage.getItem(STORAGE_KEY));
+    const kept = records.filter(item => !readable([item]).some(p => p.name === name));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
     return true;
   } catch { return false; }
 }

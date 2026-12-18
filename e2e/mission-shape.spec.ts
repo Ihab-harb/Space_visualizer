@@ -160,3 +160,31 @@ for (const phone of [false, true]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('shortcuts leave the scene alone while the shape window is open', async ({ page }) => {
+  test.setTimeout(100_000);
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/eros-albedo.bin', async route => { await held; await route.continue(); });
+  await drawer(page, 'eros');
+  await page.keyboard.press('2');
+  const follow = page.getByRole('button', { name: 'Follow', exact: true });
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
+  await launch(page).click();
+  const dialog = page.getByRole('dialog');
+  await expectShapeReady(dialog);
+  const toggle = dialog.getByRole('button', { name: '950 nm albedo', exact: true });
+  await toggle.click();
+  await expect(dialog).toContainText('Loading map');
+  await expect(toggle).toBeFocused();
+  // Even with focus on the page itself, the keys belong to the window on top.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  for (const key of ['3', 't']) await page.keyboard.press(key);
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
+  release();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
+});

@@ -3,7 +3,7 @@ import type { Catalog } from '../core/catalog/catalog';
 import { searchCatalog, type SearchResult } from '../core/catalog/search';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
-import { isTypingTarget } from './hotkeys';
+import { isDialogOpen, isTypingTarget } from './keyTargets';
 
 export function CatalogSearch({ catalog }: { catalog: Catalog }) {
   const input = useRef<HTMLInputElement>(null);
@@ -14,7 +14,7 @@ export function CatalogSearch({ catalog }: { catalog: Catalog }) {
   const results = useMemo(() => searchCatalog(catalog.search, query), [catalog.search, query]);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target) || useExploreStore.getState().active) return;
+      if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target) || isDialogOpen() || useExploreStore.getState().active) return;
       e.preventDefault();
       input.current?.focus();
     };

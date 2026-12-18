@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import type { BodyFilters } from '../core/catalog/bodyFilters';
 import type { SmallFilter } from '../core/catalog/smallBodyFilter';
-import { applyPreset, builtInPresets, capturePreset, loadPresets, storePresets, type FilterPreset } from '../state/filterPresets';
+import { applyPreset, builtInPresets, capturePreset, loadPresets, removePreset, savePreset, type FilterPreset } from '../state/filterPresets';
 
 interface Props {
   catalog: Catalog;
@@ -14,6 +14,7 @@ interface Props {
 
 export function FilterPresets({ catalog, filters, group, invalid, close }: Props) {
   const [saved, setSaved] = useState(loadPresets);
+  const list = useRef<HTMLSelectElement>(null);
   const [selected, setSelected] = useState('');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -27,29 +28,33 @@ export function FilterPresets({ catalog, filters, group, invalid, close }: Props
   function save() {
     const title = name.trim();
     if (!title || invalid) return;
-    if (choices.some(p => p.name.toLowerCase() === title.toLowerCase())) {
+    const next = capturePreset(title, filters, group);
+    const outcome = savePreset(next);
+    if (outcome === 'taken') {
+      setSaved(loadPresets());
       setMessage('That name is already in use. Choose another.');
       return;
     }
-    const next = capturePreset(title, filters, group);
-    if (!storePresets([...saved, next])) {
+    if (outcome === 'failed') {
       setMessage('Browser storage is unavailable. You can still apply filters.');
       return;
     }
     load(next);
   }
   function remove() {
+    if (!preset) return;
     if (!confirming) { setConfirming(true); return; }
-    const next = saved.filter(p => p !== preset);
-    if (!storePresets(next)) { setMessage('Could not update browser storage.'); return; }
-    setSaved(next);
+    if (!removePreset(preset.name)) { setMessage('Could not update browser storage.'); return; }
+    setSaved(loadPresets());
+    // The Delete button goes away with the preset. Keep the focus in the window.
+    list.current?.focus();
     setSelected('');
     setConfirming(false);
     setMessage('');
   }
   return <section className="filter-presets" aria-label="Filter presets">
     <div>
-      <select aria-label="Preset" value={selected} onChange={e => { setSelected(e.target.value); setConfirming(false); setMessage(''); }}>
+      <select ref={list} aria-label="Preset" value={selected} onChange={e => { setSelected(e.target.value); setConfirming(false); setMessage(''); }}>
         <option value="">Choose a preset</option>
         <optgroup label="Built in">{builtInPresets.map(p => <option key={p.name}>{p.name}</option>)}</optgroup>
         {!!saved.length && <optgroup label="Saved on this device">{saved.map(p => <option key={p.name}>{p.name}</option>)}</optgroup>}

@@ -20,6 +20,7 @@ import { STAGE_SIZES } from '../scene/exhibit/staging';
 import { surfaceDirection } from '../core/frames/surfacePoint';
 import { useDetailsStore } from '../state/detailsStore';
 import { featureEntry } from '../ui/explore/featureModel';
+import { isDialogOpen } from '../ui/keyTargets';
 import { NO_INPUT } from './types';
 import { offsetDirection, type OrbitState } from './orbitController';
 import { useTourStore } from '../state/tourStore';
@@ -51,7 +52,8 @@ interface Rig {
   transition: { from: CameraPose; startedAt: number } | null;
   fly: FlyState;
   ground: LookAngles;
-  top: TopState & { target: string; fitSeq: number };
+  /** `moved` is true once the reader has panned or zoomed since the last fit; `visible` is the set that fit framed. */
+  top: TopState & { target: string; fitSeq: number; moved: boolean; visible: Catalog | null };
   lastFocusSeq: number;
   lastSelectedId: string | null;
   lastCoRotate: boolean;
@@ -85,7 +87,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     const held = keys.current;
     const down = (e: KeyboardEvent) => {
       const key = heldKey(e, useViewStore.getState().view, useExploreStore.getState().active);
-      if (!key) return;
+      if (!key || isDialogOpen()) return;
       e.preventDefault();
       held.add(key);
     };
@@ -116,7 +118,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       transition: null,
       fly: { position: [0, 0, INITIAL_DISTANCE_KM], yaw: 0, pitch: 0 },
       ground: { yaw: 0, pitch: 0 },
-      top: { target: '', fitSeq: -1, x: 0, y: 0, distance: INITIAL_DISTANCE_KM },
+      top: { target: '', fitSeq: -1, x: 0, y: 0, distance: INITIAL_DISTANCE_KM, moved: false, visible: null },
       lastFocusSeq: 0,
       lastSelectedId: null,
       lastCoRotate: false,
@@ -125,6 +127,17 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       explore: null,
     };
   }
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    window.__svCamera = () => {
+      const r = rig.current!;
+      if (r.activeView === 'top') return { view: 'top', targetId: r.top.target, distanceKm: r.top.distance };
+      const { targetId, distanceKm } = (r.activeView === 'follow' ? r.follow : r.orbit).getState();
+      return { view: r.activeView, targetId, distanceKm };
+    };
+    return () => { delete window.__svCamera; };
+  }, []);
 
   useFrame((state, delta) => {
     const r = rig.current!;
@@ -145,7 +158,10 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       r.orbit.setView({ distanceKm: override.distanceKm, azimuthRad, elevationRad: override.elDeg !== undefined ? override.elDeg * DEG : undefined });
       r.transition = null;
       // cam=follow keeps dist=, az=, azSun= and el=: Follow opens on the target at the pose the link asks for.
-      if (useViewStore.getState().view === 'follow') {
+      const wanted = useViewStore.getState().view;
+      // Orbit is already where the override asks. Entering it again below would take the pivot back to the last view's body.
+      if (wanted === 'orbit') r.activeView = 'orbit';
+      else if (wanted === 'follow') {
         const o = r.orbit.getState();
         r.follow.restore(followFromLink(r.follow.getState(), override, o, ctx));
         r.activeView = 'follow';
@@ -195,7 +211,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       // Hand Orbit the nearer stop of the last rendered flight.
       const last = r.tour.lastPhase;
       const current = r.tour.stops[tourExitStopIndex(last?.index ?? 0, last)];
-      r.orbit.enter(r.lastPose, ctx, current?.targetId);
+      if (!overrideNow) r.orbit.enter(r.lastPose, ctx, current?.targetId);
       // The view store is left alone: a key 2 that ended the tour has already asked for Follow, and the normal path below enters it from this pose.
       r.activeView = 'orbit';
       r.tour = null;
@@ -387,6 +403,22 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       r.lastCoRotate = coRotate;
     }
 
+    if (view === 'orbit' || view === 'follow') {
+      // The pivot is separate from the selection: it stays after Deselect, so a filter can hide it with nothing selected.
+      const sunId = catalog.bodies.find((b) => b.category === 'star')?.id ?? catalog.bodies[0]!.id;
+      const pivot = (view === 'follow' ? r.follow : r.orbit).getState().targetId;
+      if (pivot !== sunId && !visible.bodyById.has(pivot)) {
+        const next = selectedId && visible.bodyById.has(selectedId) ? selectedId : sunId;
+        r.orbit.focus(next, ctx);
+        if (next === sunId) r.orbit.setView({ distanceKm: INITIAL_DISTANCE_KM });
+        r.activeView = 'orbit';
+        if (view === 'follow') useViewStore.getState().setView('orbit');
+        startTransition();
+        // `view` can still say Follow in this frame, so the new pivot is drawn from the next one.
+        return;
+      }
+    }
+
     const deltas = input.consume();
     let pose: CameraPose;
     if (view === 'ground') {
@@ -418,15 +450,17 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
       const id = selectedId ?? (singleSystem ? parent : 'sun');
       const fitSeq = useViewStore.getState().fitSeq;
-      if (id !== r.top.target || r.top.fitSeq !== fitSeq) {
+      // Time can change a distance filter's result. Frame the new set only while the reader has not moved the view.
+      if (id !== r.top.target || r.top.fitSeq !== fitSeq || (visible !== r.top.visible && !r.top.moved)) {
         const hidden = useLayers.getState().hidden;
         // Frame the system, with room for its labels, in the area the header, controls, drawer and bottom bar leave free.
         const viewport = { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight };
         const free = labelSafeRect(largestFreeRect(viewport.width, viewport.height, panelRects(gl.domElement)));
         const fit = topSystemFit(visible, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
           frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined, frame.bodyPositionsKm);
-        r.top = { target: id, fitSeq, ...fit };
+        r.top = { target: id, fitSeq, moved: false, visible, ...fit };
       }
+      if (deltas.zoom || deltas.rotateX || deltas.rotateY || deltas.panX || deltas.panY) r.top.moved = true;
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);
     } else {
       pose = (view === 'follow' ? r.follow : r.orbit).update(deltas, ctx);

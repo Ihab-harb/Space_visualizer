@@ -499,4 +499,18 @@ describe('M3.1 camera keys', () => {
     fireEvent.keyDown(window, { key: '4' });
     expect(useViewStore.getState().view).toBe('ground');
   });
+
+  it('leaves every key to an open dialog, wherever the focus is', () => {
+    renderHook(() => useHotkeys());
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    useViewStore.setState({ view: 'follow' });
+    for (const k of ['Escape', '3', 't']) fireEvent.keyDown(window, { key: k });
+    expect(useViewStore.getState().view).toBe('follow');
+    expect(useTourStore.getState().active).toBe(false);
+    dialog.remove();
+    fireEvent.keyDown(window, { key: '3' });
+    expect(useViewStore.getState().view).toBe('top');
+  });
 });

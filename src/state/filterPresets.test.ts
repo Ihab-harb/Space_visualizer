@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { builtInPresets, decodePresets, presetSchema, writePresetLink } from './filterPresets';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { builtInPresets, decodePresets, loadPresets, presetSchema, removePreset, savePreset, writePresetLink } from './filterPresets';
 import { parseUrlOverrides } from './urlParams';
 
 it('validates built-in presets and ignores corrupt and unsupported user records', () => {
@@ -24,5 +24,44 @@ it('shares the settings without a local name and preserves unrelated links', () 
   expect(parseUrlOverrides(p.toString())).toEqual({
     target: 'earth', filters: { categories: ['planet'] }, quality: 'low', jdTdb: 2451545,
     hiddenLayers: ['pins', 'stars'], camera: 'ground', latitude: 30, longitude: 35,
+  });
+});
+
+describe('stored presets', () => {
+  const KEY = 'space-visualizer.filter-presets.v1';
+  const named = (name: string) => ({ ...builtInPresets[0]!, name });
+  function storage(initial?: string) {
+    const data = new Map(initial === undefined ? [] : [[KEY, initial]]);
+    vi.stubGlobal('window', { localStorage: {
+      getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v),
+    } });
+    return () => JSON.parse(data.get(KEY)!) as Array<{ name: string }>;
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('changes one entry and keeps records this version cannot read', () => {
+    const later = { name: 'From a later version', shape: 'unknown' };
+    const read = storage(JSON.stringify([later, named('Red moons')]));
+    expect(savePreset(named('Small'))).toBe('saved');
+    expect(read().map(p => p.name)).toEqual(['From a later version', 'Red moons', 'Small']);
+    expect(removePreset('Red moons')).toBe(true);
+    expect(read()).toEqual([later, named('Small')]);
+    expect(loadPresets()).toEqual([named('Small')]);
+  });
+
+  it('checks the name against what is stored now, and against the built-in presets', () => {
+    const read = storage(JSON.stringify([named('Red moons')]));
+    expect(savePreset(named('red MOONS'))).toBe('taken');
+    expect(savePreset(named('comets'))).toBe('taken');
+    expect(read()).toHaveLength(1);
+  });
+
+  it('starts again from corrupt text and reports blocked storage', () => {
+    const read = storage('{broken');
+    expect(savePreset(named('Small'))).toBe('saved');
+    expect(read()).toHaveLength(1);
+    vi.stubGlobal('window', { get localStorage() { throw new Error('blocked'); } });
+    expect(savePreset(named('Other'))).toBe('failed');
+    expect(removePreset('Small')).toBe(false);
   });
 });

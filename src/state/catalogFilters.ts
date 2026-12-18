@@ -28,6 +28,8 @@ export function changeFilters(filters: BodyFilters, group: SmallFilter) {
   }
   window.history.replaceState(window.history.state, '', url);
   useLayers.getState().setFilters(filters, group);
+  // An edited filter frames its result. A result that changes with time is left to CameraSystem.
+  useViewStore.getState().fit();
 }
 
 // Give React a stable snapshot for as long as the matching set stays the same.
@@ -68,7 +70,6 @@ export function useVisibleCatalog(catalog: Catalog | null) {
       if (view.view === 'follow' || view.view === 'ground') view.setView('orbit');
       if (view.view !== 'fly' && view.view !== 'top') view.requestCameraOverride({ targetId: 'sun', distanceKm: 2.2e9 });
     }
-    if (view.view === 'top') view.fit();
   }, [visible]);
   return visible;
 }

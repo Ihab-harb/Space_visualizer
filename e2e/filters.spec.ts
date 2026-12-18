@@ -157,3 +157,104 @@ for (const phone of [false, true]) {
     await expect(page.locator('[data-label-id="halley"]')).toHaveCount(0);
   });
 }
+
+const OVERVIEW_KM = 2.2e9;
+const camera = (page: Page) => page.evaluate(() => window.__svCamera!());
+async function ready(page: Page, link: string) {
+  await page.goto(link);
+  await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
+}
+async function showMoonsOf(page: Page, parent: string) {
+  await filters(page).click();
+  await page.getByRole('dialog').getByLabel('Parent body').selectOption(parent);
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+}
+async function goToDate(page: Page, date: string) {
+  await page.locator('#date-input').fill(date);
+  await page.locator('#date-input').press('Enter');
+}
+
+test('filtering out the followed body takes the camera back to the Sun', async ({ page }) => {
+  await ready(page, url + '&target=earth&cam=follow');
+  await expect.poll(() => camera(page)).toMatchObject({ view: 'follow', targetId: 'earth' });
+  await showMoonsOf(page, 'jupiter');
+  await expect.poll(() => camera(page)).toEqual({ view: 'orbit', targetId: 'sun', distanceKm: OVERVIEW_KM });
+});
+
+test('filtering out the pivot takes the camera back to the Sun with nothing selected', async ({ page }) => {
+  for (const cam of ['orbit', 'follow']) {
+    await ready(page, url + '&target=eros&dist=57&cam=' + cam);
+    await page.getByRole('button', { name: /deselect/i }).first().click();
+    await expect.poll(() => camera(page)).toMatchObject({ view: cam, targetId: 'eros' });
+    await showMoonsOf(page, 'jupiter');
+    await expect.poll(() => camera(page)).toEqual({ view: 'orbit', targetId: 'sun', distanceKm: OVERVIEW_KM });
+    await expect(page.getByRole('button', { name: 'Orbit', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
+test('an Orbit preset moves to its own target while another body is followed', async ({ page }) => {
+  await ready(page, url + '&target=mars');
+  await filters(page).click();
+  const panel = page.getByRole('dialog');
+  await panel.getByText('Save a preset').click();
+  await panel.getByLabel('Preset name').fill('Mars orbit');
+  await panel.getByText('Save and apply').click();
+  await ready(page, url + '&target=earth&cam=follow');
+  await expect.poll(() => camera(page)).toMatchObject({ view: 'follow', targetId: 'earth' });
+  await filters(page).click();
+  await panel.getByLabel('Preset', { exact: true }).selectOption('Mars orbit');
+  await panel.getByText('Load', { exact: true }).click();
+  await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'mars' });
+  // The distance comes from Mars's own framing, not from how far away Earth was.
+  expect((await camera(page)).distanceKm).toBeLessThan(1e5);
+});
+
+test('a distance filter refits Top-down only until the reader zooms', async ({ page }) => {
+  await ready(page, '/?jd=2451605&pause=1&quality=low&fx=0&cat=planet&distance=0.99,1.01&cam=top');
+  await expect(labels(page)).toHaveCount(1);
+  const fitted = (await camera(page)).distanceKm;
+  await goToDate(page, '2000-01-05');
+  await expect(labels(page)).toHaveCount(0);
+  await goToDate(page, '2000-03-01');
+  await expect(labels(page)).toHaveCount(1);
+  await expect.poll(async () => (await camera(page)).distanceKm / fitted).toBeCloseTo(1, 1);
+
+  await page.mouse.move(640, 360);
+  await page.mouse.wheel(0, 900);
+  await expect.poll(async () => (await camera(page)).distanceKm / fitted).toBeGreaterThan(1.2);
+  await page.waitForTimeout(500);
+  const zoomed = (await camera(page)).distanceKm;
+  await goToDate(page, '2000-01-05');
+  await expect(labels(page)).toHaveCount(0);
+  await goToDate(page, '2000-03-01');
+  await expect(labels(page)).toHaveCount(1);
+  await page.waitForTimeout(500);
+  expect((await camera(page)).distanceKm).toBeCloseTo(zoomed, 0);
+
+  // A filter the reader edits still frames its result.
+  await filters(page).click();
+  await page.getByLabel('Maximum Sun distance (AU)').fill('1.6');
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect.poll(async () => (await camera(page)).distanceKm).not.toBeCloseTo(zoomed, 0);
+});
+
+test('presets saved in two tabs are both kept', async ({ page, context }) => {
+  await ready(page, url);
+  const other = await context.newPage();
+  await ready(other, url);
+  async function save(tab: Page, name: string) {
+    const panel = tab.getByRole('dialog');
+    await panel.getByText('Save a preset').click();
+    await panel.getByLabel('Preset name').fill(name);
+    await panel.getByText('Save and apply').click();
+    await expect(panel).toHaveCount(0);
+  }
+  await filters(page).click();
+  await filters(other).click();
+  await save(other, 'Red moons');
+  await save(page, 'Small');
+  await filters(page).click();
+  const options = page.getByRole('dialog').getByLabel('Preset', { exact: true }).locator('option');
+  await expect(options.filter({ hasText: 'Red moons' })).toHaveCount(1);
+  await expect(options.filter({ hasText: 'Small' })).toHaveCount(1);
+});

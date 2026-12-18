@@ -114,7 +114,7 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
       <div className="shape-stage">
         {maps && model.albedo && (
           <button type="button" className="shape-albedo" aria-pressed={layer === 'on'}
-            disabled={status !== 'ready' || layer === 'loading'} onClick={toggleAlbedo}>
+            disabled={status !== 'ready'} aria-disabled={layer === 'loading' || undefined} onClick={toggleAlbedo}>
             <span className="albedo-indicator" aria-hidden="true" />{model.albedo.wavelengthNm} nm albedo
           </button>
         )}
@@ -148,7 +148,7 @@ function ShapeDialog({ name, model, source, maps, close }: Props & { close: () =
         {layer === 'loading' && <p role="status">Loading map…</p>}
         {status === 'loading' && <p role="status">Loading shape…</p>}
         {status === 'error' && <p role="alert">Could not display this shape.{' '}
-          <button type="button" onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>Retry</button>
+          <button type="button" onClick={() => { surface.current?.focus(); setStatus('loading'); setAttempt(n => n + 1); }}>Retry</button>
         </p>}
       </div>
       <footer>

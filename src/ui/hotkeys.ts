@@ -1,7 +1,7 @@
 import { hasGround } from '../camera/navigation';
 import { useCatalogStore } from '../state/catalogStore';
 import { useEffect } from 'react';
-import { isTypingTarget, ownsNavigationKeys } from './keyTargets';
+import { isDialogOpen, isTypingTarget, ownsNavigationKeys } from './keyTargets';
 import { startChapters, useChapterStore } from '../state/chapterStore';
 import { useDetailsStore } from '../state/detailsStore';
 import { useExploreStore } from '../state/exploreStore';
@@ -43,6 +43,7 @@ const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 export function useHotkeys(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isDialogOpen()) return;
       // Fly's movement keys are not hotkeys (S moves back there). An arrow key on a focused control stays that control's.
       const flyKey = ['w', 'a', 's', 'd', 'r', 'v', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'shift'].includes(e.key.toLowerCase());
       if (!useExploreStore.getState().active && useViewStore.getState().view === 'fly' && flyKey && !(e.key.startsWith('Arrow') && ownsNavigationKeys(e.target))) return;
