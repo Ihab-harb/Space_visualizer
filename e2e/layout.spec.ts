@@ -19,9 +19,15 @@ function intersects(a: { x: number; y: number; width: number; height: number }, 
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
+// The catalogue can take longer than an assertion's five seconds to load while three software renderers share the machine.
+async function sceneReady(page: Page) {
+  await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
+  await expect(page.locator('canvas')).toBeVisible();
+}
+
 async function open(page: Page, url: string) {
   await page.goto(url);
-  await expect(page.locator('canvas')).toBeVisible();
+  await sceneReady(page);
   await page.waitForTimeout(500); // the bar publishes its edge after mount
 }
 
@@ -72,7 +78,7 @@ for (const vp of VIEWPORTS) {
     test(`panels never overlap at ${vp.width}x${vp.height} for ${target}, drawer ${drawer ? 'open' : 'closed'}`, async ({ browser }) => {
       const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
       await page.goto(`/?target=${target}&pause=1&quality=low`);
-      await expect(page.locator('canvas')).toBeVisible();
+      await sceneReady(page);
       if (drawer) await page.keyboard.press('f');
       await page.waitForTimeout(600);
       const ids = ['.header', '.control-panel', '.bottom-bar', ...(drawer ? ['.drawer'] : [])];
@@ -150,8 +156,7 @@ for (const vp of VIEWPORTS) {
   test(`no horizontal scroll at ${vp.width}x${vp.height}`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     await page.goto('/?target=jupiter&pause=1&quality=low');
-    await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
-    await expect(page.locator('canvas')).toBeVisible();
+    await sceneReady(page);
     await page.evaluate(async () => { await document.fonts.ready; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.close();
@@ -195,7 +200,7 @@ for (const vp of VIEWPORTS) {
     test(`Explore ${view} at ${vp.width}x${vp.height}: top bar, labels and bottom strip stay apart, no scroll`, async ({ browser }) => {
       const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
       await page.goto(`/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1&view=${view}`);
-      await expect(page.locator('canvas')).toBeVisible();
+      await sceneReady(page);
       await page.waitForFunction((v) => {
         const e = window.__svExplore?.();
         return !!e && e.view === v && e.progress >= 1 && e.focus >= 1;
@@ -259,7 +264,7 @@ for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const phone = vp.width <= 720;
     await page.goto('/?jd=2461317.9&target=mars&pause=1&quality=low&explore=1&feature=olympus-mons');
-    await expect(page.locator('canvas')).toBeVisible();
+    await sceneReady(page);
     await page.waitForFunction(() => {
       const e = window.__svExplore?.();
       return !!e && e.bodyId === 'mars' && e.view === 'whole' && e.focus >= 1;
@@ -349,7 +354,7 @@ for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const phone = vp.width <= 720;
     await page.goto('/?jd=2461317.5&target=earth&pause=1&quality=low&explore=1&view=fields');
-    await expect(page.locator('canvas')).toBeVisible();
+    await sceneReady(page);
     await page.waitForFunction(() => {
       const e = window.__svExplore?.();
       return !!e && e.bodyId === 'earth' && e.view === 'fields' && e.progress >= 1 && e.focus >= 1;
@@ -385,7 +390,7 @@ for (const vp of VIEWPORTS) {
 test('the chapter bar on a phone keeps clear of the title and the section switch', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto('/?jd=2461317.5&target=mars&pause=1&quality=low&chapter=interior');
-  await expect(page.locator('canvas')).toBeVisible();
+  await sceneReady(page);
   await page.waitForFunction(() => {
     const e = window.__svExplore?.();
     return !!e && e.bodyId === 'mars' && e.view === 'exploded' && e.progress >= 1 && e.focus >= 1;

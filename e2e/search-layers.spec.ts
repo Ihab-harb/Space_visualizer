@@ -14,7 +14,8 @@ test('search selects a body and opens a landmark from the keyboard', async ({ pa
   await search.fill('olympus mons');
   await expect(page.getByRole('option', { name: /Olympus Mons/ })).toBeVisible();
   await search.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Olympus Mons', exact: true })).toBeVisible();
+  // The card opens once the body's details have loaded.
+  await expect(page.getByRole('heading', { name: 'Olympus Mons', exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
 test('a shared layer setting can be switched back on', async ({ page }) => {
