@@ -323,3 +323,7 @@ Added the optional **950 nm albedo** view to Eros’s measured shape. It shows r
 ## 2026-12-16 — Medium rendering
 
 Reduced the cost of lighting and interior textures. Surface, Exploded, Section and Chapters returned below 14 ms median GPU time on the reference machine. The controls, quality settings and catalogue are unchanged. [[2026-12-16-session-m4-2-medium-render]]
+
+## 2026-12-18 — M4.2 review and release check
+- Reviewed M4.2 and fixed five bugs: camera pivots hidden by a filter, an Orbit preset loaded while following, Top-down zoom lost to a distance filter, shortcuts reaching the scene behind a window, and presets overwritten between tabs.
+- Full browser and GPU suites run. One target missed: Exploded at Medium, 14.24 ms against 14 ms. [[2026-12-16-m4-2-regression]]

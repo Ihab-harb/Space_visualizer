@@ -442,3 +442,10 @@ The remaining review items are grouped by the code that would change. See [[2026
 ## From Medium rendering
 
 The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2-medium-render#Hardware verification|targeted comparison]]. Keep the complete browser and hardware runs on the release checklist. Check Auto, the timer-off submission gaps, and other styles and bodies. In particular, recheck Exploded because it had the smallest margin. Earlier holds on unverified small-body maps and attitude remain in place.
+
+## From the M4.2 regression
+
+- **Exploded at Medium.** 14.24 to 14.34 ms against the 14 ms limit on December 18. Section measured 13.92 to 14.37 ms. The December 16 source gives the same times, so the earlier margin was too small for this machine. [[2026-12-16-m4-2-regression#GPU medians on December 18]]
+- **Fields at High.** One 249.70 ms submission gap with the timer on, just under the 250 ms limit.
+- **Saturn in Studio.** The rings are overexposed since M3.2. [[2026-12-16-session-m4-2-regression#Screenshots]]
+- **Review.** M3.2 tasks 8 to 14, M3.3 and M4.1 have had no separate review.

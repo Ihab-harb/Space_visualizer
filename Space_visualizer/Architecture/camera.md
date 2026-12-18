@@ -58,3 +58,5 @@ Lab and the interior views fit the model and stand in the space above the chapte
 ## Filtering and Fit
 
 A moon-only result around one planet uses that planet’s position as the Top-down origin even if the planet is hidden. Fit includes offsets of visible bodies around hidden centres. Fly uses visible obstacles. A tour without the Sun can visit the matching bodies with available positions. [[2026-12-16-m4-2-filters]]
+
+The Orbit and Follow pivot is separate from the selection. Each frame checks that the pivot is in the visible catalogue. A hidden pivot moves to the selected body, or to the Sun at 2.2 × 10⁹ km, and Follow changes to Orbit. The Sun is always allowed. A camera override that asks for Orbit is not followed by `orbit.enter`, which would bring back the last view's body. Dev builds expose `window.__svCamera()` for tests. [[2026-12-16-m4-2-regression#Review fixes]]

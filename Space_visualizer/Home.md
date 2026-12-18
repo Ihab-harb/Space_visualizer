@@ -28,7 +28,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
-- [[2026-12-16-m4-2-medium-render|M4.2 Medium rendering]] · [[2026-12-16-session-m4-2-medium-render#Handoff|Current handoff]]
+- [[2026-12-16-m4-2-regression|M4.2 review and release check]] · [[2026-12-16-session-m4-2-regression#Handoff|Current handoff]]
+- [[2026-12-16-m4-2-medium-render|M4.2 Medium rendering]] · [[2026-12-16-session-m4-2-medium-render#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-eros-registration|M4.2 Eros registration]] · [[2026-12-16-session-m4-2-eros-registration#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-ryugu-products|M4.2 Hayabusa2 shape and map review]] · [[2026-12-16-session-m4-2-ryugu-products#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-small-body-products|M4.2 Shapes and Ryugu]] · [[2026-12-16-session-m4-2-small-body-products#Handoff|Previous handoff]]
@@ -145,6 +146,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 
 ## Sessions
 
+- [[2026-12-16-session-m4-2-regression]] records the M4.2 review, five fixes and the full browser and GPU runs.
 - [[2026-12-16-session-m4-2-medium-render]] records the four Medium improvements and the remaining checks.
 - [[2026-12-16-session-m4-2-eros-registration]] records the Eros shape comparison, filter 4, masks and 329 sources.
 - [[2026-12-16-session-m4-2-ryugu-products]] records the third measured shape, map checks and 328 cited sources.
