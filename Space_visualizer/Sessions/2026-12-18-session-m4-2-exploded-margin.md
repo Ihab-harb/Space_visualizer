@@ -29,4 +29,4 @@ The user said to continue after [[2026-12-16-session-m4-2-regression#Open for th
 
 ## Handoff
 
-M4.2 is checked and meets its Medium GPU targets. Every section has now had a review outside the work that built it. Before a release, repeat the complete hardware suite once. The map questions for Ryugu and Itokawa stay on hold. No push, merge or pull request was made. The Obsidian settings edits were left alone.
+M4.2 is checked and meets its Medium GPU targets. M3.2 through M4.2 have now had a review outside the sessions that built them. H2, M2c and M3.0 were not part of it. Before a release, repeat the complete hardware suite once. The map questions for Ryugu and Itokawa stay on hold. No push, merge or pull request was made. The Obsidian settings edits were left alone.
