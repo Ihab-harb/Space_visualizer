@@ -6,8 +6,8 @@ import { STUDIO_LIGHTS } from '../exhibit/staging';
 import { useTieredTexture } from '../textures/useTieredTexture';
 import { FRAG_OUTRO } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
-import { RING_UNLIT_SCALE } from './illustrative';
-import { RING_TEXTURE_OPTIONS, MIN_RING_MU, ringRadii, ringsVisible } from './rings';
+import { RING_UNLIT_SCALE, STUDIO_RING_CEILING } from './illustrative';
+import { RING_MAX_SAMPLES, RING_TEXTURE_OPTIONS, MIN_RING_MU, ringRadii, ringsVisible } from './rings';
 import { useFrameState } from '../FrameStateContext';
 import { useBodyUniforms } from './useBodyUniforms';
 import { createStudioUniforms, STUDIO_GLSL, useStudioUniforms } from './useStudioUniforms';
@@ -51,9 +51,11 @@ vec4 ringProfile(float x, float mu, out float opacity) {
     float left = max(0.0, centre - 0.5 * footprint);
     float right = min(float(width), centre + 0.5 * footprint);
     vec4 sum = vec4(0.0);
-    for (int i = int(left); i < int(ceil(right)); i++) {
-      float coverage = min(right, float(i + 1)) - max(left, float(i));
-      vec4 sampleRing = texelFetch(uRingMap, ivec2(i, 0), 0);
+    // Mirrors ringSampleStep. Samples sit on a fixed grid of the profile, so they do not slide as the ring moves.
+    int stride = max(1, int(ceil(footprint / ${RING_MAX_SAMPLES.toFixed(1)})));
+    for (int i = (int(left) / stride) * stride; i < int(ceil(right)); i += stride) {
+      float coverage = min(right, float(i + stride)) - max(left, float(i));
+      vec4 sampleRing = texelFetch(uRingMap, ivec2(min(i + stride / 2, width - 1), 0), 0);
       if (sampleRing.a == 0.0) continue;
       float weight = coverage * slantOpacity(sampleRing.a, mu);
       sum += sampleRing * weight;
@@ -77,6 +79,7 @@ void main() {
     direct = ringLight(uKeyDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.key.intensity.toFixed(2)}
            + ringLight(uFillDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.fill.intensity.toFixed(2)}
            + ringLight(uRimDirObj, p, v, ring.a) * ${STUDIO_LIGHTS.rim.intensity.toFixed(2)};
+    direct = ${STUDIO_RING_CEILING.toFixed(2)} * (1.0 - exp(-direct / ${STUDIO_RING_CEILING.toFixed(2)}));
   } else {
     direct = ringLight(uSunDirObj, p, v, ring.a) * uSunIntensity * eclipseFactor(p);
   }

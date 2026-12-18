@@ -55,6 +55,11 @@ it('shares the full simplex gradient table across interior parts and preserves a
     expect(material.uniforms.uGradients!.value).toBe(texture);
     expect(material.fragmentShader).toContain('texelFetch(uGradients');
     expect(material.fragmentShader).toContain('i < 5');
+    // Octaves finer than a pixel are left out. The pixel size needs derivatives, so it is taken before any discard.
+    const main = material.fragmentShader.split('void main() {')[1]!;
+    expect(main.indexOf('float pixel = pixelSize(p);')).toBeGreaterThan(-1);
+    expect(main.indexOf('float pixel = pixelSize(p);')).toBeLessThan(main.indexOf('discard'));
+    expect(main).toContain('r, g, pixel)');
     material.dispose();
   }
   texture.dispose();

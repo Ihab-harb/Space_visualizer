@@ -44,6 +44,11 @@ export const EXHIBIT_LOOK = { rimStrength: 0.35, rimPower: 3, rimSunOffset: 0.3 
 // Look constants tuned in M2a.2 Task 9 (illustrative; no data meaning; Decision 0007 records start and final values).
 /** Unlit ring face brightness relative to the diffuse-transmission model. */
 export const RING_UNLIT_SCALE = 0.3;
+/**
+ * Soft ceiling on the three studio lights added up on a ring. Studio looks along the rings at a shallow angle, where each
+ * light is at its brightest, and the plain sum bleached them. Dimmer views, such as Lab, change little.
+ */
+export const STUDIO_RING_CEILING = 1.2;
 /** Earth ocean Sun glint: GGX strength and roughness. */
 export const GLINT_STRENGTH = 0.035;
 export const GLINT_ROUGHNESS = 0.45;

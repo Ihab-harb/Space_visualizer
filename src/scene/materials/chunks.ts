@@ -74,10 +74,30 @@ ${gradients}
   m = m * m;
   return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }
+`;
+
+const FBM = /* glsl */ `
 float fbm(vec3 p) {
   float sum = 0.0;
   float amp = 0.5;
   for (int i = 0; i < 5; i++) { sum += amp * snoise(p); p *= 2.02; amp *= 0.5; }
+  return sum;
+}
+`;
+
+/** The same sum, without the octaves finer than a pixel: they cannot be drawn and only shimmer. `pixel` is a pixel's size in p. */
+const PIXEL_FBM = /* glsl */ `
+float fbm(vec3 p, float pixel) {
+  float sum = 0.0;
+  float amp = 0.5;
+  for (int i = 0; i < 5; i++) {
+    float visible = 1.0 - smoothstep(0.5, 1.0, pixel);
+    if (visible <= 0.0) break;
+    sum += amp * visible * snoise(p);
+    p *= 2.02;
+    pixel *= 2.02;
+    amp *= 0.5;
+  }
   return sum;
 }
 `;
@@ -105,15 +125,15 @@ export const NOISE = simplexNoise(/* glsl */ `
   vec3 p3 = vec3(a1.zw, h.w);
   vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
   p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-`);
+`) + FBM;
 
-/** Identical lattice and octaves. The interior caches the last permutation and gradient construction. */
+/** Identical lattice. The interior caches the last permutation and gradient construction. */
 export const INTERIOR_NOISE = 'uniform highp sampler2D uGradients;\n' + simplexNoise(/* glsl */ `
   vec3 p0 = texelFetch(uGradients, ivec2(int(p.x), 0), 0).xyz;
   vec3 p1 = texelFetch(uGradients, ivec2(int(p.y), 0), 0).xyz;
   vec3 p2 = texelFetch(uGradients, ivec2(int(p.z), 0), 0).xyz;
   vec3 p3 = texelFetch(uGradients, ivec2(int(p.w), 0), 0).xyz;
-`);
+`) + PIXEL_FBM;
 
 export const SURFACE_POINT = /* glsl */ `
 uniform float uEquatorialRatio;

@@ -171,8 +171,8 @@ vec3 layerColour(int i, float r, out float glow) {
   return mix(uTopColor[i], uBottomColor[i], t);
 }
 /** Grain and flow: rock is grainy, deep hot layers swirl slowly; the Sun's outer zone shows cells. All illustrative. */
-float texture3(int i, vec3 p, float r, float glow) {
-  float grain = fbm(p * 14.0) * 0.22 * (1.0 - clamp(glow - 1.0, 0.0, 0.7));
+float texture3(int i, vec3 p, float r, float glow, float pixel) {
+  float grain = fbm(p * 14.0, pixel * 14.0) * 0.22 * (1.0 - clamp(glow - 1.0, 0.0, 0.7));
   float swirl = 0.0;
   if (glow > 0.6) {
     swirl = snoise(p * 5.0 + vec3(0.0, 0.0, uTime * 0.03)) * 0.06 * clamp(glow - 0.6, 0.0, 1.0);
@@ -199,6 +199,8 @@ float selectionScale(int i) {
   return i == uSelected ? 1.2 : ${INTERIOR_LOOK.unselected.toFixed(3)};
 }
 ${INTERIOR_CLIP}
+/** A pixel's size on the surface, in body radii. Call it before any discard or branch. */
+float pixelSize(vec3 p) { return max(length(dFdx(p)), length(dFdy(p))); }
 `;
 
 const OUTRO = /* glsl */ `
@@ -212,6 +214,7 @@ const FACE = /* glsl */ `
 uniform vec2 uRange;
 void main() {
   vec3 p = vBody;
+  float pixel = pixelSize(p);
   ${FACE_RANGE}
   // Soft membership of each layer: a band where the bound is a range, a pixel-wide edge where it is sharp.
   vec3 colour = vec3(0.0);
@@ -225,7 +228,7 @@ void main() {
     float w = (1.0 - smoothstep(uOuter[i] - halfTop, uOuter[i] + halfTop, r)) * (uInner[i] <= 0.0 ? 1.0 : smoothstep(uInner[i] - halfBottom, uInner[i] + halfBottom, r));
     if (w <= 0.0) continue;
     float g;
-    vec3 c = layerColour(i, r, g) * texture3(i, p, r, g);
+    vec3 c = layerColour(i, r, g) * texture3(i, p, r, g, pixel);
     colour += c * w;
     glow += g * w;
     select += selectionScale(i) * w;
@@ -261,12 +264,13 @@ void main() {
 const SHELL = /* glsl */ `
 void main() {
   vec3 p = vBody;
+  float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
   vec3 n = normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
   vec3 v = normalize(uCamObj - p);
   float g;
-  vec3 colour = layerColour(uLayer, uOuter[uLayer], g) * texture3(uLayer, p, r, g);
+  vec3 colour = layerColour(uLayer, uOuter[uLayer], g) * texture3(uLayer, p, r, g, pixel);
   float sun = max(dot(n, uSunDirObj), 0.0);
   float facing = max(dot(n, v), 0.0);
   float rim = pow(1.0 - facing, 3.0);
@@ -290,11 +294,12 @@ void main() {
 const HOLLOW = /* glsl */ `
 void main() {
   vec3 p = vBody;
+  float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
   vec3 n = -normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
   float g;
-  vec3 colour = layerColour(uLayer, uInner[uLayer], g) * texture3(uLayer, p, r, g);
+  vec3 colour = layerColour(uLayer, uInner[uLayer], g) * texture3(uLayer, p, r, g, pixel);
   // A soft lower boundary: the inside of the cap blends toward the layer below (illustrative).
   if (uBandBottom[uLayer] > 0.0 && uLayer + 1 < uCount) {
     float gb;

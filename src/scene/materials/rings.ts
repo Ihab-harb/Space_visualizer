@@ -29,6 +29,17 @@ export const RING_TEXTURE_OPTIONS = { maxTier: '2k', srgb: false, mipmaps: false
 
 export const MIN_RING_MU = 0.05;
 
+/**
+ * Most profile texels summed for one pixel. A ring a few pixels wide squeezes hundreds of texels into each pixel, and
+ * summing all 2,048 made the far rings of Saturn and Uranus cost 0.6 ms in every view that has them in frame.
+ */
+export const RING_MAX_SAMPLES = 128;
+
+/** Texels covered by each sample for a pixel that spans `footprint` texels: 1 (the exact sum) until the cap is reached. */
+export function ringSampleStep(footprint: number): number {
+  return Math.max(1, Math.ceil(footprint / RING_MAX_SAMPLES));
+}
+
 /** Optical depth is measured perpendicular to the ring plane. Mirrors the slant correction in RingShell. */
 export function ringOpacity(opticalDepth: number, mu: number): number {
   return 1 - Math.exp(-opticalDepth / Math.max(Math.abs(mu), MIN_RING_MU));

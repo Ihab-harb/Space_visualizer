@@ -1,10 +1,12 @@
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import type { Body } from '../../core/catalog/schema';
 import { normalize, type Vec3 } from '../../core/math/vec3';
 import { rayHitsEllipsoid } from '../../core/shadows/eclipse';
 import { makeJupiter } from '../../test/fixtures';
+import { STUDIO_RING_CEILING } from './illustrative';
 import { createRingMaterial } from './RingShell';
-import { RING_TEXTURE_OPTIONS, ringOpacity, ringFaceLighting, ringRadii, ringShadowCoord, ringsVisible } from './rings';
+import { RING_MAX_SAMPLES, RING_TEXTURE_OPTIONS, ringOpacity, ringSampleStep, ringFaceLighting, ringRadii, ringShadowCoord, ringsVisible } from './rings';
 
 const DEG = Math.PI / 180;
 const jupiter = makeJupiter();
@@ -20,6 +22,14 @@ const saturn: Body = {
     },
   },
 };
+
+it('limits the studio lights on the rings and leaves sunlight alone', () => {
+  const material = createRingMaterial(1.23, 2.32);
+  const [studio, sunlit] = material.fragmentShader.split('if (uStudio > 0.5) {')[1]!.split('} else {');
+  expect(studio).toContain(`direct = ${STUDIO_RING_CEILING.toFixed(2)} * (1.0 - exp(-direct / ${STUDIO_RING_CEILING.toFixed(2)}));`);
+  expect(sunlit).not.toContain('exp(');
+  material.dispose();
+});
 
 it('lights staged rings with the three room lights and returns to solar illumination outside the stage', () => {
   const material = createRingMaterial(1.23, 2.32);
@@ -112,4 +122,40 @@ it('uses linear ring albedo and integrates the original profile across the pixel
   } finally {
     material.dispose();
   }
+});
+
+describe('rings a few pixels wide', () => {
+  type Texel = [colour: number, alpha: number];
+  /** What the shader sums for one pixel: the profile over `footprint` texels around `centre`, every `step` texels. */
+  function pixel(profile: Texel[], centre: number, footprint: number, mu: number, step: number) {
+    const left = Math.max(0, centre - footprint / 2), right = Math.min(profile.length, centre + footprint / 2);
+    let colour = 0, opacity = 0;
+    for (let i = Math.floor(left / step) * step; i < right; i += step) {
+      const [c, a] = profile[Math.min(i + Math.floor(step / 2), profile.length - 1)]!;
+      const weight = (Math.min(right, i + step) - Math.max(left, i)) * ringOpacity(-Math.log(1 - Math.min(a, 0.9999)), mu);
+      colour += c * weight;
+      opacity += weight;
+    }
+    return [colour / footprint, opacity / footprint] as const;
+  }
+
+  it('sums every texel until the cap, then never takes more samples than the cap', () => {
+    expect([0.5, 1, 100, RING_MAX_SAMPLES].map(ringSampleStep)).toEqual([1, 1, 1, 1]);
+    for (const footprint of [RING_MAX_SAMPLES + 1, 400, 2048, 1e5]) {
+      expect(footprint / ringSampleStep(footprint)).toBeLessThanOrEqual(RING_MAX_SAMPLES);
+    }
+  });
+
+  it.each(['saturn', 'uranus'])('stays within three display levels of the full sum on the %s profile', async id => {
+    const { data, info } = await sharp(`public/textures/${id}/rings_2k.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const row = (info.height >> 1) * info.width * 4;
+    const profile = Array.from({ length: info.width }, (_, i): Texel => [data[row + i * 4 + 1]! / 255, data[row + i * 4 + 3]! / 255]);
+    let worst = 0;
+    for (const footprint of [150, 300, 420, 777, 2048, 5000]) for (const mu of [0.02, 0.2, 0.5, 1]) for (let k = 0; k <= 24; k++) {
+      const centre = -footprint / 2 + (k / 24) * (profile.length + footprint);
+      const full = pixel(profile, centre, footprint, mu, 1), capped = pixel(profile, centre, footprint, mu, ringSampleStep(footprint));
+      worst = Math.max(worst, Math.abs(full[0] - capped[0]));
+    }
+    expect(worst * 255).toBeLessThan(3);
+  });
 });
