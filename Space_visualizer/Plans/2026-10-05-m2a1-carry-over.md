@@ -445,7 +445,12 @@ The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2
 
 ## From the M4.2 regression
 
-- **Exploded at Medium.** 14.24 to 14.34 ms against the 14 ms limit on December 18. Section measured 13.92 to 14.37 ms. The December 16 source gives the same times, so the earlier margin was too small for this machine. [[2026-12-16-m4-2-regression#GPU medians on December 18]]
+- **Exploded at Medium. Done** in [[2026-12-18-m4-2-exploded-margin]]: 13.12 ms. Before: 14.24 to 14.34 ms against the 14 ms limit on December 18. Section measured 13.92 to 14.37 ms. The December 16 source gives the same times, so the earlier margin was too small for this machine. [[2026-12-16-m4-2-regression#GPU medians on December 18]]
 - **Fields at High.** One 249.70 ms submission gap with the timer on, just under the 250 ms limit.
-- **Saturn in Studio.** The rings are overexposed since M3.2. [[2026-12-16-session-m4-2-regression#Screenshots]]
-- **Review.** M3.2 tasks 8 to 14, M3.3 and M4.1 have had no separate review.
+- **Saturn in Studio. Done** in [[2026-12-18-m4-2-exploded-margin#Rings in Studio]]. The rings were overexposed since M3.2. [[2026-12-16-session-m4-2-regression#Screenshots]]
+- **Review. Done** in [[2026-12-18-m4-2-exploded-margin#Review of the older sections]] for M3.2 tasks 8 to 14, M3.3 and M4.1.
+
+## From the Exploded margin
+
+- **Star map in screenshots.** `data-textures-ready` does not wait for the sky map. A slow run can capture a view without stars, as in golden 6d on December 18. Include the sky in that signal or wait for it in `golden.spec.ts`.
+- **Hardware suite.** Repeat all 162 checks before a release. Only the affected views were measured after the last changes.

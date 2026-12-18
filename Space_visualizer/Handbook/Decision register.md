@@ -229,3 +229,9 @@ Expose one measured band in the independent viewer. The two meshes agree closely
 ## Realistic rendering performance
 
 Keep eclipse ranking, the partial shadow model and the quality presets. Only evaluate eclipses when an overlap can reach the rendered object. Keep the five octaves of interior grain and cache the fixed simplex gradients. The controlled measurements identified both costs in the main scene pass. [[2026-12-16-m4-2-medium-render#Execution record]]
+
+The grain rule changed on December 18. Octaves finer than a pixel are skipped, because they cannot be drawn. A pixel sums at most 128 texels of a ring profile. [[2026-12-18-m4-2-exploded-margin#Where the time went]]
+
+## Dates with no known position
+
+Never point the camera at a body that has no position. Show the Sun overview, or the planet of a moon. Say which bodies are missing, separately from the accuracy of the planets. [[2026-12-18-m4-2-exploded-margin#Review of the older sections]]

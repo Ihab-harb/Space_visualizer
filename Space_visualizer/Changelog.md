@@ -327,3 +327,8 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 ## 2026-12-18 — M4.2 review and release check
 - Reviewed M4.2 and fixed five bugs: camera pivots hidden by a filter, an Orbit preset loaded while following, Top-down zoom lost to a distance filter, shortcuts reaching the scene behind a window, and presets overwritten between tabs.
 - Full browser and GPU suites run. One target missed: Exploded at Medium, 14.24 ms against 14 ms. [[2026-12-16-m4-2-regression]]
+
+## 2026-12-18 — Exploded margin and older sections
+- Exploded at Medium went from 14.24 to 13.12 ms. Distant rings take fewer samples and grain finer than a pixel is skipped.
+- Saturn's rings no longer glare in Exhibit Studio.
+- Reviewed M3.2 tasks 8 to 14, M3.3 and M4.1. Fixed the camera for dates with no known position, a false accuracy warning and the cutaways of three-axis bodies. [[2026-12-18-m4-2-exploded-margin]]

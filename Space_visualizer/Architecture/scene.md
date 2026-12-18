@@ -129,3 +129,7 @@ For a selected body without rings, the caption goes below the projected disc if 
 After ranking the four sunward occluders, `useBodyUniforms` works in the same body frame as the shader. It includes any Explore lift. `retainPossibleShadows` removes only disjoint angular cones. It expands both spheres by the outer sample radius, including clouds, atmosphere or rings. The filtered list preserves the original order and atmospheric flags. Empty lists skip the eclipse loops. This applies at every quality level.
 
 Interior parts share a 578 × 1 RGBA float texture. Each lattice corner fetches the same final permutation and gradient that the simplex noise code computes directly on other materials. The table belongs to the interior model and is disposed on unmount. It contains no mission data. [[2026-12-16-m4-2-medium-render#Execution record]]
+
+## Sampling limits and three-axis cutaways
+
+`ringSampleStep` limits a ring pixel to 128 profile texels on a fixed grid. `PIXEL_FBM` drops interior noise octaves finer than a pixel, from the derivative of the body position. `STUDIO_RING_CEILING` limits the sum of the studio lights on rings. The interior uses `uEquatorialRatio` with `uFlattening`, so cut faces, shells and shadows match bodies with three axes. [[2026-12-18-m4-2-exploded-margin]]
