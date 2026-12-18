@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CircleGeometry, Matrix4, Quaternion, Ray, SphereGeometry, Vector3, type Group, type Intersection, type Mesh, type Raycaster } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { apply, transpose } from '../../core/math/mat3';
+import { equatorialRatio } from '../../core/frames/surfacePoint';
 import { add, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { PRESETS } from '../../render/quality';
 import { useStage } from '../../state/exhibitStage';
@@ -102,6 +103,8 @@ export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies
     shared.uUpObj!.value.set(...ex.upObj);
     shared.uPlaneOffset!.value = ex.planeOffset;
     shared.uFlattening!.value = body.shape.polarRadiusKm / body.shape.equatorialRadiusKm;
+    const yRatio = equatorialRatio(body.shape);
+    shared.uEquatorialRatio!.value = yRatio;
     shared.uTime!.value = state.clock.elapsedTime;
     shared.uSelected!.value = ex.selectedLayerId ? drawn.findIndex((l) => l.id === ex.selectedLayerId) : -1;
     const n = scratch.n.set(...ex.planeNormalObj);
@@ -133,7 +136,7 @@ export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies
       const shell = shells.current[i];
       if (shell) {
         shell.visible = exploded;
-        shell.scale.set(layer.outer, layer.outer, layer.outer * shared.uFlattening!.value);
+        shell.scale.set(layer.outer, layer.outer * yRatio, layer.outer * shared.uFlattening!.value);
         const m = parts[i]!.shell!;
         m.uniforms.uLocal!.value = shell.matrix;
         m.uniforms.uCamObj!.value.set(...cam);
@@ -142,7 +145,7 @@ export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies
       const hollow = hollows.current[i];
       if (hollow) {
         hollow.visible = exploded && cutOn;
-        hollow.scale.set(layer.inner, layer.inner, layer.inner * shared.uFlattening!.value);
+        hollow.scale.set(layer.inner, layer.inner * yRatio, layer.inner * shared.uFlattening!.value);
         const m = parts[i]!.hollow!;
         m.uniforms.uLocal!.value = hollow.matrix;
         m.uniforms.uCamObj!.value.set(...cam);

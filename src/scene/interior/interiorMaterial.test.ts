@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_INTERIOR_LAYERS } from '../../core/details/checks';
 import type { InteriorLayer } from '../../core/details/schema';
 import { drawnLayers, GRADUAL_BAND } from '../../core/interior/geometry';
+import { createCutawayDepth } from './CutawayDepth';
 import { createInteriorMaterial, createSharedUniforms, INTERIOR_LOOK, MAX_LAYERS, writeLayerTable } from './interiorMaterial';
 
 describe('interior materials', () => {
@@ -63,4 +64,21 @@ it('shares the full simplex gradient table across interior parts and preserves a
     material.dispose();
   }
   texture.dispose();
+});
+
+it('cuts a body with three different axes to its own outline', () => {
+  const shared = createSharedUniforms();
+  expect(shared.uEquatorialRatio!.value).toBe(1);
+  for (const part of ['face', 'shell', 'hollow'] as const) {
+    const material = createInteriorMaterial(part, shared, 0);
+    expect(material.fragmentShader).toContain('length(vec3(p.x, p.y / uEquatorialRatio, p.z / uFlattening))');
+    if (part !== 'face') expect(material.fragmentShader).toContain('p.y / (uEquatorialRatio * uEquatorialRatio)');
+    material.dispose();
+  }
+  const depth = createCutawayDepth('face', shared);
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <clipping_planes_fragment>' };
+  depth.onBeforeCompile(shader as never, null as never);
+  expect(shader.fragmentShader).toContain('uniform float uEquatorialRatio;');
+  depth.dispose();
+  shared.uGradients!.value.dispose();
 });

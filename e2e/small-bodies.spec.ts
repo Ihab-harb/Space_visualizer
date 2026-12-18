@@ -87,3 +87,46 @@ test('Ryugu opens from its designation with a matching solution, citation and sp
   await expect(drawer.locator('a[href*="sbdb.api?des=162173"]')).toHaveCount(1);
   await expect(drawer.getByRole('button', { name: 'View 3D shape' })).toBeVisible();
 });
+
+test.describe('a date with no position for the selected body', () => {
+  const at = (query: string) => '/?pause=1&quality=low&fx=0&' + query;
+  async function ready(page: Page, link: string) {
+    await page.goto(link);
+    await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
+  }
+  const camera = (page: Page) => page.evaluate(() => window.__svCamera!());
+  const overview = { view: 'orbit', targetId: 'sun', distanceKm: 2.2e9 };
+  async function goTo1970(page: Page) {
+    await page.locator('#date-input').fill('1970-01-01');
+    await page.locator('#date-input').press('Enter');
+  }
+
+  for (const cam of ['orbit', 'follow']) test(`${cam} goes to the Sun overview, not inside the Sun`, async ({ page }) => {
+    await ready(page, at(`jd=2461317.5&target=eros&dist=57&cam=${cam}`));
+    await expect.poll(() => camera(page)).toMatchObject({ view: cam, targetId: 'eros' });
+    await goTo1970(page);
+    await expect.poll(() => camera(page)).toEqual(overview);
+    await expect(page.locator('.header')).toContainText('Position known from 1980');
+  });
+
+  test('a link to that date opens on the overview and offers no Explore', async ({ page }) => {
+    await ready(page, at('date=1970-01-01&target=eros&explore=1'));
+    await expect.poll(() => camera(page)).toEqual(overview);
+    const explore = page.locator('.header').getByRole('button', { name: /Explore/ });
+    await expect(explore).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('x');
+    await page.keyboard.press('c');
+    await expect(page.locator('.header h1')).toBeVisible();
+    expect(await page.evaluate(() => window.__svExplore!())).toBeNull();
+    await expect(page.getByText(/no known position at this date\): 7 bodies/)).toBeVisible();
+    await expect(page.getByText(/rough|lower.accuracy/)).toHaveCount(0);
+  });
+
+  test('Top-down frames the Sun, and a moon falls back to its planet', async ({ page }) => {
+    await ready(page, at('date=1970-01-01&target=eros&cam=top'));
+    await expect.poll(() => camera(page)).toMatchObject({ view: 'top', targetId: 'sun' });
+    expect((await camera(page)).distanceKm).toBeGreaterThan(1e8);
+    await ready(page, at('date=2100-01-01&target=io'));
+    await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'jupiter' });
+  });
+});

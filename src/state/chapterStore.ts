@@ -56,7 +56,7 @@ export function chapterPlayingFor(bodyId: string): boolean {
 
 /** Enter Explore on the body and play its chapters from the start. */
 export function startChapters(bodyId: string): void {
-  useExploreStore.getState().enter(bodyId);
+  if (!useExploreStore.getState().enter(bodyId)) return;
   useChapterStore.getState().start(bodyId);
 }
 

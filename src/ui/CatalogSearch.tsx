@@ -32,8 +32,7 @@ export function CatalogSearch({ catalog }: { catalog: Catalog }) {
     useSelectionStore.getState().select(result.bodyId);
     if (result.featureId) {
       const explore = useExploreStore.getState();
-      explore.enter(result.bodyId);
-      explore.selectFeature(result.featureId);
+      if (explore.enter(result.bodyId)) explore.selectFeature(result.featureId);
     }
   };
 

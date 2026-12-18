@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { hasPosition } from '../core/ephemeris/state';
+import { useCatalogStore } from './catalogStore';
 import { useSelectionStore } from './selectionStore';
 import { useTimeStore } from './timeStore';
 import { useTourStore } from './tourStore';
@@ -41,7 +43,8 @@ interface ExploreState {
   /** The mission the panel marks, set by a Missions beat. */
   highlightedMissionId: string | null;
   saved: { playing: boolean; rateIndex: number } | null;
-  enter(bodyId: string): void;
+  /** False, and nothing opens, when the body has no position at the date: there would be no body on the stage. */
+  enter(bodyId: string): boolean;
   leave(): void;
   setView(v: ExploreView): void;
   setProgress(p: number): void;
@@ -63,12 +66,16 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
   sectionSeq: 0,
   featureSeq: 0,
   enter: (bodyId) => {
-    useTourStore.getState().stop();
     const time = useTimeStore.getState();
+    const catalog = useCatalogStore.getState().catalog;
+    const body = catalog?.bodyById.get(bodyId);
+    if (catalog && body && !hasPosition(body, catalog.bodyById, time.jdTdb)) return false;
+    useTourStore.getState().stop();
     // Re-entering while active keeps the first saved state: the time the user had before Explore.
     const saved = get().saved ?? { playing: time.playing, rateIndex: time.rateIndex };
     time.setPlaying(false);
     set({ ...IDLE, active: true, bodyId, saved });
+    return true;
   },
   leave: () => {
     const { saved, active } = get();

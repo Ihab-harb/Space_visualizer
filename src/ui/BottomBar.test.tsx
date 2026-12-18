@@ -11,7 +11,7 @@ import { utcToTdb } from '../core/time/timescales';
 import { useSkyStore } from '../state/skyStore';
 import { useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
-import { makeCatalogFiles } from '../test/fixtures';
+import { makeCatalogFiles, makeTableBody, MOON_TABLE_RANGE } from '../test/fixtures';
 import { BottomBar } from './BottomBar';
 import { useViewStore } from '../state/viewStore';
 import { timelineRangeTdb } from './timeline';
@@ -142,5 +142,25 @@ describe('Fly buttons', () => {
     fireEvent.keyDown(back, { key: 'x' });
     expect(useViewStore.getState().throttle).toBe(0);
     useViewStore.setState({ view: 'orbit' });
+  });
+});
+
+describe('bodies without a position at the date', () => {
+  const asteroid = (id: string, name: string) => ({ ...makeTableBody(), id, name });
+  const show = (...extra: ReturnType<typeof asteroid>[]) => {
+    const f = makeCatalogFiles();
+    f.bodies.bodies.push(...extra);
+    render(<BottomBar catalog={createCatalog(f.regions, f.sources, [f.bodies])} />);
+  };
+  it('names them, and says nothing about rough planet positions', () => {
+    useTimeStore.setState({ jdTdb: MOON_TABLE_RANGE.to + 1 });
+    show(asteroid('eros', 'Eros'), asteroid('pallas', 'Pallas'));
+    expect(screen.getByText('Not shown (no known position at this date): Eros, Pallas.')).toBeInTheDocument();
+    expect(screen.queryByText(/lower-accuracy|lower accuracy/)).not.toBeInTheDocument();
+  });
+  it('counts them when there are more than three', () => {
+    useTimeStore.setState({ jdTdb: MOON_TABLE_RANGE.to + 1 });
+    show(...['a', 'b', 'c', 'd'].map(id => asteroid('body-' + id, id)));
+    expect(screen.getByText('Not shown (no known position at this date): 4 bodies.')).toBeInTheDocument();
   });
 });

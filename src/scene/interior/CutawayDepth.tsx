@@ -18,7 +18,7 @@ export function createCutawayDepth(part: ShadowPart, uniforms: Record<string, IU
     fragmentHeader = `uniform vec4 uClip; uniform float uFlattening;\n${SURFACE_POINT}`;
     discard = 'if (dot(uClip.xyz, surfacePoint(vUnit)) > uClip.w) discard;';
   } else if (part === 'face') {
-    fragmentHeader = `uniform vec2 uRange; uniform float uFlattening;\n${INTERIOR_RADIUS}`;
+    fragmentHeader = `uniform vec2 uRange; uniform float uFlattening; uniform float uEquatorialRatio;\n${INTERIOR_RADIUS}`;
     discard = `vec3 p = vBody;\n${FACE_RANGE}`;
   } else {
     fragmentHeader = `uniform float uClipOn; uniform vec3 uPlane; uniform float uPlaneOffset;\n${INTERIOR_CLIP}`;

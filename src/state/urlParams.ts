@@ -140,7 +140,7 @@ export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
     // A chapter link implies explore=1 and wins over view.
     if (o.explore || o.chapterId) {
       const explore = useExploreStore.getState();
-      explore.enter(o.target);
+      if (!explore.enter(o.target)) return;
       if (o.exploreView && !o.chapterId) explore.setView(viewForStyle(o.exploreView, useViewStore.getState().style));
       if (o.featureId) explore.selectFeature(o.featureId);
       // The chapter store ends a session unless Explore is already on this body, so open it last.

@@ -21,7 +21,8 @@ describe('validityStatus', () => {
   it('uses the inclusive table range for Sun-orbiting bodies', () => {
     const pluto = makeTableBody();
     expect(validityStatus([pluto], MOON_TABLE_RANGE.from)).toBe('high');
-    expect(validityStatus([pluto], MOON_TABLE_RANGE.to + 1)).toBe('out-of-range');
+    // It has no rough model: it is not drawn, and the message about rough positions does not apply to it.
+    expect(validityStatus([pluto], MOON_TABLE_RANGE.to + 1)).toBe('high');
     expect(() => bodyState(pluto, MOON_TABLE_RANGE.from)).toThrow('use systemState for table bodies');
   });
   it('reports the best table available for all bodies, across both table boundaries', () => {

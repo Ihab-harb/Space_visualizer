@@ -1,7 +1,7 @@
 import { useViewStore } from '../state/viewStore';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
-import { validityStatus } from '../core/ephemeris/state';
+import { hasPosition, validityStatus } from '../core/ephemeris/state';
 import { formatUtc, parseDateInput } from '../core/time/format';
 import { tdbToUtc, utcToTdb } from '../core/time/timescales';
 import { startChapters } from '../state/chapterStore';
@@ -16,6 +16,16 @@ export const VALIDITY_MESSAGES = {
   'out-of-range': 'Outside 1800–2050: the Moon uses JPL mean elements (rough) and planets use lower-accuracy elements. Beyond 3000 BC–AD 3000, planets are extrapolated and only approximate.',
 } as const;
 
+/** The bodies in the current view that cannot be drawn at the date. */
+function missingNote(catalog: Catalog, jdTdb: number): string | null {
+  const names = catalog.search.bodies.flatMap(({ id }) => {
+    const body = catalog.bodyById.get(id);
+    return body && !hasPosition(body, catalog.bodyById, jdTdb) ? [body.name] : [];
+  });
+  if (!names.length) return null;
+  return `Not shown (no known position at this date): ${names.length > 3 ? `${names.length} bodies` : names.join(', ')}.`;
+}
+
 export function BottomBar({ catalog }: { catalog: Catalog }) {
   const jdTdb = useTimeStore((s) => s.jdTdb);
   const playing = useTimeStore((s) => s.playing);
@@ -29,9 +39,12 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const status = validityStatus(catalog.bodies, jdTdb);
+  const missing = missingNote(catalog, jdTdb);
   const tourActive = useTourStore((s) => s.active);
   const toggleTour = useTourStore((s) => s.toggle);
   const selectedId = useSelectionStore((s) => s.selectedId);
+  const selected = selectedId ? catalog.bodyById.get(selectedId) : undefined;
+  const playable = !!selected && hasPosition(selected, catalog.bodyById, jdTdb);
   const skyRef = useSkyStore((s) => s.ref);
   const skySource = skyRef ? catalog.sources.get(skyRef.sourceId) : undefined;
   const { fraction, outside } = fractionForJd(jdTdb);
@@ -124,10 +137,10 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         className="tour-button"
         data-chapter-control
         aria-keyshortcuts="C"
-        aria-disabled={selectedId ? undefined : 'true'}
-        title={selectedId ? "Play the selected body's chapters (key C)" : 'Select a body to play its chapters'}
+        aria-disabled={playable ? undefined : 'true'}
+        title={playable ? "Play the selected body's chapters (key C)" : selectedId ? 'This body has no known position at this date' : 'Select a body to play its chapters'}
         onClick={() => {
-          if (selectedId) startChapters(selectedId);
+          if (selectedId && playable) startChapters(selectedId);
         }}
       >
         Chapters
@@ -152,10 +165,11 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         {outside && <p className="timeline__outside">Outside 1800–2050 — use Go to date</p>}
       </div>
       <footer className="bottom-bar__footer">
-        {status !== 'high' && (
-          <p className="time-bar__warning" role="status">
-            {VALIDITY_MESSAGES[status]}
-          </p>
+        {(status !== 'high' || missing) && (
+          <div className="time-bar__warning" role="status">
+            {status !== 'high' && <p>{VALIDITY_MESSAGES[status]}</p>}
+            {missing && <p>{missing}</p>}
+          </div>
         )}
         {skySource && (
           <p className="sky-credit">

@@ -403,12 +403,15 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       r.lastCoRotate = coRotate;
     }
 
+    // A body with no position at this date is placed at its parent's centre, or the Sun's. Look at that parent instead.
+    const sunId = catalog.bodies.find((b) => b.category === 'star')?.id ?? catalog.bodies[0]!.id;
+    const placed = (id: string): string => (frame.bodyUnknown.has(id) ? placed(catalog.bodyById.get(id)?.parentId ?? sunId) : id);
     if (view === 'orbit' || view === 'follow') {
       // The pivot is separate from the selection: it stays after Deselect, so a filter can hide it with nothing selected.
-      const sunId = catalog.bodies.find((b) => b.category === 'star')?.id ?? catalog.bodies[0]!.id;
       const pivot = (view === 'follow' ? r.follow : r.orbit).getState().targetId;
-      if (pivot !== sunId && !visible.bodyById.has(pivot)) {
-        const next = selectedId && visible.bodyById.has(selectedId) ? selectedId : sunId;
+      const drawn = (id: string | null) => id !== null && visible.bodyById.has(id) && !frame.bodyUnknown.has(id);
+      if (pivot !== sunId && !drawn(pivot)) {
+        const next = [selectedId, placed(pivot)].find(drawn) ?? sunId;
         r.orbit.focus(next, ctx);
         if (next === sunId) r.orbit.setView({ distanceKm: INITIAL_DISTANCE_KM });
         r.activeView = 'orbit';
@@ -424,7 +427,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     if (view === 'ground') {
       const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
       const rotation = body && ctx.bodyOrientation(body.id);
-      if (!body || !hasGround(body) || !rotation) {
+      if (!body || !hasGround(body) || !rotation || frame.bodyUnknown.has(body.id)) {
         useViewStore.getState().setView('orbit');
         return;
       }
@@ -448,7 +451,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     } else if (view === 'top') {
       const parent = visible.bodies[0]?.parentId;
       const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
-      const id = selectedId ?? (singleSystem ? parent : 'sun');
+      const id = placed(selectedId ?? (singleSystem ? parent : 'sun'));
       const fitSeq = useViewStore.getState().fitSeq;
       // Time can change a distance filter's result. Frame the new set only while the reader has not moved the view.
       if (id !== r.top.target || r.top.fitSeq !== fitSeq || (visible !== r.top.visible && !r.top.moved)) {

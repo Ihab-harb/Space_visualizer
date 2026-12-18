@@ -89,6 +89,8 @@ export function createSharedUniforms(): Record<string, IUniform> {
     uSunDirObj: { value: new Vector3(1, 0, 0) },
     uSunLight: { value: 1 },
     uFlattening: { value: 1 },
+    /** The second equatorial axis over the first: 1 unless the body has three different axes. */
+    uEquatorialRatio: { value: 1 },
     uTime: { value: 0 },
   };
 }
@@ -115,7 +117,7 @@ export function writeLayerTable(shared: Record<string, IUniform>, drawn: readonl
 
 /** Both passes use the draw mesh's transform relative to its layer, in equatorial radii. */
 export const INTERIOR_VERTEX_POSITION = 'vBody = (uLocal * vec4(position, 1.0)).xyz;';
-export const INTERIOR_RADIUS = 'float bodyRadius(vec3 p) { return length(vec3(p.xy, p.z / uFlattening)); }';
+export const INTERIOR_RADIUS = 'float bodyRadius(vec3 p) { return length(vec3(p.x, p.y / uEquatorialRatio, p.z / uFlattening)); }';
 export const INTERIOR_CLIP = 'bool clipped(vec3 p) { return uClipOn > 0.5 && dot(uPlane, p) > uPlaneOffset; }';
 export const FACE_RANGE = /* glsl */ `
   float r = bodyRadius(p);
@@ -154,6 +156,7 @@ uniform float uPlaneOffset;
 uniform vec3 uSunDirObj;
 uniform float uSunLight;
 uniform float uFlattening;
+uniform float uEquatorialRatio;
 uniform float uTime;
 uniform vec3 uCamObj;
 uniform int uLayer;
@@ -162,6 +165,7 @@ varying vec3 vBody;
 ${INTERIOR_NOISE}
 /** Ellipsoidal radius: 1 on the surface, layer boundaries at their drawn fractions. */
 ${INTERIOR_RADIUS}
+vec3 surfaceNormalAt(vec3 p) { return normalize(vec3(p.x, p.y / (uEquatorialRatio * uEquatorialRatio), p.z / (uFlattening * uFlattening))); }
 /** Colour and glow of layer i at radius r (top to bottom gradient). */
 vec3 layerColour(int i, float r, out float glow) {
   float top = uOuter[i];
@@ -267,7 +271,7 @@ void main() {
   float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
-  vec3 n = normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
+  vec3 n = surfaceNormalAt(p);
   vec3 v = normalize(uCamObj - p);
   float g;
   vec3 colour = layerColour(uLayer, uOuter[uLayer], g) * texture3(uLayer, p, r, g, pixel);
@@ -297,7 +301,7 @@ void main() {
   float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
-  vec3 n = -normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
+  vec3 n = -surfaceNormalAt(p);
   float g;
   vec3 colour = layerColour(uLayer, uInner[uLayer], g) * texture3(uLayer, p, r, g, pixel);
   // A soft lower boundary: the inside of the cap blends toward the layer below (illustrative).

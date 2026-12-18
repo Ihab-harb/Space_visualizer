@@ -282,6 +282,8 @@ button[aria-pressed='true'] {
   margin: 0;
   color: var(--warning);
 }
+.time-bar__warning p { margin: 0; }
+.time-bar__warning p + p { margin-top: 2px; }
 
 /* Labels drawn over the scene */
 .body-label {
@@ -524,6 +526,7 @@ button[aria-pressed='true'] {
 .chapter-bar--idle:has(.stylized-tag) { grid-auto-flow: column; align-items: center; padding-left: 9px; }
 .header__narrative strong { color: var(--body-accent, var(--accent)); font-weight: 600; }
 .header__actions { display: flex; gap: 8px; }
+.header__actions button[aria-disabled="true"], .tour-button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .header__narrative-toggle { display: none; min-height: 24px; min-width: 24px; background: none; border: 0; }
 
 /* Leave the orbital plane clear of the facts panel in short desktop views. */

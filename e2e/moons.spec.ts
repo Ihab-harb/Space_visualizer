@@ -75,6 +75,7 @@ test('reduced motion holds the camera still while Europa’s overview plays', as
     for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
     return [start, camera.quaternion.toArray()];
   });
-  expect(rotations[1]).toEqual(rotations[0]);
+  // Positions are recomputed every frame, so allow for rounding in the last digits.
+  rotations[1]!.forEach((v, i) => expect(v).toBeCloseTo(rotations[0]![i]!, 9));
   await expect(play).toHaveText('Pause');
 });
