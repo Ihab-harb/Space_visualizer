@@ -11,7 +11,7 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 
 async function open(page: Page, query: string) {
   await page.goto('/?jd=2461317.9&pause=1&quality=low&' + query);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   if (query.includes('style=exhibit')) {
     await expect(page.locator('.scene')).toHaveAttribute('data-exhibit-ready', 'true', { timeout: 30_000 });
   }

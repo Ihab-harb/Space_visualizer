@@ -452,7 +452,7 @@ The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2
 
 ## From the Exploded margin
 
-- **Star map in screenshots.** `data-textures-ready` does not wait for the sky map. A slow run can capture a view without stars, as in golden 6d on December 18. Include the sky in that signal or wait for it in `golden.spec.ts`.
+- **Star map in screenshots. Done** in [[2026-12-19-m5-1-populations#Also done]]. `data-textures-ready` did not wait for the sky map. A slow run can capture a view without stars, as in golden 6d on December 18. Include the sky in that signal or wait for it in `golden.spec.ts`.
 - **Hardware suite.** Repeat all 162 checks before a release. Only the affected views were measured after the last changes.
 
 ## Open for the user: the Moon outside 1800 to 2051
@@ -460,3 +460,9 @@ The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2
 **Closed on 2026-12-19.** The Moon is hidden outside its table. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
 
 Open since M2b.2 ([[2026-10-29-session-m2b2-moon]]). Outside its table Earth's Moon uses JPL mean elements, up to 784,535 km off at the far dates, with a warning. Every other moon is hidden outside its table. The choices: hide the Moon too (recommended on December 19), extend the Horizons table, or leave it.
+
+## From M5.1
+
+- **Comets.** Their SBDB records use many epochs. Ask Horizons for elements at one shared epoch before drawing them.
+- **Single dots.** Names, search and picking for the 99,527 objects. The file holds no names yet.
+- **Refresh.** JPL moves the shared epoch about twice a year. `npm run populations` moves the shown dates with it.

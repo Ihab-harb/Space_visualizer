@@ -339,3 +339,7 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 
 ## 2026-12-19 — The Moon outside 1800 to 2051
 - The Moon is hidden on dates without an accurate position, as the other moons are. The rough JPL mean elements and their source are gone. 328 sources. [[0008-moon-chebyshev-table]]
+
+## 2026-12-19 — M5.1 Bulk populations
+- 99,527 real asteroids and Kuiper belt objects from the JPL SBDB Query API, in five groups under Layers. Shown from 8 June 2016 to 8 June 2036 with the measured error. [[2026-12-19-m5-1-populations]]
+- "Position known from" notes now give exact dates.

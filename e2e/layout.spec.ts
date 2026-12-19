@@ -22,7 +22,7 @@ function intersects(a: { x: number; y: number; width: number; height: number }, 
 // The catalogue can take longer than an assertion's five seconds to load while three software renderers share the machine.
 async function sceneReady(page: Page) {
   await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
 }
 
 async function open(page: Page, url: string) {

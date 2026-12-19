@@ -20,6 +20,8 @@ const files = (page: Page) => {
   return seen;
 };
 test.use({ reducedMotion: 'reduce' });
+/** The first switch downloads 2.4 MB, which takes a while with three browsers at once. */
+const pollDots = (page: Page) => expect.poll(() => dots(page), { timeout: 20_000 });
 
 test('nothing loads until a group is switched on, and each switch shows its own group', async ({ page }) => {
   const { errors } = collectConsoleErrors(page);
@@ -30,7 +32,7 @@ test('nothing loads until a group is switched on, and each switch shows its own 
   await layers(page).click();
   const panel = page.getByRole('group', { name: 'Populations' });
   await panel.getByRole('checkbox', { name: 'Jupiter trojans' }).check();
-  await expect.poll(() => dots(page)).toEqual({ visible: true, groups: [false, false, true, false, false] });
+  await pollDots(page).toEqual({ visible: true, groups: [false, false, true, false, false] });
   await expect(panel).toContainText('14,535');
   await expect(panel).toContainText('Shown from 8 Jun 2016 to 8 Jun 2036');
   await expect(panel).not.toContainText('magnitude');
@@ -39,14 +41,14 @@ test('nothing loads until a group is switched on, and each switch shows its own 
   await expect(panel.getByRole('link', { name: 'JPL Small-Body Database' })).toHaveAttribute('href', /ssd-api\.jpl\.nasa\.gov/);
   await expect(panel.getByRole('link', { name: 'JPL Horizons' })).toBeVisible();
   for (const name of ['Jupiter trojans', 'Main asteroid belt']) await panel.getByRole('checkbox', { name }).uncheck();
-  await expect.poll(() => dots(page)).toBeNull();
+  await pollDots(page).toBeNull();
   expect(requests.sort()).toEqual(['index.json', 'orbits.bin']);
   expect(errors).toEqual([]);
 });
 
 test('the GPU draws each object where the tested orbit code puts it', async ({ page }) => {
   await ready(page, '&pop=trojans&cam=top&target=sun&dist=3600000000&hide=orbits,moon-orbits,labels,stars');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: true });
+  await pollDots(page).toMatchObject({ visible: true });
   await page.addStyleTag({ content: '.app-chrome, .label-layer { display: none !important; }' });
   await page.waitForTimeout(500);
   const places = await page.evaluate(async () => {
@@ -89,23 +91,23 @@ test('the GPU draws each object where the tested orbit code puts it', async ({ p
 
 test('the dots leave when they would mislead: outside their dates, on a surface, in Explore', async ({ page }) => {
   await ready(page, '&pop=all&target=mars');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: true });
+  await pollDots(page).toMatchObject({ visible: true });
   const note = page.getByText('Populations show only from 8 Jun 2016 to 8 Jun 2036.');
   await expect(note).toHaveCount(0);
   await page.locator('#date-input').fill('2040-01-01');
   await page.locator('#date-input').press('Enter');
   await expect(note).toBeVisible();
-  await expect.poll(() => dots(page)).toMatchObject({ visible: false });
+  await pollDots(page).toMatchObject({ visible: false });
   await page.locator('#date-input').fill('2030-01-01');
   await page.locator('#date-input').press('Enter');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: true });
+  await pollDots(page).toMatchObject({ visible: true });
   await page.locator('#date-input').blur();
   await page.keyboard.press('4');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: false });
+  await pollDots(page).toMatchObject({ visible: false });
   await page.keyboard.press('1');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: true });
+  await pollDots(page).toMatchObject({ visible: true });
   await page.keyboard.press('x');
-  await expect.poll(() => dots(page)).toMatchObject({ visible: false });
+  await pollDots(page).toMatchObject({ visible: false });
 });
 
 test('a failed download stays in the panel and can be retried', async ({ page }) => {
@@ -120,7 +122,7 @@ test('a failed download stays in the panel and can be retried', async ({ page })
   await expect(page.locator('[data-label-id="earth"]')).toHaveCount(1);
   broken = false;
   await panel.getByRole('button', { name: 'Retry' }).click();
-  await expect.poll(() => dots(page)).toMatchObject({ visible: true });
+  await pollDots(page).toMatchObject({ visible: true });
   await expect(panel.getByRole('alert')).toHaveCount(0);
 });
 
@@ -137,7 +139,7 @@ test('a saved preset brings its populations back', async ({ page }) => {
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await dialog.getByLabel('Preset', { exact: true }).selectOption('Belts');
   await dialog.getByText('Load', { exact: true }).click();
-  await expect.poll(() => dots(page)).toEqual({ visible: true, groups: [false, true, false, false, true] });
+  await pollDots(page).toEqual({ visible: true, groups: [false, true, false, false, true] });
 });
 
 for (const [width, height] of [[1280, 720], [390, 844]] as const) {

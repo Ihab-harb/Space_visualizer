@@ -84,3 +84,7 @@ The query uses `cat`, `parent`, `radius`, `distance`, `period`, `year` and `unkn
 ## Bodies without a position
 
 `hasPosition` (`core/ephemeris/state.ts`) says whether any model places a body at a date, without evaluating tables. `exploreStore.enter` returns false for a body that has none. The bottom bar lists missing bodies separately from `validityStatus`, which covers only bodies that are drawn. [[2026-12-18-m4-2-exploded-margin]]
+
+## Populations (M5.1)
+
+`populationStore.ts` holds the switched-on groups and loads `index.json` and `orbits.bin` on the first switch. A failure leaves the choice in place. Retry, another switch or a preset tries again. `pop=` in a link and `populations` in a preset set the groups. Presets from before M5 leave them unchanged.

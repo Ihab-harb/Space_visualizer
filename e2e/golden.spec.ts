@@ -55,7 +55,7 @@ for (const view of VIEWS) {
   test(`golden ${view.name}`, async ({ page }) => {
     await page.goto(view.url);
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1500);
     // The radar view must say on screen that it is not a photograph, drawer closed or not.
     if (view.name === '0b-venus-radar') await expect(page.getByText('Radar view · not visible light')).toBeVisible();
@@ -87,7 +87,7 @@ for (const view of M3_VIEWS) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(view.url);
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     if (view.button) await expect(page.getByRole('button', { name: view.button, exact: true })).toHaveAttribute('aria-pressed', 'true');
     else await expect(page.getByRole('button', { name: 'Forward', exact: true })).toBeVisible();
     await page.waitForTimeout(1500);
@@ -120,7 +120,7 @@ for (const view of EXPLORE_VIEWS) {
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
     const { errors } = collectConsoleErrors(page);
     await page.goto(view.url);
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForFunction(
       ({ body, v }) => {
@@ -207,7 +207,7 @@ for (const view of SURFACE_VIEWS) {
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
     const { errors } = collectConsoleErrors(page);
     await page.goto(view.url);
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForFunction(
       (body) => {
@@ -258,7 +258,7 @@ for (const view of FIELDS_VIEWS) {
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
     const { errors } = collectConsoleErrors(page);
     await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&explore=1&view=fields&quality=high&fx=1`);
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForFunction(
       (body) => {
@@ -301,7 +301,7 @@ for (const view of CHAPTER_VIEWS) {
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
     const { errors } = collectConsoleErrors(page);
     await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&chapter=${view.chapter}&quality=high&fx=1`);
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForFunction(
       ({ body, v }) => {
@@ -351,7 +351,7 @@ for (const view of CHAPTER_VIEWS) {
 test('earth atmosphere keeps the night side dark and the scene visible', async ({ page }) => {
   test.setTimeout(180_000); // two full-size SwiftShader screenshots, run in parallel with other workers
   await page.goto('/?jd=2461317.5&pause=1&target=earth&dist=36000&azSun=90&el=12&quality=high&fx=1');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
   await page.waitForTimeout(1500);
   const buffer = await page.locator('canvas').screenshot();
@@ -457,7 +457,7 @@ test('golden 5b-phone-drawer', async ({ browser }) => {
 test('god rays do not cross the planet hiding part of the Sun', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/?jd=2461317.5&pause=1&target=earth&dist=20000&azSun=180&el=18.6&quality=high&fx=1');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   const { data, info } = await sharp(await page.locator('canvas').screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });

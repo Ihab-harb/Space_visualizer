@@ -133,3 +133,7 @@ Interior parts share a 578 × 1 RGBA float texture. Each lattice corner fetches 
 ## Sampling limits and three-axis cutaways
 
 `ringSampleStep` limits a ring pixel to 128 profile texels on a fixed grid. `PIXEL_FBM` drops interior noise octaves finer than a pixel, from the derivative of the body position. `STUDIO_RING_CEILING` limits the sum of the studio lights on rings. The interior uses `uEquatorialRatio` with `uFlattening`, so cut faces, shells and shadows match bodies with three axes. [[2026-12-18-m4-2-exploded-margin]]
+
+## Populations (M5.1)
+
+`populations/PopulationPoints.tsx` is one `Points` object with a material per group and a shared date, camera and dot size. It is drawn with the opaque objects and before them, blended and without writing depth, so planets and lines stay on top. `dotOpacity` fades crowded groups and groups the camera is inside. The object is mounted only while a group is on, and hidden in Explore, the showroom, From-body and outside the index's dates. [[0015-bulk-populations-on-webgl2]]

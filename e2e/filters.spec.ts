@@ -212,6 +212,10 @@ test('an Orbit preset moves to its own target while another body is followed', a
 test('a distance filter refits Top-down only until the reader zooms', async ({ page }) => {
   await ready(page, '/?jd=2451605&pause=1&quality=low&fx=0&cat=planet&distance=0.99,1.01&cam=top');
   await expect(labels(page)).toHaveCount(1);
+  // The first fit can come before the fonts, while the panels still have another size. Fit again for the reference.
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await page.waitForTimeout(300);
   const fitted = (await camera(page)).distanceKm;
   await goToDate(page, '2000-01-05');
   await expect(labels(page)).toHaveCount(0);

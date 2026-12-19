@@ -29,7 +29,7 @@ const exploreFrame = (page: Page) => page.evaluate(() => (window.__svExplore?.()
 
 async function open(page: Page, query: string) {
   await page.goto(`/?jd=${JD}&quality=low&${query}`);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => typeof window.__svExplore === 'function');
 }
 
@@ -297,7 +297,7 @@ test('a hidden phone dot is not drawn: interior layer dots and surface pins', as
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const { errors } = collectConsoleErrors(page);
   await page.goto(`/?jd=${JD}&quality=low&target=earth&pause=1&explore=1&view=exploded`);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.xdot')).toHaveCount(4, { timeout: 30_000 });
   const hiddenDisplay = (selector: string) =>
     page.locator(selector).first().evaluate((el: HTMLElement) => {

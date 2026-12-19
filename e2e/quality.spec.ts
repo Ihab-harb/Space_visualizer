@@ -61,12 +61,12 @@ test('High only requests HD tiers that exist in the build', async ({ page }) => 
 
 test('camera effects off leaves only bloom and a neutral tone map', async ({ page }) => {
   await page.goto('/?pause=1&quality=high&fx=0');
-  await expect(page.locator('.scene')).toHaveAttribute('data-fx', 'bloom,tonemap');
+  await expect(page.locator('.scene')).toHaveAttribute('data-fx', 'bloom,tonemap', { timeout: 30_000 });
 });
 
 test('Low runs the reduced stack', async ({ page }) => {
   await page.goto('/?pause=1&quality=low&fx=1');
-  await expect(page.locator('.scene')).toHaveAttribute('data-fx', 'bloom,exposure,tonemap,vignette');
+  await expect(page.locator('.scene')).toHaveAttribute('data-fx', 'bloom,exposure,tonemap,vignette', { timeout: 30_000 });
 });
 
 async function composerPasses(page: import('@playwright/test').Page): Promise<string[][]> {

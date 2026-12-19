@@ -27,7 +27,9 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Pluto and Charon** orbit a common centre of mass. The solar orbit line follows that centre. The globe marks Pluto itself. In Facts & sources, the error against Horizons for the orbit and the error for Pluto’s centre appear separately.
 - **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
-Planned additions include more asteroids, comets, spacecraft and regions beyond the Solar System.
+- **Populations (M5.1):** 99,527 more real asteroids and Kuiper belt objects as dots, each on its own JPL orbit: near-Earth asteroids, the main belt, the Jupiter trojans, the centaurs and the Kuiper belt. They are off until you switch them on.
+
+Planned additions include more comets, spacecraft and regions beyond the Solar System.
 
 ## Quick start
 
@@ -122,6 +124,22 @@ Links carry filter settings. A preset name stays on this device. Use a comma bet
 
 Use `cat=star,planet,dwarf-planet,moon,asteroid,comet` to choose categories or `cat=none` for an empty selection. The optional `unknown` list accepts the active fields `radius,distance,period,year,parent`.
 
+### Populations
+
+Open **Layers** and switch on a group under **Populations**. Each dot is one real object, not drawn to scale. The orbits download on the first switch (about 2.4 MB).
+
+| Group | Objects shown | Name in links |
+|---|---:|---|
+| Near-Earth asteroids | 15,340 | `near-earth` |
+| Main asteroid belt, magnitude 15 and brighter | 65,018 | `belt` |
+| Jupiter trojans | 14,535 | `trojans` |
+| Centaurs | 680 | `centaurs` |
+| Kuiper belt and beyond | 3,954 | `kuiper` |
+
+Open `?pop=all&cam=top&target=sun&dist=2600000000` to see the belt and the two trojan swarms from above, or `?pop=kuiper&cam=top&target=sun&dist=26000000000` for the Kuiper belt. Use commas for several groups, as in `?pop=belt,trojans`.
+
+The dots follow simple orbits that are accurate near June 2026, so they show only from 8 June 2016 to 8 June 2036. The panel gives the measured error. Objects with poorly known orbits are left out. The dots hide in Explore and in From-body, where they would look like stars. Saved presets remember the groups.
+
 ### Asteroids and comets
 
 Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit and search together. On a phone, open **Controls** first. This shortcut leaves other categories unchanged. The main Filters panel can narrow them further. Search by name or try a numbered designation such as `433`, `2`, `1P` or `67P`.
@@ -153,6 +171,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | `npm run eros:albedo` | Rebuilds the optional Eros reflectance layer after `npm run shapes`. |
 | `npm run shapes` | Rebuilds the three measured shapes. See [Python setup](docs/SETUP.md#mission-geometry). |
 | `npm run small-bodies` | Rebuilds the seven corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
+| `npm run populations` | Rebuilds the population orbits and their accuracy check from JPL. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
 
 **[docs/SETUP.md](docs/SETUP.md)** has the full guide: installation, every command, how to use the app, refreshing the data, and troubleshooting.
@@ -167,6 +186,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | USGS Astrogeology · [NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) | D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina (2023). Filter 4, resampled, masked and contrast stretched for display. |
 | NASA PDS and JPL/NAIF · [Eros](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) and [Itokawa](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | Gaskell and collaborators’ 64Q mission shapes for the independent 3D viewer |
 | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | Orbit solutions, condition codes and observation arcs, plus elements and diameters for the seven additions |
+| [JPL Small-Body Database Query](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) | Orbital elements of the 99,527 objects in the populations |
 | [JPL Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) | Mean radii and uncertainties of the eleven new moons |
 | [NAIF DE440](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) | Gravitational parameters used to locate planet centres |
 | [USGS planetary mosaics](https://planetarymaps.usgs.gov/mosaic/) | Ten colour maps and four greyscale mosaics for Realistic and Exhibit |

@@ -36,7 +36,7 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 |---|---|---|
 | `src/core/` | Pure TypeScript: maths, time scales, ephemerides, rotation, catalogue and details schemas, interior geometry, eclipse geometry, regions | No React, three.js or stores (rule C2) |
 | `src/state/` | Zustand stores: time, selection, view, render quality, tour, UI, Explore, chapters, details loading, Exhibit models and stage, layers, filters and presets, sky, URL parameters, feature light | Each store owns one concern |
-| `src/scene/` | React Three Fiber components: bodies, orbit lines, labels, materials and shaders, sky, interior cutaway, surface pins, fields, the Exhibit showroom, the 3D shape viewer | Floating origin: the camera stays at (0,0,0) |
+| `src/scene/` | React Three Fiber components: bodies, orbit lines, labels, materials and shaders, sky, interior cutaway, surface pins, fields, the Exhibit showroom, the 3D shape viewer, the population dots | Floating origin: the camera stays at (0,0,0) |
 | `src/render/` | Quality presets and the Auto controller, the post-processing stack, exposure, depth of field | Pure models plus the React pieces that apply them |
 | `src/camera/` | Camera rig, Orbit, Follow, Top-down, From-body and Fly views, transitions, Tour, Explore framing and turn-to-feature | Pure maths where possible |
 | `src/ui/` | Header, control panel, facts drawer, bottom bar, hotkeys, citations, catalogue search, filter window and presets, Explore overlay, feature card and list, chapters, shape window | `hotkeys.ts` is the single owner of keys |
@@ -45,15 +45,15 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 | `pipeline/sources/` | One fetcher or parser per source: JPL, NAIF, NSSDCA, NASA Science, Gazetteer, names databases, SBDB, mission shapes, quoted references | `registry.ts` holds the `SourceSpec`s |
 | `pipeline/build/` | Assembles `bodies.json`, the details files and `sources.json`; validation | Writes nothing if anything fails |
 | `pipeline/exhibit/` | Builds the 35 Exhibit models and their index | Reads the texture rasters |
-| `pipeline/scripts/` | Separate fetch and fit commands: ephemerides, small bodies, the Moon, shapes, the Eros map | Run on demand, see `docs/SETUP.md` §6 |
+| `pipeline/scripts/` | Separate fetch and fit commands: ephemerides, small bodies, populations, the Moon, shapes, the Eros map | Run on demand, see `docs/SETUP.md` §6 |
 | `pipeline/lib/` | Cached fetching, HTML to text, zip and dBASE readers, Chebyshev, ellipse and harmonic fitting | No new dependencies for these |
 | `pipeline/reference/` | Curated, quoted data: `interiors.json`, `missions.json`, `landmarks.json`; `fields.json`, `dwarf-facts.json`; Horizons reference vectors and fit reports; the curation rules (`README.md`) | The only hand-written data, beside generated references |
 | `pipeline/textures/` | Download, reproject, derive normal maps, masks and ring profiles, tier to WebP, validate | Large downloads, local machine only |
 | `pipeline/fixtures/` | Real recorded responses used by tests | Never hand-made |
 | `pipeline/raw/` | The download cache | Git-ignored |
-| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map) | Generated, committed |
+| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map), `populations/` (99,527 orbits) | Generated, committed |
 | `public/textures/` | 1k and 2k WebP tiers per body, `imagery.json` | 4k and 8k local only |
-| `e2e/` | 323 Playwright tests in 19 files, from app load to golden views | SwiftShader WebGL2 |
+| `e2e/` | 334 Playwright tests in 20 files, from app load to golden views | SwiftShader WebGL2 |
 | `e2e-perf/` | Frame-time probe, startup check and report on a real GPU (`npm run perf`) | Local machine only |
 | `scripts/` | Small tools: `sources-register.mjs` (writes [[Sources register]]), the shelved cloud start script | |
 | `docs/SETUP.md` | Requirements, running, testing, the pipeline, troubleshooting | For a developer setting up |
@@ -84,7 +84,7 @@ Why the fixed order: labels and pins must read positions written earlier in the 
 | [[Handbook]] | This handbook: method, structure, quality, rules, sources, decisions | Kept current with the rules |
 | `Specs/` | One design spec per section, approved by the user, with "Amended while building" notes | Before a build |
 | `Plans/` | One plan per section: tasks, tests, commands; the **Execution record** with rulings, reviews and numbers | Before and during a build |
-| `Decisions/` | ADR-style decision notes 0002–0014 | When a hard-to-reverse choice is made |
+| `Decisions/` | ADR-style decision notes 0002–0015 | When a hard-to-reverse choice is made |
 | `Architecture/` | One note per module | With code changes |
 | `Data Sources/` | One note per source family: publisher, URL, files, what it feeds, caveats, licence | When a source is added or changed |
 | `Sessions/` | One note per chat session: requests in the user's words, decisions, state, open items | During and at the end of each session |

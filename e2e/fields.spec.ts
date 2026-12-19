@@ -30,7 +30,7 @@ const label = (page: Page, text: string) => page.locator('.explore-notes .tag--i
 
 async function open(page: Page, query: string) {
   await page.goto(`/?jd=${JD}&quality=low&${query}`);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => typeof window.__svExplore === 'function');
 }
 
@@ -97,7 +97,7 @@ test('view=fields opens Earth on Fields: the card with its magnetopause, both la
   await expect(label(page, AURORA_LABEL)).toBeVisible();
   // The scene opens Fields: the camera steps back to frame the magnetosphere (a nose of 10 radii, so well past the body).
   await settled(page, 'earth', 'fields');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
 });
 
 test('key 4 opens Fields from Surface; key 1 goes back and the labels and card go', async ({ page }) => {

@@ -35,7 +35,7 @@ const tab = (page: Page, name: 'Surface' | 'Interior' | 'Fields') => page.getByR
 
 async function open(page: Page, query: string) {
   await page.goto(`/?jd=${JD}&quality=low&${query}`);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => typeof window.__svExplore === 'function');
 }
 

@@ -23,6 +23,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-15-m2b4a-feature-pins-design|M2b.4a spec: feature pins]] — approved 2026-11-15, with "Amended while building" notes (§12a; mockups in `Assets/m2b4a/`)
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models, style and staging complete. Design decisions are in §12
+- [[2026-12-19-m5-populations-design|M5 spec: bulk populations]] — written on the builder's judgement (the user: "dive in everything is good to go"); for the user to read; calls in §8
 - [[2026-12-15-m4-small-bodies-design|M4 spec for the user to read]] covers curated asteroids and comets, then broader filters.
 - [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — complete through M3.3. See the amendments and performance results.
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
@@ -30,7 +31,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 ## Plans
 "Complete locally" below means built and verified but not merged. Every branch is on GitHub since December 19. PRs #9 to #12 are open.
 
-- [[2026-12-18-m4-2-exploded-margin|M4.2 Exploded margin and older sections]] · [[2026-12-18-session-m4-2-exploded-margin#Handoff|Current handoff]]
+- [[2026-12-19-m5-1-populations|M5.1 Bulk populations]] · [[2026-12-19-session-push-and-docs#Handoff|Current handoff]]
+- [[2026-12-18-m4-2-exploded-margin|M4.2 Exploded margin and older sections]] · [[2026-12-18-session-m4-2-exploded-margin#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-regression|M4.2 review and release check]] · [[2026-12-16-session-m4-2-regression#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-medium-render|M4.2 Medium rendering]] · [[2026-12-16-session-m4-2-medium-render#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-eros-registration|M4.2 Eros registration]] · [[2026-12-16-session-m4-2-eros-registration#Handoff|Previous handoff]]
@@ -77,6 +79,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[JPL Approximate Positions of the Planets]]
 - [[JPL Horizons]]
 - [[JPL Small-Body Database]]
+- [[JPL SBDB Query API]]
 - [[NAIF asteroid shapes]]
 - [[NSSDCA Planetary Fact Sheet]]
 - [[NSSDCA satellite fact sheets]]
@@ -124,8 +127,10 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0012-exhibit-staging-showroom]]
 - [[0013-moon-and-dwarf-planet-positions]]
 - [[0014-small-body-orbit-corrections]]
+- [[0015-bulk-populations-on-webgl2]]
 
 ## Assets
+- [[2026-12-19-session-push-and-docs#Reviewed views|Populations]] in `Assets/m5-1/`.
 - [[2026-12-18-session-m4-2-exploded-margin#Reviewed views|Exploded, Studio, Vesta and the date note]] in `Assets/m4-2-exploded-margin/`.
 - [[2026-12-16-session-m4-2-medium-render#Reviewed views|Interior and eclipse checks]] on the reference desktop and phone viewport.
 - [[2026-12-16-session-m4-2-eros-registration#Reviewed views|Eros in near-infrared]] on desktop and phone.
@@ -152,7 +157,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 
 ## Sessions
 
-- [[2026-12-19-session-push-and-docs]] records the push of all branches, the M5 research, the Phobos answer and a documentation audit.
+- [[2026-12-19-session-push-and-docs]] records the push of all branches, the documentation audit, the Moon outside 1800 to 2051 and the M5.1 build.
 - [[2026-12-18-session-m4-2-exploded-margin]] records the Exploded speed work, the Studio rings and the review of M3.2 to M4.1.
 - [[2026-12-16-session-m4-2-regression]] records the M4.2 review, five fixes and the full browser and GPU runs.
 - [[2026-12-16-session-m4-2-medium-render]] records the four Medium improvements and the remaining checks.

@@ -69,6 +69,21 @@ The user: "push the documentation and dive in everything is good to go". Read as
 - **Phobos** keeps its table.
 - **M5** starts on its own branch. [[2026-12-19-m5-populations-design]]
 
+## M5.1 built
+
+Claude made the design choices and recorded them in [[2026-12-19-m5-populations-design#8. My calls]]. The main ones: show the structure as a whole, let accuracy decide the count, twenty years of dates, off by default, comets later. Results, measurements and the review are in [[2026-12-19-m5-1-populations#Execution record]].
+
+## Reviewed views
+
+![[Assets/m5-1/18-populations-top.png|420]] ![[Assets/m5-1/18c-populations-kuiper.png|420]]
+
+![[Assets/m5-1/18b-populations-overview.png|420]] ![[Assets/m5-1/18d-phone-populations.png|200]]
+
 ## Open for the user
 
 1. **Merging** PRs #9 to #12, and PRs for the later branches.
+2. **The M5 calls** in the spec, for the user to check.
+
+## Handoff
+
+M5.1 is complete on `m5-1-populations`. Next is M5.2: comets at one shared epoch from Horizons, then names, search and picking for single dots. Repeat the complete hardware suite before a release. `moon-date-range` and `m5-1-populations` are local.

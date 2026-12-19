@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) shaderErrors.push(msg.text().slice(0, 500));
   });
   await page.goto('/?quality=low');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(1500); // let a few frames render
 });
 
@@ -100,7 +100,7 @@ test('jumps in time and warns about accuracy', async ({ page }) => {
 test('cites the official imagery for Earth', async ({ page }) => {
   await page.goto('/?target=earth&pause=1&quality=low');
   // F needs the URL target's selection, which lands with the canvas.
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press('f');
   const panel = page.getByRole('complementary', { name: 'Body information' });
   const imagery = panel.locator('section', { has: page.getByRole('heading', { name: 'Imagery' }) });
@@ -112,7 +112,7 @@ test('cites the official imagery for Earth', async ({ page }) => {
 // Ruling R6 (M2b.2): selecting the Moon by URL must not leave it stuck hidden inside Earth's disc after the camera arrives.
 test('target=moon at the default distance ends with the Moon shown, with its imagery notes', async ({ page }) => {
   await page.goto('/?pause=1&target=moon&quality=low');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   const label = page.locator('[data-label-id="moon"]');
   await expect(label).toBeAttached();
   await expect(label).not.toHaveAttribute('hidden', { timeout: 20_000 });

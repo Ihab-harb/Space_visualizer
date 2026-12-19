@@ -85,3 +85,11 @@ One `Points` object on the existing WebGL2 renderer. The vertex shader solves Ke
 3. Twenty years of dates, matching the choice to hide the Moon where it is not accurate.
 4. Off by default.
 5. Comets and picking a dot move to M5.2.
+
+## 9. Amended while building
+
+- **Dates are given to the day.** "2016 to 2036" was wrong for parts of both years. The same change applies to every "Position known from" note.
+- **Crowded groups fade.** At full strength the belt filled in and hid the planets. Opacity now falls with the number of dots per pixel, and again when the camera is inside the group. Planets and orbit lines are drawn over the dots.
+- **A failed download also shows in the bottom bar,** because a shared link starts the download without opening Layers.
+- **The published error** comes from 40 objects per group, not the trial's 25. [[JPL SBDB Query API#Caveats]]
+- **99,527 objects** pass the rules.

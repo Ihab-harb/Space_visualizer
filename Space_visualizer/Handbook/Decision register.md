@@ -236,3 +236,7 @@ Never point the camera at a body that has no position. Show the Sun overview, or
 ## The Moon's dates and the Phobos table
 
 On 2026-12-19 the user answered "dive in everything is good to go" to three open points. Read as: hide the Moon outside 1800 to 2051 ([[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]), accept the 2,438,099-byte Phobos table, and let Claude make the M5 design choices.
+
+## Bulk populations
+
+Every dot is a real object with a well known orbit. The error is measured and shown, and the dots are hidden on dates where it would mislead. WebGL2 is enough, so WebGPU waits. [[0015-bulk-populations-on-webgl2]]

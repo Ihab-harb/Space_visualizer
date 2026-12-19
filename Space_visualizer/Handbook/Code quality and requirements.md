@@ -39,7 +39,8 @@ What the app must do, how well, and the standards the code is held to.
 - **M3.3.** Five dwarf planets, Charon and Vesta, with Top-down framing at Kuiper belt distances. [[2026-12-15-m3-3-dwarf-planets]]
 - **M4.1.** Curated asteroids and comets on corrected JPL orbits, with quick filters. [[2026-12-15-m4-1-small-bodies]]
 - **M4.2.** Property filters and presets, measured shapes and the optional Eros map. A body with no position at the date is not drawn, is named in the bottom bar and never holds the camera. [[2026-12-16-m4-2-filters]] · [[2026-12-18-m4-2-exploded-margin]]
-- **Next, M5.** Bulk populations. [[2026-12-19-session-push-and-docs#M5 research]]
+- **M5.1.** 99,527 real small bodies as switchable dots, with a measured error and a date window. [[2026-12-19-m5-1-populations]]
+- **Next, M5.2.** Comets, and finding a single dot. [[2026-12-19-m5-populations-design#8. My calls]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -84,10 +85,10 @@ What the app must do, how well, and the standards the code is held to.
 
 | Layer | Tool | What it covers | Size (2026-12-19) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,425 tests in 219 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,437 tests in 221 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 328 sources, 35 bodies, 35 details files |
-| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 323 tests in 19 spec files. The full run of 2026-12-18 passed 322 first time and one on retry, in 45.6 minutes |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 329 sources, 35 bodies, 35 details files |
+| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 334 tests in 20 spec files. The full run of 2026-12-19 passed 330 first time and 4 on retry, in 44.7 minutes |
 | Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
@@ -102,7 +103,6 @@ What the app must do, how well, and the standards the code is held to.
 The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet. The Intel UHD has been checked through M4.2.
 - The complete hardware suite has not been repeated since the last speed work. The affected views were.
-- Golden screenshots do not wait for the star map.
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - Some hyphenated layer dimensions remain illustrative until the quotation checks can verify them.
 - Fields framing and motion were checked on the Intel UHD in H1 and H2. Discrete GPU coverage remains open.

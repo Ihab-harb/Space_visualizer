@@ -33,7 +33,7 @@ async function open(page: Page, query: string, jd = JD) {
   await page.goto(`/?jd=${jd}&quality=low&pause=1&${query}`);
   // The document can finish loading before the catalogue has mounted Explore.
   await page.waitForFunction(() => typeof window.__svExplore === 'function');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
 }
 
 /** Waits until Explore is open on a body's Surface (internally the 'whole' view) with the focus fully run up. */

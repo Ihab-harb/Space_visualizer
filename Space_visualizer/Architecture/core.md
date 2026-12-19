@@ -95,3 +95,7 @@ The six M3 Chebyshev tables give the positions of the Pluto system barycentre, C
 ### Catalogue filters
 
 `bodyFilters.ts` combines checked categories with the M4.1 group, direct parent and inclusive ranges. It reads shape radius and published period from the body. `buildSearchIndex` adds a discovery year only for a structured date. A distance constraint computes the full system at the simulation JD and tests each heliocentric vector in AU. `NO_MODEL` has no distance. A real zero remains valid. The unfiltered path returns the original catalogue. [[2026-12-16-m4-2-filters]]
+
+## Populations (M5.1)
+
+`populations/schema.ts` defines the groups and the index file. `populations/orbit.ts` reads the six floats per object and places it on its ellipse with a fixed six-step Kepler solver. The vertex shader mirrors this code, so the tests of the code cover the picture. [[2026-12-19-m5-1-populations]]
