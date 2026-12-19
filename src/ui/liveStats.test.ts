@@ -38,19 +38,10 @@ describe('liveStats for the Moon', () => {
     expect(s.fromParentKm).toBeCloseTo(s.fromEarthKm!, 6);
     expect(s.sourceId).toBe('jpl-horizons');
   });
-  it('cites the mean elements, not Horizons, for dates outside the table', () => {
+  it('has no values outside the table', () => {
     const moon = moonCatalog.bodyById.get('moon')!;
-    const out = liveStats(moonCatalog, moon, MOON_TABLE_RANGE.to + 100);
-    expect(out.sourceId).toBe('jpl-sats-elem');
+    expect(liveStats(moonCatalog, moon, MOON_TABLE_RANGE.to + 100)).toMatchObject({ inRange: false, fromEarthKm: null, phase: null, sourceId: null });
     expect(liveStats(moonCatalog, moon, MOON_TABLE_RANGE.to - 1).sourceId).toBe('jpl-horizons');
-  });
-  it('keeps the citation numbering the same across the table edge', () => {
-    const moon = moonCatalog.bodyById.get('moon')!;
-    const inside = citationModel(moonCatalog, moon);
-    expect(inside.order).toContain('jpl-sats-elem');
-    expect(inside.order).toContain('jpl-horizons');
-    const after = liveStats(moonCatalog, moon, MOON_TABLE_RANGE.to + 100).sourceId!;
-    expect(inside.numbers.get(after)).toBeGreaterThan(0);
   });
   it('gives the Moon a phase and gives planets none', () => {
     const phase = liveStats(moonCatalog, moonCatalog.bodyById.get('moon')!, 2451545 + 3).phase;
@@ -98,8 +89,8 @@ describe('liveStats for a moon of another planet', () => {
     const s = liveStats(c, io, MOON_TABLE_RANGE.from + 100);
     expect(s).toMatchObject({ inRange: false, fromParentKm: null, fromEarthKm: null, fromSunKm: null, lightTimeS: null, phase: null, sourceId: null });
   });
-  it('is in range for the Moon past its table (mean elements) and for planets', () => {
-    expect(liveStats(c, c.bodyById.get('moon')!, MOON_TABLE_RANGE.to + 100).inRange).toBe(true);
+  it('is out of range for the Moon past its table too, and in range for planets', () => {
+    expect(liveStats(c, c.bodyById.get('moon')!, MOON_TABLE_RANGE.to + 100).inRange).toBe(false);
     expect(liveStats(c, c.bodyById.get('jupiter')!, 2451545).inRange).toBe(true);
   });
   it('words the out-of-range note from the years of the table range', () => {

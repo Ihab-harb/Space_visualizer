@@ -45,7 +45,6 @@ try {
   const pck = await fetchCached(SOURCE_SPECS.naifPck.url, 'pck00011.tpc', options);
   const gmKernel = await fetchCached(SOURCE_SPECS.naifGm.url, 'gm_de440.tpc', options);
   const moonSheet = await fetchCached(planetSheetUrl('moon'), 'nssdca-moon-fact.html', options);
-  const satElemPage = await fetchCached(SOURCE_SPECS.jplSatElem.url, 'jpl-sats-elem.html', options);
   const descriptions = {} as Record<keyof typeof DESCRIPTION_PAGES, FetchedText>;
   for (const [id, url] of Object.entries(DESCRIPTION_PAGES) as Array<[keyof typeof DESCRIPTION_PAGES, string]>) {
     descriptions[id] = await fetchCached(url, `nasa-science-${id}.html`, options);
@@ -76,7 +75,7 @@ try {
   const imagery = ImageryFileSchema.parse(JSON.parse(await readFile('public/textures/imagery.json', 'utf8')));
 
   const { index: exhibit, files } = await readExhibit(OUT_DIR);
-  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, satElemPage, moonTable, moonCheck, satelliteSheets, satPhysPage, ephemerisTables, ephemerisChecks, smallBodyReports, dwarfs, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
+  const output = buildSolarSystem({ approxPos, planetSheet, sunSheet, pck, gmKernel, moonSheet, moonTable, moonCheck, satelliteSheets, satPhysPage, ephemerisTables, ephemerisChecks, smallBodyReports, dwarfs, descriptions, horizons, imagery, exhibit }, new Date().toISOString());
 
   const generatedAt = output.bodies.generatedAt;
   const planetSheets = {} as DetailsInputs['planetSheets'];

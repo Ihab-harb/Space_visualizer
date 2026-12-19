@@ -336,3 +336,6 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 ## 2026-12-19 — Branches pushed, documentation audit
 - Pushed sixteen branches, from `h2-carry-over` to `m4-2-exploded-margin`. No new PRs.
 - Corrected outdated numbers, thresholds and statuses in the README, the setup guide, `CLAUDE.md`, the Handbook and the architecture notes. [[2026-12-19-session-push-and-docs]]
+
+## 2026-12-19 — The Moon outside 1800 to 2051
+- The Moon is hidden on dates without an accurate position, as the other moons are. The rough JPL mean elements and their source are gone. 328 sources. [[0008-moon-chebyshev-table]]

@@ -1,9 +1,8 @@
 import { buildSmallBodies, type SmallBodyReport } from './smallBodies';
 import type { FactKey } from '../../src/core/catalog/facts';
 import type { ExhibitIndex } from '../../src/core/exhibit/schema';
-import type { ApproxTable, Body, BodiesFile, ChebyshevFile, EphemerisTable, HorizonsCheck, ImageryFile, MeanElements, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
+import type { ApproxTable, Body, BodiesFile, ChebyshevFile, EphemerisTable, HorizonsCheck, ImageryFile, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
 import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
-import { meanElementsGeocentricKm } from '../../src/core/ephemeris/meanElements';
 import { planetApproxState, selectTable } from '../../src/core/ephemeris/planetApprox';
 import { systemState } from '../../src/core/ephemeris/system';
 import { tableRange } from '../../src/core/ephemeris/tables';
@@ -14,7 +13,6 @@ import { horizonsCheckFrom, measureTable, type EphemerisCheck } from '../lib/tab
 import type { FetchedText } from '../lib/fetchCached';
 import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
 import { parseApproxPos, type ApproxPosData, type ApproxRow } from '../sources/jplApproxPos';
-import { parseMoonMeanElements } from '../sources/jplSatElem';
 import { parseGmKernel, systemMassRatio } from '../sources/naifGm';
 import { parsePckAssignments, radiiFor, rotationModelFor } from '../sources/naifPck';
 import { DESCRIPTION_PAGES, parseMetaDescription } from '../sources/nasaScience';
@@ -37,7 +35,6 @@ export interface PipelineInputs {
   pck: FetchedText;
   gmKernel: FetchedText;
   moonSheet: FetchedText;
-  satElemPage: FetchedText;
   /** public/data/solar-system/ephemeris/moon.json */
   moonTable: ChebyshevFile;
   moonCheck: HorizonsMoonCheck;
@@ -276,49 +273,12 @@ function checkHeldOutAgainstTable(table: ChebyshevFile, check: HorizonsMoonCheck
   }
 }
 
-/** Mean-elements error against the Horizons Moon positions that fall outside the table (1800-2050) but inside the elements' range. */
-function meanElementsCheck(m: MeanElements, check: HorizonsMoonCheck): HorizonsCheck | undefined {
-  let count = 0;
-  let maxAngle = 0;
-  let maxDistance = 0;
-  for (const ref of check.referenceDates) {
-    if (ref.jdTdb >= TABLE1_RANGE[0] && ref.jdTdb < TABLE1_RANGE[1]) continue;
-    if (ref.jdTdb < m.validFromJdTdb || ref.jdTdb > m.validToJdTdb) continue;
-    const p = meanElementsGeocentricKm(m, ref.jdTdb);
-    count += 1;
-    maxAngle = Math.max(maxAngle, angleBetween(p, ref.positionKm) / ARCSEC);
-    maxDistance = Math.max(maxDistance, length(vsub(p, ref.positionKm)));
-  }
-  if (count === 0) return undefined;
-  return { sampleCount: count, maxAngularErrorArcsec: Math.round(maxAngle * 10) / 10, maxDistanceErrorKm: Math.round(maxDistance), sourceId: SOURCE_SPECS.jplHorizons.id };
-}
-
 function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOrbit {
   const gmEarth = gm.get(GM_EARTH_ID);
   const gmMoon = gm.get(GM_MOON_ID);
   if (gmEarth === undefined || gmMoon === undefined) throw new Error('GM kernel: BODY399_GM or BODY301_GM missing');
   checkHeldOutAgainstTable(inputs.moonTable, inputs.moonCheck);
-  const row = parseMoonMeanElements(inputs.satElemPage.text);
-  if (row.epoch !== '2000-01-01.5') throw new Error(`JPL satellite elements: expected epoch 2000-01-01.5, got ${row.epoch}`);
-  if (!row.hasEphemerisWarning) throw new Error('JPL satellite elements: the "not intended for ephemeris computation" warning is no longer on the page');
   const range = chebyshevRange(inputs.moonTable);
-  const meanElements: MeanElements = {
-    sourceId: SOURCE_SPECS.jplSatElem.id,
-    epochJdTdb: 2451545.0, // 2000-01-01.5 TDB
-    aKm: row.aKm,
-    e: row.e,
-    argPeriDeg: row.argPeriDeg,
-    meanAnomalyDeg: row.meanAnomalyDeg,
-    iDeg: row.iDeg,
-    nodeDeg: row.nodeDeg,
-    siderealPeriodDays: row.siderealPeriodDays,
-    apsisPeriodYears: row.apsisPeriodYears,
-    nodePeriodYears: row.nodePeriodYears,
-    validFromJdTdb: TABLE2_RANGE[0],
-    validToJdTdb: TABLE2_RANGE[1],
-    note: 'JPL warns these mean elements are "not intended for ephemeris computation"; they are used only outside 1800–2050.',
-  };
-  const horizonsCheck = meanElementsCheck(meanElements, inputs.moonCheck);
   return {
     type: 'satellite',
     table: {
@@ -329,7 +289,6 @@ function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOr
       validToJdTdb: range.toJdTdb,
       horizonsCheck: { ...inputs.moonCheck.heldOutSummary, sourceId: SOURCE_SPECS.jplHorizons.id },
     },
-    meanElements: horizonsCheck ? { ...meanElements, horizonsCheck } : meanElements,
     barycentre: {
       massRatio: {
         value: gmMoon / (gmEarth + gmMoon),
@@ -404,7 +363,6 @@ export function majorMoon(spec: MoonSpec, inputs: PipelineInputs, ctx: MoonConte
         validToJdTdb: range.toJdTdb,
         horizonsCheck: horizonsCheckFrom(check, SOURCE_SPECS.jplHorizons.id),
       },
-      meanElements: null,
       barycentre: {
         massRatio: {
           value: systemMassRatio(ctx.gm, spec.naifId, spec.systemNaifId),
@@ -551,7 +509,6 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
 
   const sources = [
     toSource(SOURCE_SPECS.naifGm, inputs.gmKernel.retrievedAt),
-    toSource(SOURCE_SPECS.jplSatElem, inputs.satElemPage.retrievedAt),
     toSource(planetSheetSpec('moon', 'Moon'), inputs.moonSheet.retrievedAt),
     toSource(nasaScienceSpec('moon', 'The Moon', DESCRIPTION_PAGES.moon), inputs.descriptions.moon.retrievedAt),
 

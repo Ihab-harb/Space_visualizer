@@ -457,4 +457,6 @@ The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2
 
 ## Open for the user: the Moon outside 1800 to 2051
 
+**Closed on 2026-12-19.** The Moon is hidden outside its table. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
+
 Open since M2b.2 ([[2026-10-29-session-m2b2-moon]]). Outside its table Earth's Moon uses JPL mean elements, up to 784,535 km off at the far dates, with a warning. Every other moon is hidden outside its table. The choices: hide the Moon too (recommended on December 19), extend the Horizons table, or leave it.

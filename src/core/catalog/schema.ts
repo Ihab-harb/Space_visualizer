@@ -80,30 +80,11 @@ const OrbitTableRefSchema = z.object({
   horizonsCheck: HorizonsCheckSchema,
 });
 
-export const MeanElementsSchema = z.object({
-  sourceId: SourceIdSchema,
-  epochJdTdb: z.number(),
-  aKm: z.number().positive(),
-  e: z.number().min(0).lt(1),
-  argPeriDeg: z.number(),
-  meanAnomalyDeg: z.number(),
-  iDeg: z.number(),
-  nodeDeg: z.number(),
-  siderealPeriodDays: z.number().positive(),
-  apsisPeriodYears: z.number().positive(),
-  nodePeriodYears: z.number().positive(),
-  validFromJdTdb: z.number(),
-  validToJdTdb: z.number(),
-  horizonsCheck: HorizonsCheckSchema.optional(),
-  note: z.string().min(1),
-});
-
 export const SatelliteOrbitSchema = z.object({
   type: z.literal('satellite'),
   table: OrbitTableRefSchema.extend({
     kind: z.enum(['chebyshev', 'ellipse-segments', 'orbital-harmonics']).default('chebyshev'),
   }),
-  meanElements: MeanElementsSchema.nullable(),
   /** μ = GM_satellite / GM_system, the system its parent's position represents (for Earth, GM_Earth + GM_Moon). */
   barycentre: z
     .object({
@@ -304,7 +285,6 @@ export type SourcedValue = z.infer<typeof SourcedValueSchema>;
 export type ApproxTable = z.infer<typeof ApproxTableSchema>;
 export type PlanetApproxOrbit = z.infer<typeof PlanetApproxOrbitSchema>;
 export type SatelliteOrbit = z.infer<typeof SatelliteOrbitSchema>;
-export type MeanElements = z.infer<typeof MeanElementsSchema>;
 export type TableOrbit = z.infer<typeof TableOrbitSchema>;
 export type HorizonsCheck = z.infer<typeof HorizonsCheckSchema>;
 export type FixedOrbit = z.infer<typeof FixedOrbitSchema>;

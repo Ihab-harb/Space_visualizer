@@ -9,7 +9,7 @@ import { SPEED_OF_LIGHT_KM_S } from '../core/units';
 import { citationModel } from './citations';
 
 export interface LiveStats {
-  /** False when the body has no position at this date (a moon outside its table and with no mean elements). */
+  /** False when the body has no position at this date (outside its table). */
   inRange: boolean;
   fromSunKm: number | null;
   fromEarthKm: number | null;
@@ -43,9 +43,7 @@ export function liveStats(catalog: Catalog, body: Body, jdTdb: number): LiveStat
   const fromEarthKm = earth && earth.id !== body.id ? distance(position, states.get(earth.id)!.positionKm) : null;
   const fromParentKm = parent && parent.category !== 'star' ? distance(position, states.get(parent.id)!.positionKm) : null;
   const phase = sun && parent?.id === 'earth' && body.orbit?.type === 'satellite' ? moonPhase(states.get(sun.id)!.positionKm, states.get(parent.id)!.positionKm, position) : null;
-  // A satellite outside its table is on the mean elements; cite those, not the table's source.
-  const own = body.orbit?.type === 'satellite' && state.tableId === 'mean-elements' ? body.orbit.meanElements?.sourceId : null;
-  const sourceId = own ?? citationModel(catalog, body).liveSource;
+  const sourceId = citationModel(catalog, body).liveSource;
   return {
     inRange: true,
     fromSunKm,

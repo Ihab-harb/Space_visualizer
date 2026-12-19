@@ -60,9 +60,15 @@ A script then checked every wiki link and heading link in the vault. The only un
 
 Older dated entries were left as they were, because they record what was true then.
 
+## Go ahead
+
+The user: "push the documentation and dive in everything is good to go". Read as a yes to the recommendations on the Moon and Phobos, and as permission to make the M5 choices without further questions.
+
+- **Documentation** pushed (`8e08dc1`).
+- **The Moon** is hidden outside 1800 to 2051, on branch `moon-date-range`. The app cites 328 sources. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
+- **Phobos** keeps its table.
+- **M5** starts on its own branch. [[2026-12-19-m5-populations-design]]
+
 ## Open for the user
 
-1. **M5:** what should someone take away when they turn the asteroid cloud on?
-2. **The Moon outside 1800 to 2051:** hide it (recommended), extend its data, or leave it.
-3. **Phobos:** confirm the size exception, or ask for a smaller table.
-4. **Merging** PRs #9 to #12, and PRs for the later branches.
+1. **Merging** PRs #9 to #12, and PRs for the later branches.

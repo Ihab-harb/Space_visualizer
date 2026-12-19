@@ -105,13 +105,13 @@ describe('citationModel with details', () => {
 });
 
 describe('citationModel for a satellite', () => {
-  it('lists the table, mean-elements, check and mass-ratio sources, and uses the table as the live source', () => {
+  it('lists the table, check and mass-ratio sources, and uses the table as the live source', () => {
     const f = makeCatalogFiles();
     f.bodies.bodies.push(makeMoon());
     const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
     const m = citationModel(catalog, catalog.bodyById.get('moon')!);
     expect(m.liveSource).toBe('jpl-horizons');
-    expect(m.order).toEqual(expect.arrayContaining(['jpl-horizons', 'jpl-sats-elem', 'naif-gm-de440']));
+    expect(m.order).toEqual(expect.arrayContaining(['jpl-horizons', 'naif-gm-de440']));
     expect(new Set(m.order).size).toBe(m.order.length);
   });
 });

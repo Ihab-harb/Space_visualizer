@@ -35,6 +35,8 @@ CSS custom properties on the document root, so panels never overlap: `--control-
 Stable names: the drawer is "Body information"; controls keep their visible names (Orbit, Follow, Readable, True scale, Auto, High, Medium, Low, Camera effects, Now, Go, Tour). Slide and fade transitions are switched off under reduced motion (`@media (prefers-reduced-motion: reduce)` in `app.css`), the drawer scroll to a source uses `auto` instead of `smooth`, and Tour flights become cuts.
 
 ## The Moon (M2b.2)
+> Since 2026-12-19 there are no mean elements. Outside its table the Moon has no position, no live values and no second accuracy line. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
+
 - **Header:** for a satellite the subtitle reads "Moon of Earth · 384,400 km" (category, parent, `formatKm` of the live distance from the parent). The chips are From Earth, **Phase** (for example "50% · First quarter"), Light time, Day length. Phase comes from `moonPhase` through `liveStats` and exists only for satellites of Earth.
 - **Distances:** `formatKm` (in `format.ts`) rounds first and then picks the format, so a value never reads "1000.0 km". The body label and the narrative use it for satellites. The narrative says "The Moon orbits Earth every 27.3 days at an average 384,400 km" and no longer "0.00 AU". The article is added for the Moon by name; other moons take none.
 - **Live source:** `liveStats.sourceId` is the model behind the value at that date. For a satellite outside its table it is the mean elements (`jpl-sats-elem`), not Horizons. The citation numbering does not change when the date crosses the table edge.

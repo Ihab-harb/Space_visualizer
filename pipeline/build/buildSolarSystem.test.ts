@@ -48,7 +48,7 @@ const ephemeris = new Map<string, unknown>([['solar-system/ephemeris/moon.json',
 for (const [id, table] of ephemerisTables) ephemeris.set('solar-system/ephemeris/' + id + '.json', table);
 const imagery = JSON.parse(readFileSync('public/textures/imagery.json', 'utf8')) as ImageryFile;
 
-const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), satElemPage: fixture('jpl-sat-elem-moon.html'), moonTable, moonCheck, descriptions, horizons, imagery,
+const inputs = { approxPos: fixture('approx_pos.html'), planetSheet: fixture('planet-factsheet.html'), sunSheet: fixture('sun-factsheet.html'), pck: fixture('pck00011.tpc'), gmKernel: fixture('gm_de440.tpc'), moonSheet: fixture('moonfact.html'), moonTable, moonCheck, descriptions, horizons, imagery,
   satelliteSheets: { mars: fixture('planets/marsfact.html'), jupiter: fixture('joviansatfact.html'), saturn: fixture('saturniansatfact.html'), neptune: fixture('neptuniansatfact.html') },
   satPhysPage: fixture('jpl-sats-phys.html'), ephemerisTables, ephemerisChecks, smallBodyReports, dwarfs };
 const out = buildSolarSystem(inputs, '2026-10-04T12:00:00.000Z');
@@ -172,7 +172,8 @@ describe('buildSolarSystem', () => {
     expect(Number(orbit.barycentre!.massRatio.value)).toBeCloseTo(0.01215, 5);
     expect(orbit.barycentre!.massRatio.sourceId).toBe('naif-gm-de440');
     expect(out.sources.sources.find((s) => s.id === 'naif-gm-de440')?.publisher).toMatch(/NAIF/);
-    expect(out.sources.sources.map((s) => s.id)).toEqual(expect.arrayContaining(['jpl-sats-elem', 'nssdca-moon-fact-sheet', 'nasa-science-moon']));
+    expect(out.sources.sources.map((s) => s.id)).toEqual(expect.arrayContaining(['nssdca-moon-fact-sheet', 'nasa-science-moon']));
+    expect(out.sources.sources.map((s) => s.id)).not.toContain('jpl-sats-elem');
   });
 
   it("the Moon's table check is ≤ 1 km and spans the committed table's range", () => {
@@ -182,22 +183,11 @@ describe('buildSolarSystem', () => {
     expect([orbit.table.validFromJdTdb, orbit.table.validToJdTdb]).toEqual([range.fromJdTdb, range.toJdTdb]);
     expect(orbit.table.horizonsCheck).toEqual({ ...moonCheck.heldOutSummary, sourceId: 'jpl-horizons' });
     expect(orbit.table.horizonsCheck.maxDistanceErrorKm).toBeLessThanOrEqual(1);
-    expect(orbit.meanElements).toMatchObject({ aKm: 384400, e: 0.0554, sourceId: 'jpl-sats-elem', validFromJdTdb: 625673.5, validToJdTdb: 2817152.5 });
-    expect(orbit.meanElements?.note).toContain('not intended for ephemeris computation');
   });
 
   it('counts only the held-out samples inside the table (odd 3-hour samples, one every 6 hours)', () => {
     const range = chebyshevRange(moonTable);
     expect(moonCheck.heldOutSummary.sampleCount).toBe(Math.round((range.toJdTdb - range.fromJdTdb) / 0.25));
-  });
-
-  it('measures the mean elements against Horizons outside 1800-2050 only', () => {
-    const orbit = body('moon').orbit;
-    if (orbit.type !== 'satellite') throw new Error('expected satellite');
-    const check = orbit.meanElements?.horizonsCheck!;
-    expect(check.sampleCount).toBe(3);
-    expect(check.maxAngularErrorArcsec).toBeGreaterThan(0);
-    expect(check.sourceId).toBe('jpl-horizons');
   });
 
   it("Earth carries a 3-D centre check against Horizons' Earth centre, no smaller than the radial-only figure (2,190 km)", () => {
@@ -283,11 +273,10 @@ describe('buildSolarSystem', () => {
       expect(satellite('iapetus').table.kind).toBe('chebyshev');
     });
 
-    it("give Io its share of the Jupiter system's GM, and no mean elements", () => {
+    it("give Io its share of the Jupiter system's GM", () => {
       const orbit = satellite('io');
       expect(Math.abs(Number(orbit.barycentre!.massRatio.value) - gm.get(501)! / gm.get(5)!)).toBeLessThan(1e-15);
       expect(orbit.barycentre!.massRatio).toMatchObject({ sourceId: 'naif-gm-de440', note: "Io's share of the Jupiter system mass (DE440 GM values)." });
-      for (const spec of MOON_SPECS) expect(satellite(spec.id).meanElements, spec.id).toBeNull();
     });
 
     it('count the held-out and the dense samples in the Horizons check, and span the table', () => {

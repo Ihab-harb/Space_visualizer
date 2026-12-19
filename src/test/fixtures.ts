@@ -1,6 +1,6 @@
-import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, MeanElements, RegionsFile, SatelliteOrbit, Source, SourcesFile, TableOrbit } from '../core/catalog/schema';
-import { meanElementsGeocentricKm } from '../core/ephemeris/meanElements';
-import { calendarToJd } from '../core/time/julian';
+import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, RegionsFile, SatelliteOrbit, Source, SourcesFile, TableOrbit } from '../core/catalog/schema';
+import { positionAtEccentricAnomaly } from '../core/ephemeris/conic';
+import { solveKeplerElliptic } from '../core/ephemeris/kepler';
 import { APPROX_ORBITS } from './approxOrbits';
 
 // Real values from the NSSDCA fact sheets, NAIF PCK00011 and NASA Science.
@@ -15,7 +15,6 @@ export const TEST_SOURCES: Source[] = [
   { id: 'nasa-science-sun', title: 'The Sun - NASA Science', publisher: 'NASA', url: 'https://science.nasa.gov/sun/', retrievedAt: '2026-10-04', license: 'NASA public domain (NASA media usage guidelines)' },
   { id: 'nasa-science-earth', title: 'Earth Facts - NASA Science', publisher: 'NASA', url: 'https://science.nasa.gov/earth/facts/', retrievedAt: '2026-10-04', license: 'NASA public domain (NASA media usage guidelines)' },
   { id: 'nasa-science-jupiter', title: 'Jupiter - NASA Science', publisher: 'NASA', url: 'https://science.nasa.gov/jupiter/', retrievedAt: '2026-10-04', license: 'NASA public domain (NASA media usage guidelines)' },
-  { id: 'jpl-sats-elem', title: 'Planetary Satellite Mean Elements', publisher: 'NASA/JPL Solar System Dynamics', url: 'https://ssd.jpl.nasa.gov/sats/elem/', retrievedAt: '2026-10-29', license: 'NASA/JPL public web content (JPL Image Use Policy)' },
   { id: 'naif-gm-de440', title: 'gm_de440.tpc planetary constants kernel', publisher: 'NASA/JPL Navigation and Ancillary Information Facility (NAIF)', url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc', retrievedAt: '2026-10-29', license: 'NASA public domain' },
   { id: 'nasa-svs-deep-star-maps', title: 'Deep Star Maps 2020', publisher: 'NASA Goddard Scientific Visualization Studio', url: 'https://svs.gsfc.nasa.gov/4851', retrievedAt: '2026-10-04', license: 'NASA public domain (credit NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC)' },
 ];
@@ -107,25 +106,14 @@ export function makeCatalogFiles(): { regions: RegionsFile; sources: SourcesFile
 
 // ---- Moon fixture (not part of makeCatalogFiles, so unrelated catalogue tests keep their body counts) ----
 
-/** Real JPL satellite mean elements for the Moon (https://ssd.jpl.nasa.gov/sats/elem/). */
-export const MOON_MEAN_ELEMENTS: MeanElements = {
-  sourceId: 'jpl-sats-elem',
-  epochJdTdb: 2451545,
-  aKm: 384400,
-  e: 0.0554,
-  argPeriDeg: 318.15,
-  meanAnomalyDeg: 135.27,
-  iDeg: 5.16,
-  nodeDeg: 125.08,
-  siderealPeriodDays: 27.322,
-  apsisPeriodYears: 5.997,
-  nodePeriodYears: 18.6,
-  validFromJdTdb: calendarToJd({ year: -2999, month: 1, day: 1, hour: 0, minute: 0, second: 0 }),
-  validToJdTdb: calendarToJd({ year: 3001, month: 1, day: 1, hour: 0, minute: 0, second: 0 }),
-  note: 'Not intended for ephemeris computation.',
-};
+/** A Moon-like ellipse round Earth, for the synthetic table only. */
+function moonLikePosition(jd: number) {
+  const conic = { aKm: 384400, e: 0.0554, iRad: 0.09, nodeRad: 2.18, argPeriRad: 5.55 };
+  const meanAnomaly = ((2.36 + (2 * Math.PI * (jd - 2451545)) / 27.322 + Math.PI) % (2 * Math.PI)) - Math.PI;
+  return positionAtEccentricAnomaly(conic, solveKeplerElliptic(meanAnomaly, conic.e));
+}
 
-/** Tiny synthetic table: 4 segments of 4 days from J2000, fitted to the mean-elements orbit (degree 10). */
+/** Tiny synthetic table: 4 segments of 4 days from J2000, fitted to that ellipse (degree 10). */
 export const MOON_TABLE_RANGE = { from: 2451545, to: 2451545 + 16 } as const;
 
 export function makeMoonTable(): ChebyshevFile {
@@ -138,7 +126,7 @@ export function makeMoonTable(): ChebyshevFile {
     const coeffs: number[][] = [[], [], []];
     const samples = Array.from({ length: n }, (_, j) => {
       const tau = Math.cos((Math.PI * (j + 0.5)) / n);
-      return meanElementsGeocentricKm(MOON_MEAN_ELEMENTS, start + ((tau + 1) / 2) * segmentDays);
+      return moonLikePosition(start + ((tau + 1) / 2) * segmentDays);
     });
     for (let axis = 0; axis < 3; axis++) {
       for (let i = 0; i < n; i++) {
@@ -164,7 +152,7 @@ export function makeEllipseTable(count = 1): EllipseSegmentsFile {
   };
 }
 
-export function makeMoon(): Body & { orbit: SatelliteOrbit & { meanElements: MeanElements } } {
+export function makeMoon(): Body & { orbit: SatelliteOrbit } {
   return {
     id: 'moon', name: 'Moon', category: 'moon', parentId: 'earth', regionId: 'solar-system', naifId: 301,
     facts: {
@@ -180,7 +168,6 @@ export function makeMoon(): Body & { orbit: SatelliteOrbit & { meanElements: Mea
         validFromJdTdb: MOON_TABLE_RANGE.from, validToJdTdb: MOON_TABLE_RANGE.to,
         horizonsCheck: { sampleCount: 6, maxAngularErrorArcsec: 0.1, maxDistanceErrorKm: 0.5, sourceId: 'jpl-horizons' },
       },
-      meanElements: structuredClone(MOON_MEAN_ELEMENTS),
       // Test-only value, close to GM_Moon / (GM_Earth + GM_Moon).
       barycentre: { massRatio: { value: 0.01215, sourceId: 'naif-gm-de440' } },
     },
@@ -193,7 +180,7 @@ export function makeMoon(): Body & { orbit: SatelliteOrbit & { meanElements: Mea
   };
 }
 
-/** Synthetic M3 satellite with a table centred on the specified parent and no fallback. */
+/** Synthetic M3 satellite with a table centred on the specified parent. */
 export function makeEllipseMoon(id = 'io', parentId = 'jupiter', massRatio = 4.7e-5): Body & { orbit: SatelliteOrbit } {
   const moon = makeMoon();
   return {
@@ -202,7 +189,6 @@ export function makeEllipseMoon(id = 'io', parentId = 'jupiter', massRatio = 4.7
       type: 'satellite',
       table: { ...moon.orbit.table, kind: 'ellipse-segments', file: `solar-system/ephemeris/${id}.json`,
         validFromJdTdb: MOON_TABLE_RANGE.from, validToJdTdb: MOON_TABLE_RANGE.from + 32 },
-      meanElements: null,
       barycentre: { massRatio: { value: massRatio, sourceId: 'naif-gm-de440' } },
     },
   };

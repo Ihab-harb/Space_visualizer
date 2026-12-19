@@ -193,10 +193,7 @@ Each line: the ruling, then its reason or cost if wrong. The full text is in eac
 
 ## 7. Open decisions (waiting for the user)
 As of 2026-12-19. The latest session note has the detail: [[2026-12-19-session-push-and-docs]].
-- **The Moon outside 1800–2051** (from M2b.2): hide it as the other moons are, extend its Horizons table, or leave it with the warning. Claude recommends hiding it.
-- **M5:** what the bulk populations are for. The answer sets which objects are shown. [[2026-12-19-session-push-and-docs#M5 research]]
 - **Merging:** PRs #9 to #12 are open. The later branches are pushed without PRs.
-- **Phobos:** its 2,438,099-byte table was published on 2026-12-10 as an exception to the 1,500,000-byte limit, as Claude recommended. No explicit approval by the user is recorded.
 
 ## Exhibit data
 
@@ -235,3 +232,7 @@ The grain rule changed on December 18. Octaves finer than a pixel are skipped, b
 ## Dates with no known position
 
 Never point the camera at a body that has no position. Show the Sun overview, or the planet of a moon. Say which bodies are missing, separately from the accuracy of the planets. [[2026-12-18-m4-2-exploded-margin#Review of the older sections]]
+
+## The Moon's dates and the Phobos table
+
+On 2026-12-19 the user answered "dive in everything is good to go" to three open points. Read as: hide the Moon outside 1800 to 2051 ([[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]), accept the 2,438,099-byte Phobos table, and let Claude make the M5 design choices.

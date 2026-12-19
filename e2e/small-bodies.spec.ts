@@ -126,6 +126,10 @@ test.describe('a date with no position for the selected body', () => {
     await ready(page, at('date=1970-01-01&target=eros&cam=top'));
     await expect.poll(() => camera(page)).toMatchObject({ view: 'top', targetId: 'sun' });
     expect((await camera(page)).distanceKm).toBeGreaterThan(1e8);
+    await ready(page, at('date=1750-01-01&target=moon'));
+    await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'earth' });
+    await expect(page.locator('.header')).toContainText('Position known from 1800 to 2051 only');
+    await expect(page.locator('[data-label-id="earth"]')).toHaveCount(1);
     await ready(page, at('date=2100-01-01&target=io'));
     await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'jupiter' });
   });

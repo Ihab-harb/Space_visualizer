@@ -10,14 +10,6 @@
       "retrievedAt": "2026-12-11"
     },
     {
-      "id": "jpl-sats-elem",
-      "title": "Planetary Satellite Mean Elements",
-      "publisher": "NASA/JPL Solar System Dynamics",
-      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
-      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
-      "retrievedAt": "2026-12-11"
-    },
-    {
       "id": "nssdca-moon-fact-sheet",
       "title": "Moon Fact Sheet (D. R. Williams)",
       "publisher": "NASA Goddard Space Flight Center, NSSDCA",

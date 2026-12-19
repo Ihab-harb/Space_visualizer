@@ -91,12 +91,11 @@ describe('imagery schema', () => {
 });
 
 describe('satellite bodies', () => {
-  it('supplies the default type for a legacy table and accepts a moon without mean elements', () => {
+  it('supplies the default type for a legacy table', () => {
     const moon = makeMoon();
     const { kind: _kind, ...table } = moon.orbit.table;
     const legacy = { ...moon, orbit: { ...moon.orbit, table } };
     expect(BodySchema.parse(legacy).orbit).toHaveProperty('table.kind', 'chebyshev');
-    expect(BodySchema.parse(makeEllipseMoon()).orbit).toHaveProperty('meanElements', null);
   });
   it('parses a Sun-orbiting table and requires a positive numeric osculating GM', () => {
     const body = makeTableBody();

@@ -7,6 +7,6 @@ export interface BodyState {
   positionKm: Vec3;
   /** False when the date is outside every validity range of the body's model. */
   inValidRange: boolean;
-  /** Planet table id, 'horizons-chebyshev', 'ellipse-segments', 'orbital-harmonics', 'mean-elements', 'none', or null for a fixed body. */
+  /** Planet table id, 'horizons-chebyshev', 'ellipse-segments', 'orbital-harmonics', 'none', or null for a fixed body. */
   tableId: string | null;
 }

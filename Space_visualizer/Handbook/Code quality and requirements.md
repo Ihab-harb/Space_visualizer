@@ -86,7 +86,7 @@ What the app must do, how well, and the standards the code is held to.
 |---|---|---|---|
 | Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,425 tests in 219 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 329 sources, 35 bodies, 35 details files |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 328 sources, 35 bodies, 35 details files |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 323 tests in 19 spec files. The full run of 2026-12-18 passed 322 first time and one on retry, in 45.6 minutes |
 | Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
@@ -103,7 +103,6 @@ The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
 - No measurement on a discrete GPU yet. The Intel UHD has been checked through M4.2.
 - The complete hardware suite has not been repeated since the last speed work. The affected views were.
 - Golden screenshots do not wait for the star map.
-- Earth's Moon uses rough mean elements outside 1800 to 2051. The user has yet to choose. [[2026-10-05-m2a1-carry-over#Open for the user: the Moon outside 1800 to 2051]]
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - Some hyphenated layer dimensions remain illustrative until the quotation checks can verify them.
 - Fields framing and motion were checked on the Intel UHD in H1 and H2. Discrete GPU coverage remains open.

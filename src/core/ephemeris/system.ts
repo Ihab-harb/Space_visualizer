@@ -2,7 +2,6 @@ import type { Body, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalo
 import { add, scale, sub, ZERO, type Vec3 } from '../math/vec3';
 import { orbitPolylineKm, positionAtEccentricAnomaly } from './conic';
 import { ellipseAt } from './ellipseSegments';
-import { meanElementsGeocentricKm } from './meanElements';
 import { bodyState } from './state';
 import { evaluateTable, isEllipseSegments, tableRange } from './tables';
 import { NO_MODEL, type BodyState } from './types';
@@ -10,7 +9,7 @@ import { NO_MODEL, type BodyState } from './types';
 export interface SatelliteVector {
   /** Position relative to the parent's centre, ecliptic J2000, km. */
   r: Vec3;
-  tableId: 'horizons-chebyshev' | 'orbital-harmonics' | 'ellipse-segments' | 'mean-elements' | typeof NO_MODEL;
+  tableId: 'horizons-chebyshev' | 'orbital-harmonics' | 'ellipse-segments' | typeof NO_MODEL;
   inValidRange: boolean;
 }
 
@@ -26,15 +25,7 @@ export function satelliteGeocentricKm(
   bodyId: string,
   jdTdb: number,
 ): SatelliteVector {
-  const vector = tableVector(orbit, tables.get(bodyId), jdTdb);
-  if (vector) return vector;
-  const m = orbit.meanElements;
-  if (!m) return { r: ZERO, tableId: NO_MODEL, inValidRange: false };
-  return {
-    r: meanElementsGeocentricKm(m, jdTdb),
-    tableId: 'mean-elements',
-    inValidRange: jdTdb >= m.validFromJdTdb && jdTdb <= m.validToJdTdb,
-  };
+  return tableVector(orbit, tables.get(bodyId), jdTdb) ?? { r: ZERO, tableId: NO_MODEL, inValidRange: false };
 }
 
 /**
@@ -65,18 +56,14 @@ export function satelliteOrbitPathKm(
       const lo = Math.max(from, range.fromJdTdb), hi = Math.min(to, range.toJdTdb);
       if (jdTdb >= lo && jdTdb <= hi) {
         // A ladder moon supplies its catalogue period. With no period available, show one fitted segment.
-        const period = orbit.meanElements?.siderealPeriodDays ?? orbitalPeriodDays ?? (file.kind === 'orbital-harmonics' ? file.periodDays : file.segmentDays);
+        const period = orbitalPeriodDays ?? (file.kind === 'orbital-harmonics' ? file.periodDays : file.segmentDays);
         const start = Math.max(lo, Math.min(jdTdb - period / 2, hi - period));
         return Array.from({ length: points }, (_, i) =>
           evaluateTable(file, Math.min(start + period * i / Math.max(points - 1, 1), hi))!);
       }
     }
   }
-  const m = orbit.meanElements;
-  if (!m) return [];
-  const start = jdTdb - m.siderealPeriodDays / 2;
-  return Array.from({ length: points }, (_, i) =>
-    meanElementsGeocentricKm(m, start + m.siderealPeriodDays * i / Math.max(points - 1, 1)));
+  return [];
 }
 
 /** Resolve barycentres first, then compose parent-relative vectors outward through each satellite system. */

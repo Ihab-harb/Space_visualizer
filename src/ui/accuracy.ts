@@ -85,25 +85,12 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       'orbital-harmonics': 'fitted with orbital harmonics',
       chebyshev: 'compressed to Chebyshev polynomials',
     }[kind];
-    const lines: AccuracyLine[] = [
+    return [
       {
         text: `${span}: JPL Horizons, ${fit}. Measured against Horizons at ${t.horizonsCheck.sampleCount} times: up to ${formatNumber(t.horizonsCheck.maxDistanceErrorKm)} km and ${formatAngle(t.horizonsCheck.maxAngularErrorArcsec)} as seen from ${centre}'s centre.`,
         sourceIds,
       },
     ];
-    const m = orbit.meanElements;
-    if (!m) return lines;
-    const check = m.horizonsCheck;
-    lines.push(
-      check
-        ? {
-            text: `Other dates: JPL mean elements. Measured against Horizons at ${check.sampleCount} dates: up to ${formatAngle(check.maxAngularErrorArcsec)} and ${formatNumber(check.maxDistanceErrorKm)} km off.`,
-            sourceIds: [m.sourceId, check.sourceId],
-          }
-        : { text: 'Other dates: JPL mean elements.', sourceIds: [m.sourceId] },
-    );
-    lines.push({ text: m.note, sourceIds: [m.sourceId] });
-    return lines;
   }
   const lines: AccuracyLine[] = orbit.tables.map((t) => {
     const nominal = `${TABLE_LABELS[t.id] ?? t.id}: JPL nominal error ${formatNumber(t.nominalError.longitudeArcsec)}″ in longitude, ${formatNumber(t.nominalError.latitudeArcsec)}″ in latitude, ${formatNumber(t.nominalError.distanceKm)} km in distance.`;

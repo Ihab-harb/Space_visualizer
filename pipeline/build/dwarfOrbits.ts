@@ -24,7 +24,7 @@ export function dwarfOrbit(
   let orbit: SatelliteOrbit | TableOrbit;
   if (id === 'charon') {
     orbit = {
-      type: 'satellite', table: { ...table, kind: 'ellipse-segments' }, meanElements: null,
+      type: 'satellite', table: { ...table, kind: 'ellipse-segments' },
       barycentre: { massRatio: {
         value: systemMassRatio(gm, 901, 9), sourceId: gmSource,
         note: "Charon's share of the Pluto system mass (DE440 GM values).",

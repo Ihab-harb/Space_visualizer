@@ -64,6 +64,8 @@ Built in [[2026-10-10-m2b1-body-details]] from spec [[2026-10-10-m2b1-body-detai
 **Sources:** [[NSSDCA Planet Fact Sheets]] · [[NSSDCA Sun Fact Sheet]] · [[USGS Gazetteer of Planetary Nomenclature]] · [[NASA mission and science pages (curated)]]
 
 ## The Moon (M2b.2)
+> Since 2026-12-19 there are no mean elements. Outside its table the Moon has no position, no live values and no second accuracy line. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
+
 Built in [[2026-10-29-m2b2-moon]]. Decision: [[0008-moon-chebyshev-table]].
 
 **Ephemeris script (`pipeline/scripts/fetchMoonEphemeris.ts`, `npm run moon:ephemeris`).** It fetches Horizons geocentric Moon vectors (command 301, centre 500@399, ecliptic J2000, TDB) in 1,826-day chunks at 180-minute steps through `fetchCached` (`pipeline/raw/horizons-moon-<startJd>.txt`, git-ignored). The even samples are fitted (`pipeline/lib/chebyshevFit.ts`). The odd samples, 3 hours from any fitted one, are held out and measure the error. It tries four settings and keeps the smallest under 1 km: 16-day segments, degree 12 (5,730 segments, 1.88 MB, max 0.904 km / 0.4792 arcsec over 366,720 held-out samples). Outputs: `public/data/solar-system/ephemeris/moon.json` and `pipeline/reference/horizons-moon-check.json` (one held-out sample per 3 days, the all-sample summary, and the Moon at the M1 reference dates). The Horizons cache name does not include the step or chunk length, so clear the cache if you change them. See [[JPL Horizons]].

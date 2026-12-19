@@ -21,9 +21,7 @@ export function citationOrder(body: Body): string[] {
   }
   if (body.orbit.type === 'satellite') {
     add(body.orbit.table.sourceId);
-    add(body.orbit.meanElements?.sourceId);
     add(body.orbit.table.horizonsCheck.sourceId);
-    add(body.orbit.meanElements?.horizonsCheck?.sourceId);
     add(body.orbit.barycentre?.massRatio.sourceId);
   } else if (body.orbit.type === 'table') {
     add(body.orbit.table.sourceId);

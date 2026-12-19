@@ -63,7 +63,7 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 - **Every fact is a sourced value:** `{ value, unit?, uncertainty?, sourceId }`. A `Source` is `{ id, title, publisher, url, retrievedAt, license }`. The app shows a numbered citation beside each value and lists the sources.
 - **`bodies.json`:** per body its category, parent, NAIF id, facts, orbit model (with its valid range and measured accuracy), rotation, shape, description, imagery (texture tiers with their sources and derivations, "illustrative" flags), render settings.
 - **Details files (one per body, loaded on demand):** interior layers (bounds with their form, estimate and illustrative flags, composition, state), atmosphere composition, magnetic field, missions and discovery, named features (up to 200 per body) and curated landmarks, type meanings.
-- **Orbit models:** `fixed` (the Sun), `planet-approx` (JPL elements), `satellite` (a table relative to the parent; Earth's Moon also has mean elements as a fallback) and `table` (Sun-centred). Tables are Chebyshev, ellipse segments or orbital harmonics. A small body adds a Chebyshev correction to its JPL ellipse. Each declares its valid range and accuracy.
+- **Orbit models:** `fixed` (the Sun), `planet-approx` (JPL elements), `satellite` (a table relative to the parent) and `table` (Sun-centred). Tables are Chebyshev, ellipse segments or orbital harmonics. A small body adds a Chebyshev correction to its JPL ellipse. Each declares its valid range and accuracy.
 - **Frames and units:** heliocentric ecliptic J2000, km, float64; angles in degrees in data, radians in core; time as a Julian Date in TDB.
 
 ## 4. How a frame is drawn

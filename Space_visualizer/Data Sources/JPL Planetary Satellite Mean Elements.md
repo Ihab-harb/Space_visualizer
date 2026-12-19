@@ -8,6 +8,8 @@ tags: [data-source]
 
 # JPL Planetary Satellite Mean Elements
 
+> **Retired on 2026-12-19.** The app no longer uses this source. The Moon is hidden outside its Horizons table. [[0008-moon-chebyshev-table#Amended 2026-12-19: no fallback]]
+
 Back to [[Home]]
 
 - **Publisher:** NASA/JPL Solar System Dynamics

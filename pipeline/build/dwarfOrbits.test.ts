@@ -32,7 +32,7 @@ describe.each(DWARF_SYSTEM_IDS)('%s orbit', id => {
       },
     });
     if (id === 'charon') {
-      expect(orbit).toMatchObject({ type: 'satellite', meanElements: null, table: { kind: 'ellipse-segments' },
+      expect(orbit).toMatchObject({ type: 'satellite', table: { kind: 'ellipse-segments' },
         barycentre: { massRatio: { value: gm.get(901)! / gm.get(9)!, sourceId: 'naif-gm-de440' } } });
     } else {
       expect(orbit).toMatchObject({ type: 'table', represents: id === 'pluto' ? 'system-barycentre' : 'body',

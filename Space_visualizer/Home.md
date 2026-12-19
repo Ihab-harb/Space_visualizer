@@ -101,7 +101,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[USGS Gazetteer of Planetary Nomenclature]]
 - [[NASA mission and science pages (curated)]]
 - [[NASA SVS CGI Moon Kit]]
-- [[JPL Planetary Satellite Mean Elements]]
+- [[JPL Planetary Satellite Mean Elements]] (retired 2026-12-19)
 - [[NAIF GM DE440]]
 - [[USGS Venus Magellan Global Topography]]
 - [[USGS moon and dwarf planet mosaics]]
