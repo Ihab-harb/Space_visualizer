@@ -42,6 +42,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const status = validityStatus(catalog.bodies, jdTdb);
   const missing = missingNote(catalog, jdTdb);
   const populations = usePopulations(s => (s.shown.size ? s.data?.index : undefined));
+  const cloudFailed = usePopulations(s => s.shown.size > 0 && s.status === 'error');
   const cloudHidden = populations && !inShownDates(populations, jdTdb) ? datesShown(populations) : null;
   const tourActive = useTourStore((s) => s.active);
   const toggleTour = useTourStore((s) => s.toggle);
@@ -168,11 +169,12 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         {outside && <p className="timeline__outside">Outside 1800–2050 — use Go to date</p>}
       </div>
       <footer className="bottom-bar__footer">
-        {(status !== 'high' || missing || cloudHidden) && (
+        {(status !== 'high' || missing || cloudHidden || cloudFailed) && (
           <div className="time-bar__warning" role="status">
             {status !== 'high' && <p>{VALIDITY_MESSAGES[status]}</p>}
             {missing && <p>{missing}</p>}
-            {cloudHidden && <p>Populations show from {cloudHidden.from} to {cloudHidden.to} only.</p>}
+            {cloudHidden && <p>Populations show only {cloudHidden}.</p>}
+            {cloudFailed && <p>Could not load the populations. <button type="button" onClick={() => void usePopulations.getState().load()}>Retry</button></p>}
           </div>
         )}
         {skySource && (

@@ -32,7 +32,7 @@ function centreCorrection(body: Body, catalog: Catalog, check?: HorizonsCheck): 
       : '';
     const sourceIds = [...ratios.map((r) => r.sourceId), ...(check ? [check.sourceId] : [])].filter((id, i, a) => a.indexOf(id) === i);
     return {
-      text: `${body.name} is drawn at its own centre: the barycentre position minus ${share} (μ = ${ratios.map((r) => String(r.value)).join(', ')}).${measured}`,
+      text: `${body.name} is drawn at its own centre: the barycentre position minus ${share} (μ = ${ratios.map((r) => String(r.value)).join(', ')}).${measured} On dates with no known position for ${names.length === 1 ? names[0] : 'these moons'}, it is drawn at the barycentre.`,
       sourceIds,
     };
   }

@@ -29,7 +29,7 @@ describe('population store', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     const { index, orbits } = usePopulations.getState().data!;
     expect(orbits).toHaveLength(index.count * 6);
-    expect(datesShown(index)).toEqual({ from: 2016, to: 2036 });
+    expect(datesShown(index)).toBe('from 8 Jun 2016 to 8 Jun 2036');
     expect(inShownDates(index, index.epochJdTdb)).toBe(true);
     expect(inShownDates(index, index.toJdTdb + 1)).toBe(false);
   });
@@ -41,6 +41,15 @@ describe('population store', () => {
     await usePopulations.getState().load(serve());
     expect(usePopulations.getState().status).toBe('ready');
     expect(usePopulations.getState().shown.has('belt')).toBe(true);
+  });
+
+  it('tries again after a failure when another group is switched on', async () => {
+    usePopulations.setState({ shown: new Set(['belt']) });
+    await usePopulations.getState().load(serve(true));
+    vi.stubGlobal('fetch', serve());
+    usePopulations.getState().toggle('kuiper');
+    await vi.waitFor(() => expect(usePopulations.getState().status).toBe('ready'));
+    expect([...usePopulations.getState().shown]).toEqual(['belt', 'kuiper']);
   });
 
   it('reads links', () => {

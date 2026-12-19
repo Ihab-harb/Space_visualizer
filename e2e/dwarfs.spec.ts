@@ -119,7 +119,7 @@ for (const id of ['pluto', 'charon']) {
   test(id + ' outside the table range reports the gap and hides both Pluto system labels', async ({ page }) => {
     await page.goto('/?date=2053-01-01T12:00:00&pause=1&quality=low&target=' + id);
     await expect(page.locator('.header h1')).toHaveText(id === 'pluto' ? 'Pluto' : 'Charon');
-    await expect(page.locator('.header__subtitle')).toHaveText('Position known from 1800 to 2051 only.');
+    await expect(page.locator('.header__subtitle')).toHaveText(`Position known from 4 Jan 1800 to ${id === 'pluto' ? '14 Apr' : '31 Oct'} 2051 only.`);
     await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
     for (const body of ['pluto', 'charon']) {
       await expect(page.locator('[data-label-id="' + body + '"]:not(.is-hidden)')).toBeHidden();

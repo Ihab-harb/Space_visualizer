@@ -214,7 +214,7 @@ describe('FactsDrawer for a moon outside its table', () => {
     useSelectionStore.setState({ selectedId: 'io' });
     render(<FactsDrawer catalog={realCatalog()} />);
     const live = within(panel()).getByRole('heading', { name: 'At the simulation time' }).closest('section')!;
-    expect(live).toHaveTextContent('Position known from 1800 to 2051 only.');
+    expect(live).toHaveTextContent('Position known from 4 Jan 1800 to 9 Feb 2051 only.');
     expect(live).not.toHaveTextContent(/Distance from/);
   });
 });

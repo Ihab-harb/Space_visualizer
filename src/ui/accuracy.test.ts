@@ -50,6 +50,7 @@ describe('accuracyLines for a system barycentre', () => {
   it('keeps the Earth wording for one moon (the Moon)', () => {
     const earthText = accuracyLines(earth, catalog).map((l) => l.text).join(' ');
     expect(earthText).toContain("Earth is drawn at its own centre: the barycentre position minus the Moon's share (μ = 0.01215).");
+    expect(earthText).toContain('On dates with no known position for the Moon, it is drawn at the barycentre.');
     expect(earthText).toContain("the Earth–Moon barycentre's path");
   });
   it('gives a planet with no modelled moons no barycentre line', () => {

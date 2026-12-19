@@ -94,6 +94,6 @@ describe('liveStats for a moon of another planet', () => {
     expect(liveStats(c, c.bodyById.get('jupiter')!, 2451545).inRange).toBe(true);
   });
   it('words the out-of-range note from the years of the table range', () => {
-    expect(outOfRangeNote(io)).toBe('Position known from 2000 to 2000 only.');
+    expect(outOfRangeNote(io)).toBe('Position known from 1 Jan 2000 to 2 Feb 2000 only.');
   });
 });

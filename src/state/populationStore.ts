@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { jdToCalendar } from '../core/time/julian';
+import { formatDay } from '../core/time/format';
 import { decodeOrbits } from '../core/populations/orbit';
 import { populationIds, PopulationIndexSchema, type PopulationId, type PopulationIndex } from '../core/populations/schema';
 
@@ -41,7 +41,8 @@ export const usePopulations = create<PopulationState>()((set, get) => ({
   },
   setShown: ids => {
     set({ shown: new Set(ids) });
-    if (ids.length && get().status === 'idle') void get().load();
+    // After a failure too, so a later switch or preset recovers without the Retry button.
+    if (ids.length) void get().load();
   },
   load: async (fetchImpl = fetch) => {
     if (get().status === 'loading' || get().status === 'ready') return;
@@ -62,6 +63,6 @@ export function parsePopulations(value: string | null): PopulationId[] {
 }
 
 export const datesShown = ({ fromJdTdb, toJdTdb }: PopulationIndex) =>
-  ({ from: jdToCalendar(fromJdTdb).year, to: jdToCalendar(toJdTdb).year });
+  `from ${formatDay(fromJdTdb)} to ${formatDay(toJdTdb)}`;
 
 export const inShownDates = (index: PopulationIndex, jdTdb: number) => jdTdb >= index.fromJdTdb && jdTdb <= index.toJdTdb;

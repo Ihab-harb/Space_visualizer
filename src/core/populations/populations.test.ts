@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { drawnSpkIds, commonEpoch, encodeOrbits, measureGroup, sampleIndices, selectRows, sha256, type PopulationSample } from '../../../pipeline/build/populations';
+import { drawnSpkIds, commonEpoch, sharedEpoch, encodeOrbits, measureGroup, sampleIndices, selectRows, sha256, type PopulationSample } from '../../../pipeline/build/populations';
 import type { PopulationRow } from '../../../pipeline/sources/sbdbQuery';
 import { BodiesFileSchema } from '../catalog/schema';
 import { positionAtEccentricAnomaly } from '../ephemeris/conic';
@@ -23,6 +23,12 @@ describe('choosing objects', () => {
     const rows = [row(5), row(3), row(4, { conditionCode: 6 }), row(6, { conditionCode: null }), row(7, { epochJdTdb: 2461000.5 }), row(8, { conditionCode: 5 }), row(9)];
     expect(commonEpoch(rows)).toBe(2461200.5);
     expect(selectRows(rows, 2461200.5, new Set([9])).map(r => r.spkid)).toEqual([3, 5, 8]);
+  });
+
+  it('stops when one group still comes from an older epoch', () => {
+    const fresh = [row(1), row(2)], stale = [row(3, { epochJdTdb: 2461000.5 }), row(4, { epochJdTdb: 2461000.5 }), row(5, { epochJdTdb: 2461000.5 })];
+    expect(sharedEpoch(new Map([['belt', fresh], ['trojans', [row(6), row(7), stale[0]!]]]))).toBe(2461200.5);
+    expect(() => sharedEpoch(new Map([['belt', stale], ['trojans', fresh]]))).toThrow('belt 2461000.5, trojans 2461200.5');
   });
 
   it('knows the SBDB number of every asteroid and dwarf planet the catalogue draws', () => {
@@ -49,18 +55,22 @@ describe('orbits', () => {
     expect(distance(own.map(x => x * AU_KM) as [number, number, number], exact)).toBeLessThan(200);
   });
 
-  it('solves Kepler’s equation to 32-bit precision for every committed object, over a whole turn', () => {
-    let worst = 0;
+  it('puts every committed object on the exact ellipse on every shown date', () => {
+    let worstDeg = 0;
     for (let n = 0; n < index.count; n++) {
-      const e = orbits[n * FLOATS_PER_OBJECT + 1]!;
-      // Every object at its own place in the turn, plus the hard part just past perihelion.
-      for (const M of [((n * 0.618034) % 1) * 2 * Math.PI - Math.PI, 0.02]) {
-        const E = eccentricAnomaly(M, e);
-        worst = Math.max(worst, Math.abs(E - e * Math.sin(E) - M));
+      const at = n * FLOATS_PER_OBJECT;
+      const a = orbits[at]!, e = orbits[at + 1]!, m0 = orbits[at + 2]!;
+      // The solver struggles only with very eccentric orbits near perihelion, so those are followed closely.
+      const step = e > 0.9 ? 20 : 1461;
+      for (let days = index.fromJdTdb - index.epochJdTdb; days <= index.toJdTdb - index.epochJdTdb; days += step) {
+        const M = m0 + GAUSS_K * a ** -1.5 * days;
+        const trueAnomaly = (E: number) => 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+        const off = trueAnomaly(eccentricAnomaly(M, e)) - trueAnomaly(solveKeplerElliptic(M, e));
+        worstDeg = Math.max(worstDeg, Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) * 180 / Math.PI);
       }
     }
-    expect(worst).toBeLessThan(1e-6);
-  });
+    expect(worstDeg).toBeLessThan(0.001);
+  }, 30_000);
 
   it('refuses a truncated file', () => {
     expect(() => decodeOrbits(new ArrayBuffer(47), 2)).toThrow('47 bytes, expected 48');

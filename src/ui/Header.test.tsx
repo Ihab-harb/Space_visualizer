@@ -128,7 +128,7 @@ describe('Header', () => {
       useSelectionStore.setState({ selectedId: 'io' });
       useTimeStore.setState({ jdTdb: 2451545, playing: false });
       render(<Header catalog={real} />);
-      expect(header().querySelector('.header__subtitle')!.textContent).toBe('Position known from 1800 to 2051 only.');
+      expect(header().querySelector('.header__subtitle')!.textContent).toBe('Position known from 4 Jan 1800 to 9 Feb 2051 only.');
       expect(header().querySelector('.chip')).toBeNull();
       expect(header().textContent).not.toMatch(/Right now/);
     });

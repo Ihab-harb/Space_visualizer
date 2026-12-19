@@ -7,8 +7,8 @@ import { decodeOrbits } from '../../src/core/populations/orbit';
 import { populationIds, PopulationIndexSchema, type PopulationGroup, type PopulationId, type PopulationIndex } from '../../src/core/populations/schema';
 import { AU_KM } from '../../src/core/units';
 import {
-  CHECK_YEARS, commonEpoch, DAYS_PER_YEAR, drawnSpkIds, encodeOrbits, MAX_CONDITION_CODE, measureGroup, sampleIndices, selectRows,
-  sha256, SHOWN_YEARS, type PopulationSample,
+  CHECK_YEARS, DAYS_PER_YEAR, drawnSpkIds, encodeOrbits, MAX_CONDITION_CODE, measureGroup, sampleIndices, selectRows,
+  sha256, sharedEpoch, SHOWN_YEARS, type PopulationSample,
 } from '../build/populations';
 import { fetchCached, type FetchOptions } from '../lib/fetchCached';
 import { withOutputLock } from '../lib/outputLock';
@@ -45,7 +45,7 @@ await withOutputLock(DATA + DIR, 'populations', async () => {
     if (!offline) await sleep(HORIZONS_GAP_MS);
   }
 
-  const epoch = commonEpoch([...fetched.values()].flatMap(f => f.rows));
+  const epoch = sharedEpoch(new Map([...fetched].map(([id, { rows }]) => [id, rows])));
   const selected = populationIds.map(id => selectRows(fetched.get(id)!.rows, epoch, drawn));
   const file = encodeOrbits(selected.flat());
   const orbits = decodeOrbits(new Uint8Array(file).buffer, file.byteLength / 24);

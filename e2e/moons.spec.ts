@@ -21,7 +21,7 @@ test('searching Ganymede and pressing Enter identifies Jupiter as its parent', a
 test('Io beyond its table range has a position notice and no visible label', async ({ page }) => {
   await page.goto('/?date=2053-01-01T12:00:00&pause=1&quality=low&target=io');
   await expect(page.getByRole('heading', { name: 'Io', exact: true })).toBeVisible();
-  await expect(page.locator('.header__subtitle')).toHaveText('Position known from 1800 to 2051 only.');
+  await expect(page.locator('.header__subtitle')).toHaveText('Position known from 4 Jan 1800 to 9 Feb 2051 only.');
   await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
   await expect(page.locator('[data-label-id="io"]:not(.is-hidden)')).toBeHidden();
 });

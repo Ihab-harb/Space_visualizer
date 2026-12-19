@@ -32,7 +32,7 @@ test('nothing loads until a group is switched on, and each switch shows its own 
   await panel.getByRole('checkbox', { name: 'Jupiter trojans' }).check();
   await expect.poll(() => dots(page)).toEqual({ visible: true, groups: [false, false, true, false, false] });
   await expect(panel).toContainText('14,535');
-  await expect(panel).toContainText('Shown from 2016 to 2036');
+  await expect(panel).toContainText('Shown from 8 Jun 2016 to 8 Jun 2036');
   await expect(panel).not.toContainText('magnitude');
   await panel.getByRole('checkbox', { name: 'Main asteroid belt' }).check();
   await expect(panel).toContainText('65,018 of 1,531,272 listed');
@@ -90,7 +90,7 @@ test('the GPU draws each object where the tested orbit code puts it', async ({ p
 test('the dots leave when they would mislead: outside their dates, on a surface, in Explore', async ({ page }) => {
   await ready(page, '&pop=all&target=mars');
   await expect.poll(() => dots(page)).toMatchObject({ visible: true });
-  const note = page.getByText('Populations show from 2016 to 2036 only.');
+  const note = page.getByText('Populations show only from 8 Jun 2016 to 8 Jun 2036.');
   await expect(note).toHaveCount(0);
   await page.locator('#date-input').fill('2040-01-01');
   await page.locator('#date-input').press('Enter');
@@ -112,6 +112,8 @@ test('a failed download stays in the panel and can be retried', async ({ page })
   let broken = true;
   await page.route('**/populations/orbits.bin', route => (broken ? route.fulfill({ body: 'truncated' }) : route.continue()));
   await ready(page, '&pop=belt');
+  // Visible without opening Layers, as a shared link would show it.
+  await expect(page.locator('.bottom-bar').getByRole('status')).toContainText('Could not load the populations.');
   await layers(page).click();
   const panel = page.getByRole('group', { name: 'Populations' });
   await expect(panel.getByRole('alert')).toContainText('Could not load the orbits.');

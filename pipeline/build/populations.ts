@@ -31,6 +31,15 @@ export function commonEpoch(rows: readonly PopulationRow[]): number {
   return [...counts].sort((a, b) => b[1] - a[1])[0]![0];
 }
 
+/** Groups fetched either side of JPL's change of epoch cannot be mixed: the larger one would empty the other. */
+export function sharedEpoch(groups: ReadonlyMap<string, readonly PopulationRow[]>): number {
+  const epochs = [...groups].map(([id, rows]) => [id, commonEpoch(rows)] as const);
+  if (new Set(epochs.map(([, epoch]) => epoch)).size !== 1) {
+    throw new Error(`The groups use different epochs (${epochs.map(([id, epoch]) => `${id} ${epoch}`).join(', ')}). Fetch them all again.`);
+  }
+  return epochs[0]![1];
+}
+
 /** Objects with a well known orbit at the shared epoch that the catalogue does not draw itself, in SPK-ID order. */
 export function selectRows(rows: readonly PopulationRow[], epochJdTdb: number, drawn: ReadonlySet<number>): PopulationRow[] {
   return rows

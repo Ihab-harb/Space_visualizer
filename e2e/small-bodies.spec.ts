@@ -68,7 +68,7 @@ test('a filtered link cannot enter Explore on a hidden body', async ({ page }) =
 
 test('an unavailable date hides the comet path and labels', async ({ page }) => {
   await page.goto('/?date=1950-01-01T12:00:00&pause=1&quality=low&target=halley');
-  await expect(page.locator('.header__subtitle')).toContainText('Position known from 1980');
+  await expect(page.locator('.header__subtitle')).toContainText('Position known from 1 Jan 1980');
   await page.waitForFunction(() => performance.getEntriesByName('first-frame').length > 0);
   await expect.poll(() => paths(page)).toEqual(['vesta']);
   await expect(page.locator('[data-label-id="halley"]')).toBeHidden();
@@ -106,7 +106,7 @@ test.describe('a date with no position for the selected body', () => {
     await expect.poll(() => camera(page)).toMatchObject({ view: cam, targetId: 'eros' });
     await goTo1970(page);
     await expect.poll(() => camera(page)).toEqual(overview);
-    await expect(page.locator('.header')).toContainText('Position known from 1980');
+    await expect(page.locator('.header')).toContainText('Position known from 1 Jan 1980');
   });
 
   test('a link to that date opens on the overview and offers no Explore', async ({ page }) => {
@@ -128,7 +128,7 @@ test.describe('a date with no position for the selected body', () => {
     expect((await camera(page)).distanceKm).toBeGreaterThan(1e8);
     await ready(page, at('date=1750-01-01&target=moon'));
     await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'earth' });
-    await expect(page.locator('.header')).toContainText('Position known from 1800 to 2051 only');
+    await expect(page.locator('.header')).toContainText('Position known from 1 Jan 1800 to 5 Jan 2051 only');
     await expect(page.locator('[data-label-id="earth"]')).toHaveCount(1);
     await ready(page, at('date=2100-01-01&target=io'));
     await expect.poll(() => camera(page)).toMatchObject({ view: 'orbit', targetId: 'jupiter' });

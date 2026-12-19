@@ -4,7 +4,7 @@ import { moonPhase, type MoonPhase } from '../core/ephemeris/phase';
 import { systemState } from '../core/ephemeris/system';
 import { NO_MODEL } from '../core/ephemeris/types';
 import { distance } from '../core/math/vec3';
-import { jdToCalendar } from '../core/time/julian';
+import { formatDay } from '../core/time/format';
 import { SPEED_OF_LIGHT_KM_S } from '../core/units';
 import { citationModel } from './citations';
 
@@ -26,7 +26,7 @@ export interface LiveStats {
 export function outOfRangeNote(body: Body): string {
   const table = body.orbit.type === 'satellite' || body.orbit.type === 'table' ? body.orbit.table : null;
   if (!table) return 'Position not known at this date.';
-  return `Position known from ${jdToCalendar(table.validFromJdTdb).year} to ${jdToCalendar(table.validToJdTdb).year} only.`;
+  return `Position known from ${formatDay(table.validFromJdTdb)} to ${formatDay(table.validToJdTdb)} only.`;
 }
 
 export function liveStats(catalog: Catalog, body: Body, jdTdb: number): LiveStats {

@@ -10,8 +10,8 @@ export const BYTES_PER_OBJECT = FLOATS_PER_OBJECT * Float32Array.BYTES_PER_ELEME
 /** Gaussian gravitational constant: radians a day for a massless body at 1 AU from the Sun. */
 export const GAUSS_K = 0.01720209895;
 
-/** Steps of the solver below. Four reach 32-bit precision for every committed orbit (orbit.test.ts). */
-export const KEPLER_STEPS = 4;
+/** Steps of the solver below. Four misplace the most eccentric orbits near perihelion by up to 1.7°; six leave no visible error. */
+export const KEPLER_STEPS = 6;
 
 const TWO_PI = 2 * Math.PI;
 const wrap = (x: number) => x - TWO_PI * Math.floor((x + Math.PI) / TWO_PI);

@@ -4,12 +4,17 @@ import { FIRST_LEAP_SECOND_JD } from './timescales';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** "4 Oct 2026"; BC years as "1001 BC". */
+export function formatDay(jd: number): string {
+  const c = jdToCalendar(jd);
+  return `${c.day} ${MONTHS[c.month - 1]} ${c.year > 0 ? c.year : `${1 - c.year} BC`}`;
+}
+
 /** "4 Oct 2026, 08:40:40 UTC"; BC years as "1001 BC"; "UT" before 1972. */
 export function formatUtc(jdUtc: number): string {
   const c = jdToCalendar(jdUtc);
-  const year = c.year > 0 ? String(c.year) : `${1 - c.year} BC`;
   const scale = jdUtc >= FIRST_LEAP_SECOND_JD ? 'UTC' : 'UT';
-  return `${c.day} ${MONTHS[c.month - 1]} ${year}, ${pad(c.hour)}:${pad(c.minute)}:${pad(Math.floor(c.second))} ${scale}`;
+  return `${formatDay(jdUtc)}, ${pad(c.hour)}:${pad(c.minute)}:${pad(Math.floor(c.second))} ${scale}`;
 }
 
 export type DateParseResult = { ok: true; jdUtc: number } | { ok: false; error: string };

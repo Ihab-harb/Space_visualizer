@@ -28,7 +28,7 @@ export function PopulationControls() {
     {shown.size > 0 && status === 'error' && <p role="alert">Could not load the orbits. <button type="button" onClick={() => void load()}>Retry</button></p>}
     {data && on.length > 0 && <div className="populations__note">
       <p>
-        Each dot is one real object on its JPL orbit, not drawn to scale. Shown from {datesShown(data.index).from} to {datesShown(data.index).to}.
+        Each dot is one real object on its JPL orbit, not drawn to scale. Shown {datesShown(data.index)}.
         In a test, 90% lay within {(Math.ceil(Math.max(...on.map(g => g.check.p90AngleDeg)) * 10) / 10).toFixed(1)}° of JPL Horizons, seen from the Sun.
       </p>
       <p>
