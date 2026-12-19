@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { hasGround } from '../camera/navigation';
+import { populationIds } from '../core/populations/schema';
 import { filterCatalog, filtersSchema, writeFilters, type BodyFilters } from '../core/catalog/bodyFilters';
 import type { Catalog } from '../core/catalog/catalog';
 import { SMALL_FILTERS, type SmallFilter } from '../core/catalog/smallBodyFilter';
 import { clearLinkedTarget } from './catalogFilters';
 import { layerIds, useLayers } from './layers';
+import { usePopulations } from './populationStore';
 import { useSelectionStore } from './selectionStore';
 import { useTimeStore } from './timeStore';
 import { useUiStore } from './uiStore';
@@ -15,6 +17,8 @@ export const presetSchema = z.strictObject({
   filters: filtersSchema,
   group: z.enum(Object.keys(SMALL_FILTERS) as SmallFilter[]),
   hidden: z.array(z.enum(layerIds)),
+  /** Missing in presets saved before M5: loading one leaves the dots as they are. */
+  populations: z.array(z.enum(populationIds)).optional(),
   camera: z.enum(['orbit', 'follow', 'top', 'ground', 'fly']),
   target: z.string().regex(/^[a-z0-9-]+$/).optional(),
   latitude: z.number().min(-90).max(90).optional(),
@@ -79,6 +83,7 @@ export function capturePreset(name: string, filters: BodyFilters, group: SmallFi
   return {
     name, filters, group, camera: view,
     hidden: [...useLayers.getState().hidden],
+    populations: [...usePopulations.getState().shown],
     target: useSelectionStore.getState().selectedId ?? undefined,
     ...(view === 'ground' ? { latitude, longitude } : {}),
   };
@@ -86,11 +91,12 @@ export function capturePreset(name: string, filters: BodyFilters, group: SmallFi
 
 export function writePresetLink(p: URLSearchParams, preset: FilterPreset) {
   clearLinkedTarget(p);
-  for (const key of ['small', 'lat', 'lon', 'hide']) p.delete(key);
+  for (const key of ['small', 'lat', 'lon', 'hide', 'pop']) p.delete(key);
   writeFilters(p, preset.filters);
   if (preset.group !== 'all') p.set('small', preset.group);
   if (preset.target) p.set('target', preset.target);
   if (preset.hidden.length) p.set('hide', preset.hidden.join(','));
+  if (preset.populations?.length) p.set('pop', preset.populations.join(','));
   p.set('cam', preset.camera);
   if (preset.camera === 'ground') {
     p.set('lat', String(preset.latitude ?? 0));
@@ -107,6 +113,7 @@ export function applyPreset(catalog: Catalog, preset: FilterPreset) {
   const view = useViewStore.getState();
   useLayers.getState().setFilters(filters, group);
   useLayers.getState().setHidden(hidden);
+  if (preset.populations) usePopulations.getState().setShown(preset.populations);
   useUiStore.getState().setDrawerOpen(false);
   useSelectionStore.getState().select(body?.id ?? null);
   view.setView(camera);
@@ -115,6 +122,6 @@ export function applyPreset(catalog: Catalog, preset: FilterPreset) {
   else if (body) view.requestCameraOverride({ targetId: body.id });
   else if (camera === 'orbit') view.requestCameraOverride({ targetId: 'sun', distanceKm: 2.2e9 });
   const url = new URL(window.location.href);
-  writePresetLink(url.searchParams, { ...preset, camera, target: body?.id });
+  writePresetLink(url.searchParams, { ...preset, camera, target: body?.id, populations: [...usePopulations.getState().shown] });
   window.history.replaceState(window.history.state, '', url);
 }

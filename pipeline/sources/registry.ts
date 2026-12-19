@@ -84,6 +84,13 @@ export const SOURCE_SPECS = {
     url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc',
     license: NASA_PUBLIC_DOMAIN,
   },
+  sbdbQuery: {
+    id: 'jpl-sbdb-query',
+    title: 'Small-Body Database Query: orbital elements by orbit class',
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: 'https://ssd-api.jpl.nasa.gov/sbdb_query.api',
+    license: JPL_CONTENT,
+  },
   jplSatPhys: {
     id: 'jpl-sats-phys',
     title: 'Planetary Satellite Physical Parameters',

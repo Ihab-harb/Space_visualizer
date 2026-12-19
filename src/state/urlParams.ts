@@ -4,6 +4,7 @@ import { hasGround } from '../camera/navigation';
 import { layerIds, useLayers, type LayerId } from './layers';
 import type { Catalog } from '../core/catalog/catalog';
 import { TIERS, type Tier } from '../core/catalog/schema';
+import type { PopulationId } from '../core/populations/schema';
 import { parseDateInput } from '../core/time/format';
 import { utcToTdb } from '../core/time/timescales';
 import { parseQualityMode, type QualityMode } from '../render/quality';
@@ -11,6 +12,7 @@ import { CHAPTER_IDS, type ChapterId } from '../ui/chapters/chapterModel';
 import { useChapterStore } from './chapterStore';
 import { viewForStyle } from './exhibitStage';
 import { useExploreStore, type ExploreView } from './exploreStore';
+import { parsePopulations, usePopulations } from './populationStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
 import { JD_MAX, JD_MIN, RATE_STEPS, useTimeStore } from './timeStore';
@@ -21,6 +23,7 @@ export interface UrlOverrides {
   latitude?: number;
   longitude?: number;
   hiddenLayers?: LayerId[];
+  populations?: PopulationId[];
   smallFilter?: SmallFilter;
   filters?: BodyFilters;
   style?: BodyStyle;
@@ -58,6 +61,7 @@ export function parseUrlOverrides(search: string): UrlOverrides {
     const requested = new Set(p.get('hide')!.split(','));
     o.hiddenLayers = layerIds.filter(id => requested.has(id));
   }
+  if (p.has('pop')) o.populations = parsePopulations(p.get('pop'));
   const style = parseBodyStyle(p.get('style'));
   if (style) o.style = style;
   const num = (key: string) => {
@@ -119,6 +123,7 @@ export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
   if (o.latitude !== undefined || o.longitude !== undefined) useViewStore.getState().setSite(o.latitude ?? 0, o.longitude ?? 0);
   if (o.camera && (o.camera !== 'ground' || hasGround(catalog.bodyById.get(o.target ?? '')))) useViewStore.getState().setView(o.camera);
   if (o.hiddenLayers) useLayers.getState().setHidden(o.hiddenLayers);
+  if (o.populations) usePopulations.getState().setShown(o.populations);
   if (o.style) useViewStore.getState().setStyle(o.style);
   const time = useTimeStore.getState();
   if (o.jdTdb !== undefined) time.setJdTdb(o.jdTdb);

@@ -7,6 +7,7 @@ import { tdbToUtc, utcToTdb } from '../core/time/timescales';
 import { startChapters } from '../state/chapterStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useSkyStore } from '../state/skyStore';
+import { datesShown, inShownDates, usePopulations } from '../state/populationStore';
 import { RATE_STEPS, useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
 import { fractionForJd, jdForFraction, timelineTicks } from './timeline';
@@ -40,6 +41,8 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const [error, setError] = useState<string | null>(null);
   const status = validityStatus(catalog.bodies, jdTdb);
   const missing = missingNote(catalog, jdTdb);
+  const populations = usePopulations(s => (s.shown.size ? s.data?.index : undefined));
+  const cloudHidden = populations && !inShownDates(populations, jdTdb) ? datesShown(populations) : null;
   const tourActive = useTourStore((s) => s.active);
   const toggleTour = useTourStore((s) => s.toggle);
   const selectedId = useSelectionStore((s) => s.selectedId);
@@ -165,10 +168,11 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         {outside && <p className="timeline__outside">Outside 1800–2050 — use Go to date</p>}
       </div>
       <footer className="bottom-bar__footer">
-        {(status !== 'high' || missing) && (
+        {(status !== 'high' || missing || cloudHidden) && (
           <div className="time-bar__warning" role="status">
             {status !== 'high' && <p>{VALIDITY_MESSAGES[status]}</p>}
             {missing && <p>{missing}</p>}
+            {cloudHidden && <p>Populations show from {cloudHidden.from} to {cloudHidden.to} only.</p>}
           </div>
         )}
         {skySource && (

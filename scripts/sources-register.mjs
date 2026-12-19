@@ -32,6 +32,7 @@ for (const f of readdirSync('public/data/solar-system/details')) {
   walk(d, '', 'details', f.replace('.json', ''));
 }
 walk(read('public/textures/imagery.json'), '', 'imagery.json', '');
+walk(read('public/data/solar-system/populations/index.json'), '', 'populations', '');
 
 /** Fold the field paths of one source into a short phrase per body. */
 function summary(id) {

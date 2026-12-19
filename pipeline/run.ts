@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ChebyshevFileSchema, EphemerisTableSchema, ImageryFileSchema, type EphemerisTable } from '../src/core/catalog/schema';
 import { buildSearchIndex } from '../src/core/catalog/search';
+import { PopulationIndexSchema } from '../src/core/populations/schema';
 import { readExhibit } from './build/readExhibit';
 import { buildDetails, type DetailsInputs, type EarthRecord } from './build/buildDetails';
 import { buildSolarSystem, MOON_TABLE_FILE } from './build/buildSolarSystem';
@@ -23,7 +24,7 @@ import { hasOwnPosition, namesRecordKey, type LandmarksFile } from './sources/la
 import { namesSource, type NamesFile } from './sources/namesDatabase';
 import { PLANET_SHEET_IDS } from './sources/nssdcPlanetSheet';
 import { quotePageUrl, type InteriorsFile, type MissionsFile } from './sources/quotedReference';
-import { planetSheetUrl, SATELLITE_SHEETS, satelliteSheetUrl, SOURCE_SPECS, type SatelliteSheetId } from './sources/registry';
+import { planetSheetUrl, SATELLITE_SHEETS, satelliteSheetUrl, SOURCE_SPECS, toSource, type SatelliteSheetId } from './sources/registry';
 import { fetchBinaryCached } from './textures/fetchBinary';
 
 const options: FetchOptions = {
@@ -135,6 +136,9 @@ try {
     generatedAt,
   );
   output.sources.sources.push(...built.sources);
+  // The population files are built by `npm run populations`. Their source joins the list here.
+  const populations = PopulationIndexSchema.parse(JSON.parse(await readFile(path.join(OUT_DIR, 'solar-system/populations/index.json'), 'utf8')));
+  output.sources.sources.push(toSource(SOURCE_SPECS.sbdbQuery, populations.retrievedAt));
 
   const ephemeris = new Map<string, unknown>([[MOON_TABLE_FILE, moonTable]]);
   for (const { orbit } of output.bodies.bodies) {

@@ -1,4 +1,5 @@
 import { FilterButton } from './FilterDialog';
+import { PopulationControls } from './PopulationControls';
 import { changeFilters } from '../state/catalogFilters';
 import { parseSmallFilter, SMALL_FILTERS } from '../core/catalog/smallBodyFilter';
 import { hasGround } from '../camera/navigation';
@@ -130,6 +131,7 @@ export function ControlPanel({ count }: { count?: number } = {}) {
               {Object.entries(SMALL_FILTERS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
             </select>
           </label>
+          <PopulationControls />
         </details>
         <p className="control-panel__hint">{view === 'fly'
           ? 'WASD move · R/V up/down · Shift faster · arrows or drag look · Q quality · E effects · F facts · X explore · T tour'

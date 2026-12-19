@@ -27,6 +27,7 @@ import { RenderStateAttributes } from '../render/RenderStateAttributes';
 import { TextureReadiness } from './TextureReadiness';
 import { useSkyStore } from '../state/skyStore';
 import { useSceneStatsStore } from '../state/sceneStatsStore';
+import { PopulationPoints } from './populations/PopulationPoints';
 import { useFrameState } from './FrameStateContext';
 import { useLabelDeclutter } from '../ui/useLabelDeclutter';
 import { ExploreDriver } from './interior/useExploreTransition';
@@ -111,6 +112,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
             <ExhibitStage catalog={catalog} />
+            <PopulationPoints />
             {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
             ))}

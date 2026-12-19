@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "jpl-sbdb-query",
+  "checkSourceId": "jpl-horizons",
+  "retrievedAt": "2026-12-19",
+  "epochJdTdb": 2461200.5,
+  "fromJdTdb": 2457548,
+  "toJdTdb": 2464853,
+  "maxConditionCode": 5,
+  "file": "solar-system/populations/orbits.bin",
+  "sha256": "1f86025d480564a496ed338d036a1c64ef56008128237407c0dd2bda85d9d7cf",
+  "count": 99527,
+  "groups": [
+    {
+      "id": "near-earth",
+      "first": 0,
+      "count": 15340,
+      "listed": 43469,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 2.543,
+        "maxAngleDeg": 16.284
+      }
+    },
+    {
+      "id": "belt",
+      "first": 15340,
+      "count": 65018,
+      "listed": 1531272,
+      "magnitudeLimit": 15,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.555,
+        "maxAngleDeg": 3.561
+      }
+    },
+    {
+      "id": "trojans",
+      "first": 80358,
+      "count": 14535,
+      "listed": 16991,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.65,
+        "maxAngleDeg": 6.289
+      }
+    },
+    {
+      "id": "centaurs",
+      "first": 94893,
+      "count": 680,
+      "listed": 1173,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.215,
+        "maxAngleDeg": 5.115
+      }
+    },
+    {
+      "id": "kuiper",
+      "first": 95573,
+      "count": 3954,
+      "listed": 9219,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 0.041,
+        "maxAngleDeg": 0.068
+      }
+    }
+  ]
+}

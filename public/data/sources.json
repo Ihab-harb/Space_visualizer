@@ -2624,6 +2624,14 @@
       "url": "https://sci.esa.int/web/mars-express/-/58555-crustal-fields-on-mars",
       "license": "ESA; text quoted with attribution (ESA terms of use)",
       "retrievedAt": "2026-12-11"
+    },
+    {
+      "id": "jpl-sbdb-query",
+      "title": "Small-Body Database Query: orbital elements by orbit class",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb_query.api",
+      "license": "NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)",
+      "retrievedAt": "2026-12-19"
     }
   ]
 }

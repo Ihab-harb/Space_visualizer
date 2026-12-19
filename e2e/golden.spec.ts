@@ -625,3 +625,23 @@ for (const view of SMALL_BODY_VIEWS) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const view of [
+  { name: '18-populations-top', query: 'cam=top&target=sun&dist=2600000000' },
+  { name: '18b-populations-overview', query: '' },
+  { name: '18c-populations-kuiper', query: 'cam=top&target=sun&dist=26000000000' },
+  { name: '18d-phone-populations', query: 'cam=top&target=sun&dist=3600000000', phone: true },
+]) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&pop=all&' + view.query);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    await page.waitForFunction(() => {
+      const scene = (window.__svComposer?.() as { passes: { scene: { getObjectByName(name: string): { visible: boolean } | undefined } }[] } | undefined)?.passes[0]?.scene;
+      return scene?.getObjectByName('populations')?.visible;
+    });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}

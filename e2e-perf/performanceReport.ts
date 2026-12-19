@@ -24,7 +24,7 @@ const fmt = (n: number | undefined) => n?.toFixed(2) ?? '—';
 // camera and Exhibit overview record the Sun in frame without a GPU budget.
 function mediumBudget(id: PerfViewId) {
   if (id === 'from-body-sun' || id === 'exhibit-overview') return undefined;
-  return id === 'overview' || id === 'sun' ? 16 : 14;
+  return id === 'overview' || id === 'sun' || id === 'populations' ? 16 : 14;
 }
 
 // H1 T2 applies to the six original Sun-offscreen views. H2 S2 specifies

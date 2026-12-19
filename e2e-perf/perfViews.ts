@@ -14,7 +14,8 @@ type RealisticViewId =
   | 'top-down'
   | 'from-body'
   | 'from-body-sun'
-  | 'fly';
+  | 'fly'
+  | 'populations';
 const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
 export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}` | 'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio';
 
@@ -46,6 +47,8 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
   { id: 'from-body', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=180`, play: false },
   { id: 'from-body-sun', url: `/?date=2026-03-20T12:00:00&pause=1&fx=1&cam=ground&target=earth&lat=-89&lon=0`, play: false },
   { id: 'fly', url: `/?${J}&cam=fly&target=mars&dist=16000&azSun=0`, play: false },
+  // Every population dot, with the Sun in frame as in the overview.
+  { id: 'populations', url: `/?${J}&cam=top&target=sun&dist=2600000000&pop=all`, play: false },
 ];
 
 export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [

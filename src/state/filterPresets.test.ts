@@ -65,3 +65,14 @@ describe('stored presets', () => {
     expect(removePreset('Small')).toBe(false);
   });
 });
+
+it('saves the populations, and still reads presets from before they existed', () => {
+  const before = { ...builtInPresets[0]!, name: 'Old' };
+  expect(decodePresets(JSON.stringify([before, { ...before, name: 'New', populations: ['belt', 'trojans'] }, { ...before, name: 'Bad', populations: ['comets'] }]))
+    .map(p => [p.name, p.populations])).toEqual([['Old', undefined], ['New', ['belt', 'trojans']]]);
+  const p = new URLSearchParams('pop=all');
+  writePresetLink(p, { ...before, populations: ['belt', 'trojans'] });
+  expect(parseUrlOverrides(p.toString()).populations).toEqual(['belt', 'trojans']);
+  writePresetLink(p, before);
+  expect(p.has('pop')).toBe(false);
+});
