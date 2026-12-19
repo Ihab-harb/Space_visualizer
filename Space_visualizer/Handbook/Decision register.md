@@ -192,11 +192,11 @@ Each line: the ruling, then its reason or cost if wrong. The full text is in eac
 - Final fix wave: Venus's radar tag shows on Fields when the global radar toggle is on, because the globe shows radar there too.
 
 ## 7. Open decisions (waiting for the user)
-Kept current in the latest session notes, [[2026-11-15-session-m2b4-pins]] and [[2026-11-19-session-m2b4b-fields]] ("Open for the user"). At the time of writing:
-- M2b.4b: the scoped re-review of the final fix wave; then push and a PR stacked on `m2b4a-pins` when the user asks.
-- Push the latest commits to PR #9, and merge it.
-- Extend the Moon's Horizons table beyond 1800–2051 (from M2b.2).
-- Check the interior colours and the pins on a real GPU (from M2b.3 and M2b.4a).
+As of 2026-12-19. The latest session note has the detail: [[2026-12-19-session-push-and-docs]].
+- **The Moon outside 1800–2051** (from M2b.2): hide it as the other moons are, extend its Horizons table, or leave it with the warning. Claude recommends hiding it.
+- **M5:** what the bulk populations are for. The answer sets which objects are shown. [[2026-12-19-session-push-and-docs#M5 research]]
+- **Merging:** PRs #9 to #12 are open. The later branches are pushed without PRs.
+- **Phobos:** its 2,438,099-byte table was published on 2026-12-10 as an exception to the 1,500,000-byte limit, as Claude recommended. No explicit approval by the user is recorded.
 
 ## Exhibit data
 

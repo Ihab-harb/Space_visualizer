@@ -64,7 +64,7 @@ The contents of `dist/` can be hosted on any static web host.
 | Venus radar map | Select Venus, open the drawer (**F**) and switch on **Show Magellan radar** (or open `?target=venus&radar=1`) |
 | Jump to a date | Type `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` (UTC) and press **Go**. Use negative years for BC (0 = 1 BC, −1000 = 1001 BC). Supported years: −4712 to 9999. Dates before 15 Oct 1582 use the Julian calendar. |
 
-An amber note in the bottom bar means the date is outside 1800–2050, where JPL's lower-accuracy long-range elements are used. Outside 3000 BC–AD 3000, positions are extrapolated.
+The bottom bar can show two amber notes. One means the date is outside 1800–2050, where JPL's lower-accuracy long-range elements are used. Outside 3000 BC–AD 3000, positions are extrapolated. The other, "Not shown (no known position at this date)", names the bodies that have no position then. Most moons and the dwarf planets cover 1800 to 2050, and the asteroids and comets cover 1980 to 2062.
 
 ## 5. Tests and checks
 
@@ -73,7 +73,7 @@ An amber note in the bottom bar means the date is outside 1800–2050, where JPL
 | `npm test` | Runs all unit tests once (Vitest) |
 | `npm run test:watch` | Re-runs unit tests as you edit |
 | `npm run typecheck` | Checks TypeScript types without building |
-| `npm run e2e` | Runs end-to-end tests in headless Chromium (Playwright); starts the dev server automatically if it isn't running |
+| `npm run e2e` | Runs end-to-end tests in headless Chromium (Playwright); starts the dev server automatically if it isn't running. The full run has 323 tests and takes about 45 minutes with `-- --workers=3`. `-- e2e/filters.spec.ts` runs one file. |
 
 ### Golden views
 
@@ -87,7 +87,7 @@ Run `npm run build` first. The startup test serves the production bundle in `dis
 
 `npm run perf` runs Chromium on a real GPU at 1600 × 900. It measures Earth, the overview, the Sun, Explore, chapters, camera and Exhibit views, and the Jupiter and Saturn systems. The URLs are in `e2e-perf/perfViews.ts`. Each view settles for 6 s before the harness records 6 s of animation frames at High, Medium and Low. Auto is sampled every 500 ms for 45 s. Each view must settle in the last 5 s and meet the one-probe and direction checks. Auto must finish at Medium or High except in the Exhibit overview, From-body facing the Sun and the Jupiter and Saturn systems, where the final level is recorded. A separate test selects Earth after the overview and checks recovery to Medium or High.
 
-The timer-off cases disable GPU timing in the four Explore views and chapters. At High and Medium they require the maximum gap between actual scene submissions to stay within 250 ms, including both sample boundaries. The harness also records animation callback intervals. Medium reuses its stationary flare texture for up to 0.1 s between colour updates.
+The timer-off cases disable GPU timing in the four Explore views, chapters and the five Exhibit views that use Explore. At High and Medium they require the maximum gap between actual scene submissions to stay within 250 ms, including both sample boundaries. The harness also records animation callback intervals. Medium reuses its stationary flare texture for up to 0.1 s between colour updates.
 
 Per-pass tests wrap each composer pass in a GPU timer query for 8 s. Effect breakdowns remove effects at run time in the Earth view. The select-and-deselect test measures the interaction hitch. To run one case, use `npx playwright test -c playwright.perf.config.ts -g "frame time sun at medium"`.
 
@@ -99,11 +99,11 @@ The report uses the unrounded GPU medians for comparisons. The Realistic Sun and
 
 Auto and submission checks follow the scope in `perfViews.ts`. The two gap columns show the largest measured gap across High and Medium with the timer on and off. Incomplete rows flag missing GPU, frame, Auto or applicable gap measurements. Keep repeat reports separate. Check Playwright itself for other failures, including startup, recovery and visual checks.
 
-The probe rejects software renderers, including SwiftShader and llvmpipe. If Chromium selects software rendering, try headed mode or an installed Chrome channel in `playwright.perf.config.ts`. The D3D11 flag is specific to Windows. A full run takes about 25 minutes on the Intel UHD. Run it separately from `npm run e2e`.
+The probe rejects software renderers, including SwiftShader and llvmpipe. If Chromium selects software rendering, try headed mode or an installed Chrome channel in `playwright.perf.config.ts`. The D3D11 flag is specific to Windows. A full run has 162 checks and takes about an hour on the Intel UHD. Run it separately from `npm run e2e`.
 
 The frame-cost log resets just before each frame-time measurement window. Late GPU results from the warm-up frames are discarded. The GPU query runs from frame callback priority 0.9 to 1.1 around the effect composer's render at priority 1. CPU timing covers the callbacks from priority −3 to 2. The separate per-pass measurements use one GPU query per composer pass.
 
-To run the ten timer-off cases, use `node node_modules/@playwright/test/cli.js test -c playwright.perf.config.ts -g "timer off"`. The Playwright helper hides the timer-query extension before startup. In the JSON, `frames` counts callbacks and `rendered` counts scene submissions.
+To run the 20 timer-off cases, use `node node_modules/@playwright/test/cli.js test -c playwright.perf.config.ts -g "timer off"`. The Playwright helper hides the timer-query extension before startup. In the JSON, `frames` counts callbacks and `rendered` counts scene submissions.
 
 ## 6. Refreshing the data (optional)
 
@@ -156,7 +156,7 @@ For a **new** curated asteroid, build its orbit and report, then run `npm run ex
 | `npm run e2e` says the browser is missing | Run `npx playwright install chromium`. |
 | `npm run data` fails with a network error | A source may be temporarily down. Run `npm run data:offline` to rebuild from the cache, or try again later. The committed data stays unchanged on failure. |
 | Texture build fails a validation (for example the Mars peak check) | The source product may have changed layout. Run `npm run textures:verify`, and see the vault's Data Sources notes. |
-| Very slow in a VM or remote desktop | There is probably no real GPU. Auto drops straight to Low when frames over 250 ms come back to back: three in a row, or at least two in a row totalling more than 1 s (any normal frame resets the count). This cannot happen in the first 5 s after start-up or after choosing Auto; the median rule (steps down above 18 ms) starts after a 3 s warm-up. Low can still be slow on a software renderer: force it from the start with `?quality=low`, and add `&fx=0` to turn camera effects off. |
+| Very slow in a VM or remote desktop | There is probably no real GPU. Auto drops straight to Low when frames over 250 ms come back to back: three in a row, or at least two in a row totalling more than 1 s (any normal frame resets the count). This cannot happen in the first 5 s after start-up or after choosing Auto; the median rule (steps down above 20 ms) starts after a 3 s warm-up. Low can still be slow on a software renderer: force it from the start with `?quality=low`, and add `&fx=0` to turn camera effects off. |
 | Tour stops immediately | Any key, click, wheel or touch ends it by design. Start it with **T** or the Tour button and leave the mouse and keyboard alone. |
 | Black planets | A shader failed to compile. Check the browser console for `THREE.WebGLProgram`, and report the GPU and browser. |
 

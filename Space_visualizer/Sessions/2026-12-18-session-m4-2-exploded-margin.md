@@ -17,15 +17,15 @@ The user said to continue after [[2026-12-16-session-m4-2-regression#Open for th
 
 ## Reviewed views
 
-![[m4-2-exploded-margin/studio-saturn.png|420]] ![[m4-2-exploded-margin/vesta-section.png|420]]
+![[Assets/m4-2-exploded-margin/studio-saturn.png|420]] ![[Assets/m4-2-exploded-margin/vesta-section.png|420]]
 
-![[m4-2-exploded-margin/date-1969.png|420]] ![[m4-2-exploded-margin/date-1969-phone.png|200]]
+![[Assets/m4-2-exploded-margin/date-1969.png|420]] ![[Assets/m4-2-exploded-margin/date-1969-phone.png|200]]
 
-![[m4-2-exploded-margin/earth-exploded.png|420]]
+![[Assets/m4-2-exploded-margin/earth-exploded.png|420]]
 
 ## Open for the user
 
-- **GitHub.** PRs #9 to #12 are open. Every branch after `h1-performance` is only on this PC. The user has been asked whether to push.
+- **GitHub. Done on December 19:** all branches are pushed. PRs #9 to #12 are still open. [[2026-12-19-session-push-and-docs]]
 
 ## Handoff
 

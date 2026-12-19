@@ -454,3 +454,7 @@ The four Realistic views now meet the GPU median target in the [[2026-12-16-m4-2
 
 - **Star map in screenshots.** `data-textures-ready` does not wait for the sky map. A slow run can capture a view without stars, as in golden 6d on December 18. Include the sky in that signal or wait for it in `golden.spec.ts`.
 - **Hardware suite.** Repeat all 162 checks before a release. Only the affected views were measured after the last changes.
+
+## Open for the user: the Moon outside 1800 to 2051
+
+Open since M2b.2 ([[2026-10-29-session-m2b2-moon]]). Outside its table Earth's Moon uses JPL mean elements, up to 784,535 km off at the far dates, with a warning. Every other moon is hidden outside its table. The choices: hide the Moon too (recommended on December 19), extend the Horizons table, or leave it.

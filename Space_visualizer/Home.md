@@ -24,10 +24,12 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models, style and staging complete. Design decisions are in §12
 - [[2026-12-15-m4-small-bodies-design|M4 spec for the user to read]] covers curated asteroids and comets, then broader filters.
-- [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — complete locally through M3.3. See the amendments and performance results.
+- [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — complete through M3.3. See the amendments and performance results.
 - [[2026-11-28-h2-carry-over-design|H2 spec: carry-over triage and fixes]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; the triage table in §4, calls in §9, "Amended while building" in §10
 
 ## Plans
+"Complete locally" below means built and verified but not merged. Every branch is on GitHub since December 19. PRs #9 to #12 are open.
+
 - [[2026-12-18-m4-2-exploded-margin|M4.2 Exploded margin and older sections]] · [[2026-12-18-session-m4-2-exploded-margin#Handoff|Current handoff]]
 - [[2026-12-16-m4-2-regression|M4.2 review and release check]] · [[2026-12-16-session-m4-2-regression#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-medium-render|M4.2 Medium rendering]] · [[2026-12-16-session-m4-2-medium-render#Handoff|Previous handoff]]
@@ -124,12 +126,15 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0014-small-body-orbit-corrections]]
 
 ## Assets
+- [[2026-12-18-session-m4-2-exploded-margin#Reviewed views|Exploded, Studio, Vesta and the date note]] in `Assets/m4-2-exploded-margin/`.
 - [[2026-12-16-session-m4-2-medium-render#Reviewed views|Interior and eclipse checks]] on the reference desktop and phone viewport.
 - [[2026-12-16-session-m4-2-eros-registration#Reviewed views|Eros in near-infrared]] on desktop and phone.
 - [[2026-12-16-session-m4-2-ryugu-products#Reviewed views|Ryugu’s measured shape]] on desktop and phone.
 - [[2026-12-16-session-m4-2-small-body-products#Reviewed views|Eros, Itokawa and Ryugu]] in `Assets/m4-2-products/`.
 - [[2026-12-16-session-m4-2-filters#Reviewed views|M4.2 screenshots]] in `Assets/m4-2/` show the controls, saving a preset and Jupiter’s four moons.
 - [[2026-12-15-session-m4-1-small-bodies#Reviewed views|M4.1 screenshots]] in `Assets/m4-1/` include four desktop and three phone views.
+- M3 screenshots: `Assets/m3-1/` (cameras), `Assets/m3-2/` ([[2026-12-11-session-m3-2#Reviewed views|moons]]) and `Assets/m3-3/` ([[2026-12-15-session-m3-3-dwarf-planets#Reviewed views|dwarf planets]])
+- Exhibit screenshots: `Assets/m2c2/` (style) and `Assets/m2c3/` (staging)
 - M2a.1 golden screenshots: `Assets/m2a1-golden/` (six PNG views)
 - M2a.2 golden screenshots: `Assets/m2a2-golden/` (nine golden views plus the phone view, AgX, `quality=high&fx=1`)
 - M2a.3 golden screenshots: `Assets/m2a3-golden/` (twelve views: the ten M2a.2 views redone with the new interface, plus `0b-venus-radar` and `5b-phone-drawer`; `quality=high&fx=1`)
@@ -147,6 +152,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 
 ## Sessions
 
+- [[2026-12-19-session-push-and-docs]] records the push of all branches, the M5 research, the Phobos answer and a documentation audit.
 - [[2026-12-18-session-m4-2-exploded-margin]] records the Exploded speed work, the Studio rings and the review of M3.2 to M4.1.
 - [[2026-12-16-session-m4-2-regression]] records the M4.2 review, five fixes and the full browser and GPU runs.
 - [[2026-12-16-session-m4-2-medium-render]] records the four Medium improvements and the remaining checks.
@@ -156,6 +162,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-12-16-session-m4-2-filters]] covers property filters, missing values and saved presets.
 
 - [[2026-12-15-session-m4-1-small-bodies]] closes the programme and records the handoff to M4.2.
+
+- [[2026-12-10-session-m3-validation]], [[2026-12-09-session-m3-mean-plane]], [[2026-12-08-session-m3-sweep]] and [[2026-12-08-session-m3-pilot]] record how the eighteen M3 position tables were fitted, with the Phobos size decision.
 
 - [[2026-12-06-session-m2c3]] — staging checkpoint, first hardware measurements and remaining fixes.
 - [[2026-11-28-session-h2-carry-over]] — H2 implementation and Intel UHD acceptance results through December 3.

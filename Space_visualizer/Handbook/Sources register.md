@@ -8,7 +8,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (329 on 2026-12-16), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (329 on 2026-12-19), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|

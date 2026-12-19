@@ -250,3 +250,9 @@ Intel UHD at 1600 × 900 measured 12.48 ms for Earth at Medium. Auto ended at Me
 ## M4.2 filter checks
 
 Earth took 13.15 ms per frame at Medium on Intel UHD at 1600 × 900. Auto settled at Medium in all 21 views. The first run exceeded the 250 ms submission limit in Surface and Section at High. Both passed on repeat. Fly High also needed a repeat after a texture timeout. [[2026-12-16-m4-2-filters#Hardware measurements]]
+
+## M4.2 Medium rendering and release check
+
+The full hardware run of December 18 passed all 162 checks. Auto settled at Medium in all 21 views. Later that day Exploded came down to 13.12 ms and Section to 13.20 ms, so every view with a 14 ms or 16 ms limit meets it. The speed work is in the scene shaders, not the effect passes: [[scene#Medium rendering costs]] and [[scene#Sampling limits and three-axis cutaways]]. [[2026-12-16-m4-2-regression#GPU medians on December 18|All medians]] · [[2026-12-18-m4-2-exploded-margin#Medium GPU medians|After the speed work]]
+
+`e2e-perf/performanceReport.ts` turns a saved `perf.json` into a table and checks it against the limits. A passing run does not prove that the limits are met, so read the report.

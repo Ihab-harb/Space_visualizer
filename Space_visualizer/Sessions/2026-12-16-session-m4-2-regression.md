@@ -47,14 +47,14 @@ The user asked for the five fixes and the remaining checks, then for the GPU run
 
 The 99 captures were compared with the saved views. Four have no saved view. The differences come from later interface work, with one exception. Saturn's rings in Exhibit Studio are now close to white and their bands are faint. `a71e7cd` (M3.2) corrected the colour decoding of the ring profile and made the rings more opaque at shallow angles. The studio lights were not adjusted for it. The first image is from M2c.3, the second from December 18.
 
-![[m2c3/12e-studio-saturn.png|420]] ![[studio-saturn-december-18.png|420]]
+![[Assets/m2c3/12e-studio-saturn.png|420]] ![[studio-saturn-december-18.png|420]]
 
 ## Open for the user
 
 1. **Exploded at Medium.** Trim its cost further, or accept a miss of about 0.3 ms on this machine.
 2. **Saturn's rings in Studio.** Lower the studio light on the rings so the bands show again, or keep the look.
 3. **Review of older sections.** M3.2 tasks 8 to 14, M3.3 and M4.1 have had no separate review.
-4. **GitHub.** PRs #9 to #12 are open. Nothing after `h1-performance` is pushed.
+4. **GitHub.** PRs #9 to #12 are open. The later branches were pushed on December 19.
 
 **Items 1 to 3 are done.** See [[2026-12-18-session-m4-2-exploded-margin]].
 

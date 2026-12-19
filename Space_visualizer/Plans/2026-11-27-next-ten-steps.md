@@ -163,3 +163,5 @@ Step 9 is complete locally. The catalogue has 28 bodies. All 281 browser tests a
 | 10 | `m4-1-small-bodies` | [[2026-12-15-m4-small-bodies-design]] | [[2026-12-15-m4-1-small-bodies]] | Complete locally. Seven reviewed views and 162 passing hardware checks. [[2026-12-15-session-m4-1-small-bodies]] |
 
 **Pushed 2026-11-28** (the user: "push the code"): PR #10 `m2b4b-fields` into `m2b4a-pins`, PR #11 `m2b5-chapters` into `m2b4b-fields`, PR #12 `h1-performance` into `m2b5-chapters`. PR #9 (M2b.4a into `main`) is still open. Nothing is merged. `h2-carry-over` is not pushed. Session: [[2026-11-28-session-push-plans-pause]].
+
+**Pushed 2026-12-19** (the user: "go ahead"): every branch of Steps 2 to 10 and M4.2, from `h2-carry-over` to `m4-2-exploded-margin`. No PR was opened and nothing was merged. [[2026-12-19-session-push-and-docs]]

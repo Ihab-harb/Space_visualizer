@@ -13,13 +13,13 @@ What the app must do, how well, and the standards the code is held to.
 ## 1. Requirements
 
 ### 1.1 Goals and success criteria (design spec §1, M2 spec §1)
-| Requirement | Measure | Status (2026-11-20) |
+| Requirement | Measure | Status (2026-12-19) |
 |---|---|---|
-| Positions match JPL Horizons within each model's documented accuracy, for any date in range | Tests against committed Horizons vectors; measured error stored and shown | Met (planets within 3× nominal, Neptune Table 1 within 10×; Moon ≤ 0.904 km inside its table) |
+| Positions match JPL Horizons within each model's documented accuracy, for any date in range | Tests against committed Horizons vectors; measured error stored and shown | Met (planets within 3× nominal, Neptune Table 1 within 10×; Moon ≤ 0.904 km inside its table; all 18 M3 tables within their targets; seven M4 tables measured in [[0014-small-body-orbit-corrections]]) |
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
 | Accuracy, information and visuals equally weighted | Design reviews and golden views | Ongoing |
-| 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | On the Intel UHD all eight views settled at Medium with 16.7 ms frame medians. High took 63.85–93.10 ms GPU. Discrete GPU measurement remains open ([[render]]). |
-| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | 40 Realistic, 10 Exhibit style and 12 Exhibit staging screenshots reviewed. [[2026-11-28-m2c3-exhibit-staging]] |
+| 60 fps on a mid-range laptop; 60 fps at High on a desktop GPU and at Medium on a mid-range laptop; Auto settles without oscillating | `npm run perf` on a real GPU; Auto controller tests | On the Intel UHD all 21 views settled at Medium. Frame medians were 16.6 to 16.8 ms. High took 63.32–96.22 ms GPU. Discrete GPU measurement remains open ([[render]]). |
+| Golden views pass the look checklist in both styles | Reviewed screenshots in `Assets/` | 99 captures compared with the saved views on December 18. [[2026-12-16-session-m4-2-regression#Screenshots]] |
 | No regressions in accuracy tests or the citation rule | `npm test` | Met |
 
 ### 1.2 Functional requirements, by section (each spec has the full list)
@@ -36,7 +36,10 @@ What the app must do, how well, and the standards the code is held to.
 - **M2c.3.** Lab, the staged interiors and Studio are complete. [[2026-11-28-m2c3-exhibit-staging]]
 - **M3.1.** The camera, search and layer checks are recorded in [[2026-12-11-session-m3-1]].
 - **M3.2.** Check all 21 bodies, their citations, per-body details, chapter captions and Exhibit models. A moon outside its position table must stay hidden unless a fallback is available. Verify the transit, phone layouts and both planet systems. The startup comparison allows up to one extra second for eleven moons. [[2026-12-11-m3-2-major-moons]]
-- **Next, M3.3.** Extend the same checks to dwarf planets and verify Top-down framing at Kuiper belt distances. [[2026-11-27-next-ten-steps]]
+- **M3.3.** Five dwarf planets, Charon and Vesta, with Top-down framing at Kuiper belt distances. [[2026-12-15-m3-3-dwarf-planets]]
+- **M4.1.** Curated asteroids and comets on corrected JPL orbits, with quick filters. [[2026-12-15-m4-1-small-bodies]]
+- **M4.2.** Property filters and presets, measured shapes and the optional Eros map. A body with no position at the date is not drawn, is named in the bottom bar and never holds the camera. [[2026-12-16-m4-2-filters]] · [[2026-12-18-m4-2-exploded-margin]]
+- **Next, M5.** Bulk populations. [[2026-12-19-session-push-and-docs#M5 research]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -79,13 +82,13 @@ What the app must do, how well, and the standards the code is held to.
 
 ## 3. Testing
 
-| Layer | Tool | What it covers | Size (2026-11-20) |
+| Layer | Tool | What it covers | Size (2026-12-19) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 1,847 tests in 176 files at M2c.3 |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,425 tests in 219 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 222 sources, 10 bodies, 10 details files |
-| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 9 spec files (`fields.spec.ts` added in M2b.4b); the last full run (2026-11-15) had 144 tests, 137 passing in one pass and the rest on rerun; the M2b.4b focused set (fields, golden, layout, explore, features) passed 128 of 128 in one run (2026-11-20) |
-| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (eight views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown | Integrated Intel UHD, all eight views. Auto settled at Medium. The longest timer-off scene-submission gap was 85.5 ms ([[render]]). |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 329 sources, 35 bodies, 35 details files |
+| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 323 tests in 19 spec files. The full run of 2026-12-18 passed 322 first time and one on retry, in 45.6 minutes |
+| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
 **Practices:** test first; a failing test for every fix; fixtures from real responses; no pixel diffs; one Playwright run at a time; Vitest from PowerShell on Windows.
@@ -97,7 +100,10 @@ What the app must do, how well, and the standards the code is held to.
 
 ## 5. Known quality debts (summary)
 The full, current list is in [[2026-10-05-m2a1-carry-over]]. The main ones:
-- No measurement on a discrete GPU yet; the interior colours and the feature light are unchecked on real GPUs.
+- No measurement on a discrete GPU yet. The Intel UHD has been checked through M4.2.
+- The complete hardware suite has not been repeated since the last speed work. The affected views were.
+- Golden screenshots do not wait for the star map.
+- Earth's Moon uses rough mean elements outside 1800 to 2051. The user has yet to choose. [[2026-10-05-m2a1-carry-over#Open for the user: the Moon outside 1800 to 2051]]
 - Tab does not reach the pins; the feature list stays open beside the card on desktop (both left for later by the user).
 - Some hyphenated layer dimensions remain illustrative until the quotation checks can verify them.
 - Fields framing and motion were checked on the Intel UHD in H1 and H2. Discrete GPU coverage remains open.

@@ -148,3 +148,7 @@ The drawer offers **View 3D shape** only with a model and a matching source. A n
 Ryugu opens near the equator to show the ridge. The viewer and the Imagery section expose a separate external reference when `shape.model.mapsSourceId` resolves in the catalogue. [[2026-12-16-session-m4-2-ryugu-products#Reviewed views]]
 
 On Eros, **950 nm albedo** requests the layer only on first selection. The dialog preserves zoom and rotation. A failed or truncated map leaves the lit model available and the same control retries. Closing aborts the download. A legend explains the greys, cyan exclusions and approximate placement. [[2026-12-16-session-m4-2-eros-registration#Reviewed views]]
+
+## Bottom bar notes
+
+The bar has up to two notes in one status block. The first comes from `validityStatus` and is about the accuracy of drawn bodies. The second, "Not shown (no known position at this date)", names up to three missing bodies or counts them, and follows the filters. Explore and Chapters are `aria-disabled` for a selected body without a position. [[2026-12-18-m4-2-exploded-margin#Review of the older sections]]

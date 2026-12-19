@@ -23,7 +23,7 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Fields and aurora (M2b.4b):** in Explore, a **Fields** tab draws each planet's magnetic field from its cited tilt, with flowing particles, the magnetopause at its quoted distance toward the Sun, and aurora ovals where an official sentence says the planet has aurora. The shapes are illustrative and labelled; a card cites every number.
 - **The Moon (M2b.2):** at its real position for 1800 to 2051 (JPL Horizons vectors as a Chebyshev table, within 1 km), with the Earth-Moon barycentre, phase, earthshine, eclipses, NASA's Moon Kit imagery, and cited interior, exosphere and missions. Outside that range the position comes from JPL mean elements and the app shows how far off they are.
 
-- **The catalogue has 35 bodies** including 13 moons, five dwarf planets, six asteroids and two comets. Each body has an Exhibit model. JPL Horizons tables for the M3 additions start on 4 January 1800 and cover 2050. Outside a table’s range the app hides that body and explains the missing position.
+- **The catalogue has 35 bodies** including 13 moons, five dwarf planets, six asteroids and two comets. Each body has an Exhibit model. JPL Horizons tables for the M3 additions start on 4 January 1800 and cover 2050. The asteroids and comets cover 1980 to 2062. Outside a table’s range the app hides that body, and the bottom bar says which bodies are missing. If one is selected, the view goes to the Sun overview, or to the planet of a moon, and Explore and Chapters are unavailable for it.
 - **Pluto and Charon** orbit a common centre of mass. The solar orbit line follows that centre. The globe marks Pluto itself. In Facts & sources, the error against Horizons for the orbit and the error for Pluto’s centre appear separately.
 - **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
@@ -61,7 +61,7 @@ Then open the address Vite prints (normally <http://localhost:5173/>). No server
 ## Quality and camera effects
 
 - **Chapters** (the **Chapters** button in the bottom bar, or key **C** with a body selected): opens Explore on the body and plays up to five short chapters (Overview, Surface, Interior, Fields, Missions), one caption per beat, built only from the cited details. Every number in a caption has a `[n]` link to its source. While they play, the cards and the strip are hidden and the camera drifts slowly. Press **S** to switch styles during the same beat. Other interaction pauses playback, including **Esc**. The bar has Previous, Play or Pause, Next, a chapter list and ✕. In Explore, the **Missions** button opens a timeline of the body's missions, one bar per mission.
-- **Quality** (control panel, or key **Q**): cycles Auto, High, Medium and Low. Auto measures frame time and steps down when the median exceeds 18 ms, and steps up after 10 s under 12 ms. Phones start at Low.
+- **Quality** (control panel, or key **Q**): cycles Auto, High, Medium and Low. Auto measures frame time, and GPU time where the browser reports it. It steps down when the median exceeds 20 ms and steps up after 10 s under 12 ms. Phones start at Low.
 - **Camera effects** (control panel, or key **E**): turns the cinematic effects on or off. Off keeps bloom (reduced) and neutral tone mapping.
 - Press **/** to search bodies and places. Type a name, move through results with the arrow keys and press Enter. Choosing a landmark opens its Surface card.
 - In **Top-down**, drag to pan and scroll or pinch to zoom. **Fit** frames the orbits around the selected body or the Sun. In **From-body**, enter latitude and east longitude, then drag or use the arrow keys to look around. This view requires a mapped solid surface and a rotation model.
@@ -97,12 +97,12 @@ Search for Pluto, Ceres, Eris, Makemake, Haumea or Vesta. The **Orbits** layer c
 
 ### Filters and presets
 
-Open **Filters** or **Controls → Filters** on a phone. Check the categories you want and set any combination of minimum, maximum and parent body. The match count previews the result. **Apply filters** updates the scene, paths, labels, Top-down Fit and search together. **Esc** discards edits. **Reset filters** restores all bodies and keeps your camera mode and layer switches.
+Open **Filters** or **Controls → Filters** on a phone. Check the categories you want and set any combination of minimum, maximum and parent body. The match count previews the result. **Apply filters** updates the scene, paths, labels, Top-down Fit and search together. **Esc** discards edits. Page shortcuts are off while this window or a 3D shape is open. **Reset filters** restores all bodies and keeps your camera mode and layer switches.
 
 | Property | How matching works |
 |---|---|
 | Radius | Model equatorial radius in km, including half the cited diameter for spherical approximations |
-| Sun distance | Heliocentric distance in AU at the simulation date. Results can change while time runs. |
+| Sun distance | Heliocentric distance in AU at the simulation date. Results can change while time runs. Top-down then reframes itself until you zoom or pan. |
 | Orbital period | Published period in days around the parent |
 | Discovery year | Year from a structured discovery date. Antiquity and narrative accounts have no numeric year. |
 | Parent body | Direct parent. **Include unknown** also admits a body without a parent. |

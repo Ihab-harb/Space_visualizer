@@ -332,3 +332,7 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 - Exploded at Medium went from 14.24 to 13.12 ms. Distant rings take fewer samples and grain finer than a pixel is skipped.
 - Saturn's rings no longer glare in Exhibit Studio.
 - Reviewed M3.2 tasks 8 to 14, M3.3 and M4.1. Fixed the camera for dates with no known position, a false accuracy warning and the cutaways of three-axis bodies. [[2026-12-18-m4-2-exploded-margin]]
+
+## 2026-12-19 — Branches pushed, documentation audit
+- Pushed sixteen branches, from `h2-carry-over` to `m4-2-exploded-margin`. No new PRs.
+- Corrected outdated numbers, thresholds and statuses in the README, the setup guide, `CLAUDE.md`, the Handbook and the architecture notes. [[2026-12-19-session-push-and-docs]]
