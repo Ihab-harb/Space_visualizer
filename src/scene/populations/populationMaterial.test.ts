@@ -14,12 +14,13 @@ describe('population dots', () => {
     }
   });
 
-  it('share one date and camera, run the tested number of solver steps, and never write depth', () => {
+  it('share one camera but not the date, run the tested number of solver steps, and never write depth', () => {
     const shared = createPopulationUniforms();
     const [a, b] = [createPopulationMaterial(shared, '#ffffff'), createPopulationMaterial(shared, '#000000')];
-    shared.uDays.value = 12;
-    expect(a.uniforms.uDays.value).toBe(12);
-    expect(b.uniforms.uDays.value).toBe(12);
+    shared.uSize.value = 12;
+    expect([a.uniforms.uSize.value, b.uniforms.uSize.value]).toEqual([12, 12]);
+    a.uniforms.uDays.value = 5;
+    expect(b.uniforms.uDays.value).toBe(0);
     expect(a.uniforms.uColor).not.toBe(b.uniforms.uColor);
     expect(a.vertexShader).toContain(`i < ${KEPLER_STEPS}`);
     expect(a.vertexShader).toContain('#include <logdepthbuf_vertex>');

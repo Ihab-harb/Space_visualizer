@@ -91,7 +91,7 @@ export function capturePreset(name: string, filters: BodyFilters, group: SmallFi
 
 export function writePresetLink(p: URLSearchParams, preset: FilterPreset) {
   clearLinkedTarget(p);
-  for (const key of ['small', 'lat', 'lon', 'hide', 'pop']) p.delete(key);
+  for (const key of ['small', 'lat', 'lon', 'hide', 'pop', 'obj']) p.delete(key);
   writeFilters(p, preset.filters);
   if (preset.group !== 'all') p.set('small', preset.group);
   if (preset.target) p.set('target', preset.target);

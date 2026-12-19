@@ -68,7 +68,7 @@ describe('stored presets', () => {
 
 it('saves the populations, and still reads presets from before they existed', () => {
   const before = { ...builtInPresets[0]!, name: 'Old' };
-  expect(decodePresets(JSON.stringify([before, { ...before, name: 'New', populations: ['belt', 'trojans'] }, { ...before, name: 'Bad', populations: ['comets'] }]))
+  expect(decodePresets(JSON.stringify([before, { ...before, name: 'New', populations: ['belt', 'trojans'] }, { ...before, name: 'Bad', populations: ['moons'] }]))
     .map(p => [p.name, p.populations])).toEqual([['Old', undefined], ['New', ['belt', 'trojans']]]);
   const p = new URLSearchParams('pop=all');
   writePresetLink(p, { ...before, populations: ['belt', 'trojans'] });

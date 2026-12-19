@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sourceId": "jpl-sbdb-query",
   "checkSourceId": "jpl-horizons",
   "retrievedAt": "2026-12-19",
@@ -8,14 +8,18 @@
   "toJdTdb": 2464853,
   "maxConditionCode": 5,
   "file": "solar-system/populations/orbits.bin",
-  "sha256": "1f86025d480564a496ed338d036a1c64ef56008128237407c0dd2bda85d9d7cf",
-  "count": 99527,
+  "sha256": "e361cef21965ac48bc4d8cf240aab0340f9bf68a78daeca200ed5b209b9667d0",
+  "names": {
+    "file": "solar-system/populations/names.txt",
+    "sha256": "660aac1991bb0be52c822d49acbd675d12e8f45f81f84e246e850d0e16712209"
+  },
+  "count": 100695,
   "groups": [
     {
       "id": "near-earth",
       "first": 0,
       "count": 15340,
-      "listed": 43469,
+      "listed": 43470,
       "magnitudeLimit": null,
       "check": {
         "objects": 40,
@@ -69,6 +73,31 @@
         "objects": 40,
         "p90AngleDeg": 0.041,
         "maxAngleDeg": 0.068
+      }
+    },
+    {
+      "id": "comets",
+      "first": 99527,
+      "count": 1168,
+      "epochsJdTdb": [
+        2457548,
+        2458278.5,
+        2459009,
+        2459739.5,
+        2460470,
+        2461200.5,
+        2461931,
+        2462661.5,
+        2463392,
+        2464122.5,
+        2464853
+      ],
+      "listed": 4098,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 1168,
+        "p90AngleDeg": 0.028,
+        "maxAngleDeg": 6.978
       }
     }
   ]

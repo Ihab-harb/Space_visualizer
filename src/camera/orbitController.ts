@@ -75,7 +75,7 @@ export function createOrbitController(initial: OrbitState) {
       if (spherical.distanceKm > 0) state = { ...state, ...spherical };
     },
     focus(bodyId: string, ctx: ControllerContext) {
-      state = { ...state, targetId: bodyId, panOffsetKm: ZERO, distanceKm: ctx.bodyRadiusKm(bodyId) * FOCUS_DISTANCE_RADII };
+      state = { ...state, targetId: bodyId, panOffsetKm: ZERO, distanceKm: ctx.viewDistanceKm?.(bodyId) ?? ctx.bodyRadiusKm(bodyId) * FOCUS_DISTANCE_RADII };
     },
     setView(view: { distanceKm?: number; azimuthRad?: number; elevationRad?: number }) {
       state = {

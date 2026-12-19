@@ -1,4 +1,6 @@
 import { CatalogSearch } from './CatalogSearch';
+import { ObjectCard } from './ObjectCard';
+import { usePopulations } from '../state/populationStore';
 import { useEffect, useRef, useState } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import type { BodyCategory } from '../core/catalog/schema';
@@ -41,6 +43,8 @@ export function Header({ catalog }: { catalog: Catalog }) {
   }, []);
   const selectedId = useSelectionStore((s) => s.selectedId);
   const select = useSelectionStore((s) => s.select);
+  const objectId = useSelectionStore((s) => s.objectId);
+  const population = usePopulations((s) => s.data);
   const jdTdb = useThrottledJd();
   const scaleMode = useViewStore((s) => s.scaleMode);
   const view = useViewStore((s) => s.view);
@@ -54,6 +58,14 @@ export function Header({ catalog }: { catalog: Catalog }) {
   const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
   const detailsEntry = useBodyDetails(body?.id);
 
+  if (objectId !== null && population) {
+    return (
+      <header ref={ref} className="glass header" aria-label="Selected object">
+        <CatalogSearch catalog={catalog} />
+        <ObjectCard catalog={catalog} data={population} object={objectId} />
+      </header>
+    );
+  }
   if (!body) {
     return (
       <header ref={ref} className="glass header" aria-label="Overview">

@@ -2,14 +2,14 @@ import { Color, CustomBlending, ShaderMaterial, Vector3 } from 'three';
 import { GAUSS_K, KEPLER_STEPS } from '../../core/populations/orbit';
 import { AU_KM } from '../../core/units';
 
-/** Shared by every group: one date, one camera, one dot size. */
+/** Shared by every group: one camera, one dot size. The date is each group's own, because the comets change ellipses. */
 export function createPopulationUniforms() {
-  return { uDays: { value: 0 }, uCameraAu: { value: new Vector3() }, uSize: { value: 2 } };
+  return { uCameraAu: { value: new Vector3() }, uSize: { value: 2 } };
 }
 
 /**
  * Mirrors populationPositionAu in core/populations/orbit.ts, which the unit tests check. `position` holds the semi-major axis,
- * eccentricity and mean anomaly, because three.js counts the points from the attribute of that name.
+ * perihelion distance and mean anomaly, because three.js counts the points from the attribute of that name.
  */
 const VERTEX = /* glsl */ `
 #include <common>
@@ -20,17 +20,27 @@ uniform vec3 uCameraAu;
 uniform float uSize;
 void main() {
   float a = position.x;
-  float e = position.y;
+  float q = position.y;
+  float w = q / a;
+  float e = 1.0 - w;
   float m = position.z + ${GAUSS_K} * pow(a, -1.5) * uDays;
   m -= PI2 * floor((m + PI) / PI2);
-  float E = m + 0.85 * e * (m < 0.0 ? -1.0 : 1.0);
+  float alpha = w / (4.0 * e + 0.5);
+  float beta = 0.5 * abs(m) / (4.0 * e + 0.5);
+  float z = pow(beta + sqrt(beta * beta + alpha * alpha * alpha), 1.0 / 3.0);
+  float g = z - alpha / z;
+  g -= 0.078 * g * g * g * g * g / (1.0 + e);
+  float E = (m < 0.0 ? -1.0 : 1.0) * (abs(m) + e * (3.0 * g - 4.0 * g * g * g));
   for (int i = 0; i < ${KEPLER_STEPS}; i++) {
-    float s = e * sin(E);
-    float f = E - s - m;
-    float slope = 1.0 - e * cos(E);
-    E -= f / (slope - 0.5 * f * s / slope);
+    float h = sin(0.5 * E);
+    float x = E * E;
+    float lessSine = abs(E) > 0.5 ? E - sin(E) : E * x / 6.0 * (1.0 - x / 20.0 * (1.0 - x / 42.0 * (1.0 - x / 72.0)));
+    float f = w * E + e * lessSine - m;
+    float slope = w + 2.0 * e * h * h;
+    E -= f / (slope - 0.5 * f * e * sin(E) / slope);
   }
-  vec2 p = a * vec2(cos(E) - e, sqrt(1.0 - e * e) * sin(E));
+  float h = sin(0.5 * E);
+  vec2 p = vec2(q - 2.0 * a * h * h, sqrt(q * (2.0 * a - q)) * sin(E));
   vec3 c = cos(angles);
   vec3 s = sin(angles);
   float u = p.x * c.z - p.y * s.z;
@@ -60,7 +70,7 @@ export function createPopulationMaterial(shared: ReturnType<typeof createPopulat
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    uniforms: { ...shared, uColor: { value: new Color(color) }, uOpacity: { value: 0 } },
+    uniforms: { ...shared, uDays: { value: 0 }, uColor: { value: new Color(color) }, uOpacity: { value: 0 } },
     // Blended, yet drawn with the opaque objects and before them (renderOrder), so planets and orbit lines stay on top.
     blending: CustomBlending,
     depthWrite: false,

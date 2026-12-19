@@ -12,7 +12,10 @@ import { writeMatrix4 } from '../scene/threeMath';
 import { chapterPlayingFor, useChapterStore } from '../state/chapterStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
-import { add, scale, sub } from '../core/math/vec3';
+import { add, length, scale, sub, type Vec3 } from '../core/math/vec3';
+import { objectPositionAu } from '../core/populations/pick';
+import { AU_KM } from '../core/units';
+import { inShownDates, objectPivot, pivotObject, usePopulations } from '../state/populationStore';
 import { advanceTurn, approachInset, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
 import { ringRadii } from '../scene/materials/rings';
@@ -36,10 +39,27 @@ import { prefersReducedMotion } from '../state/reducedMotion';
 
 const INITIAL_DISTANCE_KM = 2.2e9; // ~14.7 AU: the inner system and Jupiter comfortably in view
 
+/** A dot has no drawn size. This keeps the camera a little away from it. */
+const OBJECT_CLEARANCE_KM = 1e4;
+/** A view of one object opens this many times its distance from the Sun away, so that the Sun and its orbit are in sight. */
+const OBJECT_VIEW_FACTOR = 2.4;
+
+/** Where a picked object is, or undefined for a body id or outside the dates the dots are shown for. */
+function objectPositionKm(id: string, jdTdb: number): Vec3 | undefined {
+  const object = pivotObject(id);
+  const { data } = usePopulations.getState();
+  if (object === null || !data || !inShownDates(data.index, jdTdb)) return undefined;
+  return scale(objectPositionAu(data.index, data.orbits, object, jdTdb), AU_KM);
+}
+
 function makeContext(frame: FrameState, catalog: Catalog): ControllerContext {
   return {
-    bodyPosition: (id) => frame.bodyPositionsKm.get(id),
-    bodyRadiusKm: (id) => catalog.bodyById.get(id)?.shape.equatorialRadiusKm ?? 1,
+    bodyPosition: (id) => frame.bodyPositionsKm.get(id) ?? objectPositionKm(id, frame.jdTdb),
+    bodyRadiusKm: (id) => (pivotObject(id) !== null ? OBJECT_CLEARANCE_KM : catalog.bodyById.get(id)?.shape.equatorialRadiusKm ?? 1),
+    viewDistanceKm: (id) => {
+      const position = pivotObject(id) !== null ? objectPositionKm(id, frame.jdTdb) : undefined;
+      return position && OBJECT_VIEW_FACTOR * length(position);
+    },
     bodyOrientation: (id) => frame.bodyOrientation.get(id),
   };
 }
@@ -218,7 +238,9 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       r.transition = null;
     }
     const { view, style, coRotate, focusRequest } = useViewStore.getState();
-    const selectedId = useSelectionStore.getState().selectedId;
+    const { selectedId, objectId } = useSelectionStore.getState();
+    /** What Orbit and Follow centre on: the selected body or the picked object. */
+    const subjectId = selectedId ?? (objectId !== null ? objectPivot(objectId) : null);
     const startTransition = () => {
       if (r.lastPose) r.transition = { from: r.lastPose, startedAt: now };
     };
@@ -367,7 +389,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
           if (s >= 1) r.transition = null;
         }
         r.lastPose = pose;
-        r.lastSelectedId = selectedId;
+        r.lastSelectedId = subjectId;
         frame.cameraPositionKm = pose.positionKm;
         camera.position.set(0, 0, 0);
         camera.quaternion.setFromRotationMatrix(writeMatrix4(lookRotation(pose.positionKm, pose.lookAtKm, pose.up), matrix));
@@ -375,20 +397,21 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       }
     }
 
-    if (view !== r.activeView) {
+    const entered = view !== r.activeView;
+    if (entered) {
       keys.current.clear();
       if (view === 'fly') r.fly = enterFly((overrideNow ? null : r.lastPose) ?? r.orbit.update(NO_INPUT, ctx));
       if (view === 'ground') r.ground = { yaw: 0, pitch: 0 };
-      if (view === 'follow') r.follow.enter(r.lastPose, ctx, selectedId ?? r.orbit.getState().targetId);
-      else if (view === 'orbit') r.orbit.enter(r.lastPose, ctx, r.activeView === 'follow' ? r.follow.getState().targetId : selectedId ?? 'sun');
+      if (view === 'follow') r.follow.enter(r.lastPose, ctx, subjectId ?? r.orbit.getState().targetId);
+      else if (view === 'orbit') r.orbit.enter(r.lastPose, ctx, r.activeView === 'follow' ? r.follow.getState().targetId : subjectId ?? 'sun');
       r.activeView = view;
       startTransition();
     }
-    if (view === 'follow' && selectedId && selectedId !== r.lastSelectedId && selectedId !== r.follow.getState().targetId) {
-      r.follow.setTarget(selectedId, ctx);
+    if (view === 'follow' && subjectId && subjectId !== r.lastSelectedId && subjectId !== r.follow.getState().targetId) {
+      r.follow.setTarget(subjectId, ctx);
       startTransition();
     }
-    r.lastSelectedId = selectedId;
+    r.lastSelectedId = subjectId;
     if (focusRequest && focusRequest.seq !== r.lastFocusSeq) {
       r.lastFocusSeq = focusRequest.seq;
       if (view === 'orbit') {
@@ -409,9 +432,10 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     if (view === 'orbit' || view === 'follow') {
       // The pivot is separate from the selection: it stays after Deselect, so a filter can hide it with nothing selected.
       const pivot = (view === 'follow' ? r.follow : r.orbit).getState().targetId;
-      const drawn = (id: string | null) => id !== null && visible.bodyById.has(id) && !frame.bodyUnknown.has(id);
+      const drawn = (id: string | null) => id !== null && (pivotObject(id) !== null ? ctx.bodyPosition(id) !== undefined
+        : visible.bodyById.has(id) && !frame.bodyUnknown.has(id));
       if (pivot !== sunId && !drawn(pivot)) {
-        const next = [selectedId, placed(pivot)].find(drawn) ?? sunId;
+        const next = [subjectId, placed(pivot)].find(drawn) ?? sunId;
         r.orbit.focus(next, ctx);
         if (next === sunId) r.orbit.setView({ distanceKm: INITIAL_DISTANCE_KM });
         r.activeView = 'orbit';
@@ -451,7 +475,9 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     } else if (view === 'top') {
       const parent = visible.bodies[0]?.parentId;
       const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
-      const id = placed(selectedId ?? (singleSystem ? parent : 'sun'));
+      // A dot picked in Top-down leaves the view where it is.
+      const held = objectId !== null && !entered && r.top.target ? r.top.target : null;
+      const id = placed(selectedId ?? held ?? (singleSystem ? parent : 'sun'));
       const fitSeq = useViewStore.getState().fitSeq;
       // Time can change a distance filter's result. Frame the new set only while the reader has not moved the view.
       if (id !== r.top.target || r.top.fitSeq !== fitSeq || (visible !== r.top.visible && !r.top.moved)) {

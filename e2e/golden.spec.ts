@@ -631,16 +631,21 @@ for (const view of [
   { name: '18b-populations-overview', query: '' },
   { name: '18c-populations-kuiper', query: 'cam=top&target=sun&dist=26000000000' },
   { name: '18d-phone-populations', query: 'cam=top&target=sun&dist=3600000000', phone: true },
+  { name: '18e-comets', query: 'pop=comets&cam=top&target=sun&dist=9000000000' },
+  { name: '18f-object', query: 'pop=near-earth&obj=20099942', object: true },
+  { name: '18g-object-comet', query: 'pop=comets&obj=1000132', object: true },
+  { name: '18h-phone-object', query: 'pop=near-earth&obj=20099942', object: true, phone: true },
 ]) {
   test(`golden ${view.name}`, async ({ page }) => {
     await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&pop=all&' + view.query);
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + (view.query.startsWith('pop=') ? '' : 'pop=all&') + view.query);
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
     await page.waitForFunction(() => {
       const scene = (window.__svComposer?.() as { passes: { scene: { getObjectByName(name: string): { visible: boolean } | undefined } }[] } | undefined)?.passes[0]?.scene;
       return scene?.getObjectByName('populations')?.visible;
     });
+    if ('object' in view) await expect(page.locator('[data-label-id="object"]')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `test-results/golden/${view.name}.png` });
   });

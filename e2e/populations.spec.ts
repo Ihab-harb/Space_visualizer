@@ -32,7 +32,7 @@ test('nothing loads until a group is switched on, and each switch shows its own 
   await layers(page).click();
   const panel = page.getByRole('group', { name: 'Populations' });
   await panel.getByRole('checkbox', { name: 'Jupiter trojans' }).check();
-  await pollDots(page).toEqual({ visible: true, groups: [false, false, true, false, false] });
+  await pollDots(page).toEqual({ visible: true, groups: [false, false, true, false, false, false] });
   await expect(panel).toContainText('14,535');
   await expect(panel).toContainText('Shown from 8 Jun 2016 to 8 Jun 2036');
   await expect(panel).not.toContainText('magnitude');
@@ -40,7 +40,9 @@ test('nothing loads until a group is switched on, and each switch shows its own 
   await expect(panel).toContainText('65,018 of 1,531,272 listed');
   await expect(panel.getByRole('link', { name: 'JPL Small-Body Database' })).toHaveAttribute('href', /ssd-api\.jpl\.nasa\.gov/);
   await expect(panel.getByRole('link', { name: 'JPL Horizons' })).toBeVisible();
-  for (const name of ['Jupiter trojans', 'Main asteroid belt']) await panel.getByRole('checkbox', { name }).uncheck();
+  await panel.getByRole('checkbox', { name: 'Comets' }).check();
+  await expect(panel).toContainText('1,168 of 4,098 listed are shown');
+  for (const name of ['Jupiter trojans', 'Main asteroid belt', 'Comets']) await panel.getByRole('checkbox', { name }).uncheck();
   await pollDots(page).toBeNull();
   expect(requests.sort()).toEqual(['index.json', 'orbits.bin']);
   expect(errors).toEqual([]);
@@ -54,8 +56,9 @@ test('the GPU draws each object where the tested orbit code puts it', async ({ p
   const places = await page.evaluate(async () => {
     // Served by the dev server, so this is the same module the unit tests check.
     const { populationPositionAu, decodeOrbits } = await import('/src/core/populations/orbit.ts' as string) as typeof import('../src/core/populations/orbit');
+    const { recordCount } = await import('/src/core/populations/schema.ts' as string) as typeof import('../src/core/populations/schema');
     const index = await (await fetch('/data/solar-system/populations/index.json')).json();
-    const orbits = decodeOrbits(await (await fetch('/data/' + index.file)).arrayBuffer(), index.count);
+    const orbits = decodeOrbits(await (await fetch('/data/' + index.file)).arrayBuffer(), recordCount(index));
     const { scene, camera } = (window.__svComposer!() as { passes: { scene: Scene; camera: PerspectiveCamera }[] }).passes[0]!;
     const points = scene.getObjectByName('populations') as Points<never, ShaderMaterial[]>;
     const { uCameraAu, uDays } = points.material[0]!.uniforms;
@@ -139,7 +142,7 @@ test('a saved preset brings its populations back', async ({ page }) => {
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await dialog.getByLabel('Preset', { exact: true }).selectOption('Belts');
   await dialog.getByText('Load', { exact: true }).click();
-  await pollDots(page).toEqual({ visible: true, groups: [false, true, false, false, true] });
+  await pollDots(page).toEqual({ visible: true, groups: [false, true, false, false, true, false] });
 });
 
 for (const [width, height] of [[1280, 720], [390, 844]] as const) {

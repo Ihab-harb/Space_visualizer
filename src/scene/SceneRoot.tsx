@@ -27,7 +27,7 @@ import { RenderStateAttributes } from '../render/RenderStateAttributes';
 import { TextureReadiness } from './TextureReadiness';
 import { useSkyStore } from '../state/skyStore';
 import { useSceneStatsStore } from '../state/sceneStatsStore';
-import { PopulationPoints } from './populations/PopulationPoints';
+import { PopulationPoints, type DotClick } from './populations/PopulationPoints';
 import { useFrameState } from './FrameStateContext';
 import { useLabelDeclutter } from '../ui/useLabelDeclutter';
 import { ExploreDriver } from './interior/useExploreTransition';
@@ -81,6 +81,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
   const sceneRef = useRef<HTMLDivElement>(null);
   const interiorLabels = useMemo(createLabelBridge, []);
   const featurePins = useMemo(createPinBridge, []);
+  const dotClick: DotClick = useRef(null);
   useLabelDeclutter(labelLayer);
   const loadSky = useSkyStore((s) => s.load);
   useEffect(() => {
@@ -94,7 +95,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
         gl={{ logarithmicDepthBuffer: true, antialias: false }}
         camera={{ fov: 50, near: CAMERA_NEAR_KM, far: CAMERA_FAR_KM, position: [0, 0, 0] }}
         dpr={canvasDpr(level, pixelRatio)}
-        onPointerMissed={onEmptyClick}
+        onPointerMissed={event => { onEmptyClick(); dotClick.current?.(event); }}
       >
         <color attach="background" args={['#03050b']} />
         <LabelLayerContext.Provider value={labelLayer}>
@@ -112,7 +113,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
             <ExhibitStage catalog={catalog} />
-            <PopulationPoints />
+            <PopulationPoints onClick={dotClick} />
             {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
             ))}

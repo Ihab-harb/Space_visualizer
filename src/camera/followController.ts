@@ -64,7 +64,7 @@ export function createFollowController(initial: FollowState) {
       state = saved;
     },
     setTarget(bodyId: string, ctx: ControllerContext) {
-      state = { ...state, targetId: bodyId, distanceKm: ctx.bodyRadiusKm(bodyId) * FOLLOW_DISTANCE_RADII };
+      state = { ...state, targetId: bodyId, distanceKm: ctx.viewDistanceKm?.(bodyId) ?? ctx.bodyRadiusKm(bodyId) * FOLLOW_DISTANCE_RADII };
     },
     enter(from: CameraPose | null, ctx: ControllerContext, targetId: string) {
       this.setTarget(targetId, ctx);
