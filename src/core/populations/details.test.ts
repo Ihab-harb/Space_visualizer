@@ -44,6 +44,12 @@ describe('searching objects', () => {
     expect(found('achilles')[0]).toBe('588 Achilles');
   });
 
+  it('keeps each group together, so that the arrow keys follow the list on screen', () => {
+    const groups = searchObjects(index, names, 'wild').map(m => m.group.id);
+    expect(new Set(groups).size).toBeGreaterThan(1);
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toHaveLength(new Set(groups).size);
+  });
+
   it('waits for two characters, stops at its limit and stays quick', () => {
     expect(found('a')).toEqual([]);
     expect(found('zzzzqq')).toEqual([]);

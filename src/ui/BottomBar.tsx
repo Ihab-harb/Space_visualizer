@@ -7,7 +7,7 @@ import { tdbToUtc, utcToTdb } from '../core/time/timescales';
 import { startChapters } from '../state/chapterStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useSkyStore } from '../state/skyStore';
-import { datesShown, inShownDates, usePopulations } from '../state/populationStore';
+import { datesShown, inShownDates, openLinkedObject, usePopulations } from '../state/populationStore';
 import { RATE_STEPS, useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
 import { fractionForJd, jdForFraction, timelineTicks } from './timeline';
@@ -44,6 +44,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const populations = usePopulations(s => (s.shown.size ? s.data?.index : undefined));
   const cloudFailed = usePopulations(s => s.shown.size > 0 && s.status === 'error');
   const cloudHidden = populations && !inShownDates(populations, jdTdb) ? datesShown(populations) : null;
+  const failedLink = usePopulations(s => s.failedLink);
   const tourActive = useTourStore((s) => s.active);
   const toggleTour = useTourStore((s) => s.toggle);
   const selectedId = useSelectionStore((s) => s.selectedId);
@@ -169,12 +170,13 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         {outside && <p className="timeline__outside">Outside 1800–2050 — use Go to date</p>}
       </div>
       <footer className="bottom-bar__footer">
-        {(status !== 'high' || missing || cloudHidden || cloudFailed) && (
+        {(status !== 'high' || missing || cloudHidden || cloudFailed || failedLink) && (
           <div className="time-bar__warning" role="status">
             {status !== 'high' && <p>{VALIDITY_MESSAGES[status]}</p>}
             {missing && <p>{missing}</p>}
             {cloudHidden && <p>Populations show only {cloudHidden}.</p>}
             {cloudFailed && <p>Could not load the populations. <button type="button" onClick={() => void usePopulations.getState().load()}>Retry</button></p>}
+            {failedLink && <p>Could not load the linked object. <button type="button" onClick={() => void openLinkedObject(failedLink.spkid, failedLink.centre)}>Retry</button></p>}
           </div>
         )}
         {skySource && (

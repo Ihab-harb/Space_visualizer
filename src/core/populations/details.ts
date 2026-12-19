@@ -96,7 +96,10 @@ export function searchObjects(index: PopulationIndex, { lines, folded }: ObjectN
     const r = rank(name, query);
     if (r !== null && best[r]!.length < limit) best[r]!.push(object);
   });
-  return best.flat().slice(0, limit).map(object => ({
+  const matches = best.flat().slice(0, limit).map(object => ({
     object, name: shortName(lines[object]!.split('\t', 2)[1]!), group: groupOf(index, object),
   }));
+  // The list shows one block per group, the group of the best match first.
+  const order = matches.map(m => m.group);
+  return matches.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 }

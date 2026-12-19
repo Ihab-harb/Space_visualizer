@@ -21,6 +21,8 @@ interface PopulationState {
   /** Names load apart from the orbits: on the first picked dot, the first search among the objects, or a link to one. */
   namesStatus: 'idle' | 'loading' | 'ready' | 'error';
   names: ObjectNames | null;
+  /** A link to an object whose files did not load, for a message with a Retry. */
+  failedLink: { spkid: number; centre: boolean } | null;
   toggle(id: PopulationId): void;
   setShown(ids: readonly PopulationId[]): void;
   load(fetchImpl?: typeof fetch): Promise<void>;
@@ -49,6 +51,7 @@ export const usePopulations = create<PopulationState>()((set, get) => ({
   data: null,
   namesStatus: 'idle',
   names: null,
+  failedLink: null,
   toggle: id => {
     const shown = new Set(get().shown);
     if (!shown.delete(id)) shown.add(id);
@@ -104,6 +107,7 @@ export const pivotObject = (id: string): number | null => (id.startsWith('object
 
 /** A click on a dot: select it where it is. */
 export function pickObject(object: number): void {
+  usePopulations.setState({ failedLink: null });
   useUiStore.getState().setDrawerOpen(false);
   useSelectionStore.getState().selectObject(object);
   void usePopulations.getState().loadNames();
@@ -124,9 +128,14 @@ export function showObject(object: number, centre = true): void {
 /** `obj=20099942`: opens on one object once its name is known. An unknown number changes nothing. */
 export async function openLinkedObject(spkid: number, centre: boolean): Promise<void> {
   const before = useSelectionStore.getState();
+  usePopulations.setState({ failedLink: null });
   await usePopulations.getState().loadNames();
   const { names } = usePopulations.getState();
-  const object = names && findSpkId(names, spkid);
+  if (!names) {
+    usePopulations.setState({ failedLink: { spkid, centre } });
+    return;
+  }
+  const object = findSpkId(names, spkid);
   const now = useSelectionStore.getState();
   // The reader may have picked something else while the files were loading.
   if (object === null || now.selectedId !== before.selectedId || now.objectId !== before.objectId) return;

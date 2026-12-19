@@ -20,7 +20,8 @@ test('a parent filter keeps moons functional with no visible Sun, Earth or paren
   await expect(page.locator('[data-label-id="jupiter"]')).toHaveCount(0);
   const search = page.getByRole('combobox', { name: 'Search bodies and places' });
   await search.fill('olympus mons');
-  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(0);
+  // Only the offer to look among the asteroids and comets.
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveText([/^Search asteroids and comets/]);
   await search.fill('Europa');
   await search.press('Enter');
   await expect(page.locator('.header')).toContainText('From Earth');

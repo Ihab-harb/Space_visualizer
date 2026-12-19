@@ -14,6 +14,8 @@ const facts = (spkid: number, jd = index.epochJdTdb) => {
   return objectFacts(data, object, parseDetails(names.lines[object]!), jd, [1, 0, 0]);
 };
 
+const spkidOf = (fullName: string) => parseDetails(names.lines.find(l => l.split('\t')[1] === fullName)!).spkid;
+
 describe('object facts', () => {
   it('shows no more digits than the measured error allows', () => {
     expect(distanceDecimals(2.5, 1.6)).toBe(1);
@@ -39,6 +41,19 @@ describe('object facts', () => {
     const f = facts(1_000_132);
     expect(f.certainty).toBe('JPL gives this orbit no uncertainty rating. Its observations span 29 years.');
     expect(f.error).toMatch(/all [\d,]+ objects/);
+  });
+
+  it('states a comet’s period only where its eleven ellipses agree on it', () => {
+    const at = (spkid: number, years: number) => facts(spkid, index.epochJdTdb + years * 365.25).orbit;
+    // The Sun’s own motion swings the ellipse of a comet this far out between 1,400 and 390,000 AU.
+    for (const years of [-4, 0, 8]) {
+      expect(at(spkidOf('C/2016 M1 (PANSTARRS)'), years)).toMatch(/^It comes as near as 2\.21 AU to the Sun, on an orbit tilted [\d.]+° from Earth’s\. The orbit is so long/);
+    }
+    expect(at(1_000_132, 0)).toMatch(/about 2,[345]00 years/);
+    expect(at(1_000_132, 0)).toMatch(/as far as 3[5-7]0 AU/);
+    // Jupiter really did shorten this one in 2021.
+    const p2 = spkidOf('P/2022 P2 (ZTF)');
+    expect([at(p2, -10), at(p2, 0)].map(t => /about ([\d.]+) years/.exec(t)![1])).toEqual([expect.stringMatching(/^1[45]/), expect.stringMatching(/^9/)]);
   });
 
   it('gives no distances outside the shown dates', () => {

@@ -91,7 +91,7 @@ test('search finds an asteroid with every dot off, switches its group on and cen
   await expect(title(page)).toHaveText('99942 Apophis');
   await expect(card(page)).toContainText('Potentially hazardous');
   await dotsReady(page);
-  expect(await page.evaluate(() => window.__svCamera!())).toMatchObject({ view: 'orbit', targetId: expect.stringMatching(/^object:\d+$/) });
+  await expect.poll(() => page.evaluate(() => window.__svCamera!())).toMatchObject({ view: 'orbit', targetId: expect.stringMatching(/^object:\d+$/) });
   const ring = page.locator('.object-ring');
   await expect(ring).toBeVisible();
   const at = (await ring.boundingBox())!;
@@ -125,6 +125,32 @@ test('a link opens on a comet, and switching the comets off closes it', async ({
   await panel.getByRole('checkbox', { name: 'Comets' }).uncheck();
   await expect(card(page)).toHaveCount(0);
   await expect(page.locator('.object-ring')).toHaveCount(0);
+  // The camera does not stay on a point where nothing is drawn.
+  await expect.poll(() => page.evaluate(() => window.__svCamera!().targetId)).toBe('sun');
+});
+
+test('a link whose files fail says so and can be opened again', async ({ page }) => {
+  let broken = true;
+  await page.route('**/populations/orbits.bin', route => (broken ? route.fulfill({ status: 500, body: '' }) : route.continue()));
+  await open(page, '&obj=20099942');
+  const note = page.locator('.bottom-bar').getByRole('status');
+  await expect(note).toContainText('Could not load the linked object.', { timeout: 20_000 });
+  broken = false;
+  await note.getByRole('button', { name: 'Retry' }).click();
+  await expect(title(page)).toHaveText('99942 Apophis', { timeout: 20_000 });
+  await expect(page.getByText('Could not load the linked object.')).toHaveCount(0);
+});
+
+test('with a dot picked in Top-down, a filter still frames its own result', async ({ page }) => {
+  await open(page, '&obj=20000588&cam=top');
+  await expect(title(page)).toHaveText('588 Achilles', { timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => window.__svCamera!())).toMatchObject({ view: 'top', targetId: 'sun' });
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Parent body').selectOption('jupiter');
+  await dialog.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(title(page)).toHaveText('588 Achilles');
+  await expect.poll(() => page.evaluate(() => window.__svCamera!().targetId)).toBe('jupiter');
 });
 
 test('names that fail to load leave the dots working and can be retried', async ({ page }) => {

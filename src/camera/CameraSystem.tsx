@@ -14,6 +14,7 @@ import { useExploreStore } from '../state/exploreStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { add, length, scale, sub, type Vec3 } from '../core/math/vec3';
 import { objectPositionAu } from '../core/populations/pick';
+import { groupOf } from '../core/populations/schema';
 import { AU_KM } from '../core/units';
 import { inShownDates, objectPivot, pivotObject, usePopulations } from '../state/populationStore';
 import { advanceTurn, approachInset, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
@@ -39,26 +40,32 @@ import { prefersReducedMotion } from '../state/reducedMotion';
 
 const INITIAL_DISTANCE_KM = 2.2e9; // ~14.7 AU: the inner system and Jupiter comfortably in view
 
-/** A dot has no drawn size. This keeps the camera a little away from it. */
-const OBJECT_CLEARANCE_KM = 1e4;
+/**
+ * A dot has no drawn size. The graphics card places it in 32-bit numbers, good to about 3 millionths of its distance from the Sun,
+ * so the camera stays this share of that distance away. Closer up the dot would leave its ring.
+ */
+const OBJECT_CLEARANCE = 1e-3;
 /** A view of one object opens this many times its distance from the Sun away, so that the Sun and its orbit are in sight. */
 const OBJECT_VIEW_FACTOR = 2.4;
 
-/** Where a picked object is, or undefined for a body id or outside the dates the dots are shown for. */
+/** Where a picked object is. Undefined for a body id, outside the dates of the dots, and while its group is switched off. */
 function objectPositionKm(id: string, jdTdb: number): Vec3 | undefined {
   const object = pivotObject(id);
-  const { data } = usePopulations.getState();
-  if (object === null || !data || !inShownDates(data.index, jdTdb)) return undefined;
+  const { data, shown } = usePopulations.getState();
+  if (object === null || !data || !inShownDates(data.index, jdTdb) || !shown.has(groupOf(data.index, object).id)) return undefined;
   return scale(objectPositionAu(data.index, data.orbits, object, jdTdb), AU_KM);
 }
 
 function makeContext(frame: FrameState, catalog: Catalog): ControllerContext {
   return {
     bodyPosition: (id) => frame.bodyPositionsKm.get(id) ?? objectPositionKm(id, frame.jdTdb),
-    bodyRadiusKm: (id) => (pivotObject(id) !== null ? OBJECT_CLEARANCE_KM : catalog.bodyById.get(id)?.shape.equatorialRadiusKm ?? 1),
+    bodyRadiusKm: (id) => {
+      const object = objectPositionKm(id, frame.jdTdb);
+      return object ? OBJECT_CLEARANCE * length(object) : catalog.bodyById.get(id)?.shape.equatorialRadiusKm ?? 1;
+    },
     viewDistanceKm: (id) => {
-      const position = pivotObject(id) !== null ? objectPositionKm(id, frame.jdTdb) : undefined;
-      return position && OBJECT_VIEW_FACTOR * length(position);
+      const object = objectPositionKm(id, frame.jdTdb);
+      return object && OBJECT_VIEW_FACTOR * length(object);
     },
     bodyOrientation: (id) => frame.bodyOrientation.get(id),
   };
@@ -418,7 +425,9 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
         r.orbit.focus(focusRequest.bodyId, ctx);
         startTransition();
       } else {
-        useSelectionStore.getState().select(focusRequest.bodyId);
+        const object = pivotObject(focusRequest.bodyId);
+        if (object !== null) useSelectionStore.getState().selectObject(object);
+        else useSelectionStore.getState().select(focusRequest.bodyId);
       }
     }
     if (coRotate !== r.lastCoRotate) {
@@ -475,10 +484,10 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     } else if (view === 'top') {
       const parent = visible.bodies[0]?.parentId;
       const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
-      // A dot picked in Top-down leaves the view where it is.
-      const held = objectId !== null && !entered && r.top.target ? r.top.target : null;
-      const id = placed(selectedId ?? held ?? (singleSystem ? parent : 'sun'));
       const fitSeq = useViewStore.getState().fitSeq;
+      // A dot picked in Top-down leaves the view where it is, until a filter or Fit asks for a new one.
+      const held = objectId !== null && !entered && r.top.fitSeq === fitSeq && r.top.visible === visible && r.top.target ? r.top.target : null;
+      const id = placed(selectedId ?? held ?? (singleSystem ? parent : 'sun'));
       // Time can change a distance filter's result. Frame the new set only while the reader has not moved the view.
       if (id !== r.top.target || r.top.fitSeq !== fitSeq || (visible !== r.top.visible && !r.top.moved)) {
         const hidden = useLayers.getState().hidden;

@@ -113,7 +113,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
             <ExhibitStage catalog={catalog} />
-            <PopulationPoints onClick={dotClick} />
+            <PopulationPoints onClick={dotClick} visible={visible} />
             {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
               <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
             ))}

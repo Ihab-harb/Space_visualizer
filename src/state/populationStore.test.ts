@@ -14,7 +14,7 @@ const serve = (broken = false) => vi.fn(async (url: string | URL | Request) => {
 });
 
 beforeEach(() => {
-  usePopulations.setState({ ...initial, shown: new Set(), status: 'idle', data: null, namesStatus: 'idle', names: null }, true);
+  usePopulations.setState({ ...initial, shown: new Set(), status: 'idle', data: null, namesStatus: 'idle', names: null, failedLink: null }, true);
   useSelectionStore.setState({ selectedId: null, objectId: null });
   useViewStore.setState({ view: 'orbit', focusRequest: null });
   vi.unstubAllGlobals();
@@ -116,6 +116,17 @@ describe('picked objects', () => {
     useSelectionStore.getState().select('mars');
     await opening;
     expect(useSelectionStore.getState()).toMatchObject({ selectedId: 'mars', objectId: null });
+  });
+
+  it('remembers a link whose files failed, so that it can be opened again', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    await openLinkedObject(APOPHIS, true);
+    expect(object()).toBeNull();
+    expect(usePopulations.getState().failedLink).toEqual({ spkid: APOPHIS, centre: true });
+    vi.stubGlobal('fetch', serve());
+    await openLinkedObject(APOPHIS, true);
+    expect(object()).not.toBeNull();
+    expect(usePopulations.getState().failedLink).toBeNull();
   });
 
   it('reports names that fail to load, with the dots still there, and loads them on retry', async () => {
