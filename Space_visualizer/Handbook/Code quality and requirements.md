@@ -13,7 +13,7 @@ What the app must do, how well, and the standards the code is held to.
 ## 1. Requirements
 
 ### 1.1 Goals and success criteria (design spec §1, M2 spec §1)
-| Requirement | Measure | Status (2026-12-19) |
+| Requirement | Measure | Status (2026-12-20) |
 |---|---|---|
 | Positions match JPL Horizons within each model's documented accuracy, for any date in range | Tests against committed Horizons vectors; measured error stored and shown | Met (planets within 3× nominal, Neptune Table 1 within 10×; Moon ≤ 0.904 km inside its table; all 18 M3 tables within their targets; seven M4 tables measured in [[0014-small-body-orbit-corrections]]) |
 | Every displayed value links to its source; the build fails if one lacks a source | Zod and `sourceId` resolution; citation UI tests | Met |
@@ -40,7 +40,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M4.1.** Curated asteroids and comets on corrected JPL orbits, with quick filters. [[2026-12-15-m4-1-small-bodies]]
 - **M4.2.** Property filters and presets, measured shapes and the optional Eros map. A body with no position at the date is not drawn, is named in the bottom bar and never holds the camera. [[2026-12-16-m4-2-filters]] · [[2026-12-18-m4-2-exploded-margin]]
 - **M5.1.** 99,527 real small bodies as switchable dots, with a measured error and a date window. [[2026-12-19-m5-1-populations]]
-- **Next, M5.2.** Comets, and finding a single dot. [[2026-12-19-m5-populations-design#8. My calls]]
+- **M5.2.** 1,168 comets, and a name, card, search and link for each of the 100,695 objects. [[2026-12-20-m5-2-comets-and-picking]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -83,12 +83,12 @@ What the app must do, how well, and the standards the code is held to.
 
 ## 3. Testing
 
-| Layer | Tool | What it covers | Size (2026-12-19) |
+| Layer | Tool | What it covers | Size (2026-12-20) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,437 tests in 221 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,468 tests in 224 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
 | Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 329 sources, 35 bodies, 35 details files |
-| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 334 tests in 20 spec files. The full run of 2026-12-19 passed 330 first time and 4 on retry, in 44.7 minutes |
+| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 345 tests in 21 spec files. The full run of 2026-12-20 passed 345 first time, in 42.7 minutes |
 | Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 

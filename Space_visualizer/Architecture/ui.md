@@ -155,6 +155,8 @@ On Eros, **950 nm albedo** requests the layer only on first selection. The dialo
 
 The bar has up to two notes in one status block. The first comes from `validityStatus` and is about the accuracy of drawn bodies. The second, "Not shown (no known position at this date)", names up to three missing bodies or counts them, and follows the filters. Explore and Chapters are `aria-disabled` for a selected body without a position. [[2026-12-18-m4-2-exploded-margin#Review of the older sections]]
 
-## Populations (M5.1)
+## Populations (M5)
 
 `PopulationControls` sits in Layers: a switch, colour and count per group, then what the dots are, their dates, the measured error, the rules and both sources. Counts are exact, because `formatNumber` keeps only six significant digits. The bottom bar reports dates outside the window and a failed download with Retry. The control panel now scrolls inside a short window and leaves room for an open drawer.
+
+`ObjectCard` takes the header's place for a picked object, with `objectFacts.ts` for the numbers. Distances show only the decimals that the group's measured error allows. `CatalogSearch` lists catalogue bodies first, then objects by group. Until the names are loaded its last row offers to load them.

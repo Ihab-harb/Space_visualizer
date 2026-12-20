@@ -62,3 +62,7 @@ A moon-only result around one planet uses that planet’s position as the Top-do
 The Orbit and Follow pivot is separate from the selection. Each frame checks that the pivot is in the visible catalogue. A hidden pivot moves to the selected body, or to the Sun at 2.2 × 10⁹ km, and Follow changes to Orbit. The Sun is always allowed. A camera override that asks for Orbit is not followed by `orbit.enter`, which would bring back the last view's body. Dev builds expose `window.__svCamera()` for tests. [[2026-12-16-m4-2-regression#Review fixes]]
 
 A pivot in `frame.bodyUnknown` is handled the same way, but a moon falls back to its planet. Top-down and From-body follow the same rule. [[2026-12-18-m4-2-exploded-margin#Review of the older sections]]
+
+## Picked objects (M5.2)
+
+Orbit and Follow can centre on a population object. Its pivot id is `object:<number>`, which no body uses. `makeContext` works out its position from the orbit data, and returns none while its group is off or the date is outside the window, so the view falls back to the Sun as it does for a missing body. A view opens 2.4 times the object's distance from the Sun away and comes no closer than a thousandth of it, because the dots are placed in 32-bit numbers. In Top-down a picked dot leaves the view alone until a filter or Fit asks for a new one. [[2026-12-20-m5-2-comets-and-picking]]

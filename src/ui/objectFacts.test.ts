@@ -51,7 +51,7 @@ describe('object facts', () => {
     }
     expect(at(1_000_132, 0)).toMatch(/about 2,[345]00 years/);
     expect(at(1_000_132, 0)).toMatch(/as far as 3[5-7]0 AU/);
-    // Jupiter really did shorten this one in 2021.
+    // Jupiter really did shorten this one in 2020.
     const p2 = spkidOf('P/2022 P2 (ZTF)');
     expect([at(p2, -10), at(p2, 0)].map(t => /about ([\d.]+) years/.exec(t)![1])).toEqual([expect.stringMatching(/^1[45]/), expect.stringMatching(/^9/)]);
   });

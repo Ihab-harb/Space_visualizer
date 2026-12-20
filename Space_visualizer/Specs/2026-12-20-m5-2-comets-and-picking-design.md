@@ -42,7 +42,7 @@ So each comet gets **eleven ellipses, one every two years** over the shown dates
 
 A click that hits no planet or label looks for the nearest visible dot, within 8 pixels for a mouse and 18 for a finger. The positions come from the same tested code as the dots. A dot behind a planet cannot be picked. A click on empty space changes nothing.
 
-The picked object gets a ring, its name and its orbit. The header card shows its group and class, its distance from Earth and the Sun, light time, diameter and brightness where JPL has them, its period, its nearest and farthest distance from the Sun, how well the orbit is known, and how far off the dot can be. It links to the object's page at JPL. **Centre view** turns the camera around the object. Follow keeps it in the middle.
+The picked object gets a ring, its name and its orbit. The header card shows its group and class, its distance from Earth and the Sun, diameter and brightness where JPL has them, its period, its nearest and farthest distance from the Sun, how well the orbit is known, and how far off the dot can be. It links to the object's page at JPL. **Centre view** turns the camera around the object. Follow keeps it in the middle.
 
 A body and a dot are never selected together.
 
@@ -69,3 +69,12 @@ The existing box finds both. When the names are not loaded yet, the last row is 
 3. Names are a separate file so that the dots still appear as fast as in M5.1.
 4. Values appear only where JPL has them. Most objects have no measured diameter, and the card says so.
 5. A click selects. There is no hover label, because finding the nearest of 100,000 dots on every mouse move would cost frames.
+
+## 9. Amended while building
+
+- **1,168 comets.** 1,474 pass the first rules. The other 306 are not on a closed orbit at all eleven epochs.
+- **Distances are rounded to what the group's error allows,** often one decimal. Light time would only repeat the distance, so the card leaves it out.
+- **No period for the longest orbits.** Seen from far out, a comet's ellipse about the Sun changes too much from year to year to say when it returns. The card gives a period only where the eleven ellipses agree within 10%.
+- **The file stores the perihelion distance, not the eccentricity,** and the solver is new. [[0015-bulk-populations-on-webgl2#Amended 2026-12-20: comets get eleven ellipses]]
+- **A failed `obj=` link says so** in the bottom bar, with Retry.
+- **On a phone** the card shows two lines until asked, so that the object stays in view.

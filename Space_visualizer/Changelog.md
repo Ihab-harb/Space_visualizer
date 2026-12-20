@@ -343,3 +343,8 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 ## 2026-12-19 — M5.1 Bulk populations
 - 99,527 real asteroids and Kuiper belt objects from the JPL SBDB Query API, in five groups under Layers. Shown from 8 June 2016 to 8 June 2036 with the measured error. [[2026-12-19-m5-1-populations]]
 - "Position known from" notes now give exact dates.
+
+## 2026-12-20 — M5.2 Comets, names and picking
+- 1,168 comets join the populations, each with an ellipse every two years from JPL Horizons. Ninety percent lie within 0.03° of Horizons. [[2026-12-20-m5-2-comets-and-picking]]
+- Click any of the 100,695 dots to see its name, orbit and facts. Search finds them by name or number, and `obj=` opens a link on one.
+- The orbit solver no longer stops short on nearly parabolic orbits.

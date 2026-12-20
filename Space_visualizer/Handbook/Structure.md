@@ -51,9 +51,9 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 | `pipeline/textures/` | Download, reproject, derive normal maps, masks and ring profiles, tier to WebP, validate | Large downloads, local machine only |
 | `pipeline/fixtures/` | Real recorded responses used by tests | Never hand-made |
 | `pipeline/raw/` | The download cache | Git-ignored |
-| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map), `populations/` (99,527 orbits) | Generated, committed |
+| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map), `populations/` (100,695 objects: orbits and names) | Generated, committed |
 | `public/textures/` | 1k and 2k WebP tiers per body, `imagery.json` | 4k and 8k local only |
-| `e2e/` | 334 Playwright tests in 20 files, from app load to golden views | SwiftShader WebGL2 |
+| `e2e/` | 345 Playwright tests in 21 files, from app load to golden views | SwiftShader WebGL2 |
 | `e2e-perf/` | Frame-time probe, startup check and report on a real GPU (`npm run perf`) | Local machine only |
 | `scripts/` | Small tools: `sources-register.mjs` (writes [[Sources register]]), the shelved cloud start script | |
 | `docs/SETUP.md` | Requirements, running, testing, the pipeline, troubleshooting | For a developer setting up |

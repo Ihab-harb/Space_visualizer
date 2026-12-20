@@ -134,6 +134,8 @@ Interior parts share a 578 × 1 RGBA float texture. Each lattice corner fetches 
 
 `ringSampleStep` limits a ring pixel to 128 profile texels on a fixed grid. `PIXEL_FBM` drops interior noise octaves finer than a pixel, from the derivative of the body position. `STUDIO_RING_CEILING` limits the sum of the studio lights on rings. The interior uses `uEquatorialRatio` with `uFlattening`, so cut faces, shells and shadows match bodies with three axes. [[2026-12-18-m4-2-exploded-margin]]
 
-## Populations (M5.1)
+## Populations (M5)
 
-`populations/PopulationPoints.tsx` is one `Points` object with a material per group and a shared date, camera and dot size. It is drawn with the opaque objects and before them, blended and without writing depth, so planets and lines stay on top. `dotOpacity` fades crowded groups and groups the camera is inside. The object is mounted only while a group is on, and hidden in Explore, the showroom, From-body and outside the index's dates. [[0015-bulk-populations-on-webgl2]]
+`populations/PopulationPoints.tsx` is one `Points` object with a material per group and a shared camera and dot size. Each group has its own date, because the comets change ellipses: the draw range moves to the nearest set. It is drawn with the opaque objects and before them, blended and without writing depth, so planets and lines stay on top. `dotOpacity` fades crowded groups and groups the camera is inside. The object is mounted only while a group is on, and hidden in Explore, the showroom, From-body and outside the index's dates. [[0015-bulk-populations-on-webgl2]]
+
+A click that hits no body goes to the dots through `DotClick`, a reference that `SceneRoot` passes down. `ObjectMarker` draws the picked object's ring, name and orbit from 64-bit positions.

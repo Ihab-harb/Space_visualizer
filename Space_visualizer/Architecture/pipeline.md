@@ -151,6 +151,6 @@ The converter checks each surface ID independently of its centre and frame. Ryug
 
 `npm run eros:albedo` uses the same Python environment and the cached 64Q geometry. It verifies a 512Q reference kernel and the detached labels and GeoTIFF for filter 4. HTTP range requests retrieve just those entries from the USGS ZIP. Replay with `-- --offline`. The grid in `public/data/solar-system/shapes/eros-albedo.bin` holds 1,024 × 512 unsigned bytes in north-first row order, east from 0°. The catalogue builder checks the display digest and reads the wavelength from the archived ISIS label. [[NAIF asteroid shapes#Eros near-infrared layer]]
 
-## Populations (M5.1)
+## Populations (M5)
 
-`npm run populations` runs `scripts/fetchPopulations.ts`: `sources/sbdbQuery.ts` builds and parses the requests, `build/populations.ts` applies the rules, writes the binary and measures the error. `npm run data` adds the source entry from the index. [[JPL SBDB Query API]]
+`npm run populations` runs `scripts/fetchPopulations.ts`: `sources/sbdbQuery.ts` builds and parses the requests, `build/populations.ts` applies the rules, turns Horizons states into comet ellipses, encodes the orbits and names and measures the error. `npm run data` adds the source entry from the index. [[JPL SBDB Query API]]

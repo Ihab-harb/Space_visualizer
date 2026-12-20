@@ -96,6 +96,6 @@ The six M3 Chebyshev tables give the positions of the Pluto system barycentre, C
 
 `bodyFilters.ts` combines checked categories with the M4.1 group, direct parent and inclusive ranges. It reads shape radius and published period from the body. `buildSearchIndex` adds a discovery year only for a structured date. A distance constraint computes the full system at the simulation JD and tests each heliocentric vector in AU. `NO_MODEL` has no distance. A real zero remains valid. The unfiltered path returns the original catalogue. [[2026-12-16-m4-2-filters]]
 
-## Populations (M5.1)
+## Populations (M5)
 
-`populations/schema.ts` defines the groups and the index file. `populations/orbit.ts` reads the six floats per object and places it on its ellipse with a fixed six-step Kepler solver. The vertex shader mirrors this code, so the tests of the code cover the picture. [[2026-12-19-m5-1-populations]]
+`populations/schema.ts` defines the groups and the index file. `populations/orbit.ts` reads six floats per ellipse (semi-major axis, perihelion distance, mean anomaly and three angles) and solves Kepler's equation with Mikkola's starting value and three steps. `groupAt` and `recordAt` in the schema pick a comet's ellipse nearest the date. `populations/pick.ts` projects the objects, finds the nearest to a click, tests what hides it and builds its orbit line. `populations/details.ts` reads and searches the names file. The vertex shader mirrors this code, so the tests of the code cover the picture. [[2026-12-19-m5-1-populations]] · [[2026-12-20-m5-2-comets-and-picking]]

@@ -64,7 +64,7 @@ The contents of `dist/` can be hosted on any static web host.
 | Venus radar map | Select Venus, open the drawer (**F**) and switch on **Show Magellan radar** (or open `?target=venus&radar=1`) |
 | Jump to a date | Type `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` (UTC) and press **Go**. Use negative years for BC (0 = 1 BC, −1000 = 1001 BC). Supported years: −4712 to 9999. Dates before 15 Oct 1582 use the Julian calendar. |
 
-The bottom bar can show amber notes. One means the date is outside 1800–2050, where JPL's lower-accuracy long-range elements are used. Outside 3000 BC–AD 3000, positions are extrapolated. The other, "Not shown (no known position at this date)", names the bodies that have no position then. The moons and the dwarf planets cover 1800 to 2050, and the asteroids and comets cover 1980 to 2062. A third note appears when the populations are on and the date is outside their twenty years.
+The bottom bar can show amber notes. One means the date is outside 1800–2050, where JPL's lower-accuracy long-range elements are used. Outside 3000 BC–AD 3000, positions are extrapolated. The other, "Not shown (no known position at this date)", names the bodies that have no position then. The moons and the dwarf planets cover 1800 to 2050, and the asteroids and comets cover 1980 to 2062. A third note appears when the populations are on and the date is outside their twenty years. Others report a failed download, with a Retry button.
 
 ## 5. Tests and checks
 
@@ -73,7 +73,7 @@ The bottom bar can show amber notes. One means the date is outside 1800–2050, 
 | `npm test` | Runs all unit tests once (Vitest) |
 | `npm run test:watch` | Re-runs unit tests as you edit |
 | `npm run typecheck` | Checks TypeScript types without building |
-| `npm run e2e` | Runs end-to-end tests in headless Chromium (Playwright); starts the dev server automatically if it isn't running. The full run has 334 tests and takes about 45 minutes with `-- --workers=3`. `-- e2e/filters.spec.ts` runs one file. |
+| `npm run e2e` | Runs end-to-end tests in headless Chromium (Playwright); starts the dev server automatically if it isn't running. The full run has 345 tests and takes about 45 minutes with `-- --workers=3`. `-- e2e/filters.spec.ts` runs one file. |
 
 ### Golden views
 
@@ -117,7 +117,7 @@ The app reads `public/data/*.json`, which is generated from official sources and
 | `npm run eros:albedo` | Rebuilds the Eros layer from the shape kernels and the USGS mosaic. Run after `npm run shapes`. | Yes (first run) |
 | `npm run shapes` | Rebuilds the three shape files from pinned NAIF kernels. Add `-- --offline` to use the local kernels. | Yes (first run) |
 | `npm run small-bodies` | Rebuilds seven M4 tables and their reports from JPL SBDB and Horizons. Add `-- --offline` to replay the cache. | Yes (first run) |
-| `npm run populations` | Downloads the population orbits from the JPL SBDB Query API (about 20 MB) and compares 200 objects with Horizons. Writes `public/data/solar-system/populations/` and `pipeline/reference/populations-check.json`. Run `npm run data:offline` and `node scripts/sources-register.mjs` afterwards. Add `-- --offline` to replay the cache. The first run takes about five minutes. | Yes (first run) |
+| `npm run populations` | Downloads the population orbits and names from the JPL SBDB Query API (about 30 MB) and each comet's yearly states from Horizons, then compares 200 objects and every comet with Horizons. Writes `public/data/solar-system/populations/` and `pipeline/reference/populations-check.json`. Run `npm run data:offline` and `node scripts/sources-register.mjs` afterwards. Add `-- --offline` to replay the cache. The first run takes about 25 minutes, most of it for the 1,474 comets. An interrupted run continues from the cache. | Yes (first run) |
 | `npm run ephemerides` | Builds the 18 M3 tables and their validation files from JPL Horizons. Use `-- --only=phobos,deimos` for a subset or `-- --offline` to replay the full local cache. The measured Horizons cache occupies about 0.91 GB, including the trial queries. The full offline replay took about four minutes on the development machine. Download time depends on Horizons throttling. Interrupted runs reuse matching completed chunks. Check files live in `pipeline/reference/ephemeris-checks/`. | Yes (first run) |
 | `npx tsx pipeline/scripts/fetchPlutoCentre.ts` | Refreshes the six independent Pluto centre samples (Horizons 999). Add `--offline` for a cached replay. Run `npm run data:offline` afterwards to compare the corrected centre with these positions. | Yes (first run) |
 | `npm run moon:ephemeris` | Downloads the Moon's geocentric vectors from JPL Horizons (1800 to 2051, 3-hour steps, in 1,826-day chunks cached in `pipeline/raw/`), fits the Chebyshev table and writes `public/data/solar-system/ephemeris/moon.json` and `pipeline/reference/horizons-moon-check.json`, with the measured error. The first run takes about 20 minutes. `npm run moon:ephemeris -- --offline` refits from the cache with no network. Run `npm run data` afterwards. | Yes (first run) |
