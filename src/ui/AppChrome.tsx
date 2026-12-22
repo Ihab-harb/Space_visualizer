@@ -63,7 +63,8 @@ export function AppChrome({ catalog }: { catalog: Catalog }) {
   return (
     <div className="app-chrome" data-state={phase} inert={leaving} aria-hidden={leaving || undefined}>
       <Header catalog={catalog} />
-      <ControlPanel count={catalog.search.bodies.length} />
+      {/* No filter touches the spacecraft, so the button does not count them. */}
+      <ControlPanel count={catalog.search.bodies.filter(b => b.category !== 'spacecraft').length} />
       <FactsDrawer catalog={catalog} />
       <BottomBar catalog={catalog} />
     </div>
