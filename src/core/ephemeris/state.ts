@@ -12,12 +12,15 @@ export function bodyState(body: Body, jdTdb: number): BodyState {
       throw new Error('use systemState for satellite bodies');
     case 'table':
       throw new Error('use systemState for table bodies');
+    case 'trajectory':
+      throw new Error('use systemState for spacecraft');
   }
 }
 
 /** Whether any model gives this body a position at the date. Matches systemState, without evaluating the tables. */
 export function hasPosition(body: Body, bodyById: ReadonlyMap<string, Body>, jdTdb: number): boolean {
   const { orbit } = body;
+  if (orbit.type === 'trajectory') return !!orbit.path && jdTdb >= orbit.table.validFromJdTdb && jdTdb <= orbit.table.validToJdTdb;
   if (orbit.type !== 'satellite' && orbit.type !== 'table') return true;
   const inTable = jdTdb >= orbit.table.validFromJdTdb && jdTdb <= orbit.table.validToJdTdb;
   const parent = orbit.type === 'table' || body.parentId === null ? undefined : bodyById.get(body.parentId);

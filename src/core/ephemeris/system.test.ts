@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { BodiesFileSchema, EphemerisTableSchema, type Body, type EphemerisTable, type SatelliteOrbit } from '../catalog/schema';
 import { add, scale, sub, type Vec3 } from '../math/vec3';
 import { calendarToJd } from '../time/julian';
-import { makeEarth, makeEllipseMoon, makeEllipseTable, makeJupiter, makeMoon, makeMoonTable, makeSun, makeTableBody, MOON_TABLE_RANGE } from '../../test/fixtures';
+import { makeEarth, makeEllipseMoon, makeEllipseTable, makeJupiter, makeMoon, makeMoonTable, makeProbe, makeSun, makeTableBody, MOON_TABLE_RANGE } from '../../test/fixtures';
 import { evaluateChebyshev } from './chebyshev';
 import { planetApproxState } from './planetApprox';
 import { satelliteGeocentricKm, satelliteOrbitPathKm, systemState } from './system';
-import { bodyState } from './state';
+import { bodyState, hasPosition } from './state';
 import { evaluateTable } from './tables';
 
 const bodies = [makeSun(), makeEarth(), makeMoon()];
@@ -211,5 +211,21 @@ describe('the committed Jupiter system', () => {
     const states = systemState(system.map((b) => (b.id === 'io' ? io : b)), files, JD);
     const shift = rest.reduce((acc, id) => add(acc, scale(evaluateTable(files.get(id)!, JD)!, mu(id))), [0, 0, 0] as Vec3);
     expect(dist(states.get('jupiter')!.positionKm, sub(bodyState(jupiter, JD).positionKm, shift))).toBeLessThan(1e-6);
+  });
+});
+
+describe('spacecraft in the system', () => {
+  const at = MOON_TABLE_RANGE.from + 100;
+  it('are placed from their planet as the app draws it, whatever the catalogue order', () => {
+    const states = systemState([makeProbe(), makeSun(), makeJupiter()], new Map(), at);
+    expect(states.get('probe')).toMatchObject({ inValidRange: true, tableId: 'horizons-path' });
+    expect(dist(states.get('probe')!.positionKm, states.get('jupiter')!.positionKm)).toBeCloseTo(4e5, -1);
+  });
+  it('have no place outside their dates or before their path loads', () => {
+    for (const [body, jd] of [[makeProbe(), at + 101], [makeProbe(), at - 101], [makeProbe(false), at]] as const) {
+      const all = [makeSun(), makeJupiter(), body];
+      expect(systemState(all, new Map(), jd).get('probe')).toMatchObject({ inValidRange: false, tableId: 'none' });
+      expect(hasPosition(body, new Map(all.map(b => [b.id, b])), jd)).toBe(false);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FlightPath } from '../spacecraft/path';
 import { FACT_KEYS } from './facts';
 
 const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
@@ -147,7 +148,57 @@ export const FixedOrbitSchema = z.object({
   note: z.string().min(1),
 });
 
-export const OrbitSchema = z.discriminatedUnion('type', [PlanetApproxOrbitSchema, FixedOrbitSchema, SatelliteOrbitSchema, TableOrbitSchema]);
+export const TrajectoryArcSchema = z.strictObject({
+  /** The Sun, or a planet of the catalogue whose drawn position the arc is added to. */
+  centreId: z.string().regex(/^[a-z0-9-]+$/),
+  first: z.number().int().nonnegative(),
+  count: z.number().int().min(2),
+  fromJdTdb: z.number(),
+  toJdTdb: z.number(),
+  /** Days over which a planet's arc takes over from the Sun's, and hands back. */
+  fadeInDays: z.number().nonnegative(),
+  fadeOutDays: z.number().nonnegative(),
+}).refine(a => a.fromJdTdb + a.fadeInDays <= a.toJdTdb - a.fadeOutDays, { message: 'arc shorter than its fades' });
+
+/** A spacecraft's flown path. Its points load when the spacecraft is first shown. */
+export const TrajectoryOrbitSchema = z.object({
+  type: z.literal('trajectory'),
+  table: z.object({
+    file: z.string().regex(/^solar-system\/spacecraft\/[a-z0-9-]+\.bin$/),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    sourceId: SourceIdSchema,
+    validFromJdTdb: z.number(),
+    validToJdTdb: z.number(),
+    /** Independent Horizons positions against the stored path, each from its own centre. */
+    check: z.object({ sampleCount: z.number().int().positive(), maxDistanceErrorKm: z.number().nonnegative(), maxPlanetErrorKm: z.number().nonnegative() }),
+  }),
+  arcs: z.array(TrajectoryArcSchema).min(1),
+  /** After this date the path is JPL's prediction. */
+  predictedFromJdTdb: z.number().nullable(),
+  path: z.custom<FlightPath>().optional(),
+});
+
+const MissionMomentSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: z.string().min(1),
+  jdTdb: z.number(),
+  /** The body the moment is about, when the catalogue has it. */
+  bodyId: z.string().optional(),
+  sourceId: SourceIdSchema,
+});
+export type MissionMoment = z.infer<typeof MissionMomentSchema>;
+
+export const MissionSchema = z.strictObject({
+  /** The date the path starts is a little after launch. */
+  launchDate: z.iso.date(),
+  /** Null while the mission lasts. */
+  endDate: z.iso.date().nullable(),
+  moments: z.array(MissionMomentSchema).min(1),
+  /** What the source says about how well parts of the path are known. */
+  notes: z.array(z.strictObject({ text: z.string().min(1), sourceIds: z.array(SourceIdSchema).min(1) })),
+});
+
+export const OrbitSchema = z.discriminatedUnion('type', [PlanetApproxOrbitSchema, FixedOrbitSchema, SatelliteOrbitSchema, TableOrbitSchema, TrajectoryOrbitSchema]);
 
 export const RotationModelSchema = z.object({
   sourceId: SourceIdSchema,
@@ -243,15 +294,27 @@ export const BodySchema = z
     polarRadiusKm: z.number().positive(),
     model: MissionShapeSchema.optional(),
     triaxialRadiiKm: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).optional(),
+    /** The radius only sets how close the camera may come. It is not a measured size. */
+    nominal: z.literal(true).optional(),
     sourceId: SourceIdSchema,
   }),
   description: z.object({ text: z.string().min(1), sourceId: SourceIdSchema }).nullable(),
   imagery: ImagerySchema.nullable(),
   exhibit: ExhibitRefSchema.optional(),
+  mission: MissionSchema.optional(),
   render: RenderSchema,
   display: z.object({ color: z.string().regex(/^#[0-9a-f]{6}$/i), note: z.literal('illustrative') }),
 })
   .refine((b) => b.orbit.type !== 'satellite' || b.parentId !== null, { message: 'a satellite body needs a parentId', path: ['parentId'] });
+
+/** The spacecraft join the catalogue from their own small file, with the sources only they use. */
+export const SpacecraftFileSchema = z.object({
+  schemaVersion: z.literal(1),
+  retrievedAt: z.iso.datetime(),
+  sources: z.array(SourceSchema),
+  bodies: z.array(BodySchema.refine(b => b.category === 'spacecraft' && b.orbit.type === 'trajectory' && !!b.mission, { message: 'not a spacecraft' })).min(1),
+});
+export type SpacecraftFile = z.infer<typeof SpacecraftFileSchema>;
 
 export const RegionSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -287,6 +350,9 @@ export type PlanetApproxOrbit = z.infer<typeof PlanetApproxOrbitSchema>;
 export type SatelliteOrbit = z.infer<typeof SatelliteOrbitSchema>;
 export type TableOrbit = z.infer<typeof TableOrbitSchema>;
 export type HorizonsCheck = z.infer<typeof HorizonsCheckSchema>;
+export type TrajectoryArc = z.infer<typeof TrajectoryArcSchema>;
+export type TrajectoryOrbit = z.infer<typeof TrajectoryOrbitSchema>;
+export type Mission = z.infer<typeof MissionSchema>;
 export type FixedOrbit = z.infer<typeof FixedOrbitSchema>;
 export type Orbit = z.infer<typeof OrbitSchema>;
 export type RotationModel = z.infer<typeof RotationModelSchema>;

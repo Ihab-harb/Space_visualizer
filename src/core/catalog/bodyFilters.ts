@@ -35,6 +35,8 @@ export function filterCatalog(catalog: Catalog, filters: BodyFilters, group: Sma
     return (range.min === undefined || value >= range.min) && (range.max === undefined || value <= range.max);
   }
   return subsetCatalog(catalog, catalog.bodies.filter(b => {
+    // The filters are about natural bodies. The Spacecraft switches decide what flies among them.
+    if (b.category === 'spacecraft') return true;
     if (!matchesSmallFilter(b, group) || (filters.categories && !filters.categories.includes(b.category))) return false;
     if (filters.parent && (b.parentId === null ? !include('parent') : b.parentId !== filters.parent)) return false;
     const state = states?.get(b.id);

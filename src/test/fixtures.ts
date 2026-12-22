@@ -1,6 +1,8 @@
-import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, RegionsFile, SatelliteOrbit, Source, SourcesFile, TableOrbit } from '../core/catalog/schema';
+import type { Body, BodiesFile, ChebyshevFile, EllipseSegmentsFile, RegionsFile, SatelliteOrbit, Source, SourcesFile, TableOrbit, TrajectoryOrbit } from '../core/catalog/schema';
 import { positionAtEccentricAnomaly } from '../core/ephemeris/conic';
 import { solveKeplerElliptic } from '../core/ephemeris/kepler';
+import type { Vec3 } from '../core/math/vec3';
+import { decodePath, encodePath, type PathPoint } from '../core/spacecraft/path';
 import { APPROX_ORBITS } from './approxOrbits';
 
 // Real values from the NSSDCA fact sheets, NAIF PCK00011 and NASA Science.
@@ -203,5 +205,54 @@ export function makeTableBody(): Body & { orbit: TableOrbit } {
       table: { ...table, file: 'solar-system/ephemeris/pluto.json' },
       osculatingGm: { value: 1.32712440041e11, unit: 'km³/s²', sourceId: 'naif-gm-de440' },
     },
+  };
+}
+
+// ---- Spacecraft fixture: 200 days on a circle about the Sun, with a 40-day pass of Jupiter in the middle ----
+
+export const PROBE_RANGE = { from: 2451545, to: 2451745 } as const;
+
+function circle(radiusKm: number, periodDays: number, fromJd: number, days: number, points: number): PathPoint[] {
+  const n = 2 * Math.PI / periodDays, v = radiusKm * n / 86400;
+  return Array.from({ length: points }, (_, i) => {
+    const jdTdb = fromJd + days * i / (points - 1), a = n * (jdTdb - fromJd);
+    return { jdTdb, positionKm: [radiusKm * Math.cos(a), radiusKm * Math.sin(a), 0] as Vec3, velocityKmS: [-v * Math.sin(a), v * Math.cos(a), 0] as Vec3 };
+  });
+}
+
+/** The bytes of the probe's path file: 101 points from the Sun, then 201 from Jupiter. */
+export const makeProbeFile = (): ArrayBuffer => encodePath([
+  ...circle(1.5e8, 365.25, PROBE_RANGE.from, 200, 101), ...circle(4e5, 20, PROBE_RANGE.from + 80, 40, 201),
+]);
+
+/** `loaded` false gives the body as the catalogue file has it, before its path arrives. */
+export function makeProbe(loaded = true): Body & { orbit: TrajectoryOrbit } {
+  const { from, to } = PROBE_RANGE;
+  return {
+    id: 'probe', name: 'Probe', category: 'spacecraft', parentId: 'sun', regionId: 'solar-system', naifId: -999,
+    facts: {},
+    orbit: {
+      type: 'trajectory',
+      table: { file: 'solar-system/spacecraft/probe.bin', sha256: '0'.repeat(64), sourceId: 'jpl-horizons', validFromJdTdb: from, validToJdTdb: to, check: { sampleCount: 10, maxDistanceErrorKm: 100, maxPlanetErrorKm: 1 } },
+      arcs: [
+        { centreId: 'sun', first: 0, count: 101, fromJdTdb: from, toJdTdb: to, fadeInDays: 0, fadeOutDays: 0 },
+        { centreId: 'jupiter', first: 101, count: 201, fromJdTdb: from + 80, toJdTdb: from + 120, fadeInDays: 10, fadeOutDays: 10 },
+      ],
+      predictedFromJdTdb: from + 150,
+      ...(loaded ? { path: decodePath(makeProbeFile(), 302) } : {}),
+    },
+    rotation: null,
+    shape: { equatorialRadiusKm: 0.01, polarRadiusKm: 0.01, nominal: true, sourceId: 'jpl-horizons' },
+    description: { text: 'A made-up spacecraft for the tests.', sourceId: 'jpl-horizons' },
+    imagery: null,
+    mission: {
+      launchDate: '2000-01-01', endDate: null, notes: [],
+      moments: [
+        { id: 'launch', label: 'Launch', jdTdb: from, bodyId: 'earth', sourceId: 'jpl-horizons' },
+        { id: 'jupiter', label: 'Closest to Jupiter', jdTdb: from + 100, bodyId: 'jupiter', sourceId: 'jpl-horizons' },
+      ],
+    },
+    render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: false },
+    display: { color: '#ffb454', note: 'illustrative' },
   };
 }

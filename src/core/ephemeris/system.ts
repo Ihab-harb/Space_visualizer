@@ -2,6 +2,7 @@ import type { Body, EphemerisTable, SatelliteOrbit, TableOrbit } from '../catalo
 import { add, scale, sub, ZERO, type Vec3 } from '../math/vec3';
 import { orbitPolylineKm, positionAtEccentricAnomaly } from './conic';
 import { ellipseAt } from './ellipseSegments';
+import { trajectoryPositionKm } from '../spacecraft/path';
 import { bodyState } from './state';
 import { evaluateTable, isEllipseSegments, tableRange } from './tables';
 import { NO_MODEL, type BodyState } from './types';
@@ -88,7 +89,7 @@ export function systemState(
     } else if (orbit.type === 'table') {
       const v = tableVector(orbit, tables.get(body.id), jdTdb);
       out.set(body.id, { positionKm: v?.r ?? ZERO, tableId: v?.tableId ?? NO_MODEL, inValidRange: !!v });
-    } else {
+    } else if (orbit.type !== 'trajectory') {
       out.set(body.id, bodyState(body, jdTdb));
     }
   }
@@ -120,5 +121,15 @@ export function systemState(
     return state;
   }
   for (const id of satellites.keys()) placeSatellite(id);
+
+  // Last, because a flyby is measured from the planet as it is drawn.
+  for (const { id, orbit } of bodies) {
+    if (orbit.type !== 'trajectory') continue;
+    const positionKm = trajectoryPositionKm(orbit, jdTdb, centre => {
+      const state = out.get(centre);
+      return state && state.tableId !== NO_MODEL ? state.positionKm : undefined;
+    });
+    out.set(id, { positionKm: positionKm ?? ZERO, tableId: positionKm ? 'horizons-path' : NO_MODEL, inValidRange: !!positionKm });
+  }
   return out;
 }

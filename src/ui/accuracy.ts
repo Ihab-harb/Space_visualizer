@@ -92,6 +92,8 @@ export function accuracyLines(body: Body, catalog: Catalog): AccuracyLine[] {
       },
     ];
   }
+  // A spacecraft's card has its own words about its path.
+  if (orbit.type === 'trajectory') return [];
   const lines: AccuracyLine[] = orbit.tables.map((t) => {
     const nominal = `${TABLE_LABELS[t.id] ?? t.id}: JPL nominal error ${formatNumber(t.nominalError.longitudeArcsec)}″ in longitude, ${formatNumber(t.nominalError.latitudeArcsec)}″ in latitude, ${formatNumber(t.nominalError.distanceKm)} km in distance.`;
     if (!t.horizonsCheck) return { text: nominal, sourceIds: [orbit.sourceId] };
