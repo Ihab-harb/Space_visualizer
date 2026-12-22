@@ -40,3 +40,15 @@ Design: [[2026-12-20-m5-2-comets-and-picking-design]]. Results, the solver bug a
 ## Handoff
 
 M5.2 is complete on `m5-2-comets-and-picking`, which is local. Repeat the complete hardware suite before a release. The design spec puts spacecraft and missions next (M6). Try a tap on a dot on a real iPhone.
+
+## Documentation check, December 22
+
+The user: "make sure the documenation is up to date". Every document that mentions the populations was checked against the code and data. Corrected:
+
+- The browser test count in [[Start here]] (345, not 334).
+- The "Using the app" table in `docs/SETUP.md`: populations, clicking a dot, `obj=` links and searching for an asteroid or comet.
+- The comet orbits and checks in [[JPL Horizons]], and the JPL page link in [[JPL Small-Body Database]].
+- The picked object in the store table of [[state]] and in [[Structure]].
+- A link from the M5 spec to the M5.2 spec, and the download size in a test comment.
+
+The sources register gave only a new date when regenerated, so it was left as it was. The links in the vault all resolve, apart from the sample in `Welcome.md`.

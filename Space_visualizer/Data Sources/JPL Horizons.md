@@ -2,7 +2,7 @@
 title: JPL Horizons
 publisher: NASA/JPL Solar System Dynamics
 url: https://ssd.jpl.nasa.gov/horizons/
-used-for: [reference vectors, accuracy measurement]
+used-for: [reference vectors, accuracy measurement, comet orbits in the populations]
 tags: [data-source]
 ---
 
@@ -36,6 +36,10 @@ The shared end date above is the required coverage. Some fitted segments extend 
 `pipeline/scripts/fetchSmallBodies.ts` requests heliocentric geometric positions following the [Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html). Select numbered asteroids with a trailing semicolon and periodic comets with `DES=1P;CAP;` or `DES=67P;CAP;`. The direct 67P lookup ended in 2016. Check the full target name, JPL solution, Sun 10, ecliptic J2000, KM-S, TDB and the complete grid on every chunk.
 
 Each report in `pipeline/reference/small-bodies/` retains the query URLs, retrieval dates, [[JPL Small-Body Database#M4.1 elements and sizes|element record]], trial measurements, worst comparison vector and table digest. See [[0014-small-body-orbit-corrections#Measurements]].
+
+## M5 populations
+
+`npm run populations` checks 40 objects of each asteroid group at six dates (`DES=<SPK-ID>;`). For the comets it asks each of the 1,474 candidates for its state once a year from June 2016 to June 2036 (`DES=<SPK-ID>;CAP;`, Sun-centred, ecliptic J2000, TDB). The even years become the comet's eleven ellipses and the odd years check them. The positions are kept in `pipeline/reference/populations-check.json`. All 1,476 requests answered at the first attempt on 2026-12-20. [[JPL SBDB Query API#Comets]] · [[0015-bulk-populations-on-webgl2#Amended 2026-12-20: comets get eleven ellipses]]
 
 ## December 16 checks
 

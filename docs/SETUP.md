@@ -62,6 +62,9 @@ The contents of `dist/` can be hosted on any static web host.
 | Facts, imagery and sources | **Facts & sources** in the header, or key **F**; click a `[n]` in the header to jump to that source |
 | Guided tour | **Tour** in the bottom bar, or key **T**; any key, click, wheel or touch stops it |
 | Venus radar map | Select Venus, open the drawer (**F**) and switch on **Show Magellan radar** (or open `?target=venus&radar=1`) |
+| Show real asteroids and comets as dots | **Layers → Populations** in the control panel, or a link with `pop=all` or a list such as `pop=belt,comets` |
+| Find out what a dot is | Click it: a ring marks it and the header shows its name, orbit and sources. **Centre view** turns the camera to it. A link with `obj=` and JPL's number opens on one, such as `?obj=20099942` |
+| Find an asteroid or comet by name | Type in the search box (key **/**) and choose **Search asteroids and comets**, the last row, the first time |
 | Jump to a date | Type `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` (UTC) and press **Go**. Use negative years for BC (0 = 1 BC, −1000 = 1001 BC). Supported years: −4712 to 9999. Dates before 15 Oct 1582 use the Julian calendar. |
 
 The bottom bar can show amber notes. One means the date is outside 1800–2050, where JPL's lower-accuracy long-range elements are used. Outside 3000 BC–AD 3000, positions are extrapolated. The other, "Not shown (no known position at this date)", names the bodies that have no position then. The moons and the dwarf planets cover 1800 to 2050, and the asteroids and comets cover 1980 to 2062. A third note appears when the populations are on and the date is outside their twenty years. Others report a failed download, with a Retry button.

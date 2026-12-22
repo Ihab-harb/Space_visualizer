@@ -6,7 +6,7 @@ tags: [source, m3, m4]
 
 # JPL Small-Body Database
 
-[[Home]] · [[JPL Horizons]] · [[2026-12-15-m3-3-dwarf-planets|M3.3 plan]]
+[[Home]] · [[JPL Horizons]] · [[2026-12-15-m3-3-dwarf-planets|M3.3 plan]] · Many objects at once: [[JPL SBDB Query API]]
 
 The [SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) supplies the orbit solution number, condition code and observation span. Each link below opens the corresponding official record. The live record can change. The table records the solution matched to the saved fit.
 
@@ -45,3 +45,7 @@ The following [API records](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) use numb
 `pipeline/sources/smallBodies.ts` reads the semimajor axis in au, eccentricity, inclination, ascending node, argument of perihelion, mean anomaly in degrees and mean motion in degrees per day. It verifies the period in days against the daily motion. The drawer shows the source diameter. The renderer uses half that diameter to draw an illustrative sphere. No shape model follows from this value.
 
 Use the JPL class and near-Earth flag together for asteroids. Keep numbered comets in their own group. The near-Earth flag alone cannot establish a hazard. Preserve solution IDs as text, including the slash in `K284/1`. Run `npm run small-bodies` to build the seven orbit tables and reports, or append `-- --offline` for the cached snapshot. [[0014-small-body-orbit-corrections#Measurements|Validation results]]
+
+## Links from the population card
+
+The card of a picked population object links to JPL's own page for it, `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=<SPK-ID>`. The lookup accepts the SPK-ID, which the app has for every object. The values on the card come from [[JPL SBDB Query API]], not from this page. [[2026-12-20-m5-2-comets-and-picking-design]]

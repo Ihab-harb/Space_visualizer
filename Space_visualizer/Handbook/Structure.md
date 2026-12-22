@@ -34,8 +34,8 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 
 | Path | What it holds | Notes |
 |---|---|---|
-| `src/core/` | Pure TypeScript: maths, time scales, ephemerides, rotation, catalogue and details schemas, interior geometry, eclipse geometry, regions | No React, three.js or stores (rule C2) |
-| `src/state/` | Zustand stores: time, selection, view, render quality, tour, UI, Explore, chapters, details loading, Exhibit models and stage, layers, filters and presets, sky, URL parameters, feature light | Each store owns one concern |
+| `src/core/` | Pure TypeScript: maths, time scales, ephemerides, rotation, catalogue and details schemas, interior geometry, eclipse geometry, regions, population orbits, picking and names | No React, three.js or stores (rule C2) |
+| `src/state/` | Zustand stores: time, selection, view, render quality, tour, UI, Explore, chapters, details loading, Exhibit models and stage, layers, filters and presets, sky, URL parameters, feature light, populations and the picked object | Each store owns one concern |
 | `src/scene/` | React Three Fiber components: bodies, orbit lines, labels, materials and shaders, sky, interior cutaway, surface pins, fields, the Exhibit showroom, the 3D shape viewer, the population dots | Floating origin: the camera stays at (0,0,0) |
 | `src/render/` | Quality presets and the Auto controller, the post-processing stack, exposure, depth of field | Pure models plus the React pieces that apply them |
 | `src/camera/` | Camera rig, Orbit, Follow, Top-down, From-body and Fly views, transitions, Tour, Explore framing and turn-to-feature | Pure maths where possible |

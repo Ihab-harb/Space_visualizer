@@ -10,7 +10,7 @@ Back to [[Home]] · [[Overview]]
 | Module | Holds |
 |---|---|
 | `timeStore` | `jdTdb`, play/pause, speed step (real time up to 1 year/s), direction. `advance(dt)` applies at most `MAX_FRAME_DT_S` (0.1 s) of real time per frame; JD is clamped to [0, year 10 000] and playback stops at the clamp. |
-| `selectionStore` | Selected and hovered body ids. |
+| `selectionStore` | Selected and hovered body ids, and the picked population object (`objectId`). |
 | `viewStore` | Active view (orbit/follow), co-rotation, scale mode (readable/true), numbered focus requests, `venusRadar` (the Venus radar view, URL `radar=1`). |
 | `uiStore` | Drawer open, phone Controls open (mutually exclusive), the source the drawer should scroll to. |
 | `tourStore` | Tour `active` and a restart counter `seq`. |

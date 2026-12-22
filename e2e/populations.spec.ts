@@ -20,7 +20,7 @@ const files = (page: Page) => {
   return seen;
 };
 test.use({ reducedMotion: 'reduce' });
-/** The first switch downloads 2.4 MB, which takes a while with three browsers at once. */
+/** The first switch downloads 2.7 MB, which takes a while with three browsers at once. */
 const pollDots = (page: Page) => expect.poll(() => dots(page), { timeout: 20_000 });
 
 test('nothing loads until a group is switched on, and each switch shows its own group', async ({ page }) => {

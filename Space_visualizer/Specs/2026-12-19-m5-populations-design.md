@@ -6,7 +6,7 @@ tags: [spec, m5]
 
 # M5 Bulk populations
 
-Back to [[Home]] · [[2026-12-19-m5-1-populations|M5.1 plan]] · [[2026-12-19-session-push-and-docs#M5 research|Research]] · [[JPL SBDB Query API]]
+Back to [[Home]] · [[2026-12-19-m5-1-populations|M5.1 plan]] · [[2026-12-20-m5-2-comets-and-picking-design|M5.2 spec]] · [[2026-12-19-session-push-and-docs#M5 research|Research]] · [[JPL SBDB Query API]]
 
 Written on the builder's judgement. The user, asked what the cloud is for, answered "dive in everything is good to go" (2026-12-19). §8 lists the calls.
 
