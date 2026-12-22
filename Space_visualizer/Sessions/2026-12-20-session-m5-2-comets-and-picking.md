@@ -33,13 +33,13 @@ Design: [[2026-12-20-m5-2-comets-and-picking-design]]. Results, the solver bug a
 
 ## Open for the user
 
-1. **Pushing** `m5-2-comets-and-picking`.
+1. **Pushing** `m5-2-comets-and-picking`: done on December 22.
 2. **Merging** PRs #9 to #12, and PRs for the later branches.
 3. **The calls** in §8 of the M5 and M5.2 specs, for the user to check.
 
 ## Handoff
 
-M5.2 is complete on `m5-2-comets-and-picking`, which is local. Repeat the complete hardware suite before a release. The design spec puts spacecraft and missions next (M6). Try a tap on a dot on a real iPhone.
+M5.2 is complete on `m5-2-comets-and-picking`, which was pushed on December 22. Repeat the complete hardware suite before a release. The design spec puts spacecraft and missions next (M6). Try a tap on a dot on a real iPhone.
 
 ## Documentation check, December 22
 
