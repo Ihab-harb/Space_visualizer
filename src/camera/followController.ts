@@ -37,12 +37,12 @@ export function followFromLink(
   current: FollowState,
   link: { targetId: string; distanceKm?: number },
   orbit: { azimuthRad: number; elevationRad: number },
-  ctx: Pick<ControllerContext, 'bodyRadiusKm'>,
+  ctx: Pick<ControllerContext, 'bodyRadiusKm' | 'viewDistanceKm'>,
 ): FollowState {
   return {
     ...current,
     targetId: link.targetId,
-    distanceKm: link.distanceKm ?? ctx.bodyRadiusKm(link.targetId) * FOLLOW_DISTANCE_RADII,
+    distanceKm: link.distanceKm ?? ctx.viewDistanceKm?.(link.targetId) ?? ctx.bodyRadiusKm(link.targetId) * FOLLOW_DISTANCE_RADII,
     azimuthRad: orbit.azimuthRad,
     elevationRad: orbit.elevationRad,
     coRotate: false,

@@ -69,6 +69,8 @@ export const useExploreStore = create<ExploreState>()((set, get) => ({
     const time = useTimeStore.getState();
     const catalog = useCatalogStore.getState().catalog;
     const body = catalog?.bodyById.get(bodyId);
+    // A spacecraft has no inside or surface to explore.
+    if (body?.category === 'spacecraft') return false;
     if (catalog && body && !hasPosition(body, catalog.bodyById, time.jdTdb)) return false;
     useTourStore.getState().stop();
     // Re-entering while active keeps the first saved state: the time the user had before Explore.

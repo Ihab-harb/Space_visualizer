@@ -1,3 +1,4 @@
+import { isCraft } from '../state/spacecraftStore';
 import { useEffect, useRef } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import { FACT_DEFS, FACT_KEYS, type FactGroup } from '../core/catalog/facts';
@@ -78,8 +79,9 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
   }, [open, focusSource, clearFocusSource]);
   const jdTdb = useThrottledJd();
   const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
-  const detailsEntry = useBodyDetails(body?.id);
-  if (!body) return null;
+  const detailsEntry = useBodyDetails(isCraft(body) ? undefined : body?.id);
+  // A spacecraft tells its whole story in the header card.
+  if (!body || isCraft(body)) return null;
 
   const { order, numbers } = citationModel(catalog, body, readyDetails(detailsEntry));
   const cite = (sourceId: string) => (

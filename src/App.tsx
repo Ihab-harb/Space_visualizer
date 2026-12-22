@@ -27,8 +27,10 @@ export function App() {
   }, [webgl, status, load]);
 
   useEffect(() => {
-    if (status === 'ready' && catalog) applyUrlOverrides(parseUrlOverrides(window.location.search), catalog);
-  }, [status, catalog]);
+    // Read from the store: a spacecraft's path replaces the catalogue later, and the link must not apply again.
+    const { catalog: loaded } = useCatalogStore.getState();
+    if (status === 'ready' && loaded) applyUrlOverrides(parseUrlOverrides(window.location.search), loaded);
+  }, [status]);
 
   if (!webgl) return <WebGLUnavailable />;
   if (status === 'error') return <ErrorScreen message={error ?? 'Unknown error'} onRetry={() => void load()} />;

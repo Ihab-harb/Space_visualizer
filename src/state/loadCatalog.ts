@@ -1,9 +1,9 @@
-import { SearchIndexSchema } from '../core/catalog/search';
+import { buildSearchIndex, SearchIndexSchema } from '../core/catalog/search';
 import type { z } from 'zod';
 import { createCatalog, type Catalog } from '../core/catalog/catalog';
 import { findUnresolvedSources, formatIssues } from '../core/catalog/references';
-import { BodiesFileSchema, EphemerisTableSchema, RegionsFileSchema, SourcesFileSchema,
-  type BodiesFile, type Body, type EphemerisTable, type SatelliteOrbit, type TableOrbit } from '../core/catalog/schema';
+import { BodiesFileSchema, EphemerisTableSchema, RegionsFileSchema, SourcesFileSchema, SpacecraftFileSchema,
+  type BodiesFile, type Body, type EphemerisTable, type SatelliteOrbit, type SpacecraftFile, type TableOrbit } from '../core/catalog/schema';
 import { tableRange, tableReferenceError } from '../core/ephemeris/tables';
 
 function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown, label: string): T {
@@ -11,6 +11,8 @@ function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown, label: string): T 
   if (!result.success) throw new Error(`Invalid ${label}:\n${formatIssues(label, result.error).slice(0, 10).join('\n')}`);
   return result.data;
 }
+
+export const SPACECRAFT_INDEX = 'solar-system/spacecraft/index.json';
 
 export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fetch): Promise<Catalog> {
   const getJson = async (file: string): Promise<unknown> => {
@@ -46,11 +48,20 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
     }
     return table;
   };
+  // Seven spacecraft are an extra. Without their file the solar system still opens, and their switches say so.
+  const spacecraft = getJson(SPACECRAFT_INDEX).then((raw): SpacecraftFile | null => parseOrThrow(SpacecraftFileSchema, raw, SPACECRAFT_INDEX))
+    .catch(error => { console.warn(String(error)); return null; });
   const regions = parseOrThrow(RegionsFileSchema, await getJson('regions.json'), 'regions.json');
   const sources = parseOrThrow(SourcesFileSchema, await getJson('sources.json'), 'sources.json');
   const bodiesFiles: BodiesFile[] = [];
   for (const region of regions.regions) {
     bodiesFiles.push(parseOrThrow(BodiesFileSchema, await getJson(region.dataManifest), region.dataManifest));
+  }
+  const craft = await spacecraft;
+  if (craft) {
+    const have = new Set(sources.sources.map(s => s.id));
+    sources.sources.push(...craft.sources.filter(s => !have.has(s.id)));
+    bodiesFiles[0]!.bodies.push(...craft.bodies);
   }
   const known = new Set(sources.sources.map((s) => s.id));
   const unresolved = bodiesFiles.flatMap((file) => findUnresolvedSources(file, known));
@@ -68,5 +79,6 @@ export async function loadCatalog(baseUrl: string, fetchImpl: typeof fetch = fet
   const [tables, search] = await Promise.all([
     Promise.all(pending), getJson(searchFile).then(raw => parseOrThrow(SearchIndexSchema, raw, searchFile)),
   ]);
+  if (craft) search.bodies.push(...buildSearchIndex(craft.bodies, []).bodies);
   return createCatalog(regions, sources, bodiesFiles, new Map(tables), search);
 }

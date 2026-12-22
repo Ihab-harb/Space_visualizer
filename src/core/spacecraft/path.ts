@@ -15,7 +15,8 @@ export interface FlightPath {
   velocitiesKmS: Float32Array;
 }
 
-function views(buffer: ArrayBuffer, points: number): FlightPath {
+/** The three columns of a path file. */
+export function views(buffer: ArrayBuffer, points: number): FlightPath {
   return {
     jdsTdb: new Float64Array(buffer, 0, points),
     positionsKm: new Float64Array(buffer, points * 8, points * 3),

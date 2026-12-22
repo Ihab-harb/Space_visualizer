@@ -6,6 +6,7 @@ import { startChapters, useChapterStore } from '../state/chapterStore';
 import { useDetailsStore } from '../state/detailsStore';
 import { useExploreStore } from '../state/exploreStore';
 import { useRenderStore } from '../state/renderStore';
+import { isCraft } from '../state/spacecraftStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
@@ -104,7 +105,11 @@ export function useHotkeys(): void {
         else if (ex.featureListOpen) ex.toggleFeatureList(false);
         else if (ex.view === 'fields' && ex.fieldsCardOpen) ex.closeFieldsCard();
         else ex.leave();
-      } else if (action === 'drawer' && useSelectionStore.getState().selectedId) useUiStore.getState().toggleDrawer();
+      } else if (action === 'drawer') {
+        const id = useSelectionStore.getState().selectedId;
+        // A spacecraft has no drawer.
+        if (id && !isCraft(useCatalogStore.getState().catalog?.bodyById.get(id))) useUiStore.getState().toggleDrawer();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

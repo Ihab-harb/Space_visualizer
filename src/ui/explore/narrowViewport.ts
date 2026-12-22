@@ -8,7 +8,7 @@ function subscribeNarrow(onChange: () => void): () => void {
   mq?.addEventListener?.('change', onChange);
   return () => mq?.removeEventListener?.('change', onChange);
 }
-const isNarrow = () => (typeof window !== 'undefined' && window.matchMedia?.(NARROW_QUERY).matches) === true;
+export const isNarrow = () => (typeof window !== 'undefined' && window.matchMedia?.(NARROW_QUERY).matches) === true;
 
 export function useNarrowViewport(): boolean {
   return useSyncExternalStore(subscribeNarrow, isNarrow, () => false);

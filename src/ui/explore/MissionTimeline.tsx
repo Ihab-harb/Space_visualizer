@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react';
 import type { Catalog } from '../../core/catalog/catalog';
 import type { Body } from '../../core/catalog/schema';
 import type { BodyDetails } from '../../core/details/schema';
+import { isCraft, showMoment } from '../../state/spacecraftStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { prefersReducedMotion } from '../../state/reducedMotion';
 import { citationModel } from '../citations';
@@ -35,6 +36,18 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
     }),
     [catalog],
   );
+  /** The spacecraft the app can show, and the moment of its mission that belongs to this body. */
+  const flight = (missionId: string) => {
+    const craft = catalog.bodyById.get(missionId === 'cassini-huygens' ? 'cassini' : missionId);
+    if (!isCraft(craft)) return null;
+    const { moments } = craft.mission;
+    const moment = moments.find(m => m.id !== 'launch' && m.bodyId === body.id) ?? moments.find(m => m.id !== 'launch' && m.bodyId === body.parentId) ?? moments[0]!;
+    return { craft, moment };
+  };
+  const seeIt = (craftId: string, momentId: string) => {
+    useExploreStore.getState().leave();
+    void showMoment(craftId, momentId);
+  };
   const rows = useRef<HTMLOListElement>(null);
   useEffect(() => {
     if (!highlighted) return;
@@ -71,13 +84,14 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
                 ))}
               </div>
               <ol ref={rows} className="explore-missions__rows" aria-label="Missions">
-                {layout.rows.map(({ mission, start, arrival, end, open }) => (
+                {layout.rows.map(({ mission, start, arrival, end, open }) => { const seen = flight(mission.id); return (
                   <li key={mission.id} data-mission={mission.id} className="explore-missions__row" aria-current={highlighted === mission.id ? 'true' : undefined}>
                     <div className="explore-missions__line1">
                       <strong>{mission.name}</strong>
                       <span className="explore-missions__agency">{mission.agency}</span>
                       <span className="tag">{missionTypeText(mission.type)}</span>
                       <span className={`tag tag--${mission.outcome}`}>{mission.outcome}</span>
+                      {seen && <button type="button" className="explore-missions__see" title={`${seen.craft.name}: ${seen.moment.label}`} aria-label={`See ${seen.craft.name}: ${seen.moment.label}`} onClick={() => seeIt(seen.craft.id, seen.moment.id)}>See it</button>}
                     </div>
                     <div className="explore-missions__line2 num">
                       Launched {mission.launchDate}
@@ -90,7 +104,7 @@ export function MissionTimeline({ catalog, body, details, autoFocus, onClose }: 
                       <span className="explore-missions__launch" style={{ left: pct(start) } as CSSProperties} />
                     </div>
                   </li>
-                ))}
+                ); })}
               </ol>
             </div>
           )}

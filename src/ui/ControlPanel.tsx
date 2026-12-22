@@ -1,5 +1,6 @@
 import { FilterButton } from './FilterDialog';
 import { PopulationControls } from './PopulationControls';
+import { SpacecraftControls } from './SpacecraftControls';
 import { changeFilters } from '../state/catalogFilters';
 import { parseSmallFilter, SMALL_FILTERS } from '../core/catalog/smallBodyFilter';
 import { hasGround } from '../camera/navigation';
@@ -132,6 +133,7 @@ export function ControlPanel({ count }: { count?: number } = {}) {
             </select>
           </label>
           <PopulationControls />
+          <SpacecraftControls />
         </details>
         <p className="control-panel__hint">{view === 'fly'
           ? 'WASD move · R/V up/down · Shift faster · arrows or drag look · Q quality · E effects · F facts · X explore · T tour'

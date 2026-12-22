@@ -16,6 +16,10 @@ import { add, length, scale, sub, type Vec3 } from '../core/math/vec3';
 import { objectPositionAu } from '../core/populations/pick';
 import { groupOf } from '../core/populations/schema';
 import { AU_KM } from '../core/units';
+import { CRAFT_VIEW_FACTOR } from '../core/spacecraft/view';
+import { nearCentre } from '../core/spacecraft/path';
+import { subsetCatalog } from '../core/catalog/smallBodyFilter';
+import { isCraft, pathPending } from '../state/spacecraftStore';
 import { inShownDates, objectPivot, pivotObject, usePopulations } from '../state/populationStore';
 import { advanceTurn, approachInset, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
@@ -65,7 +69,11 @@ function makeContext(frame: FrameState, catalog: Catalog): ControllerContext {
     },
     viewDistanceKm: (id) => {
       const object = objectPositionKm(id, frame.jdTdb);
-      return object && OBJECT_VIEW_FACTOR * length(object);
+      if (object) return OBJECT_VIEW_FACTOR * length(object);
+      const body = catalog.bodyById.get(id), position = frame.bodyPositionsKm.get(id);
+      if (!isCraft(body) || !position || frame.bodyUnknown.has(id)) return undefined;
+      const centre = nearCentre(body.orbit, frame.jdTdb)?.centreId;
+      return CRAFT_VIEW_FACTOR * length(sub(position, (centre && frame.bodyPositionsKm.get(centre)) || [0, 0, 0]));
     },
     bodyOrientation: (id) => frame.bodyOrientation.get(id),
   };
@@ -131,7 +139,9 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     };
   }, []);
   const matrix = useMemo(() => new Matrix4(), []);
-  const flyObstacles = useMemo(() => ({ pool: visible.bodies.map((): Obstacle => ({ centre: [0, 0, 0], radius: 0 })), list: [] as Obstacle[] }), [visible]);
+  /** Spacecraft are no obstacle in Fly, no stop of the tour, and nothing Top-down should fit. */
+  const natural = useMemo(() => subsetCatalog(visible, visible.bodies.filter(b => !isCraft(b))), [visible]);
+  const flyObstacles = useMemo(() => ({ pool: natural.bodies.map((): Obstacle => ({ centre: [0, 0, 0], radius: 0 })), list: [] as Obstacle[] }), [natural]);
   useEffect(() => input.attach(gl.domElement, gl.domElement.closest<HTMLElement>('.scene') ?? gl.domElement), [gl, input]);
 
   const rig = useRef<Rig | null>(null);
@@ -169,7 +179,10 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
   useFrame((state, delta) => {
     const r = rig.current!;
     const ctx = makeContext(frame, catalog);
-    const override = useViewStore.getState().cameraOverride;
+    const pending = (id: string) => pathPending(catalog.bodyById.get(id));
+    const { cameraOverride } = useViewStore.getState();
+    // A spacecraft whose path is still loading has no place yet. The camera turns to it when it does.
+    const override = cameraOverride && !pending(cameraOverride.targetId) ? cameraOverride : null;
     let overrideNow = false;
     if (override && override.seq !== r.lastOverrideSeq) {
       overrideNow = true;
@@ -198,7 +211,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
     const tourState = useTourStore.getState();
     if (tourState.active) {
       if (!r.tour || r.tour.seq !== tourState.seq) {
-        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(visible.bodies.filter(b => !frame.bodyUnknown.has(b.id))), lastPhase: null, flightFrom: r.lastPose };
+        r.tour = { seq: tourState.seq, startedAt: now, stops: buildTour(natural.bodies.filter(b => !frame.bodyUnknown.has(b.id))), lastPhase: null, flightFrom: r.lastPose };
         useViewStore.getState().setView('orbit');
         r.activeView = 'orbit';
         r.transition = null;
@@ -245,7 +258,8 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       r.transition = null;
     }
     const { view, style, coRotate, focusRequest } = useViewStore.getState();
-    const { selectedId, objectId } = useSelectionStore.getState();
+    const { selectedId: chosenId, objectId } = useSelectionStore.getState();
+    const selectedId = chosenId && pending(chosenId) ? null : chosenId;
     /** What Orbit and Follow centre on: the selected body or the picked object. */
     const subjectId = selectedId ?? (objectId !== null ? objectPivot(objectId) : null);
     const startTransition = () => {
@@ -419,7 +433,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       startTransition();
     }
     r.lastSelectedId = subjectId;
-    if (focusRequest && focusRequest.seq !== r.lastFocusSeq) {
+    if (focusRequest && focusRequest.seq !== r.lastFocusSeq && !pending(focusRequest.bodyId)) {
       r.lastFocusSeq = focusRequest.seq;
       if (view === 'orbit') {
         r.orbit.focus(focusRequest.bodyId, ctx);
@@ -471,7 +485,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       // Refilled in place each frame: no allocation while flying.
       const obstacles = flyObstacles.list;
       obstacles.length = 0;
-      visible.bodies.forEach((b, i) => {
+      natural.bodies.forEach((b, i) => {
         const centre = ctx.bodyPosition(b.id);
         if (!centre || frame.bodyUnknown.has(b.id)) return;
         const o = flyObstacles.pool[i]!;
@@ -482,21 +496,24 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       const touch = Math.max(-1, Math.min(1, -deltas.zoom / 16));
       pose = flyPose(r.fly, deltas, keys.current, delta, obstacles, useViewStore.getState().throttle + touch);
     } else if (view === 'top') {
-      const parent = visible.bodies[0]?.parentId;
-      const singleSystem = parent && visible.bodies.every(b => b.parentId === parent);
+      const parent = natural.bodies[0]?.parentId;
+      const singleSystem = parent && natural.bodies.every(b => b.parentId === parent);
       const fitSeq = useViewStore.getState().fitSeq;
       // A dot picked in Top-down leaves the view where it is, until a filter or Fit asks for a new one.
-      const held = objectId !== null && !entered && r.top.fitSeq === fitSeq && r.top.visible === visible && r.top.target ? r.top.target : null;
-      const id = placed(selectedId ?? held ?? (singleSystem ? parent : 'sun'));
+      const held = objectId !== null && !entered && r.top.fitSeq === fitSeq && r.top.visible === natural && r.top.target ? r.top.target : null;
+      // A spacecraft is seen from above its planet, or the Sun.
+      const chosen = selectedId ? catalog.bodyById.get(selectedId) : undefined;
+      const over = isCraft(chosen) ? nearCentre(chosen.orbit, frame.jdTdb)?.centreId ?? sunId : selectedId;
+      const id = placed(over ?? held ?? (singleSystem ? parent : 'sun'));
       // Time can change a distance filter's result. Frame the new set only while the reader has not moved the view.
-      if (id !== r.top.target || r.top.fitSeq !== fitSeq || (visible !== r.top.visible && !r.top.moved)) {
+      if (id !== r.top.target || r.top.fitSeq !== fitSeq || (natural !== r.top.visible && !r.top.moved)) {
         const hidden = useLayers.getState().hidden;
         // Frame the system, with room for its labels, in the area the header, controls, drawer and bottom bar leave free.
         const viewport = { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight };
         const free = labelSafeRect(largestFreeRect(viewport.width, viewport.height, panelRects(gl.domElement)));
-        const fit = topSystemFit(visible, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
+        const fit = topSystemFit(natural, id, frame.jdTdb, !hidden.has('orbits'), !hidden.has('moon-orbits'),
           frame.fovRad, viewport, free, overrideNow ? override?.distanceKm : undefined, frame.bodyPositionsKm);
-        r.top = { target: id, fitSeq, moved: false, visible, ...fit };
+        r.top = { target: id, fitSeq, moved: false, visible: natural, ...fit };
       }
       if (deltas.zoom || deltas.rotateX || deltas.rotateY || deltas.panX || deltas.panY) r.top.moved = true;
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);

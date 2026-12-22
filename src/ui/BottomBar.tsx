@@ -6,6 +6,7 @@ import { formatUtc, parseDateInput } from '../core/time/format';
 import { tdbToUtc, utcToTdb } from '../core/time/timescales';
 import { startChapters } from '../state/chapterStore';
 import { useSelectionStore } from '../state/selectionStore';
+import { isCraft } from '../state/spacecraftStore';
 import { useSkyStore } from '../state/skyStore';
 import { datesShown, inShownDates, openLinkedObject, usePopulations } from '../state/populationStore';
 import { RATE_STEPS, useTimeStore } from '../state/timeStore';
@@ -21,7 +22,8 @@ export const VALIDITY_MESSAGES = {
 function missingNote(catalog: Catalog, jdTdb: number): string | null {
   const names = catalog.search.bodies.flatMap(({ id }) => {
     const body = catalog.bodyById.get(id);
-    return body && !hasPosition(body, catalog.bodyById, jdTdb) ? [body.name] : [];
+    // A spacecraft flies only during its mission, and its card says when that was.
+    return body && !isCraft(body) && !hasPosition(body, catalog.bodyById, jdTdb) ? [body.name] : [];
   });
   if (!names.length) return null;
   return `Not shown (no known position at this date): ${names.length > 3 ? `${names.length} bodies` : names.join(', ')}.`;
@@ -49,7 +51,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
   const toggleTour = useTourStore((s) => s.toggle);
   const selectedId = useSelectionStore((s) => s.selectedId);
   const selected = selectedId ? catalog.bodyById.get(selectedId) : undefined;
-  const playable = !!selected && hasPosition(selected, catalog.bodyById, jdTdb);
+  const playable = !!selected && !isCraft(selected) && hasPosition(selected, catalog.bodyById, jdTdb);
   const skyRef = useSkyStore((s) => s.ref);
   const skySource = skyRef ? catalog.sources.get(skyRef.sourceId) : undefined;
   const { fraction, outside } = fractionForJd(jdTdb);
@@ -143,7 +145,7 @@ export function BottomBar({ catalog }: { catalog: Catalog }) {
         data-chapter-control
         aria-keyshortcuts="C"
         aria-disabled={playable ? undefined : 'true'}
-        title={playable ? "Play the selected body's chapters (key C)" : selectedId ? 'This body has no known position at this date' : 'Select a body to play its chapters'}
+        title={playable ? "Play the selected body's chapters (key C)" : isCraft(selected) ? 'Spacecraft have no chapters. Choose a moment in the card' : selectedId ? 'This body has no known position at this date' : 'Select a body to play its chapters'}
         onClick={() => {
           if (selectedId && playable) startChapters(selectedId);
         }}

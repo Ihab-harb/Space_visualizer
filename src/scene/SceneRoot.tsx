@@ -33,6 +33,9 @@ import { useLabelDeclutter } from '../ui/useLabelDeclutter';
 import { ExploreDriver } from './interior/useExploreTransition';
 import { createLabelBridge, InteriorLabelProjector, InteriorLabels } from './interior/InteriorLabels';
 import { clearFeatureOnEmptyClick, clearLayerOnEmptyClick } from '../state/exploreStore';
+import { isCraft } from '../state/spacecraftStore';
+import { CraftMarker } from './spacecraft/CraftMarker';
+import { FlightPath } from './spacecraft/FlightPath';
 import { createPinBridge, FeaturePinProjector, FeaturePins } from './surface/FeaturePins';
 
 /** A click on empty space (not a drag, not a layer or a body) clears the selected layer, or the selected feature, in Explore. */
@@ -58,7 +61,8 @@ function BodiesInView({ visible }: { visible: Catalog }) {
     const cam = frame.cameraPositionKm;
     let count = 0;
     for (const [id, p] of frame.bodyPositionsKm) {
-      if (!visible.bodyById.has(id) || frame.bodyHidden.has(id)) continue;
+      const body = visible.bodyById.get(id);
+      if (!body || isCraft(body) || frame.bodyHidden.has(id)) continue;
       v.set(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]);
       v.applyMatrix4(camera.matrixWorldInverse);
       if (v.z >= 0) continue;
@@ -82,6 +86,9 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
   const interiorLabels = useMemo(createLabelBridge, []);
   const featurePins = useMemo(createPinBridge, []);
   const dotClick: DotClick = useRef(null);
+  const craft = visible.bodies.filter(isCraft);
+  const natural = useMemo(() => visible.bodies.filter(b => !isCraft(b)), [visible]);
+  const sunId = catalog.bodies.find(b => b.category === 'star')?.id;
   useLabelDeclutter(labelLayer);
   const loadSky = useSkyStore((s) => s.load);
   useEffect(() => {
@@ -109,9 +116,11 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
             <QualityGovernor />
             <FrameCostProbe />
             <BodiesInView visible={visible} />
-            {visible.bodies.map((body) => (
+            {natural.map((body) => (
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
+            {craft.map(body => <CraftMarker key={body.id} body={body} sunId={sunId} />)}
+            {lines.orbits && !stage && craft.map(body => body.orbit.path && <FlightPath key={`flight-${body.id}`} body={body} catalog={catalog} />)}
             <ExhibitStage catalog={catalog} />
             <PopulationPoints onClick={dotClick} visible={visible} />
             {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
@@ -120,11 +129,11 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
             {lines.moonOrbits && visible.bodies.filter(hasSatelliteOrbit).map((body) => (
               <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
             ))}
-            <EffectsStack bodies={visible.bodies} />
+            <EffectsStack bodies={natural} />
           </FrameStateProvider>
         </LabelLayerContext.Provider>
       </Canvas>
-      <TextureReadiness target={sceneRef} bodies={visible.bodies} />
+      <TextureReadiness target={sceneRef} bodies={natural} />
       <RenderStateAttributes target={sceneRef} />
       <div className="label-layer" ref={labelLayer}>
         <InteriorLabels bridge={interiorLabels} catalog={catalog} />

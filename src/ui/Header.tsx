@@ -1,5 +1,7 @@
 import { CatalogSearch } from './CatalogSearch';
 import { ObjectCard } from './ObjectCard';
+import { SpacecraftCard } from './SpacecraftCard';
+import { isCraft } from '../state/spacecraftStore';
 import { usePopulations } from '../state/populationStore';
 import { useEffect, useRef, useState } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
@@ -56,13 +58,21 @@ export function Header({ catalog }: { catalog: Catalog }) {
   const enterExplore = useExploreStore((s) => s.enter);
   const toggleDrawer = useUiStore((s) => s.toggleDrawer);
   const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
-  const detailsEntry = useBodyDetails(body?.id);
+  const detailsEntry = useBodyDetails(isCraft(body) ? undefined : body?.id);
 
   if (objectId !== null && population) {
     return (
       <header ref={ref} className="glass header" aria-label="Selected object">
         <CatalogSearch catalog={catalog} />
         <ObjectCard catalog={catalog} data={population} object={objectId} />
+      </header>
+    );
+  }
+  if (isCraft(body)) {
+    return (
+      <header ref={ref} className="glass header" aria-label="Selected spacecraft" style={{ ['--body-accent' as string]: body.display.color }}>
+        <CatalogSearch catalog={catalog} />
+        <SpacecraftCard catalog={catalog} body={body} />
       </header>
     );
   }

@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { filterCatalog, ranges, type BodyFilters } from '../core/catalog/bodyFilters';
 import type { Catalog } from '../core/catalog/catalog';
 import { BODY_CATEGORIES, type BodyCategory } from '../core/catalog/schema';
-import { parseSmallFilter, SMALL_FILTERS, type SmallFilter } from '../core/catalog/smallBodyFilter';
+import { parseSmallFilter, SMALL_FILTERS, subsetCatalog, type SmallFilter } from '../core/catalog/smallBodyFilter';
 import { FilterPresets } from './FilterPresets';
 import { changeFilters } from '../state/catalogFilters';
 import { useCatalogStore } from '../state/catalogStore';
@@ -44,7 +44,9 @@ function readDraft(form: HTMLFormElement, categories: BodyCategory[]): Draft {
   return { filters, group, error };
 }
 
-function FilterDialog({ catalog, close }: { catalog: Catalog; close(): void }) {
+function FilterDialog({ catalog: everything, close }: { catalog: Catalog; close(): void }) {
+  // The spacecraft have their own switches, and no filter touches them.
+  const catalog = useMemo(() => subsetCatalog(everything, everything.bodies.filter(b => b.category !== 'spacecraft')), [everything]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<Draft>(() => ({ filters: useLayers.getState().filters, group: useLayers.getState().smallFilter }));
   const { filters, group, error } = draft;

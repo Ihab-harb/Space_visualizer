@@ -15,6 +15,7 @@ import { useExploreStore, type ExploreView } from './exploreStore';
 import { openLinkedObject, parsePopulations, usePopulations } from './populationStore';
 import { useRenderStore } from './renderStore';
 import { useSelectionStore } from './selectionStore';
+import { parseSpacecraft, useSpacecraft } from './spacecraftStore';
 import { JD_MAX, JD_MIN, RATE_STEPS, useTimeStore } from './timeStore';
 import { useViewStore, type BodyStyle, type ViewId } from './viewStore';
 
@@ -24,6 +25,8 @@ export interface UrlOverrides {
   longitude?: number;
   hiddenLayers?: LayerId[];
   populations?: PopulationId[];
+  /** `craft=all`, or a comma list of ids. */
+  craft?: string;
   /** SPK-ID of one population object. */
   object?: number;
   smallFilter?: SmallFilter;
@@ -64,6 +67,7 @@ export function parseUrlOverrides(search: string): UrlOverrides {
     o.hiddenLayers = layerIds.filter(id => requested.has(id));
   }
   if (p.has('pop')) o.populations = parsePopulations(p.get('pop'));
+  if (p.has('craft')) o.craft = p.get('craft')!;
   if (/^[1-9]\d{6,8}$/.test(p.get('obj') ?? '')) o.object = Number(p.get('obj'));
   const style = parseBodyStyle(p.get('style'));
   if (style) o.style = style;
@@ -126,6 +130,7 @@ export function applyUrlOverrides(o: UrlOverrides, catalog: Catalog): void {
   if (o.latitude !== undefined || o.longitude !== undefined) useViewStore.getState().setSite(o.latitude ?? 0, o.longitude ?? 0);
   if (o.camera && (o.camera !== 'ground' || hasGround(catalog.bodyById.get(o.target ?? '')))) useViewStore.getState().setView(o.camera);
   if (o.hiddenLayers) useLayers.getState().setHidden(o.hiddenLayers);
+  if (o.craft !== undefined) useSpacecraft.getState().setShown(parseSpacecraft(o.craft, catalog));
   if (o.populations) usePopulations.getState().setShown(o.populations);
   // A link to a body wins over one to an object. A link that sets the camera keeps it.
   if (o.object !== undefined && !o.target) void openLinkedObject(o.object, o.camera === undefined);

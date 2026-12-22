@@ -720,3 +720,26 @@ button[aria-pressed='true'] {
   .filter-row { grid-template-columns: 1.35fr 1fr 1fr 64px; gap: 5px; font-size: 12px; }
   .filter-row.group__label { font-size: 10px; letter-spacing: 0; }
 }
+
+/* Spacecraft */
+.populations__dot--craft { border-radius: 1px; transform: rotate(45deg); }
+.spacecraft-card__away { margin: 0 0 10px; font-size: 13px; }
+.moments { display: grid; gap: 1px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; }
+.moments button { display: flex; gap: 10px; width: 100%; padding: 4px 8px; border: 0; border-left: 2px solid var(--hairline); border-radius: 0 6px 6px 0; background: none; color: var(--text); text-align: left; }
+.moments button:hover { background: rgba(170, 200, 255, 0.08); }
+.moments .num { flex: 0 0 7.2em; color: var(--text-muted); }
+.moments [aria-current] { border-left-color: var(--body-accent, var(--accent)); background: rgba(170, 200, 255, 0.06); }
+.explore-missions__see { padding: 1px 10px; min-height: 24px; border: 1px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font-size: 11px; cursor: pointer; }
+/* Between the search box and the bottom bar the long text scrolls, so the buttons under it stay in reach. */
+@media (min-width: 721px) {
+  .header:has(.moments) { display: flex; flex-direction: column; max-height: calc(100dvh - var(--gutter) - var(--bottom-bar-height, 140px) - 8px); }
+  .header:has(.moments) > * { flex: none; }
+  .header:has(.moments) > .moments { flex: 0 1 auto; min-height: 60px; overflow-y: auto; }
+  .header:has(.moments) > .object-card { flex: 0 1000 auto; min-height: 60px; overflow-y: auto; }
+}
+@media (max-width: 720px) {
+  .moments { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; margin-bottom: 6px; scrollbar-width: none; }
+  .moments::-webkit-scrollbar { display: none; }
+  .moments button { flex-direction: column; gap: 0; font-size: 12px; min-height: 36px; }
+  .moments .num { flex: none; font-size: 11px; }
+}

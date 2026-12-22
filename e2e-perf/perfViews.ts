@@ -15,7 +15,8 @@ type RealisticViewId =
   | 'from-body'
   | 'from-body-sun'
   | 'fly'
-  | 'populations';
+  | 'populations'
+  | 'spacecraft';
 const EXHIBIT_BASES = ['earth', 'overview', 'explore-surface', 'chapters'] as const;
 export type PerfViewId = RealisticViewId | `exhibit-${typeof EXHIBIT_BASES[number]}` | 'exhibit-lab' | 'exhibit-exploded' | 'exhibit-studio';
 
@@ -49,6 +50,8 @@ const realistic: ReadonlyArray<{ id: RealisticViewId; url: string; play: boolean
   { id: 'fly', url: `/?${J}&cam=fly&target=mars&dist=16000&azSun=0`, play: false },
   // Every population dot, with the Sun in frame as in the overview.
   { id: 'populations', url: `/?${J}&cam=top&target=sun&dist=2600000000&pop=all`, play: false },
+  // All seven flight paths, each with its marker and label.
+  { id: 'spacecraft', url: `/?${J}&cam=top&target=sun&dist=2600000000&craft=all`, play: false },
 ];
 
 export const PERF_VIEWS: ReadonlyArray<{ id: PerfViewId; url: string; play: boolean }> = [

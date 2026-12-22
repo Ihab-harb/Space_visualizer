@@ -34,6 +34,11 @@ export function createCatalog(
   };
 }
 
+/** The same catalogue with one body replaced, for a spacecraft whose path has arrived. */
+export function withBody(catalog: Catalog, body: Body): Catalog {
+  return { ...catalog, bodies: catalog.bodies.map(b => (b.id === body.id ? body : b)), bodyById: new Map(catalog.bodyById).set(body.id, body) };
+}
+
 export function getBody(catalog: Catalog, id: string): Body {
   const body = catalog.bodyById.get(id);
   if (!body) throw new Error(`Unknown body "${id}"`);
