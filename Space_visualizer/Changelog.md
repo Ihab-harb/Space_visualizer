@@ -353,3 +353,6 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 - Voyager 1 and 2, New Horizons, Cassini, Juno, Parker Solar Probe and Webb on their paths from JPL Horizons, with flybys measured from the planet. [[2026-12-22-m6-1-spacecraft-paths]] · [[0016-spacecraft-paths-from-the-planet]]
 - Each has a card with its distances, speed, cited moments and accuracy. Choosing a moment goes to that date and place.
 - Switches in Layers, search, links with `craft=`, presets, and a "See it" button in the Missions list. 338 sources.
+
+## 2026-12-23 — Neptune's far north
+- North of about 32° Hubble's map of Neptune is empty and showed black with coloured streaks, right under Voyager 2's path. It now takes the colour of the nearest mapped latitude in every Realistic view. Facts & sources says so. [[2026-12-22-session-m6-spacecraft#Open for the user]]

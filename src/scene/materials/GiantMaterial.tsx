@@ -21,15 +21,23 @@ uniform vec3 uHazeColor;
 uniform float uFillGaps;
 uniform vec2 uCoverage;
 /**
- * The colour map at uv, with the map's gaps filled while the body is open in Explore (mapGaps.ts, illustrative): v is kept to
- * the latitudes the map covers (uCoverage), and with uFillGaps on, Saturn's black equatorial band (kept black under the
+ * The colour map at uv, with the map's gaps filled (mapGaps.ts, illustrative; most only while the body is open in Explore): v is kept to
+ * the latitudes the map covers (uCoverage), evening out toward the pole, and with uFillGaps on, Saturn's black equatorial band (kept black under the
  * rings) is filled from the latitudes either side of it. A texel counts as gap where it is much darker than the brighter of
  * its neighbours a little north and south; the blend fades in, so the blurred edge of the band is filled too.
  */
 float mapLuma(vec3 c) { return dot(c, vec3(0.3333)); }
 vec3 mapColour(vec2 uv) {
-  uv.y = clamp(uv.y, uCoverage.x, uCoverage.y);
+  float edge = clamp(uv.y, uCoverage.x, uCoverage.y);
+  float beyond = abs(uv.y - edge);
+  uv.y = edge;
   vec3 c = texture2D(uColorMap, uv).rgb;
+  if (beyond > 0.0) {
+    // Copied colours would meet in a pinwheel at the pole, so the fill fades to the average colour of its latitude.
+    vec3 mean = vec3(0.0);
+    for (int i = 0; i < 16; i++) mean += textureLod(uColorMap, vec2((float(i) + 0.5) / 16.0, edge), 0.0).rgb;
+    c = mix(c, mean / 16.0, smoothstep(0.0, 0.1, beyond));
+  }
   if (uFillGaps < 0.5) return c;
   vec3 north = texture2D(uColorMap, vec2(uv.x, min(uv.y + 0.045, 1.0))).rgb;
   vec3 south = texture2D(uColorMap, vec2(uv.x, max(uv.y - 0.045, 0.0))).rgb;
@@ -93,7 +101,7 @@ export function GiantMaterial({ body, bodies }: { body: Body; bodies: readonly B
   material.uniforms.uRingMap!.value = rings;
   material.uniforms.uHasRings!.value = rings && radii ? 1 : 0;
   useBodyUniforms(body, [material], bodies);
-  // No ring shadow on the globe while the rings are hidden (Explore), and the map's gaps filled while the body is open.
+  // No ring shadow on the globe while the rings are hidden (Explore), and the map's gaps filled (mapGaps.ts).
   const frame = useFrameState();
   const hasRings = !!(rings && radii);
   useFrame(() => {

@@ -56,7 +56,7 @@ M6.1 was built the same day on `m6-spacecraft`. The results, and what went wrong
 
 ## Open for the user
 
-- **Neptune's far north.** Hubble's map does not cover it, so it shows black with coloured streaks. Voyager 2 passed over exactly that part. Explore already fills the gap from the nearest imagery, and other views keep the raw map by an earlier decision. Filling it everywhere would look better and show colours nobody measured there.
+- **Neptune's far north.** Hubble's map does not cover it, so it shows black with coloured streaks. Voyager 2 passed over exactly that part. Explore already fills the gap from the nearest imagery, and other views keep the raw map by an earlier decision. Filling it everywhere would look better and show colours nobody measured there. **Answered on 2026-12-23: fill it, labelled illustrative.** Built on `neptune-north-fill`.
 - **`populations` at Medium** and Auto's drop to Low. [[2026-12-22-m6-1-spacecraft-paths#Speed]]
 - The complete hardware suite and a tap test on a real iPhone before a release.
 

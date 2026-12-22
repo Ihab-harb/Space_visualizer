@@ -1,7 +1,7 @@
 import type { Body, Imagery, TextureRef } from '../core/catalog/schema';
 import type { ExhibitEntry } from '../state/exhibitStore';
 import type { BodyStyle } from '../state/viewStore';
-import { EARTHSHINE, ECLIPSE_TINT, receivesEarthshine } from '../scene/materials/illustrative';
+import { EARTHSHINE, ECLIPSE_TINT, NEPTUNE_NORTH_NOTE, receivesEarthshine } from '../scene/materials/illustrative';
 
 export interface ImageryLine {
   label: string;
@@ -90,6 +90,7 @@ export function illustrativeNotes(body: Body, { venusRadar = false, parent, styl
     else if (body.render.shader === 'venus') notes.push('Illustrative cloud deck: there is no official true-colour global map of Venus.');
     else if ((body.category === 'moon' || body.orbit.type === 'table') && !body.imagery?.color) notes.push(`No official global map of ${body.name} is available here. The body is drawn in a plain colour.`);
     else if (!body.imagery?.color) notes.push('Illustrative colour — no official surface map.');
+    if (body.id === 'neptune' && body.imagery?.color) notes.push(NEPTUNE_NORTH_NOTE);
     if (body.render.bandFlow) notes.push('Cloud-band motion is illustrative.');
     if (body.render.shader === 'earth' && body.imagery?.clouds) notes.push('Cloud drift is illustrative.');
     if (body.render.shader === 'earth' && body.imagery?.night) notes.push('Night-light tint is illustrative.');

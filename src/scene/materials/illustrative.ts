@@ -84,6 +84,10 @@ export const ECLIPSE_TINT = {
   note: "Eclipse colour is illustrative: inside Earth's shadow the Moon turns a dim copper red. The shadow's size and timing are real.",
 };
 
+/** Neptune's map holds no imagery north of about 32° (mapGaps.ts); the drawer lists this note in its Imagery section. */
+export const NEPTUNE_NORTH_NOTE =
+  "Neptune's far north is illustrative. Hubble's map stops near 32° north, so the colour there comes from the nearest mapped latitude.";
+
 /** Bodies that get earthshine: Earth's own moons. */
 export function receivesEarthshine(body: { category: string; parentId: string | null }): boolean {
   return body.category === 'moon' && body.parentId === 'earth';

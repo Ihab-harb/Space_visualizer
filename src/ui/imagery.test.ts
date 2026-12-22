@@ -93,6 +93,14 @@ describe('imagery lines', () => {
     expect(illustrativeNotes({ ...earth, imagery: null })).not.toContain(note);
     expect(illustrativeNotes(realCatalog().bodyById.get('mars')!)).not.toContain(note);
   });
+  it("says Neptune's far north is filled, in the Realistic style only", () => {
+    const neptune: Body = { ...realCatalog().bodyById.get('neptune')!, imagery: { color: { tiers: { '1k': 'c' }, sourceId: 'neptune-opal' } } };
+    const note = "Neptune's far north is illustrative. Hubble's map stops near 32° north, so the colour there comes from the nearest mapped latitude.";
+    expect(illustrativeNotes(neptune)).toContain(note);
+    expect(illustrativeNotes(neptune, { style: 'exhibit' })).not.toContain(note);
+    expect(illustrativeNotes({ ...neptune, imagery: null })).not.toContain(note);
+    expect(illustrativeNotes(realCatalog().bodyById.get('uranus')!).join(' ')).not.toMatch(/far north/);
+  });
   it('lists each layer with its source, in display order', () => {
     expect(imageryLines(earth)).toEqual([
       { label: 'Surface', sourceId: 'nasa-blue-marble', illustrative: false },
