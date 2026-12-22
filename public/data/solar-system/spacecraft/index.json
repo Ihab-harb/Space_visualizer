@@ -1,0 +1,1093 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-12-22T18:59:48.363Z",
+  "sources": [
+    {
+      "id": "jpl-horizons-voyager-1",
+      "title": "Voyager 1 (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-31'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "naif-voyager-spk",
+      "title": "Voyager trajectory kernels (SPK)",
+      "publisher": "NASA/JPL Navigation and Ancillary Information Facility (NAIF)",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/VOYAGER/kernels/spk/",
+      "license": "NASA public domain",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-voyager-2",
+      "title": "Voyager 2 (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-32'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-cassini",
+      "title": "Cassini (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-82'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-new-horizons",
+      "title": "New Horizons (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-98'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-juno",
+      "title": "Juno (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-61'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-parker-solar-probe",
+      "title": "Parker Solar Probe (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-96'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-horizons-webb",
+      "title": "James Webb Space Telescope (Horizons object page)",
+      "publisher": "NASA/JPL Solar System Dynamics",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-170'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
+      "license": "NASA/JPL public web content (JPL Image Use Policy)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-mission-webb",
+      "title": "James Webb Space Telescope (NASA Science mission page)",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/webb/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    }
+  ],
+  "bodies": [
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -31,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/voyager-1.bin",
+          "sha256": "747d3a591845a52134f3c2d8892081cad0bbc741481f03ec16fb038c24516f5b",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2443392.083615544,
+          "validToJdTdb": 2470172.500800741,
+          "check": {
+            "sampleCount": 1600,
+            "maxDistanceErrorKm": 449.9,
+            "maxPlanetErrorKm": 70.5
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 529,
+            "fromJdTdb": 2443392.083615544,
+            "toJdTdb": 2470172.500800741,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 529,
+            "count": 40,
+            "fromJdTdb": 2443392.083615544,
+            "toJdTdb": 2443405.083615544,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "jupiter",
+            "first": 569,
+            "count": 383,
+            "fromJdTdb": 2443848.000580833,
+            "toJdTdb": 2444028.000580833,
+            "fadeInDays": 60,
+            "fadeOutDays": 60
+          },
+          {
+            "centreId": "saturn",
+            "first": 952,
+            "count": 510,
+            "fromJdTdb": 2444436.000592407,
+            "toJdTdb": 2444676.000592407,
+            "fadeInDays": 90,
+            "fadeOutDays": 90
+          }
+        ],
+        "predictedFromJdTdb": 2448736.500673426
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-voyager-1"
+      },
+      "description": {
+        "text": "Launched in 1977 to fly by Jupiter and Saturn, Voyager 1 crossed into interstellar space in August 2012 and continues to collect data.",
+        "sourceId": "nasa-mission-voyager-1"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "1977-09-05",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2443392.083615544,
+            "bodyId": "earth",
+            "sourceId": "nasa-mission-voyager-1"
+          },
+          {
+            "id": "jupiter",
+            "label": "Closest to Jupiter",
+            "jdTdb": 2443938.003763686,
+            "bodyId": "jupiter",
+            "sourceId": "nasa-mission-voyager-1"
+          },
+          {
+            "id": "saturn",
+            "label": "Closest to Saturn",
+            "jdTdb": 2444556.490615553,
+            "bodyId": "saturn",
+            "sourceId": "nasa-mission-voyager-1"
+          },
+          {
+            "id": "interstellar",
+            "label": "Enters interstellar space",
+            "jdTdb": 2456165.0007775924,
+            "sourceId": "nasa-mission-voyager-1"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL calls this path rough before 1981. Near Jupiter it differs from NAIF's reconstruction by up to 949 km, and near Saturn by up to 3,133 km (within two days of the closest approach).",
+            "sourceIds": [
+              "jpl-horizons-voyager-1",
+              "naif-voyager-spk"
+            ]
+          },
+          {
+            "text": "JPL's path uses tracking up to 24 April 1992. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-voyager-1"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#ffb454",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -32,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/voyager-2.bin",
+          "sha256": "e638aff5582dd68cc9d18f177d844aa6ea72dce8677f9277c40caafd2f96e246",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2443376.148289155,
+          "validToJdTdb": 2470172.500800741,
+          "check": {
+            "sampleCount": 2400,
+            "maxDistanceErrorKm": 500.3,
+            "maxPlanetErrorKm": 61.2
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 577,
+            "fromJdTdb": 2443376.148289155,
+            "toJdTdb": 2470172.500800741,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 577,
+            "count": 40,
+            "fromJdTdb": 2443376.148289155,
+            "toJdTdb": 2443389.148289155,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "jupiter",
+            "first": 617,
+            "count": 372,
+            "fromJdTdb": 2443974.000580833,
+            "toJdTdb": 2444154.000580833,
+            "fadeInDays": 60,
+            "fadeOutDays": 60
+          },
+          {
+            "centreId": "saturn",
+            "first": 989,
+            "count": 503,
+            "fromJdTdb": 2444723.000603981,
+            "toJdTdb": 2444963.000603981,
+            "fadeInDays": 90,
+            "fadeOutDays": 90
+          },
+          {
+            "centreId": "uranus",
+            "first": 1492,
+            "count": 496,
+            "fromJdTdb": 2446335.000638704,
+            "toJdTdb": 2446575.000638704,
+            "fadeInDays": 90,
+            "fadeOutDays": 90
+          },
+          {
+            "centreId": "neptune",
+            "first": 1988,
+            "count": 511,
+            "fromJdTdb": 2447644.000650278,
+            "toJdTdb": 2447884.000650278,
+            "fadeInDays": 90,
+            "fadeOutDays": 90
+          }
+        ],
+        "predictedFromJdTdb": 2448820.500685
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-voyager-2"
+      },
+      "description": {
+        "text": "Voyager 2 is the only spacecraft to study all four of the solar system's giant planets at close range.",
+        "sourceId": "nasa-mission-voyager-2"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "1977-08-20",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2443376.148289155,
+            "bodyId": "earth",
+            "sourceId": "nasa-mission-voyager-2"
+          },
+          {
+            "id": "jupiter",
+            "label": "Closest to Jupiter",
+            "jdTdb": 2444064.437397948,
+            "bodyId": "jupiter",
+            "sourceId": "nasa-mission-voyager-2"
+          },
+          {
+            "id": "saturn",
+            "label": "Closest to Saturn",
+            "jdTdb": 2444842.642328503,
+            "bodyId": "saturn",
+            "sourceId": "nasa-mission-voyager-2"
+          },
+          {
+            "id": "uranus",
+            "label": "Closest to Uranus",
+            "jdTdb": 2446455.249840078,
+            "bodyId": "uranus",
+            "sourceId": "nasa-mission-voyager-2"
+          },
+          {
+            "id": "neptune",
+            "label": "Closest to Neptune",
+            "jdTdb": 2447763.664307682,
+            "bodyId": "neptune",
+            "sourceId": "nasa-mission-voyager-2"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL calls this path rough before 29 August 1989, which covers all four planets. It differs from NAIF's reconstruction by up to 494 km near Jupiter, 663 km near Saturn, 464 km near Uranus and 349 km near Neptune (within two days of each closest approach).",
+            "sourceIds": [
+              "jpl-horizons-voyager-2",
+              "naif-voyager-spk"
+            ]
+          },
+          {
+            "text": "JPL's path uses tracking up to 17 July 1992. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-voyager-2"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#7fd1ff",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "cassini",
+      "name": "Cassini",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -82,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/cassini.bin",
+          "sha256": "e2f382d235dfe2f81fb85e2e382299f1f2eb3b9e9358763ef3dcb3173313b8b0",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2450736.894578384,
+          "validToJdTdb": 2458011.93968963,
+          "check": {
+            "sampleCount": 2800,
+            "maxDistanceErrorKm": 652,
+            "maxPlanetErrorKm": 114.3
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 262,
+            "fromJdTdb": 2450736.894578384,
+            "toJdTdb": 2453158.50074287,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 262,
+            "count": 41,
+            "fromJdTdb": 2450736.894578384,
+            "toJdTdb": 2450749.894578384,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 303,
+            "count": 95,
+            "fromJdTdb": 2450915.000731296,
+            "toJdTdb": 2450945.000731296,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 398,
+            "count": 91,
+            "fromJdTdb": 2451339.00074287,
+            "toJdTdb": 2451369.00074287,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "earth",
+            "first": 489,
+            "count": 85,
+            "fromJdTdb": 2451394.00074287,
+            "toJdTdb": 2451424.00074287,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "jupiter",
+            "first": 574,
+            "count": 361,
+            "fromJdTdb": 2451819.00074287,
+            "toJdTdb": 2451999.00074287,
+            "fadeInDays": 60,
+            "fadeOutDays": 60
+          },
+          {
+            "centreId": "saturn",
+            "first": 935,
+            "count": 12668,
+            "fromJdTdb": 2453067.50074287,
+            "toJdTdb": 2458011.93968963,
+            "fadeInDays": 90,
+            "fadeOutDays": 0
+          }
+        ],
+        "predictedFromJdTdb": null
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-cassini"
+      },
+      "description": {
+        "text": "Orbiting the ringed planet Saturn and its numerous moons, the Cassini spacecraft had been a keystone of exploration of the Saturnian system and the properties of gaseous planets in our solar system.",
+        "sourceId": "nasa-jpl-cassini"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "1997-10-15",
+        "endDate": "2017-09-15",
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2450736.894578384,
+            "bodyId": "earth",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "venus-1",
+            "label": "First pass of Venus",
+            "jdTdb": 2450930.073428038,
+            "bodyId": "venus",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "venus-2",
+            "label": "Second pass of Venus",
+            "jdTdb": 2451354.354851648,
+            "bodyId": "venus",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "earth",
+            "label": "Passes Earth",
+            "jdTdb": 2451408.645488227,
+            "bodyId": "earth",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "jupiter",
+            "label": "Closest to Jupiter",
+            "jdTdb": 2451908.920441928,
+            "bodyId": "jupiter",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "saturn",
+            "label": "Enters orbit around Saturn",
+            "jdTdb": 2453187.610766005,
+            "bodyId": "saturn",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "huygens",
+            "label": "Huygens lands on Titan",
+            "jdTdb": 2453384.979909537,
+            "bodyId": "titan",
+            "sourceId": "nasa-cassini-timeline"
+          },
+          {
+            "id": "end",
+            "label": "Final plunge into Saturn",
+            "jdTdb": 2458011.9389951853,
+            "bodyId": "saturn",
+            "sourceId": "nasa-cassini-timeline"
+          }
+        ],
+        "notes": [
+          {
+            "text": "From July 2004 this is the navigation team's reconstruction, made after the mission ended.",
+            "sourceIds": [
+              "jpl-horizons-cassini"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#f2e27a",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -98,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/new-horizons.bin",
+          "sha256": "978ecf98c802141f197f1c28408369c6172e7f866575e466f1731c5e85ad3d1f",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2453755.327989936,
+          "validToJdTdb": 2469807.499305556,
+          "check": {
+            "sampleCount": 1600,
+            "maxDistanceErrorKm": 417.5,
+            "maxPlanetErrorKm": 56
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 348,
+            "fromJdTdb": 2453755.327989936,
+            "toJdTdb": 2469807.499305556,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 348,
+            "count": 34,
+            "fromJdTdb": 2453755.327989936,
+            "toJdTdb": 2453768.327989936,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "jupiter",
+            "first": 382,
+            "count": 371,
+            "fromJdTdb": 2454070.000754444,
+            "toJdTdb": 2454250.000754444,
+            "fadeInDays": 60,
+            "fadeOutDays": 60
+          },
+          {
+            "centreId": "pluto",
+            "first": 753,
+            "count": 306,
+            "fromJdTdb": 2457143.000789167,
+            "toJdTdb": 2457293.000789167,
+            "fadeInDays": 60,
+            "fadeOutDays": 60
+          }
+        ],
+        "predictedFromJdTdb": 2461241.500800741
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-new-horizons"
+      },
+      "description": {
+        "text": "NASA's New Horizons spacecraft was the first spacecraft to explore Pluto up close, flying by the dwarf planet and its moons on July 14, 2015.",
+        "sourceId": "nasa-mission-new-horizons"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "2006-01-19",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2453755.327989936,
+            "bodyId": "earth",
+            "sourceId": "jpl-horizons-new-horizons"
+          },
+          {
+            "id": "jupiter",
+            "label": "Closest to Jupiter",
+            "jdTdb": 2454159.739411837,
+            "bodyId": "jupiter",
+            "sourceId": "jpl-horizons-new-horizons"
+          },
+          {
+            "id": "pluto",
+            "label": "Closest to Pluto",
+            "jdTdb": 2457217.992791467,
+            "bodyId": "pluto",
+            "sourceId": "jpl-horizons-new-horizons"
+          },
+          {
+            "id": "arrokoth",
+            "label": "Passes Arrokoth",
+            "jdTdb": 2458484.732050741,
+            "sourceId": "jpl-horizons-new-horizons"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL's path uses tracking up to 20 July 2026. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-new-horizons"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#c3a6ff",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -61,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/juno.bin",
+          "sha256": "e8a2167cc921d53f300ad61ce55ade775e07db260aba6450acd82c2923bc121f",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2455779.222363231,
+          "validToJdTdb": 2462016.568092152,
+          "check": {
+            "sampleCount": 1600,
+            "maxDistanceErrorKm": 941.4,
+            "maxPlanetErrorKm": 199.1
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 148,
+            "fromJdTdb": 2455779.222363231,
+            "toJdTdb": 2457544.500789167,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 148,
+            "count": 42,
+            "fromJdTdb": 2455779.222363231,
+            "toJdTdb": 2455792.222363231,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "earth",
+            "first": 190,
+            "count": 93,
+            "fromJdTdb": 2456560.000777592,
+            "toJdTdb": 2456590.000777592,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "jupiter",
+            "first": 283,
+            "count": 7745,
+            "fromJdTdb": 2457483.500789167,
+            "toJdTdb": 2462016.568092152,
+            "fadeInDays": 60,
+            "fadeOutDays": 0
+          }
+        ],
+        "predictedFromJdTdb": 2461367.500800741
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-juno"
+      },
+      "description": {
+        "text": "Since it arrived at Jupiter in 2016, NASA's Juno spacecraft has been probing beneath the dense, forbidding clouds encircling the giant planet - the first orbiter to peer so closely.",
+        "sourceId": "nasa-mission-juno"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "2011-08-05",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2455779.222363231,
+            "bodyId": "earth",
+            "sourceId": "jpl-horizons-juno"
+          },
+          {
+            "id": "earth",
+            "label": "Passes Earth",
+            "jdTdb": 2456575.307316938,
+            "bodyId": "earth",
+            "sourceId": "jpl-horizons-juno"
+          },
+          {
+            "id": "jupiter",
+            "label": "Arrives at Jupiter",
+            "jdTdb": 2457574.6049558334,
+            "bodyId": "jupiter",
+            "sourceId": "jpl-horizons-juno"
+          },
+          {
+            "id": "ganymede",
+            "label": "Passes Ganymede",
+            "jdTdb": 2459373.206460459,
+            "bodyId": "ganymede",
+            "sourceId": "jpl-horizons-juno"
+          },
+          {
+            "id": "europa",
+            "label": "Passes Europa",
+            "jdTdb": 2459851.901136382,
+            "bodyId": "europa",
+            "sourceId": "jpl-horizons-juno"
+          },
+          {
+            "id": "io",
+            "label": "Passes Io",
+            "jdTdb": 2460308.859145645,
+            "bodyId": "io",
+            "sourceId": "jpl-horizons-juno"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL's path uses tracking up to 23 November 2026. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-juno"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#7ee0a3",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "parker-solar-probe",
+      "name": "Parker Solar Probe",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -96,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/parker-solar-probe.bin",
+          "sha256": "483d65e93b2d74890a6b521125e743618a3a1d6bab80dd19f029c151f358da6d",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2458342.845409064,
+          "validToJdTdb": 2463598.500106295,
+          "check": {
+            "sampleCount": 3600,
+            "maxDistanceErrorKm": 566.5,
+            "maxPlanetErrorKm": 30.9
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "sun",
+            "first": 0,
+            "count": 3501,
+            "fromJdTdb": 2458342.845409064,
+            "toJdTdb": 2463598.500106295,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          },
+          {
+            "centreId": "earth",
+            "first": 3501,
+            "count": 36,
+            "fromJdTdb": 2458342.845409064,
+            "toJdTdb": 2458355.845409064,
+            "fadeInDays": 0,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3537,
+            "count": 80,
+            "fromJdTdb": 2458380.000800741,
+            "toJdTdb": 2458410.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3617,
+            "count": 80,
+            "fromJdTdb": 2458829.000800741,
+            "toJdTdb": 2458859.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3697,
+            "count": 79,
+            "fromJdTdb": 2459027.000800741,
+            "toJdTdb": 2459057.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3776,
+            "count": 80,
+            "fromJdTdb": 2459251.000800741,
+            "toJdTdb": 2459281.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3856,
+            "count": 80,
+            "fromJdTdb": 2459489.000800741,
+            "toJdTdb": 2459519.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 3936,
+            "count": 80,
+            "fromJdTdb": 2460163.000800741,
+            "toJdTdb": 2460193.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          },
+          {
+            "centreId": "venus",
+            "first": 4016,
+            "count": 80,
+            "fromJdTdb": 2460606.000800741,
+            "toJdTdb": 2460636.000800741,
+            "fadeInDays": 10,
+            "fadeOutDays": 10
+          }
+        ],
+        "predictedFromJdTdb": 2461359.500800741
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-parker-solar-probe"
+      },
+      "description": {
+        "text": "Flying into the outermost part of the Sun's atmosphere, the corona, for the first time, Parker Solar Probe is collecting measurements and images to expand our knowledge of the origin and evolution of solar wind.",
+        "sourceId": "nasa-mission-parker-solar-probe"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "2018-08-12",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2458342.845409064,
+            "bodyId": "earth",
+            "sourceId": "jpl-horizons-parker-solar-probe"
+          },
+          {
+            "id": "venus-1",
+            "label": "First pass of Venus",
+            "jdTdb": 2458394.865013686,
+            "bodyId": "venus",
+            "sourceId": "jpl-horizons-parker-solar-probe"
+          },
+          {
+            "id": "perihelion-1",
+            "label": "First pass of the Sun",
+            "jdTdb": 2458428.645141007,
+            "bodyId": "sun",
+            "sourceId": "jpl-horizons-parker-solar-probe"
+          },
+          {
+            "id": "venus-7",
+            "label": "Last pass of Venus",
+            "jdTdb": 2460621.281124801,
+            "bodyId": "venus",
+            "sourceId": "jpl-horizons-parker-solar-probe"
+          },
+          {
+            "id": "perihelion-22",
+            "label": "First pass at its closest distance to the Sun",
+            "jdTdb": 2460668.987571571,
+            "bodyId": "sun",
+            "sourceId": "jpl-horizons-parker-solar-probe"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL's path uses tracking up to 15 November 2026. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-parker-solar-probe"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#ff7a5c",
+        "note": "illustrative"
+      }
+    },
+    {
+      "id": "webb",
+      "name": "James Webb Space Telescope",
+      "category": "spacecraft",
+      "parentId": "sun",
+      "regionId": "solar-system",
+      "naifId": -170,
+      "facts": {},
+      "orbit": {
+        "type": "trajectory",
+        "table": {
+          "file": "solar-system/spacecraft/webb.bin",
+          "sha256": "f9c7da917b69ed4e35856586c23f90098ae7fab957b2b10fb13a29de68c3646d",
+          "sourceId": "jpl-horizons",
+          "validFromJdTdb": 2459574.043161849,
+          "validToJdTdb": 2463214.50010629,
+          "check": {
+            "sampleCount": 400,
+            "maxDistanceErrorKm": 0,
+            "maxPlanetErrorKm": 73.3
+          }
+        },
+        "arcs": [
+          {
+            "centreId": "earth",
+            "first": 0,
+            "count": 930,
+            "fromJdTdb": 2459574.043161849,
+            "toJdTdb": 2463214.50010629,
+            "fadeInDays": 0,
+            "fadeOutDays": 0
+          }
+        ],
+        "predictedFromJdTdb": 2461387.500800741
+      },
+      "rotation": null,
+      "shape": {
+        "equatorialRadiusKm": 0.01,
+        "polarRadiusKm": 0.01,
+        "nominal": true,
+        "sourceId": "jpl-horizons-webb"
+      },
+      "description": {
+        "text": "The Webb Space Telescope is the largest, most powerful and most complex telescope ever launched into space.",
+        "sourceId": "nasa-mission-webb"
+      },
+      "imagery": null,
+      "mission": {
+        "launchDate": "2021-12-25",
+        "endDate": null,
+        "moments": [
+          {
+            "id": "launch",
+            "label": "Launch",
+            "jdTdb": 2459574.043161849,
+            "bodyId": "earth",
+            "sourceId": "jpl-horizons-webb"
+          },
+          {
+            "id": "l2",
+            "label": "Arrives at L2",
+            "jdTdb": 2459604.2924674074,
+            "bodyId": "earth",
+            "sourceId": "nasa-mission-webb"
+          }
+        ],
+        "notes": [
+          {
+            "text": "JPL's path uses tracking up to 13 December 2026. After that it is a prediction.",
+            "sourceIds": [
+              "jpl-horizons-webb"
+            ]
+          }
+        ]
+      },
+      "render": {
+        "shader": "rocky",
+        "atmosphere": null,
+        "lommelSeeliger": 0,
+        "normalStrength": 0,
+        "bandFlow": false
+      },
+      "display": {
+        "color": "#ff9ed8",
+        "note": "illustrative"
+      }
+    }
+  ]
+}

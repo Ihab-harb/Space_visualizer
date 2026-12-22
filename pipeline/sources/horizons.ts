@@ -1,4 +1,5 @@
 import type { Vec3 } from '../../src/core/math/vec3';
+import type { CalendarDate } from '../../src/core/time/julian';
 
 export const HORIZONS_API = 'https://ssd.jpl.nasa.gov/api/horizons.api';
 export const HORIZONS_RETRY_DELAYS_MS = [5000, 10000, 20000, 40000, 80000, 160000] as const;
@@ -160,4 +161,41 @@ export interface HorizonsMoonCheck {
   heldOutSummary: { sampleCount: number; maxDistanceErrorKm: number; maxAngularErrorArcsec: number };
   heldOut: Array<{ jdTdb: number; positionKm: Vec3 }>;
   referenceDates: Array<{ jdTdb: number; positionKm: Vec3 }>;
+}
+
+/** Takes a whole request as a file, so one request can hold thousands of dates. */
+export const HORIZONS_FILE_API = 'https://ssd.jpl.nasa.gov/api/horizons_file.api';
+/** Horizons answers about 215 dates a second, so this is a reply in about 15 seconds. */
+export const HORIZONS_FILE_DATES = 3000;
+
+/** The request file for states of `command` from the centre of body `centre`, ecliptic J2000, at the given dates (TDB). */
+export function horizonsStateFile(command: number, centre: number, jdsTdb: readonly number[]): string {
+  return [
+    '!$$SOF', `COMMAND='${command}'`, "OBJ_DATA='NO'", "MAKE_EPHEM='YES'", "EPHEM_TYPE='VECTORS'", `CENTER='500@${centre}'`,
+    "TLIST_TYPE='JD'", "TIME_TYPE='TDB'", "REF_PLANE='ECLIPTIC'", "REF_SYSTEM='ICRF'", "OUT_UNITS='KM-S'",
+    "VEC_TABLE='2'", "VEC_LABELS='NO'", "CSV_FORMAT='YES'", 'TLIST=', ...jdsTdb.map(jd => `'${jd.toFixed(9)}'`), '!$$EOF', '',
+  ].join('\n');
+}
+
+/** Checks a plain-text reply: every date answered, none missing. */
+export function acceptHorizonsText(expectedRows: number): (text: string) => string | null {
+  return text => {
+    const error = horizonsError(text);
+    if (error) return error;
+    try {
+      const rows = tableLines(text).length;
+      return rows === expectedRows ? null : `Horizons returned ${rows} rows, expected ${expectedRows}`;
+    } catch {
+      return text.trim().slice(0, 300) || 'Missing Horizons result';
+    }
+  };
+}
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** The first or last date Horizons has, read from its reply to a date outside the range. */
+export function parseHorizonsLimit(text: string): CalendarDate {
+  const m = text.match(/No ephemeris for target "[^"]*" (?:prior to|after) A\.D\. (\d{4})-([A-Z]{3})-(\d{2}) (\d{2}):(\d{2}):([\d.]+) TDB/);
+  if (!m) throw new Error(`Horizons gave no date limit: ${text.trim().slice(0, 200)}`);
+  return { year: Number(m[1]), month: MONTHS.indexOf(m[2]!) + 1, day: Number(m[3]), hour: Number(m[4]), minute: Number(m[5]), second: Number(m[6]) };
 }

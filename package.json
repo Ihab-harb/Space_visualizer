@@ -23,6 +23,7 @@
     "shapes": "python pipeline/scripts/mission_shapes.py",
     "small-bodies": "tsx pipeline/scripts/fetchSmallBodies.ts",
     "populations": "tsx pipeline/scripts/fetchPopulations.ts",
+    "spacecraft": "tsx pipeline/scripts/fetchSpacecraft.ts",
     "ephemerides": "tsx pipeline/scripts/fetchEphemerides.ts",
     "exhibit": "node --max-old-space-size=8192 --import tsx pipeline/exhibit/run.ts",
     "textures": "node --max-old-space-size=8192 --import tsx pipeline/textures/run.ts",

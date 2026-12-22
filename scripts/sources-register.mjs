@@ -4,7 +4,10 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const sources = read('public/data/sources.json');
-const list = Array.isArray(sources) ? sources : sources.sources;
+const spacecraft = read('public/data/solar-system/spacecraft/index.json');
+const list = [...(Array.isArray(sources) ? sources : sources.sources)];
+// The spacecraft file brings the sources that only it uses.
+list.push(...spacecraft.sources.filter((s) => !list.some((known) => known.id === s.id)));
 
 /** Every place a source is cited: "<file>: <body> <field path>" with array indices dropped. */
 const uses = new Map(list.map((s) => [s.id, new Set()]));
@@ -33,6 +36,7 @@ for (const f of readdirSync('public/data/solar-system/details')) {
 }
 walk(read('public/textures/imagery.json'), '', 'imagery.json', '');
 walk(read('public/data/solar-system/populations/index.json'), '', 'populations', '');
+for (const b of spacecraft.bodies) walk(b, '', 'spacecraft', b.id);
 
 /** Fold the field paths of one source into a short phrase per body. */
 function summary(id) {
@@ -85,7 +89,7 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by \`node scripts/sources-register.mjs\` from \`public/data/sources.json\`, \`bodies.json\`, the Exhibit model inputs, details files and \`public/textures/imagery.json\`. Do not edit by hand: rerun it after \`npm run data\`. It lists every source the app cites (${list.length} on ${new Date().toISOString().slice(0, 10)}), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the \`Data Sources/\` notes ([[Home#Data Sources]]).
+**Generated** by \`node scripts/sources-register.mjs\` from \`public/data/sources.json\`, \`bodies.json\`, the spacecraft index, the Exhibit model inputs, details files and \`public/textures/imagery.json\`. Do not edit by hand: rerun it after \`npm run data\`. It lists every source the app cites (${list.length} on ${new Date().toISOString().slice(0, 10)}), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the \`Data Sources/\` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
