@@ -348,3 +348,8 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 - 1,168 comets join the populations, each with an ellipse every two years from JPL Horizons. Ninety percent lie within 0.03° of Horizons. [[2026-12-20-m5-2-comets-and-picking]]
 - Click any of the 100,695 dots to see its name, orbit and facts. Search finds them by name or number, and `obj=` opens a link on one.
 - The orbit solver no longer stops short on nearly parabolic orbits.
+
+## 2026-12-22 — M6.1 Spacecraft
+- Voyager 1 and 2, New Horizons, Cassini, Juno, Parker Solar Probe and Webb on their paths from JPL Horizons, with flybys measured from the planet. [[2026-12-22-m6-1-spacecraft-paths]] · [[0016-spacecraft-paths-from-the-planet]]
+- Each has a card with its distances, speed, cited moments and accuracy. Choosing a moment goes to that date and place.
+- Switches in Layers, search, links with `craft=`, presets, and a "See it" button in the Missions list. 338 sources.

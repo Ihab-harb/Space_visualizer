@@ -154,3 +154,7 @@ The converter checks each surface ID independently of its centre and frame. Ryug
 ## Populations (M5)
 
 `npm run populations` runs `scripts/fetchPopulations.ts`: `sources/sbdbQuery.ts` builds and parses the requests, `build/populations.ts` applies the rules, turns Horizons states into comet ellipses, encodes the orbits and names and measures the error. `npm run data` adds the source entry from the index. [[JPL SBDB Query API]]
+
+## Spacecraft (M6)
+
+`npm run spacecraft` runs `scripts/fetchSpacecraft.ts`. It reads the seven missions, their moments and quotes from `reference/spacecraft.json`, checks every quote against its page, and asks Horizons for positions through its file API, up to 3,000 dates at a time. `build/spacecraft.ts` plans the parts of each path and halves an interval until the curve through its ends fits the middle. Replies are cached under the page's edition, so a rerun is quick and a new edition is fetched again. Dates the builder never used go into `reference/spacecraft-check.json`, and the tests compare the committed files with them. [[JPL Horizons#M6 spacecraft]]

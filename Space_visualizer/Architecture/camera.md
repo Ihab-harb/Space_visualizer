@@ -66,3 +66,7 @@ A pivot in `frame.bodyUnknown` is handled the same way, but a moon falls back to
 ## Picked objects (M5.2)
 
 Orbit and Follow can centre on a population object. Its pivot id is `object:<number>`, which no body uses. `makeContext` works out its position from the orbit data, and returns none while its group is off or the date is outside the window, so the view falls back to the Sun as it does for a missing body. A view opens 2.4 times the object's distance from the Sun away and comes no closer than a thousandth of it, because the dots are placed in 32-bit numbers. In Top-down a picked dot leaves the view alone until a filter or Fit asks for a new one. [[2026-12-20-m5-2-comets-and-picking]]
+
+## Spacecraft (M6)
+
+Orbit and Follow open at 2.4 times the spacecraft's distance from its planet, or from the Sun between planets. While a path is loading the camera stays where it is and turns once the path arrives. Top-down centres on the planet or the Sun. Fly, the tour and Top-down's fit leave spacecraft out.

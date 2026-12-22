@@ -160,3 +160,7 @@ The bar has up to two notes in one status block. The first comes from `validityS
 `PopulationControls` sits in Layers: a switch, colour and count per group, then what the dots are, their dates, the measured error, the rules and both sources. Counts are exact, because `formatNumber` keeps only six significant digits. The bottom bar reports dates outside the window and a failed download with Retry. The control panel now scrolls inside a short window and leaves room for an open drawer.
 
 `ObjectCard` takes the header's place for a picked object, with `objectFacts.ts` for the numbers. Distances show only the decimals that the group's measured error allows. `CatalogSearch` lists catalogue bodies first, then objects by group. Until the names are loaded its last row offers to load them.
+
+## Spacecraft (M6)
+
+`SpacecraftControls` sits in Layers with one switch per mission. `SpacecraftCard` fills the header for a selected spacecraft: distances and speed, the moments as buttons, then the notes, accuracy and sources. `craftFacts.ts` works out the numbers and says why there are none outside the mission. The Missions list in Explore has a "See it" button for these seven. The drawer, Explore and Chapters are switched off for a spacecraft.

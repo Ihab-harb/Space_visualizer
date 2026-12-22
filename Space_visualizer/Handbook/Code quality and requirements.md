@@ -41,6 +41,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M4.2.** Property filters and presets, measured shapes and the optional Eros map. A body with no position at the date is not drawn, is named in the bottom bar and never holds the camera. [[2026-12-16-m4-2-filters]] · [[2026-12-18-m4-2-exploded-margin]]
 - **M5.1.** 99,527 real small bodies as switchable dots, with a measured error and a date window. [[2026-12-19-m5-1-populations]]
 - **M5.2.** 1,168 comets, and a name, card, search and link for each of the 100,695 objects. [[2026-12-20-m5-2-comets-and-picking]]
+- **M6.1.** Seven spacecraft on their JPL paths, with flybys measured from the planet, cited moments and no download before a spacecraft is shown. [[2026-12-22-m6-1-spacecraft-paths]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -87,7 +88,7 @@ What the app must do, how well, and the standards the code is held to.
 |---|---|---|---|
 | Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,468 tests in 224 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 329 sources, 35 bodies, 35 details files |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 338 sources, 35 bodies, 35 details files, seven spacecraft |
 | End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 345 tests in 21 spec files. The full run of 2026-12-20 passed 345 first time, in 42.7 minutes |
 | Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |

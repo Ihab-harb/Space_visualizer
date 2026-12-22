@@ -90,3 +90,7 @@ The query uses `cat`, `parent`, `radius`, `distance`, `period`, `year` and `unkn
 `populationStore.ts` holds the switched-on groups and loads `index.json` and `orbits.bin` on the first switch. A failure leaves the choice in place. Retry, another switch or a preset tries again. `pop=` in a link and `populations` in a preset set the groups. Presets from before M5 leave them unchanged.
 
 `selectionStore.objectId` is the picked object, by its number in the list. Selecting a body clears it and the other way round. It also leaves with its group. `loadNames` fetches `names.txt` when a name is first needed. `showObject` switches a group on and turns the camera to an object. `openLinkedObject` handles `obj=` and keeps a failed link for the bottom bar's Retry.
+
+## Spacecraft (M6)
+
+`spacecraftStore.ts` holds which spacecraft are shown and how each path file is doing. `loadCatalog` adds the seven from `spacecraft/index.json`, and the app still opens without that file. A path that arrives replaces the catalogue through `withBody`. Selecting a spacecraft in any way also shows it. `showMoment` pauses the clock, sets the date and turns the camera. `craft=` in a link and `spacecraft` in a preset set the switches. Presets from before M6 leave them unchanged. Body filters never hide a spacecraft.

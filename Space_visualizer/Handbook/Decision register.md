@@ -240,3 +240,7 @@ On 2026-12-19 the user answered "dive in everything is good to go" to three open
 ## Bulk populations
 
 Every dot is a real object with a well known orbit. The error is measured and shown, and the dots are hidden on dates where it would mislead. WebGL2 is enough, so WebGPU waits. Comets have one ellipse every two years. A number that the data cannot support, such as the period of a comet from far away, is left out. [[0015-bulk-populations-on-webgl2]]
+
+## Spacecraft paths
+
+A path from the Sun would miss the planets, because the app places those with approximate elements. During a flyby the path is measured from the planet as drawn. JPL Horizons is the only source of positions, and its small steps stay in. [[0016-spacecraft-paths-from-the-planet]]

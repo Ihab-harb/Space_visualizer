@@ -28,8 +28,9 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
 - **Populations (M5):** 100,695 more real objects as dots, each on its own JPL orbit: near-Earth asteroids, the main belt, the Jupiter trojans, the centaurs, the Kuiper belt and 1,168 comets. They are off until you switch them on. Click a dot or search for a name to see what it is.
+- **Spacecraft (M6):** Voyager 1 and 2, New Horizons, Cassini, Juno, Parker Solar Probe and the James Webb Space Telescope on their real paths from JPL Horizons. Choose a moment, such as Voyager 1 passing Jupiter, to go there.
 
-Planned additions include spacecraft and regions beyond the Solar System.
+Planned additions include close-up spacecraft models and regions beyond the Solar System.
 
 ## Quick start
 
@@ -143,6 +144,24 @@ Open `?pop=all&cam=top&target=sun&dist=2600000000` to see the belt and the two t
 
 The dots follow simple orbits that are accurate near June 2026, so they show only from 8 June 2016 to 8 June 2036. The panel gives the measured error. Each comet has eleven such orbits, one every two years, because Jupiter bends comet paths more. Objects with poorly known orbits are left out, and so are comets on an open path. The dots hide in Explore and in From-body, where they would look like stars. Saved presets remember the groups.
 
+### Spacecraft
+
+Open **Layers** and switch on a mission under **Spacecraft**, or type its name in the search box. The card shows how far away it is, how fast it moves, and the moments of its mission. Choose a moment to set the date and see it. In Explore, the **Missions** list has a **See it** button for these seven.
+
+| Mission | Shown from | Until | Name in links |
+|---|---|---|---|
+| Voyager 1 | 5 Sep 1977 | 1 Jan 2051 | `voyager-1` |
+| Voyager 2 | 20 Aug 1977 | 1 Jan 2051 | `voyager-2` |
+| Cassini | 15 Oct 1997 | 15 Sep 2017 | `cassini` |
+| New Horizons | 19 Jan 2006 | 31 Dec 2049 | `new-horizons` |
+| Juno | 5 Aug 2011 | 2 Sep 2028 | `juno` |
+| Parker Solar Probe | 12 Aug 2018 | 1 Jan 2033 | `parker-solar-probe` |
+| James Webb Space Telescope | 25 Dec 2021 | 14 Dec 2031 | `webb` |
+
+The line is bright where the spacecraft has been, faint where it will go, and dashed where JPL predicts it. Near a planet it shows the path round that planet. The diamond is a symbol, not drawn to scale. Each path downloads when you first show its spacecraft.
+
+Try `?date=1979-03-05T12:00:00&pause=1&target=voyager-1` for Voyager 1 at Jupiter, or `?craft=all&cam=top&target=sun&dist=2600000000` for all seven from above.
+
 ### Asteroids and comets
 
 Open **Layers → Small bodies** to filter the scene, orbit lines, Top-down Fit and search together. On a phone, open **Controls** first. This shortcut leaves other categories unchanged. The main Filters panel can narrow them further. Search by name or try a numbered designation such as `433`, `2`, `1P` or `67P`.
@@ -175,6 +194,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | `npm run shapes` | Rebuilds the three measured shapes. See [Python setup](docs/SETUP.md#mission-geometry). |
 | `npm run small-bodies` | Rebuilds the seven corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
 | `npm run populations` | Rebuilds the population orbits, names and accuracy check from JPL. |
+| `npm run spacecraft` | Rebuilds the seven spacecraft paths and their accuracy check from JPL. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
 
 **[docs/SETUP.md](docs/SETUP.md)** has the full guide: installation, every command, how to use the app, refreshing the data, and troubleshooting.
@@ -184,7 +204,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | Source | Used for |
 |---|---|
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
-| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet, asteroid and comet positions, the orbits of the 1,168 comets in the populations, and separate samples to measure errors |
+| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet, asteroid and comet positions, the orbits of the 1,168 comets in the populations, the paths of the seven spacecraft, and separate samples to measure errors |
 | ISAS/JAXA · [Hayabusa2 Shape Model Team via JPL/NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | Hirata, Tanaka and Nishikawa’s Ryugu SPC 49K v20200323 model. Converted to single-precision coordinates and reindexed with all original triangles. |
 | USGS Astrogeology · [NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) | D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina (2023). Filter 4, resampled, masked and contrast stretched for display. |
 | NASA PDS and JPL/NAIF · [Eros](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) and [Itokawa](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | Gaskell and collaborators’ 64Q mission shapes for the independent 3D viewer |

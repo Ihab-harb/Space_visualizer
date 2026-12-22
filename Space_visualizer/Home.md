@@ -24,7 +24,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[2026-11-27-h1-performance-design|H1 spec: performance]] — written on the builder's judgement (the user, 2026-11-27: "start implementing each step after the other"); for the user to read; calls in §11; "Amended while building" in §12
 - [[2026-11-28-m2c-exhibit-design|M2c spec: Exhibit mode (stylized models, style, staging)]] — models, style and staging complete. Design decisions are in §12
 - [[2026-12-19-m5-populations-design|M5 spec: bulk populations]] — written on the builder's judgement (the user: "dive in everything is good to go"); for the user to read; calls in §8
-- [[2026-12-22-m6-spacecraft-design|M6 spec: spacecraft]] — approved 2026-12-22; calls in §9
+- [[2026-12-22-m6-spacecraft-design|M6 spec: spacecraft]] — approved 2026-12-22; calls in §9, amendments in §10
 - [[2026-12-20-m5-2-comets-and-picking-design|M5.2 spec: comets, names and picking]] — written on the builder's judgement after the user agreed to the scope; for the user to read; calls in §8
 - [[2026-12-15-m4-small-bodies-design|M4 spec for the user to read]] covers curated asteroids and comets, then broader filters.
 - [[2026-11-28-m3-moons-and-dwarf-planets-design|M3 spec: moons and dwarf planets (split M3.0 to M3.3)]] — complete through M3.3. See the amendments and performance results.
@@ -33,7 +33,8 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 ## Plans
 "Complete locally" below means built and verified but not merged. Every branch up to `m5-2-comets-and-picking` is on GitHub since December 22. `m6-spacecraft` is local. PRs #9 to #12 are open.
 
-- [[2026-12-20-m5-2-comets-and-picking|M5.2 Comets, names and picking]] · [[2026-12-20-session-m5-2-comets-and-picking#Handoff|Current handoff]]
+- [[2026-12-22-m6-1-spacecraft-paths|M6.1 Spacecraft paths, moments and facts]] · [[2026-12-22-session-m6-spacecraft#Handoff|Current handoff]]
+- [[2026-12-20-m5-2-comets-and-picking|M5.2 Comets, names and picking]] · [[2026-12-20-session-m5-2-comets-and-picking#Handoff|Previous handoff]]
 - [[2026-12-19-m5-1-populations|M5.1 Bulk populations]] · [[2026-12-19-session-push-and-docs#Handoff|Previous handoff]]
 - [[2026-12-18-m4-2-exploded-margin|M4.2 Exploded margin and older sections]] · [[2026-12-18-session-m4-2-exploded-margin#Handoff|Previous handoff]]
 - [[2026-12-16-m4-2-regression|M4.2 review and release check]] · [[2026-12-16-session-m4-2-regression#Handoff|Previous handoff]]
@@ -131,8 +132,10 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 - [[0013-moon-and-dwarf-planet-positions]]
 - [[0014-small-body-orbit-corrections]]
 - [[0015-bulk-populations-on-webgl2]]
+- [[0016-spacecraft-paths-from-the-planet]]
 
 ## Assets
+- [[2026-12-22-session-m6-spacecraft#Reviewed views|Spacecraft at their planets]] in `Assets/m6-1/`.
 - [[2026-12-20-session-m5-2-comets-and-picking#Reviewed views|Comets and a picked object]] in `Assets/m5-2/`.
 - [[2026-12-19-session-push-and-docs#Reviewed views|Populations]] in `Assets/m5-1/`.
 - [[2026-12-18-session-m4-2-exploded-margin#Reviewed views|Exploded, Studio, Vesta and the date note]] in `Assets/m4-2-exploded-margin/`.
@@ -161,7 +164,7 @@ A 3D, time-accurate solar system in the browser — every fact cited to an offic
 
 ## Sessions
 
-- [[2026-12-22-session-m6-spacecraft]] records the push and the M6 research.
+- [[2026-12-22-session-m6-spacecraft]] records the push, the M6 research and the M6.1 build.
 - [[2026-12-20-session-m5-2-comets-and-picking]] records the comets, the solver fix, picking, search and the review.
 - [[2026-12-19-session-push-and-docs]] records the push of all branches, the documentation audit, the Moon outside 1800 to 2051 and the M5.1 build.
 - [[2026-12-18-session-m4-2-exploded-margin]] records the Exploded speed work, the Studio rings and the review of M3.2 to M4.1.

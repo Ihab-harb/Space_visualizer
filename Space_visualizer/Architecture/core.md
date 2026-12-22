@@ -99,3 +99,9 @@ The six M3 Chebyshev tables give the positions of the Pluto system barycentre, C
 ## Populations (M5)
 
 `populations/schema.ts` defines the groups and the index file. `populations/orbit.ts` reads six floats per ellipse (semi-major axis, perihelion distance, mean anomaly and three angles) and solves Kepler's equation with Mikkola's starting value and three steps. `groupAt` and `recordAt` in the schema pick a comet's ellipse nearest the date. `populations/pick.ts` projects the objects, finds the nearest to a click, tests what hides it and builds its orbit line. `populations/details.ts` reads and searches the names file. The vertex shader mirrors this code, so the tests of the code cover the picture. [[2026-12-19-m5-1-populations]] · [[2026-12-20-m5-2-comets-and-picking]]
+
+## Spacecraft (M6)
+
+`spacecraft/path.ts` reads a path file: a date and position in 64 bits and a velocity in 32 bits per point. `arcState` joins two points with a cubic curve. `centreWeights` says how much each centre counts at a date, and `trajectoryPositionKm` adds the parts to the Sun or to the planet as drawn. `nearCentre` names the planet when only its part counts. `systemState` places a spacecraft last, after the planets.
+
+`spacecraft/flightLine.ts` turns a path into straight pieces for drawing: the whole journey round the Sun, or the part round one planet with the angle travelled, which picks out one turn either side of now. `spacecraft/view.ts` chooses where the camera stands for a moment. [[0016-spacecraft-paths-from-the-planet]]

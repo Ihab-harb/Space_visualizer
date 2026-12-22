@@ -139,3 +139,7 @@ Interior parts share a 578 × 1 RGBA float texture. Each lattice corner fetches 
 `populations/PopulationPoints.tsx` is one `Points` object with a material per group and a shared camera and dot size. Each group has its own date, because the comets change ellipses: the draw range moves to the nearest set. It is drawn with the opaque objects and before them, blended and without writing depth, so planets and lines stay on top. `dotOpacity` fades crowded groups and groups the camera is inside. The object is mounted only while a group is on, and hidden in Explore, the showroom, From-body and outside the index's dates. [[0015-bulk-populations-on-webgl2]]
 
 A click that hits no body goes to the dots through `DotClick`, a reference that `SceneRoot` passes down. `ObjectMarker` draws the picked object's ring, name and orbit from 64-bit positions.
+
+## Spacecraft (M6)
+
+`spacecraft/CraftMarker.tsx` draws a small diamond of a fixed size on screen, with the same label as a body. `spacecraft/FlightPath.tsx` draws the path as four lines over one buffer: past and ahead, each solid where it is known and dashed where it is a prediction. It chooses between the path round the Sun and the path round the planet by the camera's distance to that planet. Extra points close to the marker keep the line running through it at any zoom.

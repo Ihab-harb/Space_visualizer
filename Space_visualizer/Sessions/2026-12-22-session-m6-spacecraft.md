@@ -39,6 +39,27 @@ Back to [[Home]]
 - **Voyager encounters.** Compared with six [NAIF reconstructions](https://naif.jpl.nasa.gov/pub/naif/VOYAGER/kernels/spk/) at 17 times each, within two days of closest approach. The results are in [[2026-12-22-m6-spacecraft-design#4. Accuracy|the spec]].
 - **Models.** [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) has GLB files for Voyager, Cassini, Juno, Parker and Webb, and only 3D printing parts for New Horizons.
 
+## Build
+
+M6.1 was built the same day on `m6-spacecraft`. The results, and what went wrong, are in [[2026-12-22-m6-1-spacecraft-paths#Execution record|the plan]].
+
+## Reviewed views
+
+- Voyager 1 at Jupiter: ![[19a-voyager-1-jupiter.png]]
+- Voyager 2 at Neptune: ![[19b-voyager-2-neptune.png]]
+- Cassini's orbits in June 2005: ![[19c-cassini-orbits.png]]
+- New Horizons at Pluto: ![[19d-new-horizons-pluto.png]]
+- Juno at Io: ![[19e-juno-io.png]]
+- Parker's loops from above: ![[19f-parker-loops.png]]
+- Webb at L2: ![[19g-webb-l2.png]]
+- Voyager 2 at Neptune on a phone: ![[19h-phone-neptune.png]]
+
+## Open for the user
+
+- **Neptune's far north.** Hubble's map does not cover it, so it shows black with coloured streaks. Voyager 2 passed over exactly that part. Explore already fills the gap from the nearest imagery, and other views keep the raw map by an earlier decision. Filling it everywhere would look better and show colours nobody measured there.
+- **`populations` at Medium** and Auto's drop to Low. [[2026-12-22-m6-1-spacecraft-paths#Speed]]
+- The complete hardware suite and a tap test on a real iPhone before a release.
+
 ## Handoff
 
-The design [[2026-12-22-m6-spacecraft-design]] is approved. M6.1 is being built on `m6-spacecraft`.
+M6.1 is finished and committed on `m6-spacecraft`. The branch is not pushed. M6.2, NASA's 3D models for a close look, is next and gets its own branch. PRs #9 to #12 are open, and later branches have no PR.

@@ -134,3 +134,17 @@ The dates of moments come from cited NASA pages. The build checks each flyby dat
 4. The Voyagers stop at 2051 in the app.
 5. Each path starts where Horizons starts, about 40 to 65 minutes after lift-off.
 6. No Explore, Exhibit model or From-body view for spacecraft.
+
+## 10. Amendments while building M6.1
+
+Made by the builder on 2026-12-22, each for the reason given.
+
+1. **Filters act on natural bodies only.** Size, distance and group filters never hide a spacecraft. Only the Spacecraft switches do.
+2. **A point takes 44 bytes, not 24.** Times and positions are 64-bit. With 32 bits Voyager 1 would be about 2,000 km off by 2051.
+3. **The path stays after the mission ends,** without a marker. Before launch nothing is drawn.
+4. **Cassini's path stops at 10:32 UTC on 2017-09-15,** when the Horizons page says its signal was lost at Saturn.
+5. **Voyager 2 has no moment for interstellar space.** Its NASA and JPL pages give different dates.
+6. **Voyager 1's interstellar moment is set to noon.** Its page gives the date and no time.
+7. **Webb's arrival at L2 uses the time of the burn** in the Horizons page.
+8. **Flyby moments use the closest approach on the path,** on the date the NASA page states. Two pages also state a time that does not match. For Voyager 2 at Saturn the page says 01:21 UT and the path gives 03:24 TDB. For Cassini's arrival the page says "9:12 p.m. UTC" on 1 July 2004 and the path is closest at 02:39 TDB that day.
+9. **JPL's paths contain small steps** where two of its own solutions meet. The app keeps them, because a smoother curve would be ours and not JPL's. The builder lists each one. The accuracy check does not sample inside them, because no curve fits a jump.

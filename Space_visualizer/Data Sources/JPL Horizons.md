@@ -44,3 +44,19 @@ Each report in `pipeline/reference/small-bodies/` retains the query URLs, retrie
 ## December 16 checks
 
 For JD 2461317.5 and 2461318.5 TDB the same heliocentric query with command `101955;` again named Bennu but used `ORX_merged_DE424`. [[JPL Small-Body Database]] returned 118. Reject this combination. Command `162173;` named Ryugu with JPL solution 270. Both chunks of the full grid matched. The saved report includes the precise query parameters. [[2026-12-16-m4-2-small-body-products#Ryugu]]
+
+## M6 spacecraft
+
+`npm run spacecraft` posts lists of up to 3,000 dates to the [Horizons file API](https://ssd-api.jpl.nasa.gov/doc/horizons_file.html), one request at a time, for commands −31, −32, −82, −98, −61, −96 and −170. Positions and velocities are geometric, ecliptic J2000, in km and km/s, at TDB dates. Each part of a path has its own centre: the Sun (10) or a planet's centre such as 599. The object page of each spacecraft gives the dates where tracking ends and prediction begins. The replies and the page live in `pipeline/raw/spacecraft/`.
+
+**Steps in JPL's own paths.** Horizons joins several solutions, and the position jumps where two of them meet. The builder lists each jump:
+
+| Spacecraft | Date | Jump |
+|---|---|---:|
+| Parker Solar Probe | 2025-06-25 | 79,885 km |
+| Voyager 1 | 1980-12-31 | 65,177 km |
+| Voyager 2 | 1989-08-29 | 13,362 km |
+| Cassini | 2002-04-10 | 6,211 km |
+| New Horizons | 2021-09-30 | 4,719 km |
+
+Smaller ones are on Cassini in 2004, New Horizons at the end of 2006, Parker in 2026 and Webb in 2027. For Parker, the object page lists a new segment from 06:00 on 25 June 2025, which is the date of the jump. [[0016-spacecraft-paths-from-the-planet]]
