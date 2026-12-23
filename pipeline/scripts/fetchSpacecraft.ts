@@ -10,6 +10,7 @@ import {
   CENTRE_IDS, closestApproach, heldOutDates, planArcs, quoteStates, refine, roundJd, steps, toleranceKm, utcDay, utcJd,
   type Centre, type CuratedMission, type SpacecraftCheck, type SpacecraftSpecs,
 } from '../build/spacecraft';
+import { craftModel, type BuiltModel, type ModelSpecs } from '../build/spacecraftModels';
 import { fetchCached, type FetchedText, type FetchOptions } from '../lib/fetchCached';
 import { withOutputLock } from '../lib/outputLock';
 import {
@@ -61,8 +62,17 @@ await withOutputLock(path.resolve(DATA + DIR), 'spacecraft', async () => {
   const pages = new Map<string, FetchedText>();
   for (const s of cited) pages.set(s.id, await fetchCached(s.url, `ref-${s.id}.html`, options));
 
+  // The models have their own builder, which checks their quotes. A PDF counts as read on the day a person read it.
+  const models = await json<ModelSpecs>('pipeline/reference/spacecraft-models.json');
+  const builtModels = await json<Record<string, BuiltModel>>('pipeline/reference/spacecraft-models-built.json');
+  const modelSources: Source[] = [];
+  for (const s of models.sources) {
+    const byHand = models.models.find(m => m.size.sourceId === s.id)?.size.readByHand;
+    modelSources.push(toSource(s, byHand ?? (await fetchCached(s.url, `ref-${s.id}.html`, options)).retrievedAt));
+  }
+
   const errors: string[] = [];
-  checkSources(cited, errors);
+  checkSources([...cited, ...models.sources], errors);
   const checked = (sourceId: string, quote: string, where: string) => checkQuote(quote, pageText(pages.get(sourceId)!.text), sourceId, where, errors);
   for (const m of specs.missions) {
     checked(m.description.sourceId, m.description.quote, `${m.id} description`);
@@ -81,14 +91,20 @@ await withOutputLock(path.resolve(DATA + DIR), 'spacecraft', async () => {
   const files: { file: string; data: Uint8Array }[] = [];
   for (const mission of specs.missions) {
     const built = await buildMission(mission, pages.get(mission.horizonsPage)!.text);
-    bodies.push(built.body);
+    const model = craftModel(mission.id, models, builtModels);
+    // The camera stops at 1.2 of this radius: a metre outside the model, which is also as near as it can draw.
+    const nearest = Number(((model.radiusM + 1) / 1200).toPrecision(3));
+    bodies.push({ ...built.body, shape: { ...built.body.shape, equatorialRadiusKm: nearest, polarRadiusKm: nearest }, mission: { ...built.body.mission!, model } });
     files.push(built.file);
     check.missions[mission.id] = built.check;
   }
 
   const index: SpacecraftFile = {
     schemaVersion: 1, retrievedAt: check.retrievedAt,
-    sources: cited.filter(s => !inCatalogue.has(s.id)).map(({ id, title, publisher, url, license }) => toSource({ id, title, publisher, url, license }, pages.get(id)!.retrievedAt)),
+    sources: [
+      ...cited.filter(s => !inCatalogue.has(s.id)).map(({ id, title, publisher, url, license }) => toSource({ id, title, publisher, url, license }, pages.get(id)!.retrievedAt)),
+      ...modelSources,
+    ],
     bodies,
   };
   SpacecraftFileSchema.parse(index);

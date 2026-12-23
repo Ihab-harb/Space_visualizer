@@ -1,0 +1,229 @@
+{
+  "about": "NASA's own 3D models of the spacecraft. Each file has its digest. Each size is checked against the quoted sentence.",
+  "commit": "11ebb4ee043715aefbba6aeec8a61746fad67fa7",
+  "sources": [
+    {
+      "id": "nasa-3d-voyager",
+      "title": "Voyager Probe (B), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/voyager-probe-b/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-3d-cassini",
+      "title": "Cassini-Huygens (A), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/cassini-huygens-a/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-3d-juno",
+      "title": "Juno (A), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/juno-a/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-3d-parker-solar-probe",
+      "title": "Parker Solar Probe, 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/parker-solar-probe/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-3d-webb",
+      "title": "James Webb Space Telescope (B), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-3d-new-horizons",
+      "title": "New Horizons, parts for 3D printing",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/new-horizons/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-voyager-spacecraft",
+      "title": "Voyager spacecraft",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/spacecraft/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "jpl-press-kit-cassini",
+      "title": "Cassini Launch Press Kit",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/news/press_kits/cassini.pdf",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nssdca-parker-solar-probe",
+      "title": "Parker Solar Probe (NSSDCA Master Catalog)",
+      "publisher": "NASA NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nssdca-new-horizons",
+      "title": "New Horizons (NSSDCA Master Catalog)",
+      "publisher": "NASA NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    },
+    {
+      "id": "nasa-webb-sunshield",
+      "title": "Webb's Sunshield",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+      "license": "NASA public domain (NASA media usage guidelines)"
+    }
+  ],
+  "models": [
+    {
+      "id": "voyager",
+      "craft": [
+        "voyager-1",
+        "voyager-2"
+      ],
+      "sourceId": "nasa-3d-voyager",
+      "facing": "earth",
+      "front": "+y",
+      "files": [
+        {
+          "path": "3D Models/Voyager Probe (B)/Voyager Probe (B).glb",
+          "sha256": "bd86ded828dd3f459293aee4ffc3cd0998d8db67439317c8299650a1174c3289"
+        }
+      ],
+      "size": {
+        "part": "antenna dish",
+        "metres": 3.7,
+        "sourceId": "nasa-voyager-spacecraft",
+        "quote": "All data are transmitted from and received at the spacecraft via the 3.7 meter high-gain antenna (HGA)."
+      }
+    },
+    {
+      "id": "cassini",
+      "craft": [
+        "cassini"
+      ],
+      "sourceId": "nasa-3d-cassini",
+      "facing": "earth",
+      "front": "+y",
+      "files": [
+        {
+          "path": "3D Models/Cassini-Huygens (A)/Cassini-Huygens (A).glb",
+          "sha256": "f8bc110e23821021e99b88634843449cc8e98d86d0d8561c612c1cf0404e64e7"
+        }
+      ],
+      "size": {
+        "part": "antenna dish",
+        "metres": 4,
+        "sourceId": "jpl-press-kit-cassini",
+        "readByHand": "2026-12-23",
+        "quote": "Spacecraft dimensions: 6.7 meters (22 feet) high; 4 meters (13.1 feet) wide"
+      },
+      "released": {
+        "part": "huygens",
+        "name": "Huygens",
+        "date": "2004-12-24",
+        "sourceId": "nasa-jpl-cassini",
+        "quote": "The Cassini spacecraft releases the European Space Agency-built Huygens probe at Saturn's moon Titan."
+      }
+    },
+    {
+      "id": "new-horizons",
+      "craft": [
+        "new-horizons"
+      ],
+      "sourceId": "nasa-3d-new-horizons",
+      "facing": "earth",
+      "front": "+y",
+      "coloursIllustrative": true,
+      "files": [
+        {
+          "path": "3D Printing/New Horizons/7399_05_rp_body.stl",
+          "sha256": "25bf8ab489cf94b7b0ad0b60a14b11d473dae2477b8b242047d8ba870ab5dcc6"
+        },
+        {
+          "path": "3D Printing/New Horizons/7399_05_rp_rtg.stl",
+          "sha256": "d04671f1aa1aaa55716d4ef57436e190e87fb942b72fe5b80d8e61135e9f977a"
+        },
+        {
+          "path": "3D Printing/New Horizons/7399_05_rp_antenna.stl",
+          "sha256": "422c44592b9b703a68604af02c0996811179567400c40336c3a0af8a064e3c24"
+        }
+      ],
+      "size": {
+        "part": "antenna dish",
+        "metres": 2.1,
+        "sourceId": "nssdca-new-horizons",
+        "quote": "a 2.1 m high-gain radio dish antenna affixed to one flank side"
+      }
+    },
+    {
+      "id": "juno",
+      "craft": [
+        "juno"
+      ],
+      "sourceId": "nasa-3d-juno",
+      "facing": "earth",
+      "front": "+y",
+      "files": [
+        {
+          "path": "3D Models/Juno (A)/Juno (A).glb",
+          "sha256": "13f6bd48ff830a1890b21ef6e0182bb1043926feebb77af9733e7374b050367a"
+        }
+      ],
+      "size": {
+        "part": "solar panels",
+        "metres": 20,
+        "sourceId": "nasa-mission-juno",
+        "quote": "give it an overall width exceeding 66 feet (20 meters)"
+      }
+    },
+    {
+      "id": "parker-solar-probe",
+      "craft": [
+        "parker-solar-probe"
+      ],
+      "sourceId": "nasa-3d-parker-solar-probe",
+      "facing": "sun",
+      "front": "-z",
+      "files": [
+        {
+          "path": "3D Models/Parker Solar Probe/Parker Solar Probe.glb",
+          "sha256": "4d26e84efd29a78c5d07e474f6272bb111668b58da5a7555e305a65c72ddb1c5"
+        }
+      ],
+      "size": {
+        "part": "heat shield",
+        "metres": 2.3,
+        "sourceId": "nssdca-parker-solar-probe",
+        "quote": "The bus is 3 m long and 1 m in diameter, the end of the TPS is 2.3 m in diameter."
+      }
+    },
+    {
+      "id": "webb",
+      "craft": [
+        "webb"
+      ],
+      "sourceId": "nasa-3d-webb",
+      "facing": "sun",
+      "front": "-y",
+      "files": [
+        {
+          "path": "3D Models/James Webb Space Telescope (B)/James Webb Space Telescope (B).glb",
+          "sha256": "4958e61e5a564f2efcc32cd516b9d36ea0b9bc644f64dbcfe182ce8a422ae526"
+        }
+      ],
+      "size": {
+        "part": "sunshield",
+        "metres": 21.197,
+        "sourceId": "nasa-webb-sunshield",
+        "quote": "Actual dimensions: 21.197 m x 14.162 m (69.5 ft x 46.5 ft)"
+      }
+    }
+  ]
+}

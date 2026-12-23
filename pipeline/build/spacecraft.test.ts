@@ -7,6 +7,7 @@ import { distance, length, type Vec3 } from '../../src/core/math/vec3';
 import { arcState, BYTES_PER_POINT, centreWeights, decodePath, type PathPoint } from '../../src/core/spacecraft/path';
 import { checkSources, MIN_QUOTE_WORDS } from '../sources/quotedReference';
 import { horizonsStateFile, parseHorizonsLimit } from '../sources/horizons';
+import { craftModel, sizeError, type BuiltModel, type ModelSpecs } from './spacecraftModels';
 import { between, closestApproach, heldOutDates, planArcs, quoteStates, refine, roundJd, steps, toleranceKm, utcDay, utcJd, type SpacecraftCheck, type SpacecraftSpecs } from './spacecraft';
 
 const DATA = 'public/data/';
@@ -87,6 +88,39 @@ describe('curated missions', () => {
       expect(quoteStates(x.quote, x.quoteDate ?? x.date), `${m.id} ${x.id}`).toBe(true);
       expect(x.quote.split(' ').length, `${m.id} ${x.id}`).toBeGreaterThanOrEqual(MIN_QUOTE_WORDS);
     }
+  });
+});
+
+describe('committed models', () => {
+  const index = SpacecraftFileSchema.parse(json(`${DIR}index.json`));
+  const specs = json('pipeline/reference/spacecraft-models.json') as ModelSpecs;
+  const built = json('pipeline/reference/spacecraft-models-built.json') as Record<string, BuiltModel>;
+  const known = new Map([...(json(`${DATA}sources.json`).sources as { id: string }[]), ...index.sources].map(s => [s.id, s]));
+
+  it('give every spacecraft one, in files that match the index and stay under 5 MB together', () => {
+    for (const body of index.bodies) expect(body.mission!.model, body.id).toEqual(craftModel(body.id, specs, built));
+    for (const { file, sha256, bytes } of Object.values(built)) {
+      const data = readFileSync(DATA + file);
+      expect(data.length).toBe(bytes);
+      expect(createHash('sha256').update(data).digest('hex')).toBe(sha256);
+    }
+    expect(Object.values(built).reduce((sum, b) => sum + b.bytes, 0)).toBeLessThan(5e6);
+    expect(readdirSync(`${DIR}models`)).toHaveLength(specs.models.length);
+  });
+  it('are as large as NASA says, within 5%', () => {
+    for (const { id, size } of specs.models) {
+      expect(size.quote).toContain(String(size.metres));
+      expect(sizeError(built[id]!.measuredM, size.metres), id).toBeLessThan(0.05);
+    }
+  });
+  it('cite sources the catalogue has, on official pages', () => {
+    const errors: string[] = [];
+    checkSources(specs.sources, errors);
+    expect(errors).toEqual([]);
+    for (const { mission } of index.bodies) for (const id of [mission!.model!.sourceId, mission!.model!.sizeSourceId, ...(mission!.model!.released ? [mission!.model!.released.sourceId] : [])]) expect(known.has(id), id).toBe(true);
+  });
+  it('take Huygens off Cassini on the day NASA says it was released', () => {
+    expect(utcDay(index.bodies.find(b => b.id === 'cassini')!.mission!.model!.released!.jdTdb)).toBe('2004-12-24');
   });
 });
 

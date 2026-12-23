@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "retrievedAt": "2026-12-22T18:59:48.363Z",
+  "retrievedAt": "2026-12-23T00:01:49.749Z",
   "sources": [
     {
       "id": "jpl-horizons-voyager-1",
@@ -73,6 +73,94 @@
       "url": "https://science.nasa.gov/mission/webb/",
       "license": "NASA public domain (NASA media usage guidelines)",
       "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-voyager",
+      "title": "Voyager Probe (B), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/voyager-probe-b/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-cassini",
+      "title": "Cassini-Huygens (A), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/cassini-huygens-a/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-juno",
+      "title": "Juno (A), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/juno-a/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-parker-solar-probe",
+      "title": "Parker Solar Probe, 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/parker-solar-probe/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-webb",
+      "title": "James Webb Space Telescope (B), 3D model",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-3d-new-horizons",
+      "title": "New Horizons, parts for 3D printing",
+      "publisher": "NASA 3D Resources",
+      "url": "https://science.nasa.gov/3d-resources/new-horizons/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-voyager-spacecraft",
+      "title": "Voyager spacecraft",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/voyager/spacecraft/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "jpl-press-kit-cassini",
+      "title": "Cassini Launch Press Kit",
+      "publisher": "NASA/JPL",
+      "url": "https://www.jpl.nasa.gov/news/press_kits/cassini.pdf",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-23"
+    },
+    {
+      "id": "nssdca-parker-solar-probe",
+      "title": "Parker Solar Probe (NSSDCA Master Catalog)",
+      "publisher": "NASA NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nssdca-new-horizons",
+      "title": "New Horizons (NSSDCA Master Catalog)",
+      "publisher": "NASA NSSDCA",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
+    },
+    {
+      "id": "nasa-webb-sunshield",
+      "title": "Webb's Sunshield",
+      "publisher": "NASA Science",
+      "url": "https://science.nasa.gov/mission/webb/webbs-sunshield/",
+      "license": "NASA public domain (NASA media usage guidelines)",
+      "retrievedAt": "2026-12-22"
     }
   ],
   "bodies": [
@@ -140,8 +228,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.00921,
+        "polarRadiusKm": 0.00921,
         "nominal": true,
         "sourceId": "jpl-horizons-voyager-1"
       },
@@ -196,7 +284,15 @@
               "jpl-horizons-voyager-1"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/voyager.glb",
+          "sha256": "ac95234cdbed6438ef1900030c047ab191be01406f9be86cea1b11f1ad8a5b8e",
+          "radiusM": 10.05,
+          "facing": "earth",
+          "sourceId": "nasa-3d-voyager",
+          "sizeSourceId": "nasa-voyager-spacecraft"
+        }
       },
       "render": {
         "shader": "rocky",
@@ -292,8 +388,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.00921,
+        "polarRadiusKm": 0.00921,
         "nominal": true,
         "sourceId": "jpl-horizons-voyager-2"
       },
@@ -356,7 +452,15 @@
               "jpl-horizons-voyager-2"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/voyager.glb",
+          "sha256": "ac95234cdbed6438ef1900030c047ab191be01406f9be86cea1b11f1ad8a5b8e",
+          "radiusM": 10.05,
+          "facing": "earth",
+          "sourceId": "nasa-3d-voyager",
+          "sizeSourceId": "nasa-voyager-spacecraft"
+        }
       },
       "render": {
         "shader": "rocky",
@@ -461,8 +565,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.0098,
+        "polarRadiusKm": 0.0098,
         "nominal": true,
         "sourceId": "jpl-horizons-cassini"
       },
@@ -539,7 +643,21 @@
               "jpl-horizons-cassini"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/cassini.glb",
+          "sha256": "687e5f412fed6e1b20a33646154984420dcbb10ea94cc4fdb12136e193fbe412",
+          "radiusM": 10.76,
+          "facing": "earth",
+          "sourceId": "nasa-3d-cassini",
+          "sizeSourceId": "jpl-press-kit-cassini",
+          "released": {
+            "part": "huygens",
+            "name": "Huygens",
+            "jdTdb": 2453363.5007428704,
+            "sourceId": "nasa-jpl-cassini"
+          }
+        }
       },
       "render": {
         "shader": "rocky",
@@ -617,8 +735,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.00266,
+        "polarRadiusKm": 0.00266,
         "nominal": true,
         "sourceId": "jpl-horizons-new-horizons"
       },
@@ -666,7 +784,16 @@
               "jpl-horizons-new-horizons"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/new-horizons.glb",
+          "sha256": "9f540809b150c28061d9b9ebe6bf8b86fe4f4d2e05ae09fe4dd2361d58ebf463",
+          "radiusM": 2.19,
+          "facing": "earth",
+          "sourceId": "nasa-3d-new-horizons",
+          "sizeSourceId": "nssdca-new-horizons",
+          "coloursIllustrative": true
+        }
       },
       "render": {
         "shader": "rocky",
@@ -744,8 +871,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.0108,
+        "polarRadiusKm": 0.0108,
         "nominal": true,
         "sourceId": "jpl-horizons-juno"
       },
@@ -808,7 +935,15 @@
               "jpl-horizons-juno"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/juno.glb",
+          "sha256": "481936f39178f538fd711caac940b1011de12f59da62cc81e97edcc0d18ce209",
+          "radiusM": 11.92,
+          "facing": "earth",
+          "sourceId": "nasa-3d-juno",
+          "sizeSourceId": "nasa-mission-juno"
+        }
       },
       "render": {
         "shader": "rocky",
@@ -931,8 +1066,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.00468,
+        "polarRadiusKm": 0.00468,
         "nominal": true,
         "sourceId": "jpl-horizons-parker-solar-probe"
       },
@@ -988,7 +1123,15 @@
               "jpl-horizons-parker-solar-probe"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/parker-solar-probe.glb",
+          "sha256": "7eb1d004f3f592e499e092854bd91791667c52b54d98f1b5614ce6aa387a32af",
+          "radiusM": 4.61,
+          "facing": "sun",
+          "sourceId": "nasa-3d-parker-solar-probe",
+          "sizeSourceId": "nssdca-parker-solar-probe"
+        }
       },
       "render": {
         "shader": "rocky",
@@ -1039,8 +1182,8 @@
       },
       "rotation": null,
       "shape": {
-        "equatorialRadiusKm": 0.01,
-        "polarRadiusKm": 0.01,
+        "equatorialRadiusKm": 0.0105,
+        "polarRadiusKm": 0.0105,
         "nominal": true,
         "sourceId": "jpl-horizons-webb"
       },
@@ -1075,7 +1218,15 @@
               "jpl-horizons-webb"
             ]
           }
-        ]
+        ],
+        "model": {
+          "file": "solar-system/spacecraft/models/webb.glb",
+          "sha256": "9a2a683a1a277bf79ca19435f1ebbf5c4d1bd8884b80530cf035df4285363ecd",
+          "radiusM": 11.56,
+          "facing": "sun",
+          "sourceId": "nasa-3d-webb",
+          "sizeSourceId": "nasa-webb-sunshield"
+        }
       },
       "render": {
         "shader": "rocky",

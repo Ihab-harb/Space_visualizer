@@ -188,6 +188,23 @@ const MissionMomentSchema = z.strictObject({
 });
 export type MissionMoment = z.infer<typeof MissionMomentSchema>;
 
+/** NASA's 3D model of the spacecraft: in metres, centred, with its antenna or Sun shield along +Z. */
+export const CraftModelSchema = z.strictObject({
+  file: z.string().regex(/^solar-system\/spacecraft\/models\/[a-z0-9-]+\.glb$/),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /** The farthest point from the centre. */
+  radiusM: z.number().positive(),
+  /** Illustrative: Horizons does not say how a spacecraft was turned. */
+  facing: z.enum(['earth', 'sun']),
+  coloursIllustrative: z.literal(true).optional(),
+  sourceId: SourceIdSchema,
+  /** The published size the model was checked against. */
+  sizeSourceId: SourceIdSchema,
+  /** A part that left the spacecraft, by its name in the file. */
+  released: z.strictObject({ part: z.string().min(1), name: z.string().min(1), jdTdb: z.number(), sourceId: SourceIdSchema }).optional(),
+});
+export type CraftModel = z.infer<typeof CraftModelSchema>;
+
 export const MissionSchema = z.strictObject({
   /** The date the path starts is a little after launch. */
   launchDate: z.iso.date(),
@@ -196,6 +213,7 @@ export const MissionSchema = z.strictObject({
   moments: z.array(MissionMomentSchema).min(1),
   /** What the source says about how well parts of the path are known. */
   notes: z.array(z.strictObject({ text: z.string().min(1), sourceIds: z.array(SourceIdSchema).min(1) })),
+  model: CraftModelSchema.optional(),
 });
 
 export const OrbitSchema = z.discriminatedUnion('type', [PlanetApproxOrbitSchema, FixedOrbitSchema, SatelliteOrbitSchema, TableOrbitSchema, TrajectoryOrbitSchema]);

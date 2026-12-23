@@ -145,3 +145,13 @@ A landmark may be shown under the name its quoted page uses, when the names data
 - `note`: `{ sourceId, quote }`, a plain sentence shown as it is.
 - An absent key means no official sentence states it; the built `fields` part is then `null`. Every body has a `fields` object in its details file, all null where nothing is known. Saturn, Uranus, Neptune and Mercury have no magnetopause sentence on an official page, so none is recorded (ruling 2026-11-19).
 - A source may reuse an id and URL already registered in `interiors.json` (the same page is listed once).
+
+## Spacecraft models
+
+`spacecraft-models.json` lists NASA's 3D models. `npm run spacecraft:models` checks it and writes `spacecraft-models-built.json`. Do not edit the second file by hand.
+
+- `commit` is the version of the NASA 3D Resources repository. Each file has its SHA-256 digest. A file that differs stops the build.
+- `size` is one published size with its quote. The model must match it within 5%.
+- `readByHand` is the date a person compared the quote with the page. It is only for a PDF, which the check cannot read.
+- `released` names a part that left the spacecraft, with the date and its quote.
+- `facing` and `coloursIllustrative` are ours, not NASA's. The card says so.
