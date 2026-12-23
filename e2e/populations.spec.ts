@@ -162,7 +162,8 @@ for (const [width, height] of [[1280, 720], [390, 844]] as const) {
       const drawer = page.locator('.drawer');
       await expect(drawer).toBeVisible();
       await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
-      expect((await drawer.boundingBox())!.height).toBeGreaterThan(150);
+      // The panel above makes room first, and the drawer follows a frame later.
+      await expect.poll(async () => (await drawer.boundingBox())!.height).toBeGreaterThan(150);
     }
   });
 }
