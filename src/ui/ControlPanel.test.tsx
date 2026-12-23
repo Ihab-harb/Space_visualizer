@@ -7,13 +7,29 @@ import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 import { ControlPanel } from './ControlPanel';
 
-beforeEach(() => useViewStore.setState({ view: 'orbit', coRotate: false, scaleMode: 'readable' }));
+beforeEach(() => useViewStore.setState({ view: 'orbit', coRotate: false, scaleMode: 'readable', style: 'realistic' }));
 
 describe('ControlPanel', () => {
-  it('shows Style with Exhibit disabled until M2c', () => {
+  it('switches style in both directions with keyboard-accessible controls', async () => {
+    const user = userEvent.setup();
     render(<ControlPanel />);
-    expect(screen.getByRole('button', { name: 'Realistic' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Exhibit' })).toBeDisabled();
+    const exhibit = screen.getByRole('button', { name: 'Exhibit' });
+    const realistic = screen.getByRole('button', { name: 'Realistic' });
+    for (const button of [exhibit, realistic]) {
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
+      expect(button.title).toMatch(/\(key S\)$/);
+    }
+    realistic.focus();
+    await user.tab();
+    expect(exhibit).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(useViewStore.getState().style).toBe('exhibit');
+    expect(exhibit).toHaveAttribute('aria-pressed', 'true');
+    await user.click(realistic);
+    expect(realistic).toHaveAttribute('aria-pressed', 'true');
+    expect(exhibit).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(/S style/)).toBeVisible();
   });
 
   it('publishes its bottom edge for the drawer', () => {
@@ -40,6 +56,30 @@ describe('ControlPanel', () => {
     expect(screen.getByRole('button', { name: 'Follow' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByLabelText('Rotate with body'));
     expect(useViewStore.getState().coRotate).toBe(true);
+  });
+
+  it('commits the From-body site on Enter as well as on blur, in degrees', async () => {
+    const user = userEvent.setup();
+    useViewStore.setState({ view: 'ground', latitude: 0, longitude: 0 });
+    render(<ControlPanel />);
+    const latitude = screen.getByLabelText('Latitude (°)');
+    const longitude = screen.getByLabelText('Longitude E (°)');
+    await user.clear(latitude);
+    await user.type(latitude, '-89{Enter}');
+    expect(useViewStore.getState().latitude).toBe(-89);
+    expect(latitude).toHaveValue(-89);
+    await user.clear(longitude);
+    await user.type(longitude, '190');
+    await user.tab();
+    expect(useViewStore.getState().longitude).toBe(-170);
+    expect(longitude).toHaveValue(-170);
+  });
+
+  it('lists the flight keys in Fly without the S style key, which moves there', () => {
+    useViewStore.setState({ view: 'fly' });
+    render(<ControlPanel />);
+    const hint = screen.getByText(/WASD move/);
+    expect(hint).not.toHaveTextContent('S style');
   });
 
   it('switches scale mode', async () => {

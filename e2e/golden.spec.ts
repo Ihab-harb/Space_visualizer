@@ -1,5 +1,8 @@
+import { captureStagingView, STAGING_VIEWS, stagingUrl, waitForStagingView } from './stagingViews';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
+import { collectConsoleErrors } from './consoleErrors';
+import { holdLongTimers } from './holdTimers';
 
 /** Golden views (spec §7). Screenshots go to test-results/golden/ for review against the look checklist. */
 const VIEWS = [
@@ -39,27 +42,20 @@ const VIEWS = [
 test.describe.configure({ timeout: 120_000 });
 
 let pageErrors: string[] = [];
-let shaderErrors: string[] = [];
 
 test.beforeEach(({ page }) => {
-  pageErrors = [];
-  shaderErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) shaderErrors.push(msg.text().slice(0, 500));
-  });
+  pageErrors = collectConsoleErrors(page).errors;
 });
 
 test.afterEach(() => {
   expect(pageErrors).toEqual([]);
-  expect(shaderErrors).toEqual([]);
 });
 
 for (const view of VIEWS) {
   test(`golden ${view.name}`, async ({ page }) => {
     await page.goto(view.url);
-    await expect(page.locator('canvas')).toBeVisible();
-    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1500);
     // The radar view must say on screen that it is not a photograph, drawer closed or not.
     if (view.name === '0b-venus-radar') await expect(page.getByText('Radar view · not visible light')).toBeVisible();
@@ -69,6 +65,32 @@ for (const view of VIEWS) {
       if (view.name === '6f-overview-moon-hidden') await expect(moonLabel).toBeHidden();
       else if (!view.name.startsWith('6d')) await expect(moonLabel).toBeVisible();
     }
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}
+
+/**
+ * M3.1 camera views at full quality. The from-body view stands near Earth's south pole at the March equinox, at Greenwich noon,
+ * so the Sun sits low over the north-facing horizon (the sky check in e2e/m3-views.spec.ts uses the same place and time).
+ */
+const M3_VIEWS = [
+  // Top-down's default target, the Sun (spec §9); Earth's system is checked in e2e/m3-views.spec.ts.
+  { name: '13-top-down-sun', url: '/?jd=2461317.5&pause=1&cam=top&quality=high&fx=1', button: 'Top-down', phone: false },
+  { name: '13b-from-body-earth', url: '/?date=2026-03-20T12:00:00&pause=1&cam=ground&target=earth&lat=-89&lon=0&quality=high&fx=1', button: 'From-body', phone: false },
+  { name: '13c-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: 'Fly', phone: false },
+  { name: '13d-phone-fly-mars', url: '/?jd=2461317.5&pause=1&cam=fly&target=mars&dist=16000&azSun=0&quality=high&fx=1', button: null, phone: true },
+];
+
+for (const view of M3_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(view.url);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
+    if (view.button) await expect(page.getByRole('button', { name: view.button, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    else await expect(page.getByRole('button', { name: 'Forward', exact: true })).toBeVisible();
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `test-results/golden/${view.name}.png` });
   });
 }
@@ -96,13 +118,9 @@ for (const view of EXPLORE_VIEWS) {
   test(`golden ${view.name}`, async ({ browser }) => {
     const phone = 'phone' in view && view.phone;
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (msg) => {
-      if (msg.type() === 'error' && /Shader Error|THREE\.WebGLProgram/.test(msg.text())) errors.push(msg.text().slice(0, 500));
-    });
+    const { errors } = collectConsoleErrors(page);
     await page.goto(view.url);
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
     await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
     await page.waitForFunction(
       ({ body, v }) => {
@@ -130,6 +148,201 @@ for (const view of EXPLORE_VIEWS) {
 }
 
 /**
+ * Surface golden views (M2b.4a spec §7): landmark pins on the globe, a selected pin with its card, the list open, a phone.
+ * Reduced motion makes the entry and the turn to a selected feature cuts. Dates: Mars 2461317.9 puts Olympus Mons and
+ * Tharsis on the facing side; Earth 2461317.4 puts North America on the sunlit side (Explore opens on the sunlit side, and at
+ * the usual 2461317.5 that is the Pacific with the US at the limb); the Moon keeps one face to Earth, so the usual date.
+ */
+const SURFACE_VIEWS = [
+  { name: '8-mars-surface', url: '/?jd=2461317.9&pause=1&target=mars&explore=1&quality=high&fx=1', body: 'mars', pins: 5 },
+  { name: '8b-moon-surface-card', url: '/?jd=2461317.5&pause=1&target=moon&explore=1&feature=tycho&quality=high&fx=1', body: 'moon', pins: 5, card: 'Tycho' },
+  { name: '8c-earth-surface', url: '/?jd=2461317.4&pause=1&target=earth&explore=1&quality=high&fx=1', body: 'earth', pins: 5 },
+  { name: '8d-venus-surface-radar', url: '/?jd=2461317.5&pause=1&target=venus&explore=1&quality=high&fx=1', body: 'venus', pins: 3, radar: true },
+  { name: '8e-mars-list', url: '/?jd=2461317.9&pause=1&target=mars&explore=1&quality=high&fx=1', body: 'mars', pins: 5, list: true },
+  { name: '8f-phone-mars-surface', url: '/?jd=2461317.9&pause=1&target=mars&explore=1&quality=high&fx=1', body: 'mars', pins: 5, phone: true },
+] as const;
+
+/** Matched cameras let reviewers compare the silhouettes, lighting and landmark positions across styles. */
+const realisticUrl = (name: string) => {
+  const view = [...VIEWS, ...SURFACE_VIEWS].find(view => view.name === name);
+  if (!view) throw Error('Missing reference golden ' + name);
+  return view.url;
+};
+
+const EXHIBIT_VIEWS = [
+  { name: '11-exhibit-mars', url: realisticUrl('0-mars') },
+  { name: '11b-exhibit-earth', url: realisticUrl('1-earth-terminator') },
+  { name: '11c-exhibit-moon', url: realisticUrl('6-moon-quarter') },
+  { name: '11d-exhibit-venus', url: '/?jd=2461317.5&pause=1&target=venus&dist=30000&azSun=60&el=10&quality=high&fx=1' },
+  { name: '11e-exhibit-jupiter', url: '/?jd=2461317.5&pause=1&target=jupiter&dist=400000&azSun=50&el=10&quality=high&fx=1' },
+  { name: '11f-exhibit-saturn', url: realisticUrl('2b-saturn-equinox') },
+  { name: '11g-exhibit-sun', url: realisticUrl('3-sun') },
+  { name: '11h-exhibit-overview', url: realisticUrl('4-overview') },
+  { name: '11i-phone-exhibit-mars', url: realisticUrl('0-mars'), phone: true },
+  { name: '11j-exhibit-mars-surface', url: realisticUrl('8-mars-surface'), pins: 5 },
+] as const;
+
+for (const view of EXHIBIT_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(view.url + '&style=exhibit');
+    await expect(page.locator('.scene[data-textures-ready="true"][data-exhibit-ready="true"]')).toBeVisible({ timeout: 60_000 });
+    if ('pins' in view) {
+      await page.waitForFunction(() => {
+        const e = window.__svExplore?.();
+        return e?.bodyId === 'mars' && e.view === 'whole' && e.focus >= 1;
+      });
+      await expect.poll(() => page.locator('.xpin:visible').count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(view.pins);
+    }
+    await expect(page.locator('.stylized-tag:visible').first()).toHaveText('Stylized');
+    await page.waitForTimeout(1500); // allow the same bloom and depth-of-field settling time as the reference views
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}
+
+for (const view of SURFACE_VIEWS) {
+  test(`golden ${view.name}`, async ({ browser }) => {
+    const phone = 'phone' in view && view.phone;
+    const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const { errors } = collectConsoleErrors(page);
+    await page.goto(view.url);
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForFunction(
+      (body) => {
+        const e = window.__svExplore?.();
+        return !!e && e.bodyId === body && e.view === 'whole' && e.focus >= 1;
+      },
+      view.body,
+      { timeout: 60_000 },
+    );
+    await expect.poll(() => page.locator('.xpin:visible').count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(view.pins);
+    if ('card' in view) {
+      await expect(page.getByRole('region', { name: view.card }).getByRole('heading', { name: view.card })).toBeVisible();
+      await expect(page.locator('.xpin.is-selected')).toBeVisible();
+    }
+    if ('radar' in view) await expect(page.getByText('Radar view · not visible light')).toBeVisible();
+    if ('list' in view) {
+      await page.getByRole('button', { name: /^All features/ }).click();
+      await expect(page.getByRole('region', { name: 'All features' })).toBeVisible();
+    }
+    // Pins shown at full opacity, and no CSS animation or transition still running.
+    await page.waitForFunction(() => {
+      const root = document.querySelector<HTMLElement>('.xpins');
+      const settled = document.getAnimations().every((a) => a.playState !== 'running');
+      return !!root && root.style.visibility === 'visible' && Number(root.style.opacity || 1) >= 1 && settled;
+    }, null, { timeout: 30_000 });
+    await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    await page.close();
+    expect(errors).toEqual([]);
+  });
+}
+
+/**
+ * Fields golden views (M2b.4b spec §8): the magnetosphere framed, the field card open, the illustrative labels shown. Earth
+ * (the magnetopause nose at 10 radii, green aurora), Jupiter (the widest field), Uranus (the 59 degree tilt) and a phone.
+ * Reduced motion makes the entry a cut and freezes the particles and the aurora shimmer, so every run draws the same frame.
+ */
+const FIELDS_VIEWS = [
+  { name: '9-earth-fields', body: 'earth', magnetopause: true },
+  { name: '9b-jupiter-fields', body: 'jupiter', magnetopause: true },
+  { name: '9c-uranus-fields', body: 'uranus', magnetopause: false },
+  { name: '9d-phone-earth-fields', body: 'earth', magnetopause: true, phone: true },
+] as const;
+
+for (const view of FIELDS_VIEWS) {
+  test(`golden ${view.name}`, async ({ browser }) => {
+    const phone = 'phone' in view && view.phone;
+    const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const { errors } = collectConsoleErrors(page);
+    await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&explore=1&view=fields&quality=high&fx=1`);
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForFunction(
+      (body) => {
+        const e = window.__svExplore?.();
+        return !!e && e.bodyId === body && e.view === 'fields' && e.progress >= 1 && e.focus >= 1;
+      },
+      view.body,
+      { timeout: 60_000 },
+    );
+    // The card is open and every illustrative element shown is labelled (spec §2 anti-goals).
+    const card = page.getByRole('region', { name: 'Magnetic field', exact: true });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.locator('.explore-card__rows > div', { hasText: 'Magnetopause' })).toContainText(view.magnetopause ? '[' : 'not stated');
+    await expect(page.getByText('Field lines · illustrative shape')).toBeVisible();
+    await expect(page.getByText('Aurora · illustrative')).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 30_000 });
+    await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    await page.close();
+    expect(errors).toEqual([]);
+  });
+}
+
+/**
+ * Chapter golden views (M2b.5 spec §6 and §9): the chapter bar while playing, its caption over the scene. The link opens
+ * Explore paused on the chapter's first beat; once the scene has settled, C plays it (the cards and the strip go, the bar
+ * reads Pause) and the screenshot is taken before the beat's timer (6 s or more) moves on, which is checked after. Reduced
+ * motion makes the entry a cut and stops the drift, so every run draws the same frame.
+ */
+const CHAPTER_VIEWS = [
+  { name: '10-earth-chapter-overview', body: 'earth', chapter: 'overview', view: 'whole', caption: 'Earth circles the Sun' },
+  { name: '10b-mars-chapter-interior', body: 'mars', chapter: 'interior', view: 'exploded', caption: 'From the outside in' },
+  { name: '10c-venus-chapter-missions', body: 'venus', chapter: 'missions', view: 'whole', caption: 'Mariner 2', missions: true },
+  { name: '10d-phone-mars-chapter-surface', body: 'mars', chapter: 'surface', view: 'whole', caption: 'Valles Marineris', phone: true },
+] as const;
+
+for (const view of CHAPTER_VIEWS) {
+  test(`golden ${view.name}`, async ({ browser }) => {
+    const phone = 'phone' in view && view.phone;
+    const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    const { errors } = collectConsoleErrors(page);
+    await page.goto(`/?jd=2461317.5&pause=1&target=${view.body}&chapter=${view.chapter}&quality=high&fx=1`);
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
+    await page.waitForFunction(
+      ({ body, v }) => {
+        const e = window.__svExplore?.();
+        return !!e && e.bodyId === body && e.view === v && (v === 'whole' || e.progress >= 1) && e.focus >= 1;
+      },
+      { body: view.body, v: view.view },
+      { timeout: 60_000 },
+    );
+    const bar = page.getByRole('region', { name: 'Chapters', exact: true });
+    const caption = bar.locator('.chapter-bar__caption');
+    const play = bar.locator('.chapter-bar__play');
+    // Paused, a phone shows the beat's card in place of the bar (spec §6); a wide screen shows the bar.
+    if (phone && view.chapter === 'surface') await expect(page.locator('.explore-card')).toBeVisible({ timeout: 30_000 });
+    else await expect(play).toHaveText('Play', { timeout: 30_000 });
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 30_000 });
+    await page.waitForTimeout(1500); // bloom and depth of field settle over a few frames
+    // A full-page screenshot takes longer than a beat on SwiftShader, so the beat's timer is held: from here on, any new timer
+    // of 4 s or more never fires (the page is closed after the screenshot). Every other timer runs as usual.
+    await holdLongTimers(page);
+    // Play: the scene stays as it is (the same beat is applied again), the cards and the strip go.
+    await page.keyboard.press('c');
+    await expect(play).toHaveText('Pause');
+    await expect(caption).toContainText(view.caption);
+    if ('missions' in view) await expect(page.getByRole('dialog', { name: 'Missions' }).locator('[aria-current="true"]')).toContainText(view.caption);
+    await expect(page.locator('.explore-card')).toHaveCount(0);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await page.waitForFunction(() => document.getAnimations().every((a) =>
+      a.playState !== 'running' || (a instanceof CSSAnimation && a.animationName === 'chapter-progress'),
+    ), null, { timeout: 10_000 });
+    const before = await caption.textContent();
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    // Still the same beat, still playing: the screenshot shows the beat named above.
+    expect(await caption.textContent()).toBe(before);
+    await expect(play).toHaveText('Pause');
+    await page.close();
+    expect(errors).toEqual([]);
+  });
+}
+
+/**
  * Guard against a silent atmosphere failure (NaN/Inf or a grey veil over the night side).
  * Viewport 1280x720, Earth disc centred near (638, 360) with radius about 140 px; azSun=90 puts the day half on the
  * left. Patches are 16x16 px at the disc's vertical centre, about 40% of the radius either side of the centre,
@@ -138,7 +351,7 @@ for (const view of EXPLORE_VIEWS) {
 test('earth atmosphere keeps the night side dark and the scene visible', async ({ page }) => {
   test.setTimeout(180_000); // two full-size SwiftShader screenshots, run in parallel with other workers
   await page.goto('/?jd=2461317.5&pause=1&target=earth&dist=36000&azSun=90&el=12&quality=high&fx=1');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 }); // a golden fails if textures never load
   await page.waitForTimeout(1500);
   const buffer = await page.locator('canvas').screenshot();
@@ -244,7 +457,7 @@ test('golden 5b-phone-drawer', async ({ browser }) => {
 test('god rays do not cross the planet hiding part of the Sun', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/?jd=2461317.5&pause=1&target=earth&dist=20000&azSun=180&el=18.6&quality=high&fx=1');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 });
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
   await page.waitForTimeout(1500);
   const { data, info } = await sharp(await page.locator('canvas').screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -264,3 +477,176 @@ test('god rays do not cross the planet hiding part of the Sun', async ({ page })
   // so half of the unfixed value is unreachable and the threshold sits midway between the two measurements.
   expect(mean).toBeLessThan(77.5);
 });
+
+for (const view of STAGING_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(stagingUrl(view));
+    await waitForStagingView(page, view);
+    await captureStagingView(page, `test-results/golden/${view.name}.png`);
+  });
+}
+
+const jupiterSystem = 'jd=2461317.5&target=jupiter&dist=4000000&azSun=60&el=10';
+const MOON_VIEWS = [
+  { name: '14-jupiter-system', query: jupiterSystem },
+  { name: '14b-io-shadow', query: 'jd=2461044.8333333335&target=jupiter&dist=320000&azSun=23&el=8&hide=labels,orbits,moon-orbits' },
+  { name: '14c-saturn-system', query: 'jd=2461317.5&target=saturn&dist=3000000&azSun=55&el=16' },
+  { name: '14d-uranus-rings', query: 'jd=2461317.5&target=uranus&dist=200000&azSun=40&el=20' },
+  { name: '14e-io-surface', query: 'jd=2461317.5&target=io&explore=1&feature=loki-patera', explore: 'io' },
+  { name: '14f-europa-chapter', query: 'jd=2461317.5&target=europa&chapter=overview', explore: 'europa' },
+  { name: '14g-phone-jupiter-system', query: jupiterSystem, phone: true },
+] as const;
+
+for (const view of MOON_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    // Give the transit and outer rings enough room to clear the facts panel.
+    const wide = view.name === '14b-io-shadow' || view.name === '14d-uranus-rings';
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 }
+      : wide ? { width: 1600, height: 900 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/?${view.query}&pause=1&quality=high&fx=1`);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    if ('explore' in view) {
+      await page.waitForFunction(id => {
+        const frame = window.__svExplore?.();
+        return frame?.bodyId === id && frame.focus >= 1;
+      }, view.explore);
+      if (view.explore === 'io') {
+        await expect(page.getByRole('heading', { name: 'Loki Patera' })).toBeVisible();
+        await expect(page.locator('.xpin.is-selected')).toBeVisible();
+      } else {
+        await expect(page.locator('.chapter-bar__play')).toHaveText('Play');
+        await expect(page.locator('.chapter-bar [aria-current="step"]')).toHaveText('Overview');
+        const strip = page.locator('.explore-strip');
+        await expect(strip).toContainText('Europa has only a tenuous atmosphere');
+        expect(await strip.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+    }
+    await page.waitForTimeout(1500); // Allow bloom, depth of field and label placement to settle.
+    if (view.name === '14c-saturn-system' || view.name === '14d-uranus-rings') {
+      const label = page.locator('.body-label.is-selected');
+      await expect.poll(() => label.evaluate(el => {
+        const node = el as HTMLElement;
+        return node.getBoundingClientRect().top > innerHeight / 2 + Number(node.dataset.discPx);
+      })).toBe(true);
+    }
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+    expect(errors).toEqual([]);
+  });
+}
+
+const belt = 'target=sun&cam=top&dist=5000000000';
+const plutoPair = 'target=pluto&azSun=50&el=15';
+const DWARF_VIEWS = [
+  { name: '15-kuiper-belt', query: belt, fit: true },
+  { name: '15b-pluto-system', query: plutoPair + '&dist=78000', pair: true },
+  { name: '15c-pluto-surface', query: 'target=pluto&explore=1&feature=sputnik-planitia', feature: 'Sputnik Planitia' },
+  { name: '15d-charon-exhibit', query: 'target=charon&explore=1&feature=butler-mons&style=exhibit', feature: 'Butler Mons', exhibit: true },
+  { name: '15e-ceres', query: 'target=ceres&explore=1&feature=occator', feature: 'Occator' },
+  { name: '15f-vesta', query: 'target=vesta&dist=1450&azSun=45&el=-28' },
+  { name: '15g-eris', query: 'target=eris&dist=6500&azSun=55&el=12' },
+  { name: '15h-phone-kuiper-belt', query: belt, phone: true, fit: true },
+  { name: '15i-phone-pluto-system', query: plutoPair + '&dist=132000', phone: true, pair: true },
+  { name: '15j-phone-ceres', query: 'target=ceres&explore=1&feature=ahuna-mons', phone: true, feature: 'Ahuna Mons' },
+  { name: '15k-phone-haumea', query: 'target=haumea&dist=6400&azSun=55&el=12', phone: true },
+] as const;
+
+for (const view of DWARF_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    const phone = 'phone' in view;
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + view.query);
+    const ready = 'exhibit' in view ? 'data-exhibit-ready' : 'data-textures-ready';
+    await expect(page.locator('.scene')).toHaveAttribute(ready, 'true', { timeout: 30000 });
+    if ('fit' in view) {
+      const controls = page.getByRole('button', { name: 'Controls', exact: true });
+      if (phone) await controls.click();
+      await page.getByRole('button', { name: 'Fit', exact: true }).click();
+      if (phone) await controls.click();
+    }
+    if ('fit' in view || 'pair' in view) {
+      for (const id of 'fit' in view ? ['sun', 'eris'] : ['pluto', 'charon']) {
+        await expect(page.locator('[data-label-id="' + id + '"]:not(.is-hidden)')).toBeVisible({ timeout: 15000 });
+      }
+    }
+    if ('feature' in view) {
+      await page.waitForFunction(() => window.__svExplore?.()?.focus === 1);
+      await expect(page.getByRole('heading', { name: view.feature, exact: true })).toBeVisible();
+      await expect(page.locator('.xpin.is-selected')).toBeVisible();
+    }
+    await page.waitForTimeout(1500); // Allow depth of field, label layout and bloom to settle.
+    await page.screenshot({ path: 'test-results/golden/' + view.name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
+
+const SMALL_BODY_VIEWS = [
+  { name: '16-eros', query: 'target=eros&dist=57&azSun=55&el=14&small=near-earth', layers: true },
+  { name: '16b-main-belt', query: 'target=sun&cam=top&dist=3500000000&small=main-belt' },
+  { name: '16c-halley', query: 'target=halley&dist=37&azSun=48&el=12&small=comet', drawer: true },
+  { name: '16d-67p-exhibit', query: 'target=67p&style=exhibit&explore=1&small=comet', exhibit: true },
+  { name: '16e-phone-67p', query: 'target=67p&dist=14&azSun=55&el=12&small=comet', phone: true },
+  { name: '16f-phone-itokawa', query: 'target=itokawa&dist=1.3&azSun=55&el=12&small=near-earth', phone: true },
+  { name: '16h-ryugu', query: 'target=ryugu&dist=3.7&azSun=55&el=14&small=near-earth', drawer: true },
+  { name: '16i-phone-ryugu', query: 'target=ryugu&dist=4.3&azSun=55&el=14&small=near-earth', phone: true },
+  { name: '16g-phone-filters', query: 'target=eros&dist=57&azSun=55&el=14&small=near-earth', phone: true, layers: true },
+] as const;
+for (const view of SMALL_BODY_VIEWS) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    const { errors } = collectConsoleErrors(page);
+    await page.setViewportSize('phone' in view ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + view.query);
+    await expect(page.locator('.scene')).toHaveAttribute('exhibit' in view ? 'data-exhibit-ready' : 'data-textures-ready', 'true', { timeout: 30000 });
+    if ('exhibit' in view) {
+      await expect(page.locator('.explore-title')).toContainText('67P');
+      await expect(page.locator('.exhibit-plaque')).toContainText('Diameter 3.4 km');
+      await expect(page.locator('.exhibit-plaque')).not.toContainText('Equatorial radius');
+    } else {
+      await expect(page.locator('.header[aria-label="Selected body"]')).toBeVisible();
+    }
+    if ('layers' in view) {
+      if ('phone' in view) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+      await page.locator('.layer-controls summary').click();
+      await expect(page.getByRole('combobox', { name: 'Small bodies' })).toHaveValue('near-earth');
+    }
+    if ('drawer' in view) {
+      await page.keyboard.press('f');
+      await expect(page.locator('.drawer')).toContainText('JPL solution');
+      if (view.name === '16h-ryugu') await expect(page.locator('.drawer')).toContainText('270');
+    }
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: 'test-results/golden/' + view.name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const view of [
+  { name: '18-populations-top', query: 'cam=top&target=sun&dist=2600000000' },
+  { name: '18b-populations-overview', query: '' },
+  { name: '18c-populations-kuiper', query: 'cam=top&target=sun&dist=26000000000' },
+  { name: '18d-phone-populations', query: 'cam=top&target=sun&dist=3600000000', phone: true },
+  { name: '18e-comets', query: 'pop=comets&cam=top&target=sun&dist=9000000000' },
+  { name: '18f-object', query: 'pop=near-earth&obj=20099942', object: true },
+  { name: '18g-object-comet', query: 'pop=comets&obj=1000132', object: true },
+  { name: '18h-phone-object', query: 'pop=near-earth&obj=20099942', object: true, phone: true },
+]) {
+  test(`golden ${view.name}`, async ({ page }) => {
+    await page.setViewportSize(view.phone ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?jd=2461317.5&pause=1&quality=high&fx=1&' + (view.query.startsWith('pop=') ? '' : 'pop=all&') + view.query);
+    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 30_000 });
+    await page.waitForFunction(() => {
+      const scene = (window.__svComposer?.() as { passes: { scene: { getObjectByName(name: string): { visible: boolean } | undefined } }[] } | undefined)?.passes[0]?.scene;
+      return scene?.getObjectByName('populations')?.visible;
+    });
+    if ('object' in view) await expect(page.locator('[data-label-id="object"]')).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/golden/${view.name}.png` });
+  });
+}

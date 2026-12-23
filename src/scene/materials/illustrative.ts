@@ -38,9 +38,17 @@ export function coronaProfile(b: number): number {
 /** Strength of the cinematic fill light (spec §5), applied only while Camera effects is on. */
 export const CINEMATIC_FILL = 0.4;
 
+/** Soft light on the sunlit limb of an Exhibit model. */
+export const EXHIBIT_LOOK = { rimStrength: 0.35, rimPower: 3, rimSunOffset: 0.3 } as const;
+
 // Look constants tuned in M2a.2 Task 9 (illustrative; no data meaning; Decision 0007 records start and final values).
 /** Unlit ring face brightness relative to the diffuse-transmission model. */
 export const RING_UNLIT_SCALE = 0.3;
+/**
+ * Soft ceiling on the three studio lights added up on a ring. Studio looks along the rings at a shallow angle, where each
+ * light is at its brightest, and the plain sum bleached them. Dimmer views, such as Lab, change little.
+ */
+export const STUDIO_RING_CEILING = 1.2;
 /** Earth ocean Sun glint: GGX strength and roughness. */
 export const GLINT_STRENGTH = 0.035;
 export const GLINT_ROUGHNESS = 0.45;
@@ -76,7 +84,28 @@ export const ECLIPSE_TINT = {
   note: "Eclipse colour is illustrative: inside Earth's shadow the Moon turns a dim copper red. The shadow's size and timing are real.",
 };
 
+/** Neptune's map holds no imagery north of about 32° (mapGaps.ts); the drawer lists this note in its Imagery section. */
+export const NEPTUNE_NORTH_NOTE =
+  "Neptune's far north is illustrative. Hubble's map stops near 32° north, so the colour there comes from the nearest mapped latitude.";
+
 /** Bodies that get earthshine: Earth's own moons. */
 export function receivesEarthshine(body: { category: string; parentId: string | null }): boolean {
   return body.category === 'moon' && body.parentId === 'earth';
+}
+
+/**
+ * Feature light (illustrative; the user's ruling, 2026-11-16: "light the area when selected"). In Explore, a selected
+ * feature on the night side gets a soft pool of light so its ground can be seen: full inside innerDeg of the feature,
+ * fading to nothing at outerDeg, at `level` times the surface colour, and only where the Sun does not reach
+ * (it fades out across the terminator, so the day side is never brightened). The light is shaded as if a lamp stood
+ * above the feature, tilted east by lampTilt (the tangent added to the up direction), so craters and ridges show. It fades in and out over fadeSeconds.
+ */
+export const FEATURE_SPOT = { innerDeg: 5, outerDeg: 30, level: 0.75, lampTilt: 0.7, fadeSeconds: 0.4 };
+
+/** The feature light's strength after dtSeconds, moving toward on (1) or off (0); reduced motion cuts to the target. */
+export function advanceSpot(strength: number, on: boolean, dtSeconds: number, reducedMotion: boolean): number {
+  const target = on ? 1 : 0;
+  if (reducedMotion) return target;
+  const step = Math.max(0, dtSeconds) / FEATURE_SPOT.fadeSeconds;
+  return on ? Math.min(1, strength + step) : Math.max(0, strength - step);
 }

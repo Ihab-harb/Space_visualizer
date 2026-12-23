@@ -3,17 +3,21 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CircleGeometry, Matrix4, Quaternion, Ray, SphereGeometry, Vector3, type Group, type Intersection, type Mesh, type Raycaster } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { apply, transpose } from '../../core/math/mat3';
+import { equatorialRatio } from '../../core/frames/surfacePoint';
 import { add, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { PRESETS } from '../../render/quality';
+import { useStage } from '../../state/exhibitStage';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { useRenderStore } from '../../state/renderStore';
 import { useFrameState } from '../FrameStateContext';
+import { studioLightDirs } from '../exhibit/staging';
 import { writeMatrix4 } from '../threeMath';
-import { rayHitShell } from './exploreFrame';
+import { interiorOpen, rayHitShell } from './exploreFrame';
 import { createInteriorMaterial, createSharedUniforms, writeLayerTable } from './interiorMaterial';
 import { interiorKind } from './interiorPalette';
 import { drawnForDetails } from './useExploreTransition';
+import { CutawayDepth } from './CutawayDepth';
 
 const CLICK_DRAG_TOLERANCE_PX = 4;
 const Z: Vector3 = new Vector3(0, 0, 1);
@@ -24,8 +28,9 @@ const Z: Vector3 = new Vector3(0, 0, 1);
  * cut plane, coloured by radius), its outer surface and the inside of its hollow. Layer 0's outer surface is the body's
  * own mesh (cut by the same plane in createBodyMaterial). Everything reads `frame.explore`.
  */
-export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
+export function InteriorModel({ body, bodies, castShadow }: { body: Body; bodies: readonly Body[]; castShadow: boolean }) {
   const frame = useFrameState();
+  const stage = useStage();
   const entry = useBodyDetails(body.id);
   const details = readyDetails(entry);
   const drawn = useMemo(() => drawnForDetails(body, details), [body, details]);
@@ -41,6 +46,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
   useEffect(() => () => sphere.dispose(), [sphere]);
   useEffect(() => () => disc.dispose(), [disc]);
   const shared = useMemo(createSharedUniforms, []);
+  useEffect(() => () => shared.uGradients!.value.dispose(), [shared]);
   useEffect(() => writeLayerTable(shared, drawn, kind), [shared, drawn, kind]);
   const parts = useMemo(
     () =>
@@ -73,7 +79,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
     const ex = frame.explore;
     const group = root.current;
     if (!group) return;
-    const open = !!ex && ex.bodyId === body.id && ex.progress > 0 && ex.drawn === drawn && drawn.length > 0;
+    const open = !!ex && ex.bodyId === body.id && interiorOpen(ex) && ex.drawn === drawn && drawn.length > 0;
     group.visible = open;
     if (!open || !ex) return;
     const pos = frame.bodyPositionsKm.get(body.id);
@@ -84,15 +90,21 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
     const obj = (v: Vec3): Vec3 => (toObj ? apply(toObj, v) : v);
     if (orientation) scratch.q.setFromRotationMatrix(writeMatrix4(orientation, scratch.m));
     else scratch.q.identity();
-    const sunPos = sunId ? frame.bodyPositionsKm.get(sunId) : undefined;
-    const sunDir = sunPos && sunId !== body.id ? obj(normalize(sub(sunPos, pos))) : obj(normalize(sub(frame.cameraPositionKm, pos)));
-    shared.uSunDirObj!.value.set(...sunDir);
+    const camera = frame.exploreCamera;
+    if (stage && camera) {
+      shared.uSunDirObj!.value.set(...obj(studioLightDirs(camera.toCameraWorld, camera.upWorld).key));
+    } else {
+      const sunPos = sunId && sunId !== body.id ? frame.bodyPositionsKm.get(sunId) : undefined;
+      shared.uSunDirObj!.value.set(...obj(normalize(sub(sunPos ?? frame.cameraPositionKm, pos))));
+    }
     // The Sun's own interior is lit from inside: no sunlight term.
     shared.uSunLight!.value = sunId === body.id ? 0 : 1;
     shared.uPlane!.value.set(...ex.planeNormalObj);
     shared.uUpObj!.value.set(...ex.upObj);
     shared.uPlaneOffset!.value = ex.planeOffset;
     shared.uFlattening!.value = body.shape.polarRadiusKm / body.shape.equatorialRadiusKm;
+    const yRatio = equatorialRatio(body.shape);
+    shared.uEquatorialRatio!.value = yRatio;
     shared.uTime!.value = state.clock.elapsedTime;
     shared.uSelected!.value = ex.selectedLayerId ? drawn.findIndex((l) => l.id === ex.selectedLayerId) : -1;
     const n = scratch.n.set(...ex.planeNormalObj);
@@ -124,7 +136,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
       const shell = shells.current[i];
       if (shell) {
         shell.visible = exploded;
-        shell.scale.set(layer.outer, layer.outer, layer.outer * shared.uFlattening!.value);
+        shell.scale.set(layer.outer, layer.outer * yRatio, layer.outer * shared.uFlattening!.value);
         const m = parts[i]!.shell!;
         m.uniforms.uLocal!.value = shell.matrix;
         m.uniforms.uCamObj!.value.set(...cam);
@@ -133,7 +145,7 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
       const hollow = hollows.current[i];
       if (hollow) {
         hollow.visible = exploded && cutOn;
-        hollow.scale.set(layer.inner, layer.inner, layer.inner * shared.uFlattening!.value);
+        hollow.scale.set(layer.inner, layer.inner * yRatio, layer.inner * shared.uFlattening!.value);
         const m = parts[i]!.hollow!;
         m.uniforms.uLocal!.value = hollow.matrix;
         m.uniforms.uCamObj!.value.set(...cam);
@@ -147,7 +159,8 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
       const ex = frame.explore;
       const g = groups.current[i];
       const layer = drawn[i];
-      if (!ex || ex.bodyId !== body.id || ex.progress <= 0 || !g || !layer) return;
+      // Only the interior views are pickable: Fields draws no layers.
+      if (!ex || ex.bodyId !== body.id || !interiorOpen(ex) || !g || !layer) return;
       const R = g.scale.x;
       scratch.inv.copy(g.matrixWorld).invert();
       scratch.ray.copy(raycaster.ray).applyMatrix4(scratch.inv);
@@ -178,12 +191,21 @@ export function InteriorModel({ body, bodies }: { body: Body; bodies: readonly B
             ref={(m) => void (faces.current[i] = m)}
             geometry={disc}
             material={parts[i]!.face}
+            castShadow={castShadow}
             frustumCulled={false}
             raycast={raycastFor(i)}
             onClick={onClick(layer.id)}
-          />
-          {parts[i]!.shell && <mesh ref={(m) => void (shells.current[i] = m)} geometry={sphere} material={parts[i]!.shell!} frustumCulled={false} raycast={() => undefined} />}
-          {parts[i]!.hollow && <mesh ref={(m) => void (hollows.current[i] = m)} geometry={sphere} material={parts[i]!.hollow!} frustumCulled={false} raycast={() => undefined} />}
+          >
+            {castShadow && <CutawayDepth part="face" uniforms={parts[i]!.face.uniforms} />}
+          </mesh>
+          {parts[i]!.shell && <mesh ref={(m) => void (shells.current[i] = m)} geometry={sphere} material={parts[i]!.shell!}
+            castShadow={castShadow} frustumCulled={false} raycast={() => undefined}>
+            {castShadow && <CutawayDepth part="shell" uniforms={parts[i]!.shell!.uniforms} />}
+          </mesh>}
+          {parts[i]!.hollow && <mesh ref={(m) => void (hollows.current[i] = m)} geometry={sphere} material={parts[i]!.hollow!}
+            castShadow={castShadow} frustumCulled={false} raycast={() => undefined}>
+            {castShadow && <CutawayDepth part="hollow" uniforms={parts[i]!.hollow!.uniforms} />}
+          </mesh>}
         </group>
       ))}
     </group>

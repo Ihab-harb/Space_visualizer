@@ -1,11 +1,12 @@
 import { FrontSide, NormalBlending, ShaderMaterial, Vector3, Vector4, type Blending, type IUniform, type Side } from 'three';
-import { BODY_VERTEX, ECLIPSE, FRAG_HEADER, LIGHTING, NOISE } from './chunks';
+import { BODY_VERTEX, ECLIPSE, FRAG_HEADER, LIGHTING, NOISE, SURFACE_POINT } from './chunks';
 
 export function createBaseUniforms(): Record<string, IUniform> {
   return {
     uSunDirObj: { value: new Vector3(1, 0, 0) },
     uCamObj: { value: new Vector3(0, 0, 3) },
     uFlattening: { value: 1 },
+    uEquatorialRatio: { value: 1 },
     uTime: { value: 0 },
     uSimDays: { value: 0 },
     uFill: { value: 1 },
@@ -17,6 +18,9 @@ export function createBaseUniforms(): Record<string, IUniform> {
     uOccluderAtmo: { value: new Vector4() },
     uEarthshine: { value: 0 },
     uEarthshineDir: { value: new Vector3(0, 0, 1) },
+    uSpot: { value: new Vector4(0, 0, 1, 0) },
+    /** From-body's ground cap: the unit-sphere site its positions are stored relative to (zero for the globe). */
+    uSite: { value: new Vector3() },
     uClip: { value: new Vector4(0, 0, 1, NO_CLIP) },
     uDim: { value: 1 },
   };
@@ -52,12 +56,14 @@ export function createBodyMaterial(opts: {
   side?: Side;
   depthWrite?: boolean;
   toneMapped?: boolean;
+  /** Emissive fragments that only need the shared position for Explore clipping. */
+  unlit?: boolean;
   /** Radius of this shell in body equatorial radii (clouds 1.006, atmosphere its outer radius), for the Explore cut. */
   clipScale?: number;
 }): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: opts.vertex ?? BODY_VERTEX,
-    fragmentShader: `${FRAG_HEADER}\nuniform vec4 uClip;\nuniform float uDim;\n${NOISE}\n${LIGHTING}\n${ECLIPSE}\n${wrapForExplore(opts.fragment, opts.clipScale ?? 1)}`,
+    fragmentShader: `${FRAG_HEADER}\nuniform vec4 uClip;\nuniform float uDim;\n${opts.unlit ? SURFACE_POINT : [NOISE, LIGHTING, ECLIPSE].join('\n')}\n${wrapForExplore(opts.fragment, opts.clipScale ?? 1)}`,
     uniforms: { ...createBaseUniforms(), ...opts.uniforms },
     transparent: opts.transparent ?? false,
     blending: opts.blending ?? NormalBlending,

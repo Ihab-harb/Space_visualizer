@@ -6,6 +6,7 @@ export function collectSourceIds(value: unknown, path: string[] = []): Array<{ p
     const found: Array<{ path: string; sourceId: string }> = [];
     for (const [key, child] of Object.entries(value)) {
       if ((key === 'sourceId' || key.endsWith('SourceId')) && typeof child === 'string') found.push({ path: [...path, key].join('.'), sourceId: child });
+      else if (key === 'sourceIds' && Array.isArray(child)) found.push(...child.map((sourceId, i) => ({ path: [...path, key, String(i)].join('.'), sourceId: String(sourceId) })));
       else found.push(...collectSourceIds(child, [...path, key]));
     }
     return found;

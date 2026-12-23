@@ -26,10 +26,10 @@ function across(axis: Vec3, want: Vec3, fallback: Vec3): Vec3 {
  *   the innermost layer, a whole sphere, at its equator.
  * - Half-section: on the cut face, in the middle of the layer's ring, on its side: right-side layers below the centre (the depth
  *   ruler takes the upper right), left-side layers up then down.
- * - Whole: none.
+ * - Whole and Fields: none.
  */
 export function layerAnchors(ex: ExploreFrame, rightWorld: Vec3): LayerAnchorPoint[] {
-  if (ex.view === 'whole') return [];
+  if (ex.view !== 'exploded' && ex.view !== 'section') return [];
   const up = normalize(ex.upWorld);
   const last = ex.drawn.length - 1;
   if (ex.view === 'exploded') {

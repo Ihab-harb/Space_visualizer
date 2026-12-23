@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "jupiter",
-  "generatedAt": "2026-11-14T12:43:12.320Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": {
     "radiusKm": {
       "value": 69911,
@@ -129,6 +129,7 @@
         "formula": "H2O",
         "amount": 4,
         "uncertainty": null,
+        "stated": "varies with pressure",
         "unit": "ppm",
         "sourceId": "nssdca-jupiter-fact-sheet"
       }
@@ -142,7 +143,8 @@
     "kind": "dipole",
     "strengthGaussR3": {
       "value": 4.3,
-      "sourceId": "nssdca-jupiter-fact-sheet"
+      "sourceId": "nssdca-jupiter-fact-sheet",
+      "stated": "4.30"
     },
     "tiltDeg": {
       "value": 9.4,
@@ -166,6 +168,21 @@
       "max": 13,
       "sourceId": "nssdca-jupiter-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": {
+      "from": 3000000,
+      "to": 7000000,
+      "unit": "km",
+      "noseRadii": 98.041962,
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    "aurora": {
+      "text": "Jupiter's magnetic field also causes some of the solar system's most spectacular aurorae at the planet's poles.",
+      "sourceId": "nasa-science-jupiter-facts"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {
@@ -250,5 +267,7 @@
     "kind": "antiquity",
     "sourceId": "nasa-spaceplace-jupiter"
   },
-  "features": null
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
 }

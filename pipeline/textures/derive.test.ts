@@ -40,6 +40,10 @@ describe('equirect helpers', () => {
     const v = grid((x, y) => (x === 6 && y === 1 ? 99 : 0));
     expect(argmaxLonLat(v, W, H)).toEqual({ lonDeg: 112.5, latDeg: 22.5, value: 99 });
   });
+  it('returns the input for a zero roll', () => {
+    const v = Float32Array.from({ length: 4 }, (_, i) => i);
+    expect(rollColumns(v, 4, 1, 1, 0)).toEqual(v);
+  });
   it('rolls columns east by whole pixels', () => {
     const v = Float32Array.from({ length: W }, (_, i) => i);
     expect([...rollColumns(v, W, 1, 1, 90)]).toEqual([6, 7, 0, 1, 2, 3, 4, 5]);
@@ -60,6 +64,11 @@ describe('range and mask checks', () => {
     const mask = thresholdMask(v, cal.threshold, cal.waterAbove);
     expect(mask[0]).toBe(0);
     expect(mask[7]).toBe(255);
+  });
+  it('refuses to calibrate with no land or no water point', () => {
+    const v = grid(() => 50);
+    expect(() => calibrateMask(v, W, H, [], [{ lonDeg: 100, latDeg: 0 }])).toThrow('calibrateMask needs at least one land and one water point');
+    expect(() => calibrateMask(v, W, H, [{ lonDeg: -100, latDeg: 0 }], [])).toThrow('calibrateMask needs at least one land and one water point');
   });
   it('refuses to calibrate when land and water overlap', () => {
     const v = grid(() => 50);

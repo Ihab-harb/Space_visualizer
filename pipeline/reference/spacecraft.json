@@ -1,0 +1,163 @@
+{
+  "sources": [
+    {"id": "jpl-horizons-voyager-1", "title": "Voyager 1 (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-31'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-voyager-2", "title": "Voyager 2 (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-32'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-cassini", "title": "Cassini (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-82'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-new-horizons", "title": "New Horizons (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-98'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-juno", "title": "Juno (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-61'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-parker-solar-probe", "title": "Parker Solar Probe (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-96'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "jpl-horizons-webb", "title": "James Webb Space Telescope (Horizons object page)", "publisher": "NASA/JPL Solar System Dynamics", "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-170'&OBJ_DATA='YES'&MAKE_EPHEM='NO'", "license": "NASA/JPL public web content (JPL Image Use Policy)"},
+    {"id": "naif-voyager-spk", "title": "Voyager trajectory kernels (SPK)", "publisher": "NASA/JPL Navigation and Ancillary Information Facility (NAIF)", "url": "https://naif.jpl.nasa.gov/pub/naif/VOYAGER/kernels/spk/", "license": "NASA public domain"},
+    {"id": "nasa-mission-webb", "title": "James Webb Space Telescope (NASA Science mission page)", "publisher": "NASA Science", "url": "https://science.nasa.gov/mission/webb/", "license": "NASA public domain (NASA media usage guidelines)"}
+  ],
+  "missions": [
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "command": -31,
+      "color": "#ffb454",
+      "horizonsPage": "jpl-horizons-voyager-1",
+      "description": {"sourceId": "nasa-mission-voyager-1", "quote": "Launched in 1977 to fly by Jupiter and Saturn, Voyager 1 crossed into interstellar space in August 2012 and continues to collect data."},
+      "launchDate": "1977-09-05",
+      "endDate": null,
+      "untilYear": 2051,
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "jupiter", "near": "1979-03-05"}, {"id": "saturn", "near": "1980-11-12"}],
+      "predicted": {"from": "1992-04-24", "quote": "1992-Apr-24 Final two-way tracking measurements 1998-Feb-17 Exceeds Pioneer 10 distance"},
+      "notes": [
+        {"text": "JPL calls this path rough before 1981. Near Jupiter it differs from NAIF's reconstruction by up to 949 km, and near Saturn by up to 3,133 km (within two days of the closest approach).", "sourceIds": ["jpl-horizons-voyager-1", "naif-voyager-spk"], "quote": "were constructed to approximately match specific events, such as satellite encounters, providing a rough accuracy."}
+      ],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "1977-09-05", "bodyId": "earth", "sourceId": "nasa-mission-voyager-1", "quote": "Launch Date and Time Sept. 5, 1977 / 12:56:01 UT"},
+        {"id": "jupiter", "label": "Closest to Jupiter", "date": "1979-03-05", "bodyId": "jupiter", "sourceId": "nasa-mission-voyager-1", "quote": "The spacecraft's closest encounter with Jupiter was at 12:05 UT on March 5, 1979"},
+        {"id": "saturn", "label": "Closest to Saturn", "date": "1980-11-12", "bodyId": "saturn", "sourceId": "nasa-mission-voyager-1", "quote": "Voyager 1's closest approach to Saturn was at 23:46 UT on Nov. 12, 1980"},
+        {"id": "interstellar", "label": "Enters interstellar space", "date": "2012-08-25", "at": "2012-08-25T12:00", "sourceId": "nasa-mission-voyager-1", "quote": "On Aug. 25, 2012, the spacecraft became the first to exit the heliosphere and begin measuring the interstellar environment."}
+      ]
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "command": -32,
+      "color": "#7fd1ff",
+      "horizonsPage": "jpl-horizons-voyager-2",
+      "description": {"sourceId": "nasa-mission-voyager-2", "quote": "Voyager 2 is the only spacecraft to study all four of the solar system's giant planets at close range."},
+      "launchDate": "1977-08-20",
+      "endDate": null,
+      "untilYear": 2051,
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "jupiter", "near": "1979-07-09"}, {"id": "saturn", "near": "1981-08-26"}, {"id": "uranus", "near": "1986-01-24"}, {"id": "neptune", "near": "1989-08-25"}],
+      "predicted": {"from": "1992-07-17", "quote": "1992-Jul-17 Last transponder tracking data 2007-Sep-05 Crosses solar system"},
+      "notes": [
+        {"text": "JPL calls this path rough before 29 August 1989, which covers all four planets. It differs from NAIF's reconstruction by up to 494 km near Jupiter, 663 km near Saturn, 464 km near Uranus and 349 km near Neptune (within two days of each closest approach).", "sourceIds": ["jpl-horizons-voyager-2", "naif-voyager-spk"], "quote": "were constructed to approximately match specific events (such satellite encounters), providing a rough accuracy."}
+      ],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "1977-08-20", "bodyId": "earth", "sourceId": "nasa-mission-voyager-2", "quote": "Launch Date and Time Aug. 20, 1977 / 14:29:44 UT"},
+        {"id": "jupiter", "label": "Closest to Jupiter", "date": "1979-07-09", "bodyId": "jupiter", "sourceId": "nasa-mission-voyager-2", "quote": "Voyager 2's closest encounter to Jupiter was at 22:29 UT July 9, 1979"},
+        {"id": "saturn", "label": "Closest to Saturn", "date": "1981-08-26", "bodyId": "saturn", "sourceId": "nasa-mission-voyager-2", "quote": "The closest encounter to Saturn was at 01:21 UT Aug. 26, 1981"},
+        {"id": "uranus", "label": "Closest to Uranus", "date": "1986-01-24", "bodyId": "uranus", "sourceId": "nasa-mission-voyager-2", "quote": "Closest approach to Uranus took place at 17:59 UT Jan. 24, 1986"},
+        {"id": "neptune", "label": "Closest to Neptune", "date": "1989-08-25", "bodyId": "neptune", "sourceId": "nasa-mission-voyager-2", "quote": "on Aug. 25, 1989, at 03:56 UT, it flew about 2,980 miles (4,800 kilometers) over the cloud tops of the giant planet"}
+      ]
+    },
+    {
+      "id": "cassini",
+      "name": "Cassini",
+      "command": -82,
+      "color": "#f2e27a",
+      "horizonsPage": "jpl-horizons-cassini",
+      "description": {"sourceId": "nasa-jpl-cassini", "quote": "Orbiting the ringed planet Saturn and its numerous moons, the Cassini spacecraft had been a keystone of exploration of the Saturnian system and the properties of gaseous planets in our solar system."},
+      "launchDate": "1997-10-15",
+      "endDate": "2017-09-15",
+      "until": "2017-09-15T10:32",
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "venus", "near": "1998-04-26"}, {"id": "venus", "near": "1999-06-24"}, {"id": "earth", "near": "1999-08-18"}, {"id": "jupiter", "near": "2000-12-30"}, {"id": "saturn", "from": "2004-06-01"}],
+      "predicted": null,
+      "notes": [
+        {"text": "From July 2004 this is the navigation team's reconstruction, made after the mission ended.", "sourceIds": ["jpl-horizons-cassini"], "quote": "Last update is the navigation post-mission reconstruction segment released 2018-June-29."}
+      ],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "1997-10-15", "bodyId": "earth", "sourceId": "nasa-cassini-timeline", "quote": "October 15, 1997 Launch from Cape Canaveral"},
+        {"id": "venus-1", "label": "First pass of Venus", "date": "1998-04-26", "bodyId": "venus", "sourceId": "nasa-cassini-timeline", "quoteDate": "1998-04-25", "quote": "April 25, 1998 First Venus Flyby Cassini-Huygens performed a flyby of the planet Venus"},
+        {"id": "venus-2", "label": "Second pass of Venus", "date": "1999-06-24", "bodyId": "venus", "sourceId": "nasa-cassini-timeline", "quote": "June 24, 1999 Second Venus Flyby After another trip around the sun, Cassini-Huygens flew by Venus a second time"},
+        {"id": "earth", "label": "Passes Earth", "date": "1999-08-18", "bodyId": "earth", "sourceId": "nasa-cassini-timeline", "quoteDate": "1999-08-17", "quote": "August 17, 1999 Earth-Moon Flyby Nearly two years after launch, Cassini-Huygens flew within about 700 miles (1,100 kilometers) of Earth"},
+        {"id": "jupiter", "label": "Closest to Jupiter", "date": "2000-12-30", "bodyId": "jupiter", "sourceId": "nasa-cassini-timeline", "quote": "Cassini-Huygens made its closest approach to Jupiter at a distance of 6.2 million miles (10 million kilometers) on Dec. 30, 2000."},
+        {"id": "saturn", "label": "Enters orbit around Saturn", "date": "2004-07-01", "bodyId": "saturn", "sourceId": "nasa-cassini-timeline", "quote": "Cassini, still carrying the Huygens probe, became the first spacecraft to orbit Saturn on Thursday, July 1, 2004"},
+        {"id": "huygens", "label": "Huygens lands on Titan", "date": "2005-01-14", "at": "2005-01-14T11:30", "bodyId": "titan", "sourceId": "nasa-cassini-timeline", "quote": "successfully landed on Saturn's largest moon Titan at about 11:30 UTC on January 14, 2005."},
+        {"id": "end", "label": "Final plunge into Saturn", "date": "2017-09-15", "at": "2017-09-15T10:31", "bodyId": "saturn", "sourceId": "nasa-cassini-timeline", "quote": "September 15, 2017 The Grand Finale Just a month shy of 20 years in space, Cassini makes a final plunge into Saturn's atmosphere."}
+      ]
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "command": -98,
+      "color": "#c3a6ff",
+      "horizonsPage": "jpl-horizons-new-horizons",
+      "description": {"sourceId": "nasa-mission-new-horizons", "quote": "NASA's New Horizons spacecraft was the first spacecraft to explore Pluto up close, flying by the dwarf planet and its moons on July 14, 2015."},
+      "launchDate": "2006-01-19",
+      "endDate": null,
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "jupiter", "near": "2007-02-28"}, {"id": "pluto", "near": "2015-07-14"}],
+      "predicted": {"from": "2026-07-20", "quote": "Concatenated spacecraft trajectory (from NH navigation, KinetX, tracking data cut-off July 20, 2026 19:11:55 TDB)."},
+      "notes": [],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "2006-01-19", "bodyId": "earth", "sourceId": "jpl-horizons-new-horizons", "quote": "2006-Jan-19 ... launch (Atlas V551 1st stage, Centaur 2nd"},
+        {"id": "jupiter", "label": "Closest to Jupiter", "date": "2007-02-28", "bodyId": "jupiter", "sourceId": "jpl-horizons-new-horizons", "quote": "2007-Feb-28 ... Jupiter gravity assist (05:43 UTC"},
+        {"id": "pluto", "label": "Closest to Pluto", "date": "2015-07-14", "bodyId": "pluto", "sourceId": "jpl-horizons-new-horizons", "quote": "2015-Jul-14 ... Pluto Charon encounter @ 11:49:57 UTC"},
+        {"id": "arrokoth", "label": "Passes Arrokoth", "date": "2019-01-01", "at": "2019-01-01T05:33", "sourceId": "jpl-horizons-new-horizons", "quote": "2019-Jan-1 ... Arrokoth (2014 MU69) flyby @ 05:33 UTC"}
+      ]
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "command": -61,
+      "color": "#7ee0a3",
+      "horizonsPage": "jpl-horizons-juno",
+      "description": {"sourceId": "nasa-mission-juno", "quote": "Since it arrived at Jupiter in 2016, NASA's Juno spacecraft has been probing beneath the dense, forbidding clouds encircling the giant planet - the first orbiter to peer so closely."},
+      "launchDate": "2011-08-05",
+      "endDate": null,
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "earth", "near": "2013-10-09"}, {"id": "jupiter", "from": "2016-06-04"}],
+      "predicted": {"from": "2026-11-23", "quote": "The trajectory after 2026-Nov-23 is a planning prediction."},
+      "notes": [],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "2011-08-05", "bodyId": "earth", "sourceId": "jpl-horizons-juno", "quote": "Launch : Aug 5, 2011 16:25 UTC"},
+        {"id": "earth", "label": "Passes Earth", "date": "2013-10-09", "bodyId": "earth", "sourceId": "jpl-horizons-juno", "quote": "Earth Flyby : Oct 9, 2013 19:21:25 UTC"},
+        {"id": "jupiter", "label": "Arrives at Jupiter", "date": "2016-07-05", "at": "2016-07-05T02:30", "bodyId": "jupiter", "sourceId": "jpl-horizons-juno", "quote": "Arrive Jupiter: Jul 5, 2016 02:30 UTC"},
+        {"id": "ganymede", "label": "Passes Ganymede", "date": "2021-06-07", "bodyId": "ganymede", "sourceId": "jpl-horizons-juno", "quote": "Ganymede flyby: Jun 07, 2021 (PJ34) (1038 km from surface"},
+        {"id": "europa", "label": "Passes Europa", "date": "2022-09-29", "bodyId": "europa", "sourceId": "jpl-horizons-juno", "quote": "Europa flyby : Sep 29, 2022 (PJ45)"},
+        {"id": "io", "label": "Passes Io", "date": "2023-12-30", "bodyId": "io", "sourceId": "jpl-horizons-juno", "quote": "Io flybys : Dec 30, 2023 (PJ57)"}
+      ]
+    },
+    {
+      "id": "parker-solar-probe",
+      "name": "Parker Solar Probe",
+      "command": -96,
+      "color": "#ff7a5c",
+      "horizonsPage": "jpl-horizons-parker-solar-probe",
+      "description": {"sourceId": "nasa-mission-parker-solar-probe", "quote": "Flying into the outermost part of the Sun's atmosphere, the corona, for the first time, Parker Solar Probe is collecting measurements and images to expand our knowledge of the origin and evolution of solar wind"},
+      "launchDate": "2018-08-12",
+      "endDate": null,
+      "centres": [{"id": "earth", "from": "launch"}, {"id": "venus", "near": "2018-10-03"}, {"id": "venus", "near": "2019-12-26"}, {"id": "venus", "near": "2020-07-11"}, {"id": "venus", "near": "2021-02-20"}, {"id": "venus", "near": "2021-10-16"}, {"id": "venus", "near": "2023-08-21"}, {"id": "venus", "near": "2024-11-06"}],
+      "predicted": {"from": "2026-11-15", "quote": "Fit to post-launch tracking data through 2026-Nov-15. Reference planning trajectory for subsequent times."},
+      "notes": [],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "2018-08-12", "bodyId": "earth", "sourceId": "jpl-horizons-parker-solar-probe", "quote": "Date: 2018-Aug-12 07:31 UTC from NASA Kennedy Space Center"},
+        {"id": "venus-1", "label": "First pass of Venus", "date": "2018-10-03", "bodyId": "venus", "sourceId": "jpl-horizons-parker-solar-probe", "quote": "2018-Oct-03: Venus Flyby #1 @ 8:44 UTC"},
+        {"id": "perihelion-1", "label": "First pass of the Sun", "date": "2018-11-06", "bodyId": "sun", "sourceId": "jpl-horizons-parker-solar-probe", "quote": "2018-Oct-03: Venus Flyby #1 @ 8:44 UTC 2018-Nov-06: Perihelion #1 @ 03:27 UTC"},
+        {"id": "venus-7", "label": "Last pass of Venus", "date": "2024-11-06", "bodyId": "venus", "sourceId": "jpl-horizons-parker-solar-probe", "quote": "2024-Nov-06: Venus flyby #7 (last one)"},
+        {"id": "perihelion-22", "label": "First pass at its closest distance to the Sun", "date": "2024-12-24", "bodyId": "sun", "sourceId": "jpl-horizons-parker-solar-probe", "quote": "2024-Dec-24: Perihelion #22 (first close approach)"}
+      ]
+    },
+    {
+      "id": "webb",
+      "name": "James Webb Space Telescope",
+      "command": -170,
+      "color": "#ff9ed8",
+      "horizonsPage": "jpl-horizons-webb",
+      "description": {"sourceId": "nasa-mission-webb", "quote": "The Webb Space Telescope is the largest, most powerful and most complex telescope ever launched into space"},
+      "launchDate": "2021-12-25",
+      "endDate": null,
+      "centres": [{"id": "earth", "from": "always"}],
+      "predicted": {"from": "2026-12-13", "quote": "based on tracking data through December 13, with prediction thereafter."},
+      "notes": [],
+      "moments": [
+        {"id": "launch", "label": "Launch", "date": "2021-12-25", "bodyId": "earth", "sourceId": "jpl-horizons-webb", "quote": "Launched by Ariane 5 booster on 2021-Dec-25 @ 12:20 UTC"},
+        {"id": "l2", "label": "Arrives at L2", "date": "2022-01-24", "at": "2022-01-24T19:00", "bodyId": "earth", "sourceId": "nasa-mission-webb", "quote": "Arrival at L2 Jan 24, 2022"}
+      ]
+    }
+  ]
+}

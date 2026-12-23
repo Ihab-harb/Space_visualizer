@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { makeCatalogFiles, makeMoon, makeMoonTable } from '../test/fixtures';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeCatalogFiles, makeEllipseMoon, makeEllipseTable, makeMoon, makeMoonTable, makeTableBody } from '../test/fixtures';
 import { serveCatalog as serve } from '../test/serveCatalog';
 import { useCatalogStore } from './catalogStore';
 import { loadCatalog } from './loadCatalog';
@@ -50,6 +50,53 @@ describe('loadCatalog with the Moon', () => {
   });
   it('rejects a table with a different source', async () => {
     await expect(loadCatalog('/', withMoon({ ...makeMoonTable(), sourceId: 'jpl-approx-pos' }))).rejects.toThrow(/ephemeris\/moon\.json[\s\S]*sourceId/);
+  });
+});
+
+describe('loadCatalog with ellipse and Sun-centred tables', () => {
+  const io = makeEllipseMoon();
+  const pluto = makeTableBody();
+  const tables = {
+    [io.orbit.table.file]: { ...makeEllipseTable(), startJdTdb: io.orbit.table.validFromJdTdb },
+    [pluto.orbit.table.file]: { ...makeMoonTable(), bodyId: 'pluto', centreId: 'sun' },
+  };
+  function fetchTables(overrides: Record<string, unknown> = {}) {
+    const f = makeCatalogFiles();
+    f.bodies.bodies.push(io, pluto);
+    return serve({ 'solar-system/bodies.json': f.bodies, ...tables, ...overrides });
+  }
+  it('starts both table requests before either response arrives', async () => {
+    const served = fetchTables();
+    const requested: string[] = [];
+    let release!: () => void;
+    const waiting = new Promise<void>(resolve => { release = resolve; });
+    const catalog = loadCatalog('/', async (...args) => {
+      if (String(args[0]).includes('/ephemeris/')) {
+        requested.push(String(args[0]));
+        await waiting;
+      }
+      return served(...args);
+    });
+    try {
+      await vi.waitFor(() => expect(requested).toHaveLength(2), { timeout: 700 });
+    } finally {
+      release();
+    }
+    expect(Array.from((await catalog).ephemerisTables.keys())).toEqual(['io', 'pluto']);
+  });
+
+  it('names the format of a mismatched satellite table', async () => {
+    await expect(loadCatalog('/', fetchTables({
+      [io.orbit.table.file]: { ...makeMoonTable(), bodyId: 'io', centreId: 'jupiter' },
+    }))).rejects.toThrow(/ephemeris\/io\.json.*kind/);
+  });
+
+  it.each([
+    ['bodyId', 'pluto-barycentre'], ['centreId', 'jupiter'],
+  ])('names a Sun-centred table and its wrong %s', async (field, value) => {
+    await expect(loadCatalog('/', fetchTables({
+      [pluto.orbit.table.file]: { ...tables[pluto.orbit.table.file], [field]: value },
+    }))).rejects.toThrow(new RegExp('ephemeris/pluto\\.json.*' + field));
   });
 });
 

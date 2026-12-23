@@ -4,10 +4,10 @@ import { Color, Vector2 } from 'three';
 import type { Body } from '../../core/catalog/schema';
 import { useMaxTier } from '../../render/useMaxTier';
 import { useTieredTexture } from '../textures/useTieredTexture';
-import { FRAG_OUTRO } from './chunks';
+import { FRAG_OUTRO, RING_SHADOW } from './chunks';
 import { createBodyMaterial } from './createBodyMaterial';
 import { fillsMapBand, mapCoverage } from './mapGaps';
-import { ringRadii, ringsVisible } from './rings';
+import { RING_TEXTURE_OPTIONS, ringRadii, ringsVisible } from './rings';
 import { useFrameState } from '../FrameStateContext';
 import { useBodyUniforms } from './useBodyUniforms';
 
@@ -15,23 +15,29 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D uColorMap;
 uniform float uHasColor;
 uniform vec3 uFallbackColor;
-uniform sampler2D uRingMap;
-uniform float uHasRings;
-uniform vec2 uRingRadii;
+${RING_SHADOW}
 uniform float uBandFlow;
 uniform vec3 uHazeColor;
 uniform float uFillGaps;
 uniform vec2 uCoverage;
 /**
- * The colour map at uv, with the map's gaps filled while the body is open in Explore (mapGaps.ts, illustrative): v is kept to
- * the latitudes the map covers (uCoverage), and with uFillGaps on, Saturn's black equatorial band (kept black under the
+ * The colour map at uv, with the map's gaps filled (mapGaps.ts, illustrative; most only while the body is open in Explore): v is kept to
+ * the latitudes the map covers (uCoverage), evening out toward the pole, and with uFillGaps on, Saturn's black equatorial band (kept black under the
  * rings) is filled from the latitudes either side of it. A texel counts as gap where it is much darker than the brighter of
  * its neighbours a little north and south; the blend fades in, so the blurred edge of the band is filled too.
  */
 float mapLuma(vec3 c) { return dot(c, vec3(0.3333)); }
 vec3 mapColour(vec2 uv) {
-  uv.y = clamp(uv.y, uCoverage.x, uCoverage.y);
+  float edge = clamp(uv.y, uCoverage.x, uCoverage.y);
+  float beyond = abs(uv.y - edge);
+  uv.y = edge;
   vec3 c = texture2D(uColorMap, uv).rgb;
+  if (beyond > 0.0) {
+    // Copied colours would meet in a pinwheel at the pole, so the fill fades to the average colour of its latitude.
+    vec3 mean = vec3(0.0);
+    for (int i = 0; i < 16; i++) mean += textureLod(uColorMap, vec2((float(i) + 0.5) / 16.0, edge), 0.0).rgb;
+    c = mix(c, mean / 16.0, smoothstep(0.0, 0.1, beyond));
+  }
   if (uFillGaps < 0.5) return c;
   vec3 north = texture2D(uColorMap, vec2(uv.x, min(uv.y + 0.045, 1.0))).rgb;
   vec3 south = texture2D(uColorMap, vec2(uv.x, max(uv.y - 0.045, 0.0))).rgb;
@@ -42,16 +48,6 @@ vec3 mapColour(vec2 uv) {
   // Both sides have data: their mean; one side is still in the gap: the other side.
   vec3 fill = min(ln, ls) > 0.55 * ref ? 0.5 * (north + south) : (ln > ls ? north : south);
   return mix(c, fill, smoothstep(0.75, 0.45, mapLuma(c) / ref));
-}
-/** Sunlight let through the rings on the way to point p (1 = no ring in the way). */
-float ringTransmission(vec3 p) {
-  if (uHasRings < 0.5 || abs(uSunDirObj.z) < 1e-4) return 1.0;
-  float t = -p.z / uSunDirObj.z;
-  if (t <= 0.0) return 1.0;
-  float r = length(p.xy + uSunDirObj.xy * t);
-  if (r < uRingRadii.x || r > uRingRadii.y) return 1.0;
-  float x = clamp((r - uRingRadii.x) / (uRingRadii.y - uRingRadii.x), 0.0005, 0.9995);
-  return 1.0 - 0.9 * texture2D(uRingMap, vec2(x, 0.5)).a;
 }
 void main() {
   vec3 s = surfacePoint(vUnit);
@@ -67,10 +63,10 @@ void main() {
   float mu = max(dot(n, v), 0.05);
   // Minnaert limb darkening (k = 0.85), illustrative.
   float diffuse = pow(mu0, 0.85) * pow(mu, -0.15);
-  float light = diffuse * uSunIntensity * eclipseFactor(s) * ringTransmission(s);
+  float light = uSunIntensity * eclipseFactor(s) * ringTransmission(s);
   // Thin high haze brightening the sunlit limb.
   vec3 haze = uHazeColor * pow(clamp(1.0 - mu, 0.0, 1.0), 3.0) * smoothstep(-0.1, 0.3, dot(n, uSunDirObj)) * 0.35;
-  vec3 color = albedo * light + haze * uSunIntensity + cinematicFill(albedo, n, v);
+  vec3 color = (albedo * diffuse + haze) * light + cinematicFill(albedo, n, v);
   gl_FragColor = vec4(color, 1.0);
   ${FRAG_OUTRO}
 }`;
@@ -78,7 +74,7 @@ void main() {
 export function GiantMaterial({ body, bodies }: { body: Body; bodies: readonly Body[] }) {
   const tier = useMaxTier();
   const color = useTieredTexture(body.imagery?.color, { maxTier: tier, srgb: true });
-  const rings = useTieredTexture(body.imagery?.rings?.texture, { maxTier: '2k', srgb: true, mipmaps: false });
+  const rings = useTieredTexture(body.imagery?.rings?.texture, RING_TEXTURE_OPTIONS);
   const radii = ringRadii(body);
   const material = useMemo(
     () =>
@@ -105,7 +101,7 @@ export function GiantMaterial({ body, bodies }: { body: Body; bodies: readonly B
   material.uniforms.uRingMap!.value = rings;
   material.uniforms.uHasRings!.value = rings && radii ? 1 : 0;
   useBodyUniforms(body, [material], bodies);
-  // No ring shadow on the globe while the rings are hidden (Explore), and the map's gaps filled while the body is open.
+  // No ring shadow on the globe while the rings are hidden (Explore), and the map's gaps filled (mapGaps.ts).
   const frame = useFrameState();
   const hasRings = !!(rings && radii);
   useFrame(() => {

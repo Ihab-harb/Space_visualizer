@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCatalog } from '../core/catalog/catalog';
 import { useExploreSession, useExploreStore } from '../state/exploreStore';
+import { resetReducedMotionForTests } from '../state/reducedMotion';
 import { useSelectionStore } from '../state/selectionStore';
+import { useUiStore } from '../state/uiStore';
 import { makeCatalogFiles } from '../test/fixtures';
 import { AppChrome, CHROME_FADE_MS } from './AppChrome';
 
@@ -21,6 +23,7 @@ function setReducedMotion(reduce: boolean) {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })) as unknown as typeof window.matchMedia;
+  resetReducedMotionForTests();
 }
 
 describe('AppChrome', () => {
@@ -30,6 +33,7 @@ describe('AppChrome', () => {
     useExploreStore.getState().leave();
     useExploreSession.setState({ bodyId: null });
     useSelectionStore.setState({ selectedId: 'jupiter' });
+    useUiStore.setState({ drawerOpen: false, controlsOpen: false, focusSource: null });
   });
 
   it('shows the header, controls, drawer and time bar, and none of them while Explore is active', () => {
@@ -54,8 +58,9 @@ describe('AppChrome', () => {
     expect(shown()).toBe(true);
   });
 
-  it('returns focus to the Explore button once the normal view is back', async () => {
+  it.each([false, true])('returns focus to Explore when the normal view is back (Facts open: %s)', async (factsOpen) => {
     render(<AppChrome catalog={catalog} />);
+    if (factsOpen) await userEvent.click(screen.getByRole('button', { name: /^Facts & sources/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Explore/ }));
     expect(gone()).toBe(true);
     act(() => useExploreSession.setState({ bodyId: 'jupiter' }));
@@ -63,6 +68,17 @@ describe('AppChrome', () => {
     expect(document.activeElement).toBe(document.body);
     act(() => useExploreSession.setState({ bodyId: null }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Explore/ }));
+  });
+
+  it('keeps keyboard focus on Controls when opening it closes Facts', async () => {
+    render(<AppChrome catalog={catalog} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Facts & sources/ }));
+    const controls = screen.getByRole('button', { name: 'Controls' });
+    controls.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(controls).toHaveAttribute('aria-expanded', 'true');
+    expect(controls).toHaveFocus();
+    expect(screen.queryByRole('complementary', { name: 'Body information' })).toBeNull();
   });
 
   it('falls back to the controls when the body was deselected while exploring', () => {

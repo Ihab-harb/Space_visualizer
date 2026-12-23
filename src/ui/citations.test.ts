@@ -3,10 +3,30 @@ import type { Body } from '../core/catalog/schema';
 import { createCatalog } from '../core/catalog/catalog';
 import { makeCatalogFiles, makeEarth, makeMoon } from '../test/fixtures';
 import { makeJupiterDetails, makeMarsDetails } from '../test/detailsFixtures';
+import { realCatalog, realDetails } from '../test/realData';
+import { useViewStore } from '../state/viewStore';
 import { accuracyLines } from './accuracy';
 import { citationModel, citationOrder, detailsSourceOrder } from './citations';
 
 describe('citationOrder', () => {
+  it('appends the Venus topography once in both styles and preserves Mars chapter numbers', () => {
+    const catalog = realCatalog();
+    const venus = catalog.bodyById.get('venus')!;
+    const mars = catalog.bodyById.get('mars')!;
+    const originalStyle = useViewStore.getState().style;
+    try {
+      useViewStore.getState().setStyle('realistic');
+      const before = citationModel(catalog, venus, realDetails('venus'));
+      const previousOrder = citationOrder({ ...venus, exhibit: undefined });
+      expect(citationOrder(venus)).toEqual([...previousOrder, 'usgs-venus-magellan-topography']);
+      useViewStore.getState().setStyle('exhibit');
+      expect(citationModel(catalog, venus, realDetails('venus')).numbers).toEqual(before.numbers);
+      const details = realDetails('mars');
+      expect(citationModel(catalog, mars, details).numbers).toEqual(citationModel(catalog, { ...mars, exhibit: undefined }, details).numbers);
+    } finally {
+      useViewStore.getState().setStyle(originalStyle);
+    }
+  });
   it('puts imagery sources after the data sources, without duplicates', () => {
     const base = citationOrder(makeEarth());
     const earth: Body = {
@@ -57,6 +77,24 @@ describe('citationModel with details', () => {
     expect(detailsSourceOrder(makeJupiterDetails())).toEqual(['nssdca-planetary-fact-sheet', 'nasa-science-jupiter']);
     expect(detailsSourceOrder(null)).toEqual([]);
   });
+  it('appends landmark sources after every existing details source', () => {
+    const base = makeMarsDetails();
+    const before = detailsSourceOrder(base);
+    const withLandmarks = {
+      ...base,
+      landmarks: [{
+        id: 'a', name: 'A', type: 'Mons', latDeg: 1, lonDegE: 2, diameterKm: 3, origin: null, approvedYear: null,
+        position: { kind: 'quoted' as const, sourceId: 'pos-page', text: '1 N, 2 E' }, sizeSourceId: 'size-page', quote: { text: 'A sentence of at least six words here', sourceId: 'quote-page' },
+      }],
+      featureTypes: { Mons: { meaning: 'Mountain', sourceId: 'type-page' } },
+    };
+    const after = detailsSourceOrder(withLandmarks);
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.slice(before.length)).toEqual(['quote-page', 'pos-page', 'size-page', 'type-page']);
+    // A landmark that cites an existing source adds nothing new, and moves nothing.
+    const reuse = { ...withLandmarks.landmarks[0]!, quote: { text: 'x', sourceId: before[0]! } };
+    expect(detailsSourceOrder({ ...base, landmarks: [reuse] }).slice(0, before.length)).toEqual(before);
+  });
   it('lists a layer state source right after the layer bounds', () => {
     const d = makeMarsDetails();
     d.interior!.layers[2]!.stateSourceId = 'insight-page';
@@ -67,13 +105,13 @@ describe('citationModel with details', () => {
 });
 
 describe('citationModel for a satellite', () => {
-  it('lists the table, mean-elements, check and mass-ratio sources, and uses the table as the live source', () => {
+  it('lists the table, check and mass-ratio sources, and uses the table as the live source', () => {
     const f = makeCatalogFiles();
     f.bodies.bodies.push(makeMoon());
     const catalog = createCatalog(f.regions, f.sources, [f.bodies]);
     const m = citationModel(catalog, catalog.bodyById.get('moon')!);
     expect(m.liveSource).toBe('jpl-horizons');
-    expect(m.order).toEqual(expect.arrayContaining(['jpl-horizons', 'jpl-sats-elem', 'naif-gm-de440']));
+    expect(m.order).toEqual(expect.arrayContaining(['jpl-horizons', 'naif-gm-de440']));
     expect(new Set(m.order).size).toBe(m.order.length);
   });
 });
@@ -94,5 +132,22 @@ describe('citationModel covers every accuracy source', () => {
       for (const s of used) expect(order, `${id} cites ${s}`).toContain(s);
     }
     expect(citationModel(catalog, catalog.bodyById.get('earth')!).order).toContain('naif-gm-de440');
+  });
+});
+
+describe('detailsSourceOrder with fields', () => {
+  const ids = ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun'];
+  it('appends the fields sources last, so no earlier number moves, for every body', () => {
+    for (const id of ids) {
+      const details = realDetails(id);
+      const without = detailsSourceOrder({ ...details, fields: { magnetopause: null, aurora: null, auroraLatitude: null, note: null } });
+      const order = detailsSourceOrder(details);
+      expect(order.slice(0, without.length), id).toEqual(without);
+      const f = details.fields;
+      for (const s of [f.magnetopause?.sourceId, f.aurora?.sourceId, f.auroraLatitude?.sourceId, f.note?.sourceId]) if (s) expect(order, id).toContain(s);
+    }
+  });
+  it('puts the last Earth fields source at the end', () => {
+    expect(detailsSourceOrder(realDetails('earth')).at(-1)).toBe('esa-cluster-high-latitude-auroras');
   });
 });

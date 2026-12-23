@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "haumea",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "Scientists do not think Haumea has a magnetosphere.",
+      "sourceId": "nasa-science-haumea"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": {
+    "kind": "reported",
+    "text": "The International Astronomical Union's Gazetteer of Planetary Nomenclature lists the discovery location as Sierra Nevada Observatory in Spain on March 7, 2003, but no official discoverer is listed.",
+    "sourceId": "nasa-science-haumea"
+  },
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
+}

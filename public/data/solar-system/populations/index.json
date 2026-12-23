@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "sourceId": "jpl-sbdb-query",
+  "checkSourceId": "jpl-horizons",
+  "retrievedAt": "2026-12-19",
+  "epochJdTdb": 2461200.5,
+  "fromJdTdb": 2457548,
+  "toJdTdb": 2464853,
+  "maxConditionCode": 5,
+  "file": "solar-system/populations/orbits.bin",
+  "sha256": "e361cef21965ac48bc4d8cf240aab0340f9bf68a78daeca200ed5b209b9667d0",
+  "names": {
+    "file": "solar-system/populations/names.txt",
+    "sha256": "660aac1991bb0be52c822d49acbd675d12e8f45f81f84e246e850d0e16712209"
+  },
+  "count": 100695,
+  "groups": [
+    {
+      "id": "near-earth",
+      "first": 0,
+      "count": 15340,
+      "listed": 43470,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 2.543,
+        "maxAngleDeg": 16.284
+      }
+    },
+    {
+      "id": "belt",
+      "first": 15340,
+      "count": 65018,
+      "listed": 1531272,
+      "magnitudeLimit": 15,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.555,
+        "maxAngleDeg": 3.561
+      }
+    },
+    {
+      "id": "trojans",
+      "first": 80358,
+      "count": 14535,
+      "listed": 16991,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.65,
+        "maxAngleDeg": 6.289
+      }
+    },
+    {
+      "id": "centaurs",
+      "first": 94893,
+      "count": 680,
+      "listed": 1173,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 1.215,
+        "maxAngleDeg": 5.115
+      }
+    },
+    {
+      "id": "kuiper",
+      "first": 95573,
+      "count": 3954,
+      "listed": 9219,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 40,
+        "p90AngleDeg": 0.041,
+        "maxAngleDeg": 0.068
+      }
+    },
+    {
+      "id": "comets",
+      "first": 99527,
+      "count": 1168,
+      "epochsJdTdb": [
+        2457548,
+        2458278.5,
+        2459009,
+        2459739.5,
+        2460470,
+        2461200.5,
+        2461931,
+        2462661.5,
+        2463392,
+        2464122.5,
+        2464853
+      ],
+      "listed": 4098,
+      "magnitudeLimit": null,
+      "check": {
+        "objects": 1168,
+        "p90AngleDeg": 0.028,
+        "maxAngleDeg": 6.978
+      }
+    }
+  ]
+}

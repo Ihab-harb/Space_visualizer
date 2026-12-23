@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSED, easeInOut, OPEN_SECONDS, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
+import { CLOSED, easeInOut, FOCUS_SECONDS, OPEN_SECONDS, shouldStoreProgress, stepTransition, type TransitionInput, type TransitionState } from './exploreTransition';
 
 const input = (over: Partial<TransitionInput> = {}): TransitionInput => ({
   active: true, bodyId: 'earth', view: 'exploded', sectionSeq: 0, reducedMotion: false, ready: true, ...over,
@@ -80,6 +80,31 @@ describe('stepTransition', () => {
     expect(s.focus).toBe(1);
   });
 
+  it('Fields opens from Whole without closing anything and reaches progress 1', () => {
+    const whole = run(CLOSED, input({ view: 'whole' }), OPEN_SECONDS);
+    const first = stepTransition(whole, input({ view: 'fields' }), 1 / 60);
+    expect(first.view).toBe('fields');
+    expect(first.t).toBeGreaterThan(0);
+    const done = run(whole, input({ view: 'fields' }), OPEN_SECONDS + 0.1);
+    expect(done.view).toBe('fields');
+    expect(done.t).toBe(1);
+  });
+
+  it('leaving Explore while Fields is half open reaches CLOSED', () => {
+    const mid = run(CLOSED, input({ view: 'fields' }), OPEN_SECONDS / 2);
+    expect(mid.t).toBeGreaterThan(0);
+    const closed = run(mid, input({ view: 'fields', active: false, bodyId: null }), OPEN_SECONDS + 0.1);
+    expect(closed).toEqual(CLOSED);
+  });
+
+  it('switching body while on Fields closes it, then opens the new body on Surface', () => {
+    const open = run(CLOSED, input({ view: 'fields' }), OPEN_SECONDS);
+    const later = run(open, input({ view: 'whole', bodyId: 'mars' }), 2 * OPEN_SECONDS);
+    expect(later.bodyId).toBe('mars');
+    expect(later.view).toBe('whole');
+    expect(later.t).toBe(0);
+  });
+
   it('stays closed until the layers are ready', () => {
     const waiting = run(CLOSED, input({ ready: false }), 0.5);
     expect(waiting.t).toBe(0);
@@ -97,11 +122,24 @@ describe('stepTransition', () => {
     expect(later.focus).toBe(1);
   });
 
-  it('never leaves [0, 1] and survives a huge or negative dt', () => {
+  it('bounds a stalled frame while Fields closes and keeps normal frames at their actual rate', () => {
+    const fields: TransitionState = { ...CLOSED, bodyId: 'earth', view: 'fields', t: 0.3, focus: 1 };
+    const leave = input({ active: false, bodyId: null });
+    const stalled = stepTransition(fields, leave, 2);
+    expect(stalled.t).toBeCloseTo(fields.t - 0.1 / OPEN_SECONDS, 12);
+    expect(stalled.focus).toBeCloseTo(1 - 0.1 / FOCUS_SECONDS, 12);
+    const normal = stepTransition(fields, leave, 0.05);
+    expect(normal.t).toBeCloseTo(fields.t - 0.05 / OPEN_SECONDS, 12);
+    expect(normal.focus).toBeCloseTo(1 - 0.05 / FOCUS_SECONDS, 12);
+    expect(stepTransition(fields, { ...leave, reducedMotion: true }, 2)).toEqual(CLOSED);
+  });
+
+  it('keeps transition progress finite and bounded for huge, negative and invalid deltas', () => {
     const a = stepTransition(CLOSED, input(), 100);
-    expect(a.t).toBe(1);
-    const b = stepTransition(a, input(), -5);
-    expect(b.t).toBe(1);
+    expect(a.t).toBeGreaterThan(0);
+    expect(a.t).toBeLessThanOrEqual(1);
+    expect(stepTransition(a, input(), -5)).toEqual(a);
+    expect(stepTransition(a, input(), NaN)).toEqual(a);
   });
 });
 
@@ -111,5 +149,27 @@ describe('easeInOut', () => {
     expect(easeInOut(1)).toBe(1);
     expect(easeInOut(0.5)).toBeCloseTo(0.5);
     for (let t = 0; t < 1; t += 0.05) expect(easeInOut(t + 0.05)).toBeGreaterThanOrEqual(easeInOut(t));
+  });
+});
+
+describe('shouldStoreProgress', () => {
+  it('skips steps of 1e-4 or less', () => {
+    expect(shouldStoreProgress(0.5, 0.50005)).toBe(false);
+    expect(shouldStoreProgress(0.5, 0.5002)).toBe(true);
+  });
+  it('writes the exact end when the last step is tiny', () => {
+    expect(shouldStoreProgress(0.99991, 1)).toBe(true);
+    expect(shouldStoreProgress(0.00009, 0)).toBe(true);
+    expect(shouldStoreProgress(1, 1)).toBe(false);
+  });
+  it('a run of eased frames leaves the store at exactly 1 and then 0', () => {
+    let stored = 0;
+    let s = CLOSED;
+    for (let i = 0; i < 200; i++) {
+      s = stepTransition(s, input(), 1 / 60);
+      const p = easeInOut(s.t);
+      if (shouldStoreProgress(stored, p)) stored = p;
+    }
+    expect(stored).toBe(1);
   });
 });

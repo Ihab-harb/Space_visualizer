@@ -1,3 +1,12 @@
+import { FilterButton } from './FilterDialog';
+import { PopulationControls } from './PopulationControls';
+import { SpacecraftControls } from './SpacecraftControls';
+import { changeFilters } from '../state/catalogFilters';
+import { parseSmallFilter, SMALL_FILTERS } from '../core/catalog/smallBodyFilter';
+import { hasGround } from '../camera/navigation';
+import { useCatalogStore } from '../state/catalogStore';
+import { useSelectionStore } from '../state/selectionStore';
+import { LAYERS, layerIds, useLayers } from '../state/layers';
 import { useEffect, useRef } from 'react';
 import type { QualityLevel, QualityMode } from '../render/quality';
 import { useRenderStore } from '../state/renderStore';
@@ -10,9 +19,23 @@ const LEVEL_LABEL: Record<QualityLevel, string> = { high: 'High', medium: 'Mediu
 /** CSS custom property the drawer uses to sit below this panel, whose height grows when its controls wrap. */
 export const CONTROL_PANEL_BOTTOM_VAR = '--control-panel-bottom';
 
-export function ControlPanel() {
+/** Applies a typed site coordinate (on Enter or on leaving the box) and shows the stored, normalised value. */
+function commitSite(input: HTMLInputElement, which: 'latitude' | 'longitude') {
+  const view = useViewStore.getState();
+  const value = input.valueAsNumber;
+  if (Number.isFinite(value)) view.setSite(which === 'latitude' ? value : view.latitude, which === 'longitude' ? value : view.longitude);
+  input.value = String(useViewStore.getState()[which]);
+}
+
+export function ControlPanel({ count }: { count?: number } = {}) {
+  const selected = useSelectionStore(s => s.selectedId);
+  const body = useCatalogStore(s => selected ? s.catalog?.bodyById.get(selected) : undefined);
+  const latitude = useViewStore(s => s.latitude);
+  const longitude = useViewStore(s => s.longitude);
   const view = useViewStore((s) => s.view);
   const setView = useViewStore((s) => s.setView);
+  const style = useViewStore(s => s.style);
+  const setStyle = useViewStore(s => s.setStyle);
   const coRotate = useViewStore((s) => s.coRotate);
   const toggleCoRotate = useViewStore((s) => s.toggleCoRotate);
   const scaleMode = useViewStore((s) => s.scaleMode);
@@ -25,6 +48,7 @@ export function ControlPanel() {
   const controlsOpen = useUiStore((s) => s.controlsOpen);
   const toggleControls = useUiStore((s) => s.toggleControls);
 
+  const { hidden, toggle, smallFilter, filters } = useLayers();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -51,7 +75,17 @@ export function ControlPanel() {
           <div className="segmented" role="group" aria-label="Camera view">
             <button type="button" aria-pressed={view === 'orbit'} onClick={() => setView('orbit')} title="Rotate, zoom and pan around a point (key 1)">Orbit</button>
             <button type="button" aria-pressed={view === 'follow'} onClick={() => setView('follow')} title="Fly to the selected body and track it (key 2)">Follow</button>
+            <button type="button" aria-pressed={view === 'top'} onClick={() => setView('top')} title="Look down from ecliptic north (key 3)">Top-down</button>
+            <button type="button" disabled={!hasGround(body)} aria-pressed={view === 'ground'} onClick={() => setView('ground')} title="Look from the selected surface (key 4)">From-body</button>
+            <button type="button" aria-pressed={view === 'fly'} onClick={() => setView('fly')} title="Fly freely (key 5)">Fly</button>
           </div>
+          {view === 'ground' && <div className="site-controls">
+            <label>Latitude (°) <input type="number" min="-90" max="90" step="any" defaultValue={latitude}
+              onBlur={e => commitSite(e.currentTarget, 'latitude')} onKeyDown={e => { if (e.key === 'Enter') commitSite(e.currentTarget, 'latitude'); }} /></label>
+            <label>Longitude E (°) <input type="number" step="any" defaultValue={longitude}
+              onBlur={e => commitSite(e.currentTarget, 'longitude')} onKeyDown={e => { if (e.key === 'Enter') commitSite(e.currentTarget, 'longitude'); }} /></label>
+          </div>}
+          {view === 'top' && <button type="button" onClick={() => useViewStore.getState().fit()}>Fit</button>}
           {view === 'follow' && (
             <label className="toggle">
               <input type="checkbox" checked={coRotate} onChange={toggleCoRotate} />
@@ -62,8 +96,8 @@ export function ControlPanel() {
         <div className="group">
           <span className="group__label">Style</span>
           <div className="segmented" role="group" aria-label="Style">
-            <button type="button" aria-pressed="true" title="Official NASA/USGS/STScI imagery">Realistic</button>
-            <button type="button" disabled title="Exhibit mode arrives in M2c">Exhibit</button>
+            <button type="button" aria-pressed={style === 'realistic'} onClick={() => setStyle('realistic')} title="Official NASA/USGS/STScI imagery (key S)">Realistic</button>
+            <button type="button" aria-pressed={style === 'exhibit'} onClick={() => setStyle('exhibit')} title="Stylized models built from official elevation and colour data (key S)">Exhibit</button>
           </div>
         </div>
         <div className="group">
@@ -87,7 +121,23 @@ export function ControlPanel() {
           <input type="checkbox" checked={effects} onChange={toggleEffects} />
           Camera effects
         </label>
-        <p className="control-panel__hint">1/2 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move</p>
+        <FilterButton count={count} />
+        <details className="layer-controls">
+          <summary><span>Layers</span>{smallFilter !== 'all' && <span className="active-small-filter"> · {SMALL_FILTERS[smallFilter]}</span>}</summary>
+          <div>{layerIds.map(id => <label className="toggle" key={id}>
+            <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />{LAYERS[id]}
+          </label>)}</div>
+          <label className="small-filter">Small bodies
+            <select value={smallFilter} onChange={e => changeFilters(filters, parseSmallFilter(e.currentTarget.value))}>
+              {Object.entries(SMALL_FILTERS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
+          <PopulationControls />
+          <SpacecraftControls />
+        </details>
+        <p className="control-panel__hint">{view === 'fly'
+          ? 'WASD move · R/V up/down · Shift faster · arrows or drag look · Q quality · E effects · F facts · X explore · T tour'
+          : '1–5 view · Q quality · E effects · F facts · X explore · T tour · drag, right-drag and scroll to move · S style'}</p>
       </div>
     </nav>
   );

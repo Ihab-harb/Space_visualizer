@@ -2,13 +2,14 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Fragment, useEffect, useLayoutEffect, useMemo } from 'react';
 import { Vector3 } from 'three';
 import type { Catalog } from '../../core/catalog/catalog';
+import { equatorialRatio } from '../../core/frames/surfacePoint';
 import { apply, transpose } from '../../core/math/mat3';
 import { add, length, normalize, scale, sub, type Vec3 } from '../../core/math/vec3';
 import { readyDetails, useBodyDetails } from '../../state/detailsStore';
 import { useExploreStore } from '../../state/exploreStore';
 import { citationModel } from '../../ui/citations';
 import { depthRulerTicks, placeRuler, type RulerTick } from '../../ui/explore/depthRuler';
-import { useNarrowViewport } from '../../ui/explore/ExploreOverlay';
+import { useNarrowViewport } from '../../ui/explore/narrowViewport';
 import { sourceTitle } from '../../ui/explore/SourcesList';
 import { labelLayout, type LabelAnchor, type Rect, type Size } from '../../ui/explore/labelLayout';
 import { layerLabelText } from '../../ui/interiorText';
@@ -41,6 +42,8 @@ interface RulerItems {
   model: RulerTick[];
   /** Polar over equatorial radius of the explored body: the surface tick sits on the flattened globe. */
   flattening: number;
+  /** Second over first equatorial radius (1 unless the body has three different axes). */
+  yRatio: number;
 }
 
 /** Shared between the projector (inside the Canvas) and the DOM labels (in the label layer, outside the Canvas). */
@@ -56,7 +59,7 @@ export function createLabelBridge(): LabelBridge {
     root: null,
     items: new Map(),
     narrow: false,
-    ruler: { root: null, spine: null, title: null, ticks: [], leaders: [], values: [], sizes: [], titleSize: { width: 0, height: 0 }, model: [], flattening: 1 },
+    ruler: { root: null, spine: null, title: null, ticks: [], leaders: [], values: [], sizes: [], titleSize: { width: 0, height: 0 }, model: [], flattening: 1, yRatio: 1 },
   };
 }
 
@@ -82,7 +85,7 @@ const RULER_VALUE_LEFT = 12;
 const RING_TOP_SAMPLES = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map((d) => (d * Math.PI) / 180);
 
 /** Rects the labels must keep clear of: every overlay part marked `data-explore-reserved`, relative to the label root. */
-function reservedRects(root: HTMLElement): Rect[] {
+export function reservedRects(root: HTMLElement): Rect[] {
   const origin = root.getBoundingClientRect();
   return [...document.querySelectorAll<HTMLElement>('[data-explore-reserved]')].map((el) => {
     const r = el.getBoundingClientRect();
@@ -105,7 +108,7 @@ export function InteriorLabelProjector({ bridge }: { bridge: LabelBridge }) {
     const R = ex ? frame.bodyRenderRadiusKm.get(ex.bodyId) : undefined;
     const pos = ex ? frame.bodyPositionsKm.get(ex.bodyId) : undefined;
     // The open chart is the focus: labels step aside until it closes.
-    if (!ex || !R || !pos || !store.active || store.chartOpen || store.bodyId !== ex.bodyId || ex.view === 'whole' || ex.progress <= FADE_FROM) {
+    if (!ex || !R || !pos || !store.active || store.chartOpen || store.bodyId !== ex.bodyId || (ex.view !== 'exploded' && ex.view !== 'section') || ex.progress <= FADE_FROM) {
       if (root.style.visibility !== 'hidden') root.style.visibility = 'hidden';
       return;
     }
@@ -139,7 +142,7 @@ export function InteriorLabelProjector({ bridge }: { bridge: LabelBridge }) {
       // Distance to the flattened surface along a world direction, in body radii.
       const reach = (d: Vec3) => {
         const o = toObj ? apply(toObj, d) : d;
-        return 1 / Math.sqrt(o[0] * o[0] + o[1] * o[1] + (o[2] / ruler.flattening) ** 2);
+        return 1 / Math.sqrt(o[0] * o[0] + (o[1] / ruler.yRatio) ** 2 + (o[2] / ruler.flattening) ** 2);
       };
       const faceCentre = add(rel, scale(n, po * R));
       const along = (dir: Vec3, r: number) => add(faceCentre, scale(dir, Math.sqrt(Math.max((r * reach(dir)) ** 2 - po * po, 0)) * R));
@@ -266,6 +269,7 @@ export function InteriorLabels({ bridge, catalog }: { bridge: LabelBridge; catal
   const rulerTicks = useMemo(() => (active && body && details && !narrow ? depthRulerTicks(body.id, details, drawn) : []), [active, body, details, drawn, narrow]);
   bridge.ruler.model = rulerTicks;
   bridge.ruler.flattening = body ? body.shape.polarRadiusKm / body.shape.equatorialRadiusKm : 1;
+  bridge.ruler.yRatio = body ? equatorialRatio(body.shape) : 1;
 
   useLayoutEffect(() => measure(bridge), [bridge, shownLayers, narrow, selectedLayerId, rulerTicks]);
   useEffect(() => {

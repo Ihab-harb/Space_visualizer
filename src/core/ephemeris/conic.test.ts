@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEG } from '../math/angles';
 import { length, type Vec3 } from '../math/vec3';
-import { orbitNormal, orbitPolylineKm, positionAtEccentricAnomaly, type ConicElements } from './conic';
+import { orbitNormal, orbitPolylineInto, orbitPolylineKm, positionAtEccentricAnomaly, type ConicElements } from './conic';
 
 const close = (a: Vec3, b: Vec3) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
 const circle = (over: Partial<ConicElements> = {}): ConicElements => ({
@@ -35,5 +35,17 @@ describe('conic geometry', () => {
       expect(length(p)).toBeGreaterThanOrEqual(800 - 1e-6);
       expect(length(p)).toBeLessThanOrEqual(1200 + 1e-6);
     }
+  });
+  it('writes the polyline minus an offset into a flat array', () => {
+    const el = circle({ e: 0.2, iRad: 0.3, nodeRad: 1, argPeriRad: 2 });
+    const offset: Vec3 = [1, 2, 3];
+    const out = new Float64Array(361 * 3);
+    orbitPolylineInto(el, 0.5, 360, out, offset);
+    const pts = orbitPolylineKm(el, 0.5, 360);
+    pts.forEach((p, i) => {
+      expect(Math.abs(out[i * 3]! - (p[0] - 1))).toBeLessThan(1e-6);
+      expect(Math.abs(out[i * 3 + 1]! - (p[1] - 2))).toBeLessThan(1e-6);
+      expect(Math.abs(out[i * 3 + 2]! - (p[2] - 3))).toBeLessThan(1e-6);
+    });
   });
 });

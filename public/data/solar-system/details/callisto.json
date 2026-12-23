@@ -1,0 +1,1752 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "callisto",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 2410.3,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "crust",
+        "name": "Icy crust",
+        "outerRadiusKm": {
+          "min": 2410.3,
+          "max": 2410.3,
+          "sourceId": "nasa-science-callisto-facts",
+          "from": "depth",
+          "stated": {
+            "min": 0,
+            "max": 0
+          }
+        },
+        "innerRadiusKm": {
+          "min": 2160.3,
+          "max": 2160.3,
+          "sourceId": "nasa-science-callisto-facts",
+          "from": "depth",
+          "stated": {
+            "min": 250,
+            "max": 250
+          }
+        },
+        "from": "depth",
+        "state": "solid",
+        "composition": null,
+        "uncertain": true
+      },
+      {
+        "id": "ocean",
+        "name": "Possible ocean",
+        "from": "depth",
+        "state": "liquid",
+        "stateSourceId": "nasa-science-callisto-facts",
+        "composition": null,
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "interior",
+        "name": "Rock and ice interior",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice mixed with rock and metal",
+          "sourceId": "nasa-science-callisto-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "exosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Scientists announced in 1999 that the Galileo spacecraft detected a very thin carbon dioxide exosphere-an extremely thin atmosphere-on Callisto during its observations in 1997.",
+      "sourceId": "nasa-science-callisto-facts"
+    }
+  },
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "Kivelson and her colleagues found signs that Callisto's magnetic field, like Europa's, is variable, which can be explained by the presence of varying electrical currents associated with Jupiter that flow near Callisto's surface.",
+      "sourceId": "jpl-news-callisto-salty-ocean"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1972-03-02",
+      "arrivalDate": null,
+      "endDate": "2003-01-23",
+      "outcome": "success",
+      "sourceId": "nasa-mission-pioneer-10"
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    },
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-09-05",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-voyager-fact-sheet"
+    },
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1989-10-18",
+      "arrivalDate": null,
+      "endDate": "2003-09-21",
+      "outcome": "success",
+      "sourceId": "nasa-mission-galileo"
+    },
+    {
+      "id": "juice",
+      "name": "Juice",
+      "agency": "ESA",
+      "type": "orbiter",
+      "launchDate": "2023-04-14",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-juice"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Galileo Galilei",
+    "date": "1610-01-07",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-callisto-facts"
+  },
+  "features": {
+    "totalApproved": {
+      "value": 154,
+      "sourceId": "usgs-gazetteer-callisto"
+    },
+    "thresholdKm": 11.1,
+    "sourceId": "usgs-gazetteer-callisto",
+    "items": [
+      {
+        "id": "valhalla",
+        "name": "Valhalla",
+        "type": "Large ringed feature",
+        "latDeg": 14.7,
+        "lonDegE": 304,
+        "diameterKm": 3000,
+        "origin": "Norse; Odin's hall, where he received the souls of slain warriors.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "asgard",
+        "name": "Asgard",
+        "type": "Large ringed feature",
+        "latDeg": 32.2,
+        "lonDegE": 220.1,
+        "diameterKm": 1400,
+        "origin": "Norse; the home of the gods.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "adlinda",
+        "name": "Adlinda",
+        "type": "Large ringed feature",
+        "latDeg": -48.5,
+        "lonDegE": 324.4,
+        "diameterKm": 840,
+        "origin": "Eskimo; place in ocean depths where souls are imprisoned after death.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gipul-catena",
+        "name": "Gipul Catena",
+        "type": "Catena",
+        "latDeg": 68.5,
+        "lonDegE": 305.8,
+        "diameterKm": 641,
+        "origin": "Norse river.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "utgard",
+        "name": "Utgard",
+        "type": "Large ringed feature",
+        "latDeg": 45,
+        "lonDegE": 226,
+        "diameterKm": 610,
+        "origin": "Teutonic home of giants.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "kol-facula",
+        "name": "Kol Facula",
+        "type": "Facula",
+        "latDeg": 4.5,
+        "lonDegE": 77.3,
+        "diameterKm": 390,
+        "origin": "Icelandic frost or storm giant.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "gomul-catena",
+        "name": "Gomul Catena",
+        "type": "Catena",
+        "latDeg": 35.5,
+        "lonDegE": 312.9,
+        "diameterKm": 342.6,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "fimbulthul-catena",
+        "name": "Fimbulthul Catena",
+        "type": "Catena",
+        "latDeg": 8.2,
+        "lonDegE": 295.2,
+        "diameterKm": 287,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "eikin-catena",
+        "name": "Eikin Catena",
+        "type": "Catena",
+        "latDeg": -8.9,
+        "lonDegE": 344.5,
+        "diameterKm": 223.1,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "heimdall",
+        "name": "Heimdall",
+        "type": "Crater",
+        "latDeg": -63.5,
+        "lonDegE": 3,
+        "diameterKm": 210,
+        "origin": "Teutonic god of light, guardian of the great bridge Bifröst.",
+        "approvedYear": 2000
+      },
+      {
+        "id": "lofn",
+        "name": "Lofn",
+        "type": "Crater",
+        "latDeg": -56.5,
+        "lonDegE": 337.7,
+        "diameterKm": 200,
+        "origin": "Norse goddess of marriage.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "svol-catena",
+        "name": "Svol Catena",
+        "type": "Catena",
+        "latDeg": 10.6,
+        "lonDegE": 322.8,
+        "diameterKm": 161,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "gunntro-catena",
+        "name": "Gunntro Catena",
+        "type": "Catena",
+        "latDeg": -19.5,
+        "lonDegE": 16.9,
+        "diameterKm": 149,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "debegey",
+        "name": "Debegey",
+        "type": "Crater",
+        "latDeg": 10.2,
+        "lonDegE": 193.8,
+        "diameterKm": 125,
+        "origin": "Yukagir (NE Siberia) mythological hero, the first man.",
+        "approvedYear": 2006
+      },
+      {
+        "id": "gloi",
+        "name": "Gloi",
+        "type": "Crater",
+        "latDeg": 49,
+        "lonDegE": 115,
+        "diameterKm": 115.3,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nori",
+        "name": "Nori",
+        "type": "Crater",
+        "latDeg": 45.2,
+        "lonDegE": 16.4,
+        "diameterKm": 114,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "geirvimul-catena",
+        "name": "Geirvimul Catena",
+        "type": "Catena",
+        "latDeg": 48.9,
+        "lonDegE": 12.8,
+        "diameterKm": 113.1,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "igaluk",
+        "name": "Igaluk",
+        "type": "Crater",
+        "latDeg": 5.6,
+        "lonDegE": 44,
+        "diameterKm": 111.7,
+        "origin": "Alaskan name of the Moon.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "grimr",
+        "name": "Grimr",
+        "type": "Crater",
+        "latDeg": 41.5,
+        "lonDegE": 145.4,
+        "diameterKm": 103.2,
+        "origin": "Norse; a name for Odin.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ilma",
+        "name": "Ilma",
+        "type": "Crater",
+        "latDeg": -29.9,
+        "lonDegE": 192.8,
+        "diameterKm": 102,
+        "origin": "A celestial divinity of air.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "valfodr",
+        "name": "Valfodr",
+        "type": "Crater",
+        "latDeg": -1.3,
+        "lonDegE": 113,
+        "diameterKm": 101.5,
+        "origin": "Norse; a name for Odin, god of wisdom.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tornarsuk",
+        "name": "Tornarsuk",
+        "type": "Crater",
+        "latDeg": 28.8,
+        "lonDegE": 232.4,
+        "diameterKm": 99,
+        "origin": "Greenland legendary hero.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "alfr",
+        "name": "Alfr",
+        "type": "Crater",
+        "latDeg": -9.9,
+        "lonDegE": 137.3,
+        "diameterKm": 96,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "jalkr",
+        "name": "Jalkr",
+        "type": "Crater",
+        "latDeg": -38.6,
+        "lonDegE": 277.3,
+        "diameterKm": 93.5,
+        "origin": "Another name for Odinn.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "skuld",
+        "name": "Skuld",
+        "type": "Crater",
+        "latDeg": 10,
+        "lonDegE": 322.1,
+        "diameterKm": 91.8,
+        "origin": "Norse; maiden living near Yggdrasill who governed the fate of humans.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "oluksak",
+        "name": "Oluksak",
+        "type": "Crater",
+        "latDeg": -47.8,
+        "lonDegE": 296.5,
+        "diameterKm": 86.7,
+        "origin": "Eskimo god of lakes.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "buri",
+        "name": "Buri",
+        "type": "Crater",
+        "latDeg": -37.5,
+        "lonDegE": 314.5,
+        "diameterKm": 86,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bavorr",
+        "name": "Bavorr",
+        "type": "Crater",
+        "latDeg": 49.1,
+        "lonDegE": 340,
+        "diameterKm": 85.3,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "loni",
+        "name": "Loni",
+        "type": "Crater",
+        "latDeg": -3.6,
+        "lonDegE": 145.7,
+        "diameterKm": 85,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sid-catena",
+        "name": "Sid Catena",
+        "type": "Catena",
+        "latDeg": 49.2,
+        "lonDegE": 256.1,
+        "diameterKm": 81.4,
+        "origin": "Norse river.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "hoenir",
+        "name": "Hoenir",
+        "type": "Crater",
+        "latDeg": -33.7,
+        "lonDegE": 99.1,
+        "diameterKm": 81.1,
+        "origin": "Norse; god who gave souls to first humans.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "akycha",
+        "name": "Akycha",
+        "type": "Crater",
+        "latDeg": 72.6,
+        "lonDegE": 41.3,
+        "diameterKm": 81,
+        "origin": "Alaskan name of the sun.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "audr",
+        "name": "Audr",
+        "type": "Crater",
+        "latDeg": -30.9,
+        "lonDegE": 279.4,
+        "diameterKm": 80.8,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "seqinek",
+        "name": "Seqinek",
+        "type": "Crater",
+        "latDeg": 55.5,
+        "lonDegE": 334.6,
+        "diameterKm": 80.7,
+        "origin": "Eskimo; the sun.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "finnr",
+        "name": "Finnr",
+        "type": "Crater",
+        "latDeg": 15.5,
+        "lonDegE": 355.7,
+        "diameterKm": 80,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ymir",
+        "name": "Ymir",
+        "type": "Crater",
+        "latDeg": 51.5,
+        "lonDegE": 260.3,
+        "diameterKm": 79,
+        "origin": "Norse; giant from whom Earth was created.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "fadir",
+        "name": "Fadir",
+        "type": "Crater",
+        "latDeg": 56.6,
+        "lonDegE": 347.4,
+        "diameterKm": 78.6,
+        "origin": "Norse farmer.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bran",
+        "name": "Bran",
+        "type": "Crater",
+        "latDeg": -24.2,
+        "lonDegE": 154.4,
+        "diameterKm": 78,
+        "origin": "Celtic; omnipotent god who watched over people.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "vidarr",
+        "name": "Vidarr",
+        "type": "Crater",
+        "latDeg": 12.1,
+        "lonDegE": 166.6,
+        "diameterKm": 78,
+        "origin": "Norse god.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "vestri",
+        "name": "Vestri",
+        "type": "Crater",
+        "latDeg": 45.3,
+        "lonDegE": 307.5,
+        "diameterKm": 77.3,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hodr",
+        "name": "Hodr",
+        "type": "Crater",
+        "latDeg": 69.1,
+        "lonDegE": 270.8,
+        "diameterKm": 76.5,
+        "origin": "Norse; Baldr's blind brother who shot Baldr unknowingly.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hogni",
+        "name": "Hogni",
+        "type": "Crater",
+        "latDeg": -11.8,
+        "lonDegE": 355.2,
+        "diameterKm": 76,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tindr",
+        "name": "Tindr",
+        "type": "Crater",
+        "latDeg": -2.3,
+        "lonDegE": 4.5,
+        "diameterKm": 75.8,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "brami",
+        "name": "Brami",
+        "type": "Crater",
+        "latDeg": 28.8,
+        "lonDegE": 341,
+        "diameterKm": 75.7,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "numi-torum",
+        "name": "Numi Torum",
+        "type": "Crater",
+        "latDeg": -50.1,
+        "lonDegE": 267.1,
+        "diameterKm": 75.6,
+        "origin": "Mansi creator god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "burr",
+        "name": "Burr",
+        "type": "Crater",
+        "latDeg": 42.7,
+        "lonDegE": 225.5,
+        "diameterKm": 75.4,
+        "origin": "Norse giant; his sons raised up heaven's vault and shaped the Earth.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "veralden",
+        "name": "Veralden",
+        "type": "Crater",
+        "latDeg": 33.3,
+        "lonDegE": 264.5,
+        "diameterKm": 75.2,
+        "origin": "Saami god of fertility.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "yuryung",
+        "name": "Yuryung",
+        "type": "Crater",
+        "latDeg": -54.7,
+        "lonDegE": 274.3,
+        "diameterKm": 75.1,
+        "origin": "Yakutian heaven god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ivarr",
+        "name": "Ivarr",
+        "type": "Crater",
+        "latDeg": -5.8,
+        "lonDegE": 38.6,
+        "diameterKm": 73.1,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "vitr",
+        "name": "Vitr",
+        "type": "Crater",
+        "latDeg": -22.1,
+        "lonDegE": 10.6,
+        "diameterKm": 72.8,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "rigr",
+        "name": "Rigr",
+        "type": "Crater",
+        "latDeg": 70.8,
+        "lonDegE": 115.4,
+        "diameterKm": 72.5,
+        "origin": "Norse; another name for the god Heimdall.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "haki",
+        "name": "Haki",
+        "type": "Crater",
+        "latDeg": 25,
+        "lonDegE": 44.9,
+        "diameterKm": 72.2,
+        "origin": "Norse giant.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "lodurr",
+        "name": "Lodurr",
+        "type": "Crater",
+        "latDeg": -50.8,
+        "lonDegE": 89.9,
+        "diameterKm": 72,
+        "origin": "Norse; god who gave first humans goodly color.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ajleke",
+        "name": "Ajleke",
+        "type": "Crater",
+        "latDeg": 22.7,
+        "lonDegE": 258.6,
+        "diameterKm": 70,
+        "origin": "Saami god of holidays.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "sudri",
+        "name": "Sudri",
+        "type": "Crater",
+        "latDeg": 55.9,
+        "lonDegE": 224.4,
+        "diameterKm": 69.5,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "barri",
+        "name": "Barri",
+        "type": "Crater",
+        "latDeg": -31.5,
+        "lonDegE": 289.5,
+        "diameterKm": 69,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "askr",
+        "name": "Askr",
+        "type": "Crater",
+        "latDeg": 51.8,
+        "lonDegE": 35.9,
+        "diameterKm": 68.8,
+        "origin": "Norse; first man, created from a log drifted ashore on a beach.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tyll",
+        "name": "Tyll",
+        "type": "Crater",
+        "latDeg": 44.8,
+        "lonDegE": 193.5,
+        "diameterKm": 68.7,
+        "origin": "Estonian epic hero; struggled with a giant.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "holdr",
+        "name": "Holdr",
+        "type": "Crater",
+        "latDeg": 43.9,
+        "lonDegE": 251.8,
+        "diameterKm": 68.1,
+        "origin": "Son of Karl and Snor in Rigdismal.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "balkr",
+        "name": "Balkr",
+        "type": "Crater",
+        "latDeg": 28.9,
+        "lonDegE": 348.3,
+        "diameterKm": 68,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "agroi",
+        "name": "Agroi",
+        "type": "Crater",
+        "latDeg": 43.2,
+        "lonDegE": 349.1,
+        "diameterKm": 67.4,
+        "origin": "Finno-Ugric god of twins.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "maderatcha",
+        "name": "Maderatcha",
+        "type": "Crater",
+        "latDeg": 30.7,
+        "lonDegE": 264.7,
+        "diameterKm": 66.2,
+        "origin": "Saami sky god.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "nuada",
+        "name": "Nuada",
+        "type": "Crater",
+        "latDeg": 62.3,
+        "lonDegE": 87.5,
+        "diameterKm": 66,
+        "origin": "Irish chieftain god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "keelut",
+        "name": "Keelut",
+        "type": "Crater",
+        "latDeg": -76.8,
+        "lonDegE": 269.1,
+        "diameterKm": 64,
+        "origin": "Eskimo evil spirit who resembles a hairless dog.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "tyn",
+        "name": "Tyn",
+        "type": "Crater",
+        "latDeg": 71.1,
+        "lonDegE": 127.5,
+        "diameterKm": 63,
+        "origin": "Great god of Germanic peoples.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "thorir",
+        "name": "Thorir",
+        "type": "Crater",
+        "latDeg": -31.9,
+        "lonDegE": 293.3,
+        "diameterKm": 62.7,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "vanapagan",
+        "name": "Vanapagan",
+        "type": "Crater",
+        "latDeg": 39.5,
+        "lonDegE": 201.5,
+        "diameterKm": 62.7,
+        "origin": "Estonian, a wicked giant.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "losy",
+        "name": "Losy",
+        "type": "Crater",
+        "latDeg": 65.3,
+        "lonDegE": 36.7,
+        "diameterKm": 62.1,
+        "origin": "Mongolian; Mongol evil snake; tried to kill all living things.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "pekko",
+        "name": "Pekko",
+        "type": "Crater",
+        "latDeg": 18.3,
+        "lonDegE": 354.6,
+        "diameterKm": 62,
+        "origin": "Finno-Ugric god of barley.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "bragi",
+        "name": "Bragi",
+        "type": "Crater",
+        "latDeg": 75.5,
+        "lonDegE": 299.3,
+        "diameterKm": 61.8,
+        "origin": "Skaldic; god of poetry.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "agloolik",
+        "name": "Agloolik",
+        "type": "Crater",
+        "latDeg": -47.7,
+        "lonDegE": 277.6,
+        "diameterKm": 61.6,
+        "origin": "Eskimo spirit of the seal caves.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "gunnr",
+        "name": "Gunnr",
+        "type": "Crater",
+        "latDeg": 64.6,
+        "lonDegE": 255.3,
+        "diameterKm": 61.1,
+        "origin": "Norse; a Valkyrie.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "arcas",
+        "name": "Arcas",
+        "type": "Crater",
+        "latDeg": -85.6,
+        "lonDegE": 292.5,
+        "diameterKm": 60.9,
+        "origin": "Callisto's child by Zeus.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "egdir",
+        "name": "Egdir",
+        "type": "Crater",
+        "latDeg": 33.9,
+        "lonDegE": 324.1,
+        "diameterKm": 60.6,
+        "origin": "Norse; shepherd for the giants.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "omol",
+        "name": "Omol",
+        "type": "Crater",
+        "latDeg": 42.3,
+        "lonDegE": 243.1,
+        "diameterKm": 60.4,
+        "origin": "Komi wood spirit.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "nakki",
+        "name": "Nakki",
+        "type": "Crater",
+        "latDeg": -56.4,
+        "lonDegE": 290.3,
+        "diameterKm": 59.8,
+        "origin": "Finnish water god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ottar",
+        "name": "Ottar",
+        "type": "Crater",
+        "latDeg": 61.5,
+        "lonDegE": 256.1,
+        "diameterKm": 59.8,
+        "origin": "Innsteinn's son and Freyja's favorite.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "skoll",
+        "name": "Skoll",
+        "type": "Crater",
+        "latDeg": 55.6,
+        "lonDegE": 44.4,
+        "diameterKm": 59.6,
+        "origin": "Norse wolf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "doh",
+        "name": "Doh",
+        "type": "Crater",
+        "latDeg": 30.6,
+        "lonDegE": 218.6,
+        "diameterKm": 59.5,
+        "origin": "Ketian shaman who created the earth.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "buga",
+        "name": "Buga",
+        "type": "Crater",
+        "latDeg": 22.3,
+        "lonDegE": 36.1,
+        "diameterKm": 59,
+        "origin": "Tungu heaven god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "lycaon",
+        "name": "Lycaon",
+        "type": "Crater",
+        "latDeg": -45.4,
+        "lonDegE": 354.1,
+        "diameterKm": 59,
+        "origin": "Callisto's father.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "fulla",
+        "name": "Fulla",
+        "type": "Crater",
+        "latDeg": 74,
+        "lonDegE": 251.9,
+        "diameterKm": 58.9,
+        "origin": "Norse; maid to Frigg, queen of the gods.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "jumal",
+        "name": "Jumal",
+        "type": "Crater",
+        "latDeg": 58.9,
+        "lonDegE": 242,
+        "diameterKm": 58.5,
+        "origin": "Estonian sky god.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "nirkes",
+        "name": "Nirkes",
+        "type": "Crater",
+        "latDeg": 31.4,
+        "lonDegE": 195.7,
+        "diameterKm": 58.5,
+        "origin": "Karelian patron of squirrel hunting.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "biflindi",
+        "name": "Biflindi",
+        "type": "Crater",
+        "latDeg": -53.6,
+        "lonDegE": 285.9,
+        "diameterKm": 58,
+        "origin": "Another name for Odinn.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "reginn",
+        "name": "Reginn",
+        "type": "Crater",
+        "latDeg": 39.8,
+        "lonDegE": 269.9,
+        "diameterKm": 57,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sholmo",
+        "name": "Sholmo",
+        "type": "Crater",
+        "latDeg": 53.7,
+        "lonDegE": 343.8,
+        "diameterKm": 57,
+        "origin": "Finno-Ugric heaven god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nar",
+        "name": "Nar",
+        "type": "Crater",
+        "latDeg": -1.5,
+        "lonDegE": 314,
+        "diameterKm": 56.9,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "aziren",
+        "name": "Aziren",
+        "type": "Crater",
+        "latDeg": 35.4,
+        "lonDegE": 181.8,
+        "diameterKm": 55.6,
+        "origin": "Estonian spirit of death.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "beli",
+        "name": "Beli",
+        "type": "Crater",
+        "latDeg": 62.6,
+        "lonDegE": 279.8,
+        "diameterKm": 55.6,
+        "origin": "Celtic; father of Caswallawn.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "goll",
+        "name": "Goll",
+        "type": "Crater",
+        "latDeg": 57.3,
+        "lonDegE": 40.3,
+        "diameterKm": 55.4,
+        "origin": "Norse; servant to the gods.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "freki",
+        "name": "Freki",
+        "type": "Crater",
+        "latDeg": 79.8,
+        "lonDegE": 8.3,
+        "diameterKm": 55,
+        "origin": "Norse; wolf's name meaning \"insatiable.\"",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ahti",
+        "name": "Ahti",
+        "type": "Crater",
+        "latDeg": 41.4,
+        "lonDegE": 257.6,
+        "diameterKm": 54.8,
+        "origin": "Finnish god of water; sends fish to the fisherman.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "reginleif",
+        "name": "Reginleif",
+        "type": "Crater",
+        "latDeg": -66,
+        "lonDegE": 263.5,
+        "diameterKm": 54.8,
+        "origin": "Servant of the gods.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "vali",
+        "name": "Vali",
+        "type": "Crater",
+        "latDeg": 9.7,
+        "lonDegE": 34.7,
+        "diameterKm": 54.3,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hijsi",
+        "name": "Hijsi",
+        "type": "Crater",
+        "latDeg": 63.1,
+        "lonDegE": 188.5,
+        "diameterKm": 54.1,
+        "origin": "Karelian deity of hunting.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "aegir",
+        "name": "Aegir",
+        "type": "Crater",
+        "latDeg": -45.8,
+        "lonDegE": 256.2,
+        "diameterKm": 53.9,
+        "origin": "Norse sea god.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "har",
+        "name": "Har",
+        "type": "Crater",
+        "latDeg": -3.5,
+        "lonDegE": 2,
+        "diameterKm": 52.2,
+        "origin": "Norse; a name for Odin.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tapio",
+        "name": "Tapio",
+        "type": "Crater",
+        "latDeg": 30.1,
+        "lonDegE": 251.4,
+        "diameterKm": 52.2,
+        "origin": "Finnish deity of the wood who sends game to the hunter.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "durinn",
+        "name": "Durinn",
+        "type": "Crater",
+        "latDeg": 67,
+        "lonDegE": 270.9,
+        "diameterKm": 51.6,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sigyn",
+        "name": "Sigyn",
+        "type": "Crater",
+        "latDeg": 35.9,
+        "lonDegE": 331,
+        "diameterKm": 49.8,
+        "origin": "Norse; Loki's wife.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nidi",
+        "name": "Nidi",
+        "type": "Crater",
+        "latDeg": 66.4,
+        "lonDegE": 265.1,
+        "diameterKm": 49.3,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "hepti",
+        "name": "Hepti",
+        "type": "Crater",
+        "latDeg": 64.5,
+        "lonDegE": 336.6,
+        "diameterKm": 48.6,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "oski",
+        "name": "Oski",
+        "type": "Crater",
+        "latDeg": 57.5,
+        "lonDegE": 91,
+        "diameterKm": 48.1,
+        "origin": "Norse; a name for Odin.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "mimir",
+        "name": "Mimir",
+        "type": "Crater",
+        "latDeg": 32.6,
+        "lonDegE": 306.8,
+        "diameterKm": 47.7,
+        "origin": "Norse giant.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sarakka",
+        "name": "Sarakka",
+        "type": "Crater",
+        "latDeg": -3.3,
+        "lonDegE": 306.5,
+        "diameterKm": 47.7,
+        "origin": "Finno-Ugric goddess of childbirth.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dag",
+        "name": "Dag",
+        "type": "Crater",
+        "latDeg": 58.5,
+        "lonDegE": 286.7,
+        "diameterKm": 46.6,
+        "origin": "Norse; Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "vutash",
+        "name": "Vutash",
+        "type": "Crater",
+        "latDeg": 31.6,
+        "lonDegE": 257.7,
+        "diameterKm": 46.2,
+        "origin": "Estonian spirit of water.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "frodi",
+        "name": "Frodi",
+        "type": "Crater",
+        "latDeg": 68.4,
+        "lonDegE": 220.1,
+        "diameterKm": 45.9,
+        "origin": "Norse; Hledis' father.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "egres",
+        "name": "Egres",
+        "type": "Crater",
+        "latDeg": 42.5,
+        "lonDegE": 183.4,
+        "diameterKm": 45.5,
+        "origin": "Karelian deity of the harvest of beans.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "gondul",
+        "name": "Gondul",
+        "type": "Crater",
+        "latDeg": 60,
+        "lonDegE": 245.9,
+        "diameterKm": 45.5,
+        "origin": "Norse; a Valkyrie.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "danr",
+        "name": "Danr",
+        "type": "Crater",
+        "latDeg": 62.5,
+        "lonDegE": 283.1,
+        "diameterKm": 45.2,
+        "origin": "Norse; king against whom Konr marched.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "rota",
+        "name": "Rota",
+        "type": "Crater",
+        "latDeg": 27.2,
+        "lonDegE": 251.6,
+        "diameterKm": 45,
+        "origin": "Deity of the underground world.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "njord",
+        "name": "Njord",
+        "type": "Crater",
+        "latDeg": 16.7,
+        "lonDegE": 227.4,
+        "diameterKm": 44.6,
+        "origin": "Nordic gods called the Vanir; pacific, benevolent, guardians of man.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "ginandi",
+        "name": "Ginandi",
+        "type": "Crater",
+        "latDeg": -85.3,
+        "lonDegE": 307.9,
+        "diameterKm": 44.4,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "nerrivik",
+        "name": "Nerrivik",
+        "type": "Crater",
+        "latDeg": -16.9,
+        "lonDegE": 303.6,
+        "diameterKm": 44.3,
+        "origin": "Alaskan name of Sedna.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "jumo",
+        "name": "Jumo",
+        "type": "Crater",
+        "latDeg": 65.7,
+        "lonDegE": 348.2,
+        "diameterKm": 43.6,
+        "origin": "Finno-Ugric heaven god.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "fulnir",
+        "name": "Fulnir",
+        "type": "Crater",
+        "latDeg": 60.1,
+        "lonDegE": 324.7,
+        "diameterKm": 43.1,
+        "origin": "Norse; son of Thrael and Thyr.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "skeggold",
+        "name": "Skeggold",
+        "type": "Crater",
+        "latDeg": -49.7,
+        "lonDegE": 328.1,
+        "diameterKm": 43,
+        "origin": "Servant of the gods.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "vili",
+        "name": "Vili",
+        "type": "Crater",
+        "latDeg": 32.6,
+        "lonDegE": 144.1,
+        "diameterKm": 42,
+        "origin": "In Norse mythology, brother of the god Odin.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "adal",
+        "name": "Adal",
+        "type": "Crater",
+        "latDeg": 75.5,
+        "lonDegE": 280.3,
+        "diameterKm": 41.7,
+        "origin": "Norse; son of Karl and Erna.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "anarr",
+        "name": "Anarr",
+        "type": "Crater",
+        "latDeg": 44,
+        "lonDegE": 359.5,
+        "diameterKm": 41.7,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "norov-ava",
+        "name": "Norov Ava",
+        "type": "Crater",
+        "latDeg": 54.6,
+        "lonDegE": 247.2,
+        "diameterKm": 41.4,
+        "origin": "Mordvinian mistress of the field.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "lempo",
+        "name": "Lempo",
+        "type": "Crater",
+        "latDeg": -25.2,
+        "lonDegE": 40.1,
+        "diameterKm": 41.3,
+        "origin": "Finno-Ugric evil spirit.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "gymir",
+        "name": "Gymir",
+        "type": "Crater",
+        "latDeg": 63.7,
+        "lonDegE": 311.2,
+        "diameterKm": 40.6,
+        "origin": "Norse; another name for the sea-god, Legir.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "kul",
+        "name": "Kul",
+        "type": "Crater",
+        "latDeg": 62.9,
+        "lonDegE": 238.1,
+        "diameterKm": 40.5,
+        "origin": "Komi wood spirit.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "mitsina",
+        "name": "Mitsina",
+        "type": "Crater",
+        "latDeg": 57.5,
+        "lonDegE": 256.3,
+        "diameterKm": 40.4,
+        "origin": "Alaskan old man who perished while hunting on ice.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "tontu",
+        "name": "Tontu",
+        "type": "Crater",
+        "latDeg": 27.6,
+        "lonDegE": 259.7,
+        "diameterKm": 40.2,
+        "origin": "Finnish god of housekeeping.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "mera",
+        "name": "Mera",
+        "type": "Crater",
+        "latDeg": 64.1,
+        "lonDegE": 284.8,
+        "diameterKm": 39.5,
+        "origin": "Greek; another nymph of Artemis seduced by Zeus.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "geri",
+        "name": "Geri",
+        "type": "Crater",
+        "latDeg": 66.7,
+        "lonDegE": 6.2,
+        "diameterKm": 38.9,
+        "origin": "Norse; wolf's name meaning \"greedy.\"",
+        "approvedYear": 1979
+      },
+      {
+        "id": "sumbur",
+        "name": "Sumbur",
+        "type": "Crater",
+        "latDeg": 67.1,
+        "lonDegE": 34.8,
+        "diameterKm": 37.9,
+        "origin": "Russian (Buriat) world mountain.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "modi",
+        "name": "Modi",
+        "type": "Crater",
+        "latDeg": 66.4,
+        "lonDegE": 240.7,
+        "diameterKm": 37.8,
+        "origin": "Norse; son of Thor and Sif.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "habrok",
+        "name": "Habrok",
+        "type": "Crater",
+        "latDeg": 76.2,
+        "lonDegE": 228.1,
+        "diameterKm": 37.2,
+        "origin": "Norse; a hawk.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "gisl",
+        "name": "Gisl",
+        "type": "Crater",
+        "latDeg": 57.2,
+        "lonDegE": 325.4,
+        "diameterKm": 37,
+        "origin": "Norse; steed ridden by Aesir.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "reifnir",
+        "name": "Reifnir",
+        "type": "Crater",
+        "latDeg": -50.8,
+        "lonDegE": 305.7,
+        "diameterKm": 36.8,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "rongoteus",
+        "name": "Rongoteus",
+        "type": "Crater",
+        "latDeg": 53.6,
+        "lonDegE": 253.9,
+        "diameterKm": 35.5,
+        "origin": "Karelian deity of the harvest of rye.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "kari",
+        "name": "Kari",
+        "type": "Crater",
+        "latDeg": 48.2,
+        "lonDegE": 243.7,
+        "diameterKm": 34.5,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "vu-murt",
+        "name": "Vu Murt",
+        "type": "Crater",
+        "latDeg": 21.5,
+        "lonDegE": 189.7,
+        "diameterKm": 34.5,
+        "origin": "Estonian spirit of water.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "dia",
+        "name": "Dia",
+        "type": "Crater",
+        "latDeg": 73,
+        "lonDegE": 309.5,
+        "diameterKm": 34.4,
+        "origin": "Greek; Callisto's sister.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "karl",
+        "name": "Karl",
+        "type": "Crater",
+        "latDeg": 56.4,
+        "lonDegE": 29.4,
+        "diameterKm": 34,
+        "origin": "Norse; Rigr's son with Amma.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nyctimus",
+        "name": "Nyctimus",
+        "type": "Crater",
+        "latDeg": -62.8,
+        "lonDegE": 356.1,
+        "diameterKm": 34,
+        "origin": "Brother of Callisto.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "ali",
+        "name": "Ali",
+        "type": "Crater",
+        "latDeg": 59,
+        "lonDegE": 304.1,
+        "diameterKm": 32.9,
+        "origin": "Norse; strongest of men.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "fili",
+        "name": "Fili",
+        "type": "Crater",
+        "latDeg": 64.2,
+        "lonDegE": 10.3,
+        "diameterKm": 31.7,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "dryops",
+        "name": "Dryops",
+        "type": "Crater",
+        "latDeg": 80,
+        "lonDegE": 325.2,
+        "diameterKm": 31.5,
+        "origin": "Greek; son of Dia by Apollo.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "nama",
+        "name": "Nama",
+        "type": "Crater",
+        "latDeg": 57,
+        "lonDegE": 29,
+        "diameterKm": 30.1,
+        "origin": "Altaic hero who built ark to save his family from the flood.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "randver",
+        "name": "Randver",
+        "type": "Crater",
+        "latDeg": -71.9,
+        "lonDegE": 306.1,
+        "diameterKm": 28,
+        "origin": "Ottar's ancestor.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "erlik",
+        "name": "Erlik",
+        "type": "Crater",
+        "latDeg": 66.8,
+        "lonDegE": 358.7,
+        "diameterKm": 26.6,
+        "origin": "Russian first man who became a devil.",
+        "approvedYear": 1979
+      },
+      {
+        "id": "ljekio",
+        "name": "Ljekio",
+        "type": "Crater",
+        "latDeg": 49.1,
+        "lonDegE": 197.7,
+        "diameterKm": 23.8,
+        "origin": "Finnish god of grass, roots of trees.",
+        "approvedYear": 1988
+      },
+      {
+        "id": "orestheus",
+        "name": "Orestheus",
+        "type": "Crater",
+        "latDeg": -46.7,
+        "lonDegE": 312.3,
+        "diameterKm": 22.5,
+        "origin": "Brother of Callisto.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "uksakka",
+        "name": "Uksakka",
+        "type": "Crater",
+        "latDeg": -49.5,
+        "lonDegE": 317.8,
+        "diameterKm": 22.5,
+        "origin": "Lapp protector goddess.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "gandalfr",
+        "name": "Gandalfr",
+        "type": "Crater",
+        "latDeg": -80.5,
+        "lonDegE": 296.4,
+        "diameterKm": 17,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "austri",
+        "name": "Austri",
+        "type": "Crater",
+        "latDeg": -80.9,
+        "lonDegE": 295.5,
+        "diameterKm": 15,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "thekkr",
+        "name": "Thekkr",
+        "type": "Crater",
+        "latDeg": -80.3,
+        "lonDegE": 298,
+        "diameterKm": 13,
+        "origin": "Norse dwarf.",
+        "approvedYear": 1997
+      },
+      {
+        "id": "saga",
+        "name": "Saga",
+        "type": "Crater",
+        "latDeg": 0.6,
+        "lonDegE": 34.1,
+        "diameterKm": 11.1,
+        "origin": "Scandinavian goddess, wife of Odin.",
+        "approvedYear": 1979
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "valhalla",
+      "name": "Valhalla",
+      "type": "Large ringed feature",
+      "latDeg": 14.7,
+      "lonDegE": 304,
+      "diameterKm": 3000,
+      "origin": "Norse; Odin's hall, where he received the souls of slain warriors.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-callisto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-callisto",
+      "quote": {
+        "text": "Valhalla's outer rings are clearly seen to consist of troughs which could be fractures in the crust which resulted from the impact.",
+        "sourceId": "nasa-photojournal-valhalla-callisto"
+      }
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard",
+      "type": "Large ringed feature",
+      "latDeg": 32.2,
+      "lonDegE": 220.1,
+      "diameterKm": 1400,
+      "origin": "Norse; the home of the gods.",
+      "approvedYear": 1979,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-callisto",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-callisto",
+      "quote": {
+        "text": "Previous analysis of Asgard identified three major zones: 1) interior bright plains in the center, 2) a zone of inward facing cliffs and, 3) a zone of discontinuous concentric troughs.",
+        "sourceId": "nasa-photojournal-asgard-callisto"
+      }
+    }
+  ],
+  "featureTypes": {
+    "Catena": {
+      "meaning": "Chain of craters",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Facula": {
+      "meaning": "Bright spot",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

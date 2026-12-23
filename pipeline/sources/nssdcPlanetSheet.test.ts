@@ -114,12 +114,23 @@ describe('parseMagnetosphere', () => {
     expect(parseMagnetosphere(planet('mercury'), 'm')).toMatchObject({
       strengthGaussR3: { value: 0.002 }, offsetRadii: { value: 0.17 }, referenceRadiusKm: { value: 2440 },
     });
-    expect(parseMagnetosphere(planet('uranus'), 'u')).not.toBeNull();
+    expect(parseMagnetosphere(planet('uranus'), 'u')).toMatchObject({
+      tiltDeg: { value: 58.6 },
+      tiltLongitudeDeg: { value: 53.6 },
+      offsetRadii: { value: 0.352 },
+    });
+    expect(() => parseMagnetosphere(planet('uranus').replace('Dipole tilt to rotational axis: 58.6 degrees', 'Dipole tilt to rotational axis: about sixty degrees'), 'u')).toThrow(/Magnetosphere line not understood/);
   });
   it('returns null for Mars and Venus', () => {
     expect(parseMagnetosphere(planet('mars'), 'x')).toBeNull();
     expect(parseMagnetosphere(planet('venus'), 'x')).toBeNull();
   });
+  it.each(['5.86e1 degrees', '58..6 degrees', '58,6 degrees', '58 radians', '\n58.6 degrees'])(
+    'rejects an unreadable or incomplete tilt on its own line (%j)', (replacement) => {
+      const sheet = planet('uranus').replace('58.6 degrees', replacement);
+      expect(() => parseMagnetosphere(sheet, 'u')).toThrow(/Magnetosphere line not understood/);
+    },
+  );
   it('produces schema-valid dipoles', () => {
     for (const id of ['mercury', 'earth', 'jupiter', 'saturn', 'uranus', 'neptune']) {
       expect(MagnetosphereSchema.safeParse(parseMagnetosphere(planet(id), id)).success, id).toBe(true);
@@ -140,5 +151,25 @@ describe('parseMeanRadiusKm', () => {
   it('reads the volumetric mean radius from all eight sheets', () => {
     const expected = { mercury: 2439.7, venus: 6051.8, earth: 6371, mars: 3389.5, jupiter: 69911, saturn: 58232, uranus: 25362, neptune: 24622 };
     for (const [id, r] of Object.entries(expected)) expect(parseMeanRadiusKm(planet(id))).toBe(r);
+  });
+});
+
+describe('stated qualifiers (rows 112, 145, 147)', () => {
+  it('keeps the sheet\'s own text where it differs from the number', () => {
+    expect(parseMagnetosphere(planet('jupiter'), 'j')!.strengthGaussR3).toEqual({ value: 4.3, sourceId: 'j', stated: '4.30' });
+    expect(parseMagnetosphere(planet('neptune'), 'n')!.tiltLongitudeDeg).toEqual({ value: 288, sourceId: 'n', stated: '288 (IAU convention)' });
+    expect(parseMagnetosphere(planet('saturn'), 's')!.tiltDeg).toEqual({ value: 0, sourceId: 's', stated: '0.0' });
+  });
+  it('adds no stated text where the number is the whole text', () => {
+    expect(parseMagnetosphere(planet('jupiter'), 'j')!.tiltDeg).toEqual({ value: 9.4, sourceId: 'j' });
+  });
+  it('marks a "~" range as about', () => {
+    expect(parseMagnetosphere(planet('uranus'), 'u')!.surfaceFieldGauss).toEqual({ min: 0.1, max: 1, sourceId: 'u', about: true });
+    expect(parseMagnetosphere(planet('jupiter'), 'j')!.surfaceFieldGauss).toEqual({ min: 4, max: 13, sourceId: 'j' });
+  });
+  it('keeps "varies with pressure" on a gas', () => {
+    const water = atm('jupiter')!.minor.find((g) => g.formula === 'H2O')!;
+    expect(water).toMatchObject({ amount: 4, stated: 'varies with pressure' });
+    expect(atm('jupiter')!.minor.find((g) => g.formula === 'CH4')).not.toHaveProperty('stated');
   });
 });

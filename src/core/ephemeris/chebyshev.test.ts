@@ -1,3 +1,5 @@
+import { tableReferenceError } from './tables';
+import { AU_KM } from '../units';
 import { describe, expect, it } from 'vitest';
 import { ChebyshevFileSchema, type ChebyshevFile } from '../catalog/schema';
 import { chebyshevRange, evaluateChebyshev } from './chebyshev';
@@ -55,5 +57,48 @@ describe('ChebyshevFileSchema', () => {
   it('rejects a non-finite coefficient', () => {
     const bad = file({ segments: [[1, 2, 3, 4, 5, 6, 7, 8, Number.NaN]] });
     expect(ChebyshevFileSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('SBDB ellipse with vector corrections', () => {
+  const basis = {
+    sourceId: 'jpl-sbdb-1p', solutionId: '75', epochJdTdb: 2460000,
+    aAu: 1, e: 0, iDeg: 180, nodeDeg: 0, argPeriDeg: 0, meanAnomalyDeg: 0, meanMotionDegDay: 90,
+  };
+  const corrected = () => file({ bodyId: 'halley', centreId: 'sun', basis, segments: [[1,0,0, 2,0,0, 3,0,0]] });
+
+  it('adds the fitted correction after rotating the orbital plane, including retrograde motion', () => {
+    const f = ChebyshevFileSchema.parse(corrected());
+    const start = evaluateChebyshev(f, f.startJdTdb)!;
+    expect(start[0]).toBeCloseTo(AU_KM + 1, 5);
+    const next = evaluateChebyshev(f, f.startJdTdb + 1)!;
+    expect(next[0]).toBeCloseTo(1, 5);
+    expect(next[1]).toBeCloseTo(2 - AU_KM, 5);
+    expect(next[2]).toBeCloseTo(3, 5);
+    expect(evaluateChebyshev(f, f.startJdTdb + 4)![0]).toBeCloseTo(start[0], 5);
+    expect(evaluateChebyshev(f, f.startJdTdb - 1)).toBeNull();
+    expect(evaluateChebyshev(f, f.startJdTdb + 5)).toBeNull();
+  });
+
+  it('requires the correction basis and catalogue to name the same orbit solution', () => {
+    const table = corrected();
+    const body = { id: table.bodyId, parentId: 'sun' };
+    const orbit = {
+      type: 'table', represents: 'body',
+      table: { file: 'halley.json', sourceId: table.sourceId, validFromJdTdb: 2460000, validToJdTdb: 2460004,
+        horizonsCheck: { sampleCount: 2, maxAngularErrorArcsec: 0, maxDistanceErrorKm: 0, sourceId: table.sourceId } },
+      smallBody: { group: 'comet', designation: '1P', fullName: '1P/Halley', orbitClass: 'HTC', epochJdTdb: basis.epochJdTdb },
+      solution: { sourceId: basis.sourceId, solutionId: '75', conditionCode: 0, firstObservation: '1980-01-01', lastObservation: '1985-01-01', arcDays: 1827 },
+      osculatingGm: { value: 1, sourceId: 'gm' },
+    } as const;
+    expect(tableReferenceError(body, orbit, table)).toBeNull();
+    expect(tableReferenceError(body, orbit, { ...table, basis: undefined })).toMatch(/SBDB/);
+    expect(tableReferenceError(body, orbit, { ...table, basis: { ...basis, solutionId: '76' } })).toMatch(/SBDB/);
+    expect(tableReferenceError(body, { ...orbit, smallBody: undefined }, table)).toMatch(/SBDB/);
+  });
+
+  it('requires heliocentric corrections and a positive mean motion', () => {
+    expect(ChebyshevFileSchema.safeParse({ ...corrected(), centreId: 'earth' }).success).toBe(false);
+    expect(ChebyshevFileSchema.safeParse({ ...corrected(), basis: { ...basis, meanMotionDegDay: 0 } }).success).toBe(false);
   });
 });

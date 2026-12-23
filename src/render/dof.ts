@@ -1,4 +1,5 @@
 import { length, scale, type Vec3 } from '../core/math/vec3';
+import type { ViewId } from '../state/viewStore';
 
 /**
  * Body radii added to the focus range (illustrative, M2a.2 Task 9). Focus sits on the near surface, so the limb lies about one
@@ -6,13 +7,22 @@ import { length, scale, type Vec3 } from '../core/math/vec3';
  */
 export const DOF_RADIUS_RANGE = 2;
 /** Bokeh scale per detail level: mild, as spec §5 asks for Realistic mode (illustrative, M2a.2 Task 9). */
-export const DOF_BOKEH = { full: 1, light: 0.6 } as const;
+export const DOF_BOKEH = { full: 1, light: 0.6, exhibit: 3 } as const;
 /** Fraction of the focus range that stays fully sharp before the blur ramps up (illustrative, M2a.2 Task 9). */
 export const DOF_FOCUS_PLATEAU = 0.25;
 
-export function dofSettings(distanceKm: number, detail: 'full' | 'light', bodyRadiusKm = 0): { focusRange: number; bokehScale: number } {
+export function dofSettings(distanceKm: number, detail: keyof typeof DOF_BOKEH, bodyRadiusKm = 0): { focusRange: number; bokehScale: number } {
   const depth = DOF_RADIUS_RANGE * bodyRadiusKm;
-  return { focusRange: distanceKm * (detail === 'full' ? 0.35 : 0.6) + depth, bokehScale: DOF_BOKEH[detail] };
+  const range = distanceKm * (detail === 'light' ? 0.6 : 0.35) + depth;
+  return { focusRange: detail === 'exhibit' ? range / 2 : range, bokehScale: DOF_BOKEH[detail] };
+}
+
+/**
+ * Whether the pass focuses this frame. From-body stands on the selected body, so its focus point would be the ground under the
+ * observer and the sky would blur: the pass passes its input through there (Explore still focuses the explored body).
+ */
+export function dofFocusOn(input: { view: ViewId; exploring: boolean; hasFocus: boolean }): boolean {
+  return input.hasFocus && (input.view !== 'ground' || input.exploring);
 }
 
 /** CPU mirror of the circle of confusion in LOG_DEPTH_COC_FRAGMENT: 0 on the plateau, smoothstep up to 1 at the range. */
@@ -96,4 +106,15 @@ export function patchCocForLogDepth(material: CocMaterialLike): 'patched' | 'pen
   material.fragmentShader = LOG_DEPTH_COC_FRAGMENT;
   material.needsUpdate = true;
   return 'patched';
+}
+
+const cocStatus = new WeakMap<object, 'pending' | 'patched' | 'failed'>();
+
+/** Runs the patch for a material until it settles ('patched' or 'failed'); later calls return the settled status at once. */
+export function ensureCocPatched(mat: CocMaterialLike, patch: (m: CocMaterialLike) => 'patched' | 'pending' | 'failed' = patchCocForLogDepth): 'pending' | 'patched' | 'failed' {
+  const known = cocStatus.get(mat);
+  if (known === 'patched' || known === 'failed') return known;
+  const status = patch(mat);
+  cocStatus.set(mat, status);
+  return status;
 }

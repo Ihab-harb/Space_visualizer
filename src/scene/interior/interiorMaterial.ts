@@ -1,7 +1,7 @@
-import { BackSide, DoubleSide, FrontSide, Matrix4, ShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
+import { BackSide, DataTexture, DoubleSide, FloatType, FrontSide, RGBAFormat, Matrix4, ShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { MAX_INTERIOR_LAYERS } from '../../core/details/checks';
 import type { DrawnLayer } from '../../core/interior/geometry';
-import { NOISE } from '../materials/chunks';
+import { INTERIOR_NOISE } from '../materials/chunks';
 import { layerColours, type InteriorKind } from './interiorPalette';
 
 /** Most layers an interior may have (the data has at most four); the details build fails above it (checkDetails). */
@@ -43,9 +43,35 @@ export const INTERIOR_LOOK = {
   negativeFloor: 0.25,
 } as const;
 
+/**
+ * Ashima simplex noise (see chunks.ts). The final permutation input is
+ * [0,288] + [0,288] + a corner bit. Cache all 578 normalized gradients.
+ * Float32 rounding matters on the fold of the octahedral projection.
+ */
+function gradientTable() {
+  const data = new Float32Array(578 * 4);
+  const f = Math.fround;
+  const coord = (i: number) => f(f(i * f(2 / 7)) + f(-13 / 14));
+  for (let i = 0; i < 578; i++) {
+    const j = ((34 * i + 1) * i) % 289 % 49;
+    let x = coord(Math.floor(j / 7)), y = coord(j % 7);
+    const z = f(f(1 - Math.abs(x)) - Math.abs(y));
+    if (z <= 0) {
+      x -= Math.sign(x);
+      y -= Math.sign(y);
+    }
+    const norm = 1.79284291400159 - 0.85373472095314 * (x * x + y * y + z * z);
+    data.set([x * norm, y * norm, z * norm, 0], i * 4);
+  }
+  const texture = new DataTexture(data, 578, 1, RGBAFormat, FloatType);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /** Uniforms shared by every interior material of one body (layer table, cut plane, light). */
 export function createSharedUniforms(): Record<string, IUniform> {
   return {
+    uGradients: { value: gradientTable() },
     uCount: { value: 0 },
     uOuter: { value: new Array(MAX_LAYERS).fill(0) },
     uInner: { value: new Array(MAX_LAYERS).fill(0) },
@@ -63,6 +89,8 @@ export function createSharedUniforms(): Record<string, IUniform> {
     uSunDirObj: { value: new Vector3(1, 0, 0) },
     uSunLight: { value: 1 },
     uFlattening: { value: 1 },
+    /** The second equatorial axis over the first: 1 unless the body has three different axes. */
+    uEquatorialRatio: { value: 1 },
     uTime: { value: 0 },
   };
 }
@@ -87,13 +115,22 @@ export function writeLayerTable(shared: Record<string, IUniform>, drawn: readonl
   shared.uEmitGain!.value = kind === 'star' ? INTERIOR_LOOK.starGain : 1;
 }
 
+/** Both passes use the draw mesh's transform relative to its layer, in equatorial radii. */
+export const INTERIOR_VERTEX_POSITION = 'vBody = (uLocal * vec4(position, 1.0)).xyz;';
+export const INTERIOR_RADIUS = 'float bodyRadius(vec3 p) { return length(vec3(p.x, p.y / uEquatorialRatio, p.z / uFlattening)); }';
+export const INTERIOR_CLIP = 'bool clipped(vec3 p) { return uClipOn > 0.5 && dot(uPlane, p) > uPlaneOffset; }';
+export const FACE_RANGE = /* glsl */ `
+  float r = bodyRadius(p);
+  float aa = max(fwidth(r), 1e-5);
+  if (r > uRange.y + aa || r < uRange.x - aa) discard;`;
+
 const VERTEX = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
 uniform mat4 uLocal;
 varying vec3 vBody;
 void main() {
-  vBody = (uLocal * vec4(position, 1.0)).xyz;
+  ${INTERIOR_VERTEX_POSITION}
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
 }`;
@@ -119,14 +156,16 @@ uniform float uPlaneOffset;
 uniform vec3 uSunDirObj;
 uniform float uSunLight;
 uniform float uFlattening;
+uniform float uEquatorialRatio;
 uniform float uTime;
 uniform vec3 uCamObj;
 uniform int uLayer;
 uniform float uClipOn;
 varying vec3 vBody;
-${NOISE}
+${INTERIOR_NOISE}
 /** Ellipsoidal radius: 1 on the surface, layer boundaries at their drawn fractions. */
-float bodyRadius(vec3 p) { return length(vec3(p.xy, p.z / uFlattening)); }
+${INTERIOR_RADIUS}
+vec3 surfaceNormalAt(vec3 p) { return normalize(vec3(p.x, p.y / (uEquatorialRatio * uEquatorialRatio), p.z / (uFlattening * uFlattening))); }
 /** Colour and glow of layer i at radius r (top to bottom gradient). */
 vec3 layerColour(int i, float r, out float glow) {
   float top = uOuter[i];
@@ -136,9 +175,12 @@ vec3 layerColour(int i, float r, out float glow) {
   return mix(uTopColor[i], uBottomColor[i], t);
 }
 /** Grain and flow: rock is grainy, deep hot layers swirl slowly; the Sun's outer zone shows cells. All illustrative. */
-float texture3(int i, vec3 p, float r, float glow) {
-  float grain = fbm(p * 14.0) * 0.22 * (1.0 - clamp(glow - 1.0, 0.0, 0.7));
-  float swirl = snoise(vec3(p.xy * 5.0, p.z * 5.0) + vec3(0.0, 0.0, uTime * 0.03)) * 0.06 * clamp(glow - 0.6, 0.0, 1.0);
+float texture3(int i, vec3 p, float r, float glow, float pixel) {
+  float grain = fbm(p * 14.0, pixel * 14.0) * 0.22 * (1.0 - clamp(glow - 1.0, 0.0, 0.7));
+  float swirl = 0.0;
+  if (glow > 0.6) {
+    swirl = snoise(p * 5.0 + vec3(0.0, 0.0, uTime * 0.03)) * 0.06 * clamp(glow - 0.6, 0.0, 1.0);
+  }
   float cells = 0.0;
   if (uCells > 0.5 && i == 0) {
     vec3 dir = normalize(p);
@@ -160,7 +202,9 @@ float selectionScale(int i) {
   if (uSelected < 0) return 1.0;
   return i == uSelected ? 1.2 : ${INTERIOR_LOOK.unselected.toFixed(3)};
 }
-bool clipped(vec3 p) { return uClipOn > 0.5 && dot(uPlane, p) > uPlaneOffset; }
+${INTERIOR_CLIP}
+/** A pixel's size on the surface, in body radii. Call it before any discard or branch. */
+float pixelSize(vec3 p) { return max(length(dFdx(p)), length(dFdy(p))); }
 `;
 
 const OUTRO = /* glsl */ `
@@ -174,9 +218,8 @@ const FACE = /* glsl */ `
 uniform vec2 uRange;
 void main() {
   vec3 p = vBody;
-  float r = bodyRadius(p);
-  float aa = max(fwidth(r), 1e-5);
-  if (r > uRange.y + aa || r < uRange.x - aa) discard;
+  float pixel = pixelSize(p);
+  ${FACE_RANGE}
   // Soft membership of each layer: a band where the bound is a range, a pixel-wide edge where it is sharp.
   vec3 colour = vec3(0.0);
   float glow = 0.0;
@@ -189,7 +232,7 @@ void main() {
     float w = (1.0 - smoothstep(uOuter[i] - halfTop, uOuter[i] + halfTop, r)) * (uInner[i] <= 0.0 ? 1.0 : smoothstep(uInner[i] - halfBottom, uInner[i] + halfBottom, r));
     if (w <= 0.0) continue;
     float g;
-    vec3 c = layerColour(i, r, g) * texture3(i, p, r, g);
+    vec3 c = layerColour(i, r, g) * texture3(i, p, r, g, pixel);
     colour += c * w;
     glow += g * w;
     select += selectionScale(i) * w;
@@ -225,12 +268,13 @@ void main() {
 const SHELL = /* glsl */ `
 void main() {
   vec3 p = vBody;
+  float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
-  vec3 n = normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
+  vec3 n = surfaceNormalAt(p);
   vec3 v = normalize(uCamObj - p);
   float g;
-  vec3 colour = layerColour(uLayer, uOuter[uLayer], g) * texture3(uLayer, p, r, g);
+  vec3 colour = layerColour(uLayer, uOuter[uLayer], g) * texture3(uLayer, p, r, g, pixel);
   float sun = max(dot(n, uSunDirObj), 0.0);
   float facing = max(dot(n, v), 0.0);
   float rim = pow(1.0 - facing, 3.0);
@@ -254,11 +298,12 @@ void main() {
 const HOLLOW = /* glsl */ `
 void main() {
   vec3 p = vBody;
+  float pixel = pixelSize(p);
   if (clipped(p)) discard;
   float r = bodyRadius(p);
-  vec3 n = -normalize(vec3(p.xy, p.z / (uFlattening * uFlattening)));
+  vec3 n = -surfaceNormalAt(p);
   float g;
-  vec3 colour = layerColour(uLayer, uInner[uLayer], g) * texture3(uLayer, p, r, g);
+  vec3 colour = layerColour(uLayer, uInner[uLayer], g) * texture3(uLayer, p, r, g, pixel);
   // A soft lower boundary: the inside of the cap blends toward the layer below (illustrative).
   if (uBandBottom[uLayer] > 0.0 && uLayer + 1 < uCount) {
     float gb;
@@ -289,5 +334,6 @@ export function createInteriorMaterial(part: InteriorPart, shared: Record<string
     fragmentShader: `${HEADER}\n${fragment}`,
     uniforms: { ...shared, ...own },
     side: part === 'face' ? DoubleSide : part === 'hollow' ? BackSide : FrontSide,
+    shadowSide: DoubleSide,
   });
 }

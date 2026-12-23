@@ -2,14 +2,18 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { useChapterStore } from '../state/chapterStore';
+import { useExploreStore } from '../state/exploreStore';
+import { useSelectionStore } from '../state/selectionStore';
 import { createCatalog } from '../core/catalog/catalog';
 import { calendarToJd } from '../core/time/julian';
 import { utcToTdb } from '../core/time/timescales';
 import { useSkyStore } from '../state/skyStore';
 import { useTimeStore } from '../state/timeStore';
 import { useTourStore } from '../state/tourStore';
-import { makeCatalogFiles } from '../test/fixtures';
+import { makeCatalogFiles, makeTableBody, MOON_TABLE_RANGE } from '../test/fixtures';
 import { BottomBar } from './BottomBar';
+import { useViewStore } from '../state/viewStore';
 import { timelineRangeTdb } from './timeline';
 
 const files = makeCatalogFiles();
@@ -86,5 +90,77 @@ describe('BottomBar', () => {
     useSkyStore.setState({ ref: { tiers: { '2k': 'x' }, sourceId: 'nasa-svs-deep-star-maps' }, status: 'ready' });
     render(<BottomBar catalog={catalog} />);
     expect(screen.getByText(/Sky:/)).toBeInTheDocument();
+  });
+});
+
+describe('BottomBar chapters button', () => {
+  beforeEach(() => {
+    useExploreStore.getState().leave();
+    useChapterStore.getState().stop();
+  });
+
+  it('is aria-disabled with no selection and a click does nothing', async () => {
+    useSelectionStore.setState({ selectedId: null });
+    render(<BottomBar catalog={catalog} />);
+    const button = screen.getByRole('button', { name: 'Chapters' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('title', 'Select a body to play its chapters');
+    await userEvent.click(button);
+    expect(useExploreStore.getState().active).toBe(false);
+    expect(useChapterStore.getState().bodyId).toBeNull();
+  });
+
+  it('with a selection, a click starts Explore on it and plays', async () => {
+    useSelectionStore.setState({ selectedId: 'earth' });
+    render(<BottomBar catalog={catalog} />);
+    const button = screen.getByRole('button', { name: 'Chapters' });
+    expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('title', "Play the selected body's chapters (key C)");
+    expect(button).toHaveAttribute('data-chapter-control');
+    expect(button).toHaveAttribute('aria-keyshortcuts', 'C');
+    await userEvent.click(button);
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'earth' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'earth', playing: true });
+    useExploreStore.getState().leave();
+  });
+});
+
+describe('Fly buttons', () => {
+  it('move while Enter or Space is held, as they do while pressed', () => {
+    useViewStore.setState({ view: 'fly', throttle: 0 });
+    render(<BottomBar catalog={catalog} />);
+    const forward = screen.getByRole('button', { name: 'Forward' });
+    const back = screen.getByRole('button', { name: 'Back' });
+    fireEvent.keyDown(forward, { key: 'Enter' });
+    expect(useViewStore.getState().throttle).toBe(1);
+    fireEvent.keyUp(forward, { key: 'Enter' });
+    expect(useViewStore.getState().throttle).toBe(0);
+    fireEvent.keyDown(back, { key: ' ' });
+    expect(useViewStore.getState().throttle).toBe(-1);
+    fireEvent.blur(back);
+    expect(useViewStore.getState().throttle).toBe(0);
+    fireEvent.keyDown(back, { key: 'x' });
+    expect(useViewStore.getState().throttle).toBe(0);
+    useViewStore.setState({ view: 'orbit' });
+  });
+});
+
+describe('bodies without a position at the date', () => {
+  const asteroid = (id: string, name: string) => ({ ...makeTableBody(), id, name });
+  const show = (...extra: ReturnType<typeof asteroid>[]) => {
+    const f = makeCatalogFiles();
+    f.bodies.bodies.push(...extra);
+    render(<BottomBar catalog={createCatalog(f.regions, f.sources, [f.bodies])} />);
+  };
+  it('names them, and says nothing about rough planet positions', () => {
+    useTimeStore.setState({ jdTdb: MOON_TABLE_RANGE.to + 1 });
+    show(asteroid('eros', 'Eros'), asteroid('pallas', 'Pallas'));
+    expect(screen.getByText('Not shown (no known position at this date): Eros, Pallas.')).toBeInTheDocument();
+    expect(screen.queryByText(/lower-accuracy|lower accuracy/)).not.toBeInTheDocument();
+  });
+  it('counts them when there are more than three', () => {
+    useTimeStore.setState({ jdTdb: MOON_TABLE_RANGE.to + 1 });
+    show(...['a', 'b', 'c', 'd'].map(id => asteroid('body-' + id, id)));
+    expect(screen.getByText('Not shown (no known position at this date): 4 bodies.')).toBeInTheDocument();
   });
 });

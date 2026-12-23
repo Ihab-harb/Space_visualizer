@@ -101,6 +101,7 @@ export function normalMapFromHeight(height: Float32Array, width: number, rows: n
 
 /** Finds a threshold separating known land points from known water points; throws if they overlap. */
 export function calibrateMask(values: ArrayLike<number>, width: number, height: number, land: LonLat[], water: LonLat[]): { threshold: number; waterAbove: boolean } {
+  if (land.length === 0 || water.length === 0) throw new Error('calibrateMask needs at least one land and one water point');
   const l = land.map((p) => sampleEquirect(values, width, height, p.lonDeg, p.latDeg));
   const w = water.map((p) => sampleEquirect(values, width, height, p.lonDeg, p.latDeg));
   const [lMin, lMax, wMin, wMax] = [Math.min(...l), Math.max(...l), Math.min(...w), Math.max(...w)];

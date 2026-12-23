@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "sun",
-  "generatedAt": "2026-11-14T12:43:12.320Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": {
     "radiusKm": {
       "value": 695700,
@@ -189,6 +189,12 @@
       "sourceId": "nssdca-sun-fact-sheet"
     }
   },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
   "missions": [
     {
       "id": "helios-1",
@@ -258,5 +264,7 @@
     }
   ],
   "discovery": null,
-  "features": null
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
 }

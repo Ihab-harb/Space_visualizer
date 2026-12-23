@@ -2,10 +2,14 @@ import type { Atmosphere, NumberDensityGas } from '../../src/core/details/schema
 import { cellText, parseHtml } from '../lib/html';
 import { sheetText } from './nssdcPlanetSheet';
 
+const scaledRows = new Map([
+  ['Mass', 'kg'], ['Semimajor axis', 'km'], ['Perigee', 'km'], ['Apogee', 'km'],
+]);
+
 /**
  * The Moon Fact Sheet: row label -> the Moon's number (the first number in the first cell after the label).
  * The label is the text before the first "(", without the footnote asterisk, e.g. "Perigee (10^6 km)*" -> "Perigee".
- * The first row with a given label wins.
+ * Convert the mass to kg and the three orbit distances to km. The first row with a given label wins.
  */
 export function parseMoonFactSheet(html: string): Map<string, number> {
   const out = new Map<string, number>();
@@ -16,7 +20,18 @@ export function parseMoonFactSheet(html: string): Map<string, number> {
     const label = cellText(ths[0]!).split('(')[0]!.replace(/\*/g, '').trim();
     const number = /-?\d[\d,]*(?:\.\d+)?/.exec(cellText(tds[0]!));
     if (!label || !number || out.has(label)) continue;
-    out.set(label, Number(number[0].replace(/,/g, '')));
+    const value = Number(number[0].replace(/,/g, ''));
+    const unit = scaledRows.get(label);
+    if (!unit) {
+      out.set(label, value);
+      continue;
+    }
+    const scale = /\(\s*10\s*<sup>\s*(-?\d+)\s*<\/sup>\s*(kg|km)\s*\)/i.exec(ths[0]!.innerHTML);
+    const factor = scale && 10 ** Number(scale[1]);
+    if (!factor || !Number.isFinite(factor) || scale[2] !== unit) {
+      throw new Error(`NSSDCA Moon fact sheet: unknown unit in "${cellText(ths[0]!)}"`);
+    }
+    out.set(label, Number((value * factor).toPrecision(12)));
   }
   return out;
 }
@@ -48,7 +63,9 @@ export function parseMoonExosphere(html: string, sourceId: string): Atmosphere {
       const m = /^(.+?)\s*(?:\(([^)]+)\))?\s*-\s*([\d,]+(?:\.\d+)?)$/.exec(entry);
       if (!m) throw new Error(`Moon fact sheet: unrecognised exosphere entry "${entry}"`);
       const name = m[1]!.trim();
-      numberDensity.push({ name, formula: m[2] ?? KNOWN_FORMULAS[name] ?? name, amount: Number(m[3]!.replace(/,/g, '')), unit: 'cm⁻³', upperLimit: true, sourceId });
+      const formula = m[2] ?? KNOWN_FORMULAS[name];
+      if (formula === undefined) throw new Error(`Moon fact sheet: no formula for "${name}" on the sheet or in KNOWN_FORMULAS`);
+      numberDensity.push({ name, formula, amount: Number(m[3]!.replace(/,/g, '')), unit: 'cm⁻³', upperLimit: true, sourceId });
     }
   }
   if (numberDensity.length === 0) throw new Error('Moon fact sheet: no exosphere densities found');
@@ -57,6 +74,9 @@ export function parseMoonExosphere(html: string, sourceId: string): Atmosphere {
   while (p < lines.length && lines[p] === '') p++;
   const caveat: string[] = [];
   for (; p < lines.length && lines[p] !== ''; p++) caveat.push(lines[p]!);
+  // Every density is marked as an upper limit, so the sheet must still say so.
+  if (caveat.length === 0) throw new Error('Moon fact sheet: no caveat paragraph after the composition block');
+  if (!/upper limits?/i.test(caveat.join(' '))) throw new Error('Moon fact sheet: the caveat after the composition block does not say the numbers are upper limits');
   const text = [caveat.join(' '), ...extras].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   return { basis, kind: 'exosphere', major: [], minor: [], numberDensity, note: text ? { text, sourceId } : null };
 }

@@ -1,24 +1,32 @@
+import { buildSmallBodies, type SmallBodyReport } from './smallBodies';
 import type { FactKey } from '../../src/core/catalog/facts';
-import type { ApproxTable, Body, BodiesFile, ChebyshevFile, HorizonsCheck, ImageryFile, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
-import { chebyshevRange, evaluateChebyshev } from '../../src/core/ephemeris/chebyshev';
-import { meanElementsGeocentricKm } from '../../src/core/ephemeris/meanElements';
+import type { ExhibitIndex } from '../../src/core/exhibit/schema';
+import type { ApproxTable, Body, BodiesFile, ChebyshevFile, EphemerisTable, HorizonsCheck, ImageryFile, SatelliteOrbit, PlanetApproxOrbit, Region, Render, RegionsFile, SourcedValue, SourcesFile } from '../../src/core/catalog/schema';
+import { chebyshevRange } from '../../src/core/ephemeris/chebyshev';
 import { planetApproxState, selectTable } from '../../src/core/ephemeris/planetApprox';
 import { systemState } from '../../src/core/ephemeris/system';
+import { tableRange } from '../../src/core/ephemeris/tables';
 import { ARCSEC } from '../../src/core/math/angles';
 import { angleBetween, length, sub as vsub, type Vec3 } from '../../src/core/math/vec3';
 import { calendarToJd } from '../../src/core/time/julian';
+import { horizonsCheckFrom, measureTable, type EphemerisCheck } from '../lib/tableCheck';
 import type { FetchedText } from '../lib/fetchCached';
 import type { HorizonsMoonCheck, HorizonsReference } from '../sources/horizons';
 import { parseApproxPos, type ApproxPosData, type ApproxRow } from '../sources/jplApproxPos';
-import { parseMoonMeanElements } from '../sources/jplSatElem';
-import { parseGmKernel } from '../sources/naifGm';
+import { parseGmKernel, systemMassRatio } from '../sources/naifGm';
 import { parsePckAssignments, radiiFor, rotationModelFor } from '../sources/naifPck';
 import { DESCRIPTION_PAGES, parseMetaDescription } from '../sources/nasaScience';
 import { parsePlanetFactSheet, parseSunFactSheet, parseSunNumber, planetFact, sunFact, type PlanetFactSheet } from '../sources/nssdcFactSheet';
 import { parseMoonFactSheet } from '../sources/nssdcMoonSheet';
-import { nasaScienceSpec, planetSheetSpec, SOURCE_SPECS, toSource } from '../sources/registry';
+import { parseMarsSatellites, parseSatelliteSheet, readSatelliteSyncNote, type SatelliteRow } from '../sources/nssdcSatelliteSheet';
+import { parseSatellitePhysical, type SatellitePhysical } from '../sources/jplSatPhys';
+import { nasaScienceSpec, planetSheetSpec, satelliteSheetSpec, SATELLITE_SHEETS, SOURCE_SPECS, toSource, type SatelliteSheetId } from '../sources/registry';
+import { foldText } from '../../src/core/details/featureId';
+import { buildDwarfBodies, type DwarfPages } from './dwarfSpecs';
+import { MOON_SPECS, type MoonSpec } from './moonSpecs';
 
 type DescribedBody = keyof typeof DESCRIPTION_PAGES;
+type PlanetId = 'mercury' | 'venus' | 'earth' | 'mars' | 'jupiter' | 'saturn' | 'uranus' | 'neptune';
 
 export interface PipelineInputs {
   approxPos: FetchedText;
@@ -27,13 +35,21 @@ export interface PipelineInputs {
   pck: FetchedText;
   gmKernel: FetchedText;
   moonSheet: FetchedText;
-  satElemPage: FetchedText;
   /** public/data/solar-system/ephemeris/moon.json */
   moonTable: ChebyshevFile;
   moonCheck: HorizonsMoonCheck;
+  /** NSSDCA pages with the satellite tables, and the JPL satellite physical parameters page. */
+  satelliteSheets: Record<SatelliteSheetId, FetchedText>;
+  satPhysPage: FetchedText;
+  /** public/data/solar-system/ephemeris/<id>.json and pipeline/reference/ephemeris-checks/<id>.json for the major moons and small bodies. */
+  ephemerisTables: ReadonlyMap<string, EphemerisTable>;
+  ephemerisChecks: ReadonlyMap<string, EphemerisCheck>;
+  smallBodyReports: ReadonlyMap<string, SmallBodyReport>;
   descriptions: Record<DescribedBody, FetchedText>;
   horizons: HorizonsReference;
+  dwarfs: { pages: DwarfPages; plutoCentre: HorizonsReference };
   imagery: ImageryFile;
+  exhibit?: ExhibitIndex;
 }
 
 export interface PipelineOutput {
@@ -43,7 +59,7 @@ export interface PipelineOutput {
 }
 
 interface PlanetSpec {
-  id: Exclude<DescribedBody, 'sun' | 'moon'>;
+  id: PlanetId;
   name: string;
   naifId: number;
   column: string;
@@ -58,11 +74,11 @@ export const PLANET_SPECS: PlanetSpec[] = [
   { id: 'mercury', name: 'Mercury', naifId: 199, column: 'MERCURY', approxRow: 'Mercury', color: '#9a9894', represents: 'planet', render: { shader: 'rocky', atmosphere: null, lommelSeeliger: 0.85, normalStrength: 1, bandFlow: false } },
   { id: 'venus', name: 'Venus', naifId: 299, column: 'VENUS', approxRow: 'Venus', color: '#e2c48e', represents: 'planet', render: { shader: 'venus', atmosphere: 'venus', lommelSeeliger: 0, normalStrength: 0, bandFlow: false } },
   { id: 'earth', name: 'Earth', naifId: 399, column: 'EARTH', approxRow: 'EM Bary', color: '#4c7bd0', represents: 'earth-moon-barycenter', render: { shader: 'earth', atmosphere: 'earth', lommelSeeliger: 0, normalStrength: 1, bandFlow: false } },
-  { id: 'mars', name: 'Mars', naifId: 499, column: 'MARS', approxRow: 'Mars', color: '#c4673d', represents: 'planet', render: { shader: 'rocky', atmosphere: 'mars', lommelSeeliger: 0.4, normalStrength: 1, bandFlow: false } },
-  { id: 'jupiter', name: 'Jupiter', naifId: 599, column: 'JUPITER', approxRow: 'Jupiter', color: '#d6b48a', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
-  { id: 'saturn', name: 'Saturn', naifId: 699, column: 'SATURN', approxRow: 'Saturn', color: '#e5d09c', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'mars', name: 'Mars', naifId: 499, column: 'MARS', approxRow: 'Mars', color: '#c4673d', represents: 'system-barycentre', render: { shader: 'rocky', atmosphere: 'mars', lommelSeeliger: 0.4, normalStrength: 1, bandFlow: false } },
+  { id: 'jupiter', name: 'Jupiter', naifId: 599, column: 'JUPITER', approxRow: 'Jupiter', color: '#d6b48a', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'saturn', name: 'Saturn', naifId: 699, column: 'SATURN', approxRow: 'Saturn', color: '#e5d09c', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
   { id: 'uranus', name: 'Uranus', naifId: 799, column: 'URANUS', approxRow: 'Uranus', color: '#a3dbe2', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
-  { id: 'neptune', name: 'Neptune', naifId: 899, column: 'NEPTUNE', approxRow: 'Neptune', color: '#4b70d8', represents: 'planet', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
+  { id: 'neptune', name: 'Neptune', naifId: 899, column: 'NEPTUNE', approxRow: 'Neptune', color: '#4b70d8', represents: 'system-barycentre', render: { shader: 'giant', atmosphere: null, lommelSeeliger: 0, normalStrength: 0, bandFlow: true } },
 ];
 
 export const SOLAR_SYSTEM_REGION: Region = {
@@ -103,15 +119,15 @@ const PLANET_FACT_ROWS: Array<{ key: FactKey; row: string; scale?: number; note?
   { key: 'hasGlobalMagneticField', row: 'Global Magnetic Field?' },
 ];
 
-const MOON_SHEET_ROWS: Array<{ key: FactKey; row: string; scale?: number; note?: string }> = [
-  { key: 'massKg', row: 'Mass', scale: 1e24 },
+const MOON_SHEET_ROWS: Array<{ key: FactKey; row: string; note?: string }> = [
+  { key: 'massKg', row: 'Mass' },
   { key: 'meanRadiusKm', row: 'Volumetric mean radius' },
   { key: 'densityKgM3', row: 'Mean density' },
   { key: 'surfaceGravityMS2', row: 'Surface gravity' },
   { key: 'escapeVelocityKmS', row: 'Escape velocity' },
-  { key: 'meanDistanceFromParentKm', row: 'Semimajor axis', scale: 1e6 },
-  { key: 'periapsisKm', row: 'Perigee', scale: 1e6, note: 'Mean perigee (NSSDCA).' },
-  { key: 'apoapsisKm', row: 'Apogee', scale: 1e6, note: 'Mean apogee (NSSDCA).' },
+  { key: 'meanDistanceFromParentKm', row: 'Semimajor axis' },
+  { key: 'periapsisKm', row: 'Perigee', note: 'Mean perigee (NSSDCA).' },
+  { key: 'apoapsisKm', row: 'Apogee', note: 'Mean apogee (NSSDCA).' },
   { key: 'orbitalPeriodDays', row: 'Revolution period', note: 'About Earth.' },
   { key: 'synodicPeriodDays', row: 'Synodic period' },
   { key: 'meanOrbitalVelocityKmS', row: 'Mean orbital velocity', note: 'About Earth.' },
@@ -135,11 +151,10 @@ const MOON_PLANETARY_ROWS: Array<{ key: FactKey; row: string }> = [
 function moonFacts(planetSheet: PlanetFactSheet, moonSheet: Map<string, number>): Body['facts'] {
   const facts: Body['facts'] = {};
   const sheetId = planetSheetSpec('moon', 'Moon').id;
-  for (const { key, row, scale, note } of MOON_SHEET_ROWS) {
+  for (const { key, row, note } of MOON_SHEET_ROWS) {
     const v = moonSheet.get(row);
     if (v === undefined) throw new Error(`Moon fact sheet row "${row}" not found`);
-    // toPrecision removes float noise from the unit scaling (0.3844 * 1e6 -> 384400).
-    facts[key] = { value: scale ? Number((v * scale).toPrecision(12)) : v, sourceId: sheetId, ...(note ? { note } : {}) };
+    facts[key] = { value: v, sourceId: sheetId, ...(note ? { note } : {}) };
   }
   for (const { key, row } of MOON_PLANETARY_ROWS) {
     const cell = planetFact(planetSheet, row, 'MOON');
@@ -238,6 +253,8 @@ function withHorizonsCheck(orbit: PlanetApproxOrbit, bodyId: string, horizons: H
   return { ...orbit, tables };
 }
 
+export const MOON_TABLE_FILE = 'solar-system/ephemeris/moon.json';
+
 const GM_EARTH_ID = 399;
 const GM_MOON_ID = 301;
 const HELD_OUT_KM_TOLERANCE = 1e-6;
@@ -245,18 +262,9 @@ const HELD_OUT_ARCSEC_TOLERANCE = 1e-4;
 
 /** Fail unless the committed table reproduces its held-out summary on the committed held-out subset. */
 function checkHeldOutAgainstTable(table: ChebyshevFile, check: HorizonsMoonCheck): void {
-  let maxKm = 0;
-  let maxArcsec = 0;
-  let used = 0;
-  for (const sample of check.heldOut) {
-    // The Horizons fetch ran a few days past the table's last segment; those samples say nothing about the table.
-    const p = evaluateChebyshev(table, sample.jdTdb);
-    if (!p) continue;
-    used += 1;
-    maxKm = Math.max(maxKm, length(vsub(p, sample.positionKm)));
-    maxArcsec = Math.max(maxArcsec, angleBetween(p, sample.positionKm) / ARCSEC);
-  }
-  if (used < check.heldOut.length * 0.99) throw new Error(`Moon held-out check: only ${used} of ${check.heldOut.length} samples fall inside the committed table`);
+  const measured = measureTable(table, check.heldOut);
+  if (!measured.sampleCount) throw new Error('Moon held-out check: no samples fall inside the committed table');
+  const { maxDistanceErrorKm: maxKm, maxAngularErrorArcsec: maxArcsec } = measured;
   const { maxDistanceErrorKm, maxAngularErrorArcsec } = check.heldOutSummary;
   if (maxKm > maxDistanceErrorKm + HELD_OUT_KM_TOLERANCE || maxArcsec > maxAngularErrorArcsec + HELD_OUT_ARCSEC_TOLERANCE) {
     throw new Error(
@@ -265,59 +273,22 @@ function checkHeldOutAgainstTable(table: ChebyshevFile, check: HorizonsMoonCheck
   }
 }
 
-/** Mean-elements error against the Horizons Moon positions that fall outside the table (1800-2050) but inside the elements' range. */
-function meanElementsCheck(m: SatelliteOrbit['meanElements'], check: HorizonsMoonCheck): HorizonsCheck | undefined {
-  let count = 0;
-  let maxAngle = 0;
-  let maxDistance = 0;
-  for (const ref of check.referenceDates) {
-    if (ref.jdTdb >= TABLE1_RANGE[0] && ref.jdTdb < TABLE1_RANGE[1]) continue;
-    if (ref.jdTdb < m.validFromJdTdb || ref.jdTdb > m.validToJdTdb) continue;
-    const p = meanElementsGeocentricKm(m, ref.jdTdb);
-    count += 1;
-    maxAngle = Math.max(maxAngle, angleBetween(p, ref.positionKm) / ARCSEC);
-    maxDistance = Math.max(maxDistance, length(vsub(p, ref.positionKm)));
-  }
-  if (count === 0) return undefined;
-  return { sampleCount: count, maxAngularErrorArcsec: Math.round(maxAngle * 10) / 10, maxDistanceErrorKm: Math.round(maxDistance), sourceId: SOURCE_SPECS.jplHorizons.id };
-}
-
 function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOrbit {
   const gmEarth = gm.get(GM_EARTH_ID);
   const gmMoon = gm.get(GM_MOON_ID);
   if (gmEarth === undefined || gmMoon === undefined) throw new Error('GM kernel: BODY399_GM or BODY301_GM missing');
   checkHeldOutAgainstTable(inputs.moonTable, inputs.moonCheck);
-  const row = parseMoonMeanElements(inputs.satElemPage.text);
-  if (row.epoch !== '2000-01-01.5') throw new Error(`JPL satellite elements: expected epoch 2000-01-01.5, got ${row.epoch}`);
-  if (!row.hasEphemerisWarning) throw new Error('JPL satellite elements: the "not intended for ephemeris computation" warning is no longer on the page');
   const range = chebyshevRange(inputs.moonTable);
-  const meanElements: SatelliteOrbit['meanElements'] = {
-    sourceId: SOURCE_SPECS.jplSatElem.id,
-    epochJdTdb: 2451545.0, // 2000-01-01.5 TDB
-    aKm: row.aKm,
-    e: row.e,
-    argPeriDeg: row.argPeriDeg,
-    meanAnomalyDeg: row.meanAnomalyDeg,
-    iDeg: row.iDeg,
-    nodeDeg: row.nodeDeg,
-    siderealPeriodDays: row.siderealPeriodDays,
-    apsisPeriodYears: row.apsisPeriodYears,
-    nodePeriodYears: row.nodePeriodYears,
-    validFromJdTdb: TABLE2_RANGE[0],
-    validToJdTdb: TABLE2_RANGE[1],
-    note: 'JPL warns these mean elements are "not intended for ephemeris computation"; they are used only outside 1800–2050.',
-  };
-  const horizonsCheck = meanElementsCheck(meanElements, inputs.moonCheck);
   return {
     type: 'satellite',
     table: {
-      file: 'solar-system/ephemeris/moon.json',
+      kind: 'chebyshev',
+      file: MOON_TABLE_FILE,
       sourceId: inputs.moonTable.sourceId,
       validFromJdTdb: range.fromJdTdb,
       validToJdTdb: range.toJdTdb,
       horizonsCheck: { ...inputs.moonCheck.heldOutSummary, sourceId: SOURCE_SPECS.jplHorizons.id },
     },
-    meanElements: horizonsCheck ? { ...meanElements, horizonsCheck } : meanElements,
     barycentre: {
       massRatio: {
         value: gmMoon / (gmEarth + gmMoon),
@@ -328,22 +299,121 @@ function moonOrbit(inputs: PipelineInputs, gm: Map<number, number>): SatelliteOr
   };
 }
 
-/** Earth's centre (barycentre corrected by the Moon's share) against Horizons body 399, over the samples inside Table 1. */
-function earthCentreCheck(bodies: readonly Body[], moonTable: ChebyshevFile, horizons: HorizonsReference): HorizonsCheck {
-  const tables = new Map([['moon', moonTable]]);
+const SATELLITE_SHEET_TITLES: Record<SatelliteSheetId, string> = { mars: 'Mars', jupiter: 'Jovian', saturn: 'Saturnian', neptune: 'Neptunian' };
+
+interface MoonContext {
+  gm: ReadonlyMap<number, number>;
+  pck: Map<string, number[]>;
+  sheets: Record<SatelliteSheetId, Map<string, SatelliteRow>>;
+  syncNote: string;
+  phys: ReadonlyMap<number, SatellitePhysical>;
+  description: (id: string) => NonNullable<Body['description']>;
+}
+
+/** A major moon: facts from its NSSDCA satellite row and the JPL physical parameters, and its orbit on the committed Horizons table. */
+export function majorMoon(spec: MoonSpec, inputs: PipelineInputs, ctx: MoonContext): Body {
+  const row = ctx.sheets[spec.sheet].get(foldText(spec.sheetRow));
+  if (!row) throw new Error(`${spec.id}: no row "${spec.sheetRow}" on the ${spec.sheet} satellite sheet`);
+  const phys = ctx.phys.get(spec.naifId);
+  if (!phys) throw new Error(`${spec.id}: NAIF ${spec.naifId} not found in the JPL satellite physical parameters`);
+  const table = inputs.ephemerisTables.get(spec.id);
+  const check = inputs.ephemerisChecks.get(spec.id);
+  if (!table) throw new Error(`${spec.id}: no committed ephemeris table`);
+  if (!check) throw new Error(`${spec.id}: no ephemeris check file`);
+  const sheetId = satelliteSheetSpec(spec.sheet, SATELLITE_SHEET_TITLES[spec.sheet]).id;
+  const fact = (value: number | string | null, extra: { note?: string } = {}): SourcedValue | undefined =>
+    value === null ? undefined : { value, sourceId: sheetId, ...extra };
+
+  const facts: Body['facts'] = {};
+  const set = (key: FactKey, value: SourcedValue | undefined) => { if (value) facts[key] = value; };
+  set('massKg', fact(row.massKg));
+  set('densityKgM3', fact(row.densityKgM3));
+  set('geometricAlbedo', fact(row.albedo));
+  set('meanDistanceFromParentKm', fact(row.semiMajorAxisKm));
+  set('orbitalPeriodDays', fact(row.orbitalPeriodDays, row.retrograde ? { note: 'Retrograde.' } : {}));
+  set('orbitalInclinationDeg', fact(row.inclinationDeg));
+  set('orbitalEccentricity', fact(row.eccentricity));
+  if (row.rotation?.kind === 'synchronous') set('siderealRotationHours', fact('Synchronous', { note: ctx.syncNote }));
+  else if (row.rotation) set('siderealRotationHours', fact(Number((row.rotation.days * 24).toPrecision(12))));
+  facts.meanRadiusKm = {
+    value: phys.meanRadiusKm.value,
+    sourceId: SOURCE_SPECS.jplSatPhys.id,
+    ...(phys.meanRadiusKm.sigma !== null ? { uncertainty: phys.meanRadiusKm.sigma } : {}),
+  };
+
+  const range = tableRange(table);
+  const parent = PLANET_SPECS.find((p) => p.id === spec.parentId)!;
+  const radii = radiiFor(ctx.pck, spec.naifId);
+  const pckRadii = ctx.pck.get(`BODY${spec.naifId}_RADII`)!;
+  return {
+    id: spec.id,
+    name: spec.name,
+    category: 'moon',
+    parentId: spec.parentId,
+    regionId: SOLAR_SYSTEM_REGION.id,
+    naifId: spec.naifId,
+    facts,
+    orbit: {
+      type: 'satellite',
+      table: {
+        kind: table.kind ?? 'chebyshev',
+        file: `solar-system/ephemeris/${spec.id}.json`,
+        sourceId: table.sourceId,
+        validFromJdTdb: range.fromJdTdb,
+        validToJdTdb: range.toJdTdb,
+        horizonsCheck: horizonsCheckFrom(check, SOURCE_SPECS.jplHorizons.id),
+      },
+      barycentre: {
+        massRatio: {
+          value: systemMassRatio(ctx.gm, spec.naifId, spec.systemNaifId),
+          sourceId: SOURCE_SPECS.naifGm.id,
+          note: `${spec.name}'s share of the ${parent.name} system mass (DE440 GM values).`,
+        },
+      },
+    },
+    rotation: { sourceId: SOURCE_SPECS.naifPck.id, ...rotationModelFor(ctx.pck, spec.naifId) },
+    shape: {
+      ...radii,
+      ...(pckRadii[0] !== pckRadii[1] ? { triaxialRadiiKm: [pckRadii[0]!, pckRadii[1]!, pckRadii[2]!] as [number, number, number] } : {}),
+      sourceId: SOURCE_SPECS.naifPck.id,
+    },
+    description: ctx.description(spec.id),
+    imagery: inputs.imagery.bodies[spec.id] ?? null,
+    render: spec.render,
+    display: { color: spec.color, note: 'illustrative' },
+  };
+}
+
+/**
+ * A planet drawn off its barycentre: the composed centre (barycentre minus the moons' shares) against the Horizons
+ * body centre, over the samples inside Table 1. Distance is the 3-D separation; the angle is seen from the Sun.
+ */
+export function centreCheck(
+  bodies: readonly Body[],
+  tables: ReadonlyMap<string, EphemerisTable>,
+  horizons: HorizonsReference,
+  bodyId: string,
+  sampleBody: string,
+): HorizonsCheck {
   let count = 0;
   let maxAngle = 0;
   let maxDistance = 0;
-  for (const sample of horizons.samples.filter((s) => s.body === 'earth-centre')) {
+  for (const sample of horizons.samples.filter((s) => s.body === sampleBody)) {
     if (sample.jdTdb < TABLE1_RANGE[0] || sample.jdTdb >= TABLE1_RANGE[1]) continue;
-    const p = systemState(bodies, tables, sample.jdTdb).get('earth')!.positionKm;
+    const p = systemState(bodies, tables, sample.jdTdb).get(bodyId)!.positionKm;
     const ref = sample.positionKm as unknown as Vec3;
     count += 1;
     maxAngle = Math.max(maxAngle, angleBetween(p, ref) / ARCSEC);
-    maxDistance = Math.max(maxDistance, Math.abs(length(p) - length(ref))); // same convention as the planet tables' checks
+    maxDistance = Math.max(maxDistance, length(vsub(p, ref)));
   }
-  if (count === 0) throw new Error('No Horizons Earth-centre samples inside 1800–2050');
-  return { sampleCount: count, maxAngularErrorArcsec: Math.round(maxAngle * 10) / 10, maxDistanceErrorKm: Math.round(maxDistance), sourceId: SOURCE_SPECS.jplHorizons.id };
+  if (count === 0) throw new Error(`No Horizons ${sampleBody} samples inside 1800–2050`);
+  // Rounding to tenths of an arcsecond would erase the measured error of the Pluto table.
+  const precise = bodies.find(b => b.id === bodyId)?.orbit.type === 'table';
+  return {
+    sampleCount: count, sourceId: SOURCE_SPECS.jplHorizons.id,
+    maxAngularErrorArcsec: precise ? maxAngle : Math.round(maxAngle * 10) / 10,
+    maxDistanceErrorKm: precise ? maxDistance : Math.round(maxDistance),
+  };
 }
 
 export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): PipelineOutput {
@@ -353,8 +423,20 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
   const pck = parsePckAssignments(inputs.pck.text);
   const moonSheet = parseMoonFactSheet(inputs.moonSheet.text);
   const gm = parseGmKernel(inputs.gmKernel.text);
+  const small = buildSmallBodies(inputs.smallBodyReports, inputs.ephemerisTables, gm);
   const pckId = SOURCE_SPECS.naifPck.id;
-  const description = (id: DescribedBody) => ({ text: parseMetaDescription(inputs.descriptions[id].text), sourceId: `nasa-science-${id}` });
+  const description = (id: string) => {
+    const page = inputs.descriptions[id as DescribedBody];
+    if (!page) throw new Error(`No NASA Science page fetched for "${id}"`);
+    return { text: parseMetaDescription(page.text), sourceId: `nasa-science-${id}` };
+  };
+  const sheetIds = Object.keys(SATELLITE_SHEETS) as SatelliteSheetId[];
+  const sheets = Object.fromEntries(sheetIds.map((id) =>
+    [id, id === 'mars' ? parseMarsSatellites(inputs.satelliteSheets.mars.text) : parseSatelliteSheet(inputs.satelliteSheets[id].text)])) as Record<SatelliteSheetId, Map<string, SatelliteRow>>;
+  const phys = parseSatellitePhysical(inputs.satPhysPage.text);
+  // The footnote is read from the page it is cited to, so a page that drops it fails the build.
+  const syncNote = readSatelliteSyncNote(inputs.satelliteSheets.neptune.text);
+  for (const id of ['jupiter', 'saturn'] as const) readSatelliteSyncNote(inputs.satelliteSheets[id].text);
 
   const sun: Body = {
     id: 'sun',
@@ -408,14 +490,25 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     display: { color: '#c9c5bd', note: 'illustrative' },
   };
 
-  // Earth is drawn at its own centre (barycentre minus the Moon's share), so its accuracy is measured on the composed system.
-  const earth = planets.find((p) => p.id === 'earth')!;
-  if (earth.orbit.type !== 'planet-approx') throw new Error('Earth must have a planet-approx orbit');
-  earth.orbit = { ...earth.orbit, centreCheck: earthCentreCheck([sun, ...planets, moon], inputs.moonTable, inputs.horizons) };
+  const moons = MOON_SPECS.map((spec) => majorMoon(spec, inputs, { gm, pck, sheets, syncNote, phys, description }));
+
+  const dwarfs = buildDwarfBodies({
+    pages: inputs.dwarfs.pages, pck, gm, tables: inputs.ephemerisTables, checks: inputs.ephemerisChecks, imagery: inputs.imagery,
+  });
+  const pluto = dwarfs.bodies.find(b => b.id === 'pluto');
+  if (pluto?.orbit.type !== 'table') throw new Error('Expected Pluto table for the centre check');
+  pluto.orbit.centreCheck = centreCheck(dwarfs.bodies, inputs.ephemerisTables, inputs.dwarfs.plutoCentre, 'pluto', 'pluto-centre');
+
+  // A planet drawn at its own centre (barycentre minus its moons' shares) is measured on the composed system.
+  const tables = new Map<string, EphemerisTable>([['moon', inputs.moonTable], ...inputs.ephemerisTables]);
+  for (const planet of planets) {
+    const orbit = planet.orbit;
+    if (orbit.type !== 'planet-approx' || orbit.represents === 'planet') continue;
+    planet.orbit = { ...orbit, centreCheck: centreCheck([sun, ...planets, moon, ...moons], tables, inputs.horizons, planet.id, `${planet.id}-centre`) };
+  }
 
   const sources = [
     toSource(SOURCE_SPECS.naifGm, inputs.gmKernel.retrievedAt),
-    toSource(SOURCE_SPECS.jplSatElem, inputs.satElemPage.retrievedAt),
     toSource(planetSheetSpec('moon', 'Moon'), inputs.moonSheet.retrievedAt),
     toSource(nasaScienceSpec('moon', 'The Moon', DESCRIPTION_PAGES.moon), inputs.descriptions.moon.retrievedAt),
 
@@ -424,17 +517,34 @@ export function buildSolarSystem(inputs: PipelineInputs, generatedAt: string): P
     toSource(SOURCE_SPECS.nssdcaPlanets, inputs.planetSheet.retrievedAt),
     toSource(SOURCE_SPECS.nssdcaSun, inputs.sunSheet.retrievedAt),
     toSource(SOURCE_SPECS.naifPck, inputs.pck.retrievedAt),
+    toSource(SOURCE_SPECS.jplSatPhys, inputs.satPhysPage.retrievedAt),
+    ...sheetIds.map((id) => toSource(satelliteSheetSpec(id, SATELLITE_SHEET_TITLES[id]), inputs.satelliteSheets[id].retrievedAt)),
+    ...dwarfs.sources,
+    ...small.sources,
+    ...MOON_SPECS.map((spec) => toSource(nasaScienceSpec(spec.id, spec.name, DESCRIPTION_PAGES[spec.id as DescribedBody]), inputs.descriptions[spec.id as DescribedBody].retrievedAt)),
     toSource(nasaScienceSpec('sun', 'The Sun', DESCRIPTION_PAGES.sun), inputs.descriptions.sun.retrievedAt),
     ...PLANET_SPECS.map((spec) =>
       toSource(nasaScienceSpec(spec.id, spec.id === 'earth' ? 'Earth Facts' : spec.name, DESCRIPTION_PAGES[spec.id]), inputs.descriptions[spec.id].retrievedAt),
     ),
   ];
 
-  for (const s of inputs.imagery.sources) if (!sources.some((x) => x.id === s.id)) sources.push(s);
+  for (const s of [...inputs.imagery.sources, ...inputs.exhibit?.sources ?? []]) {
+    if (!sources.some((x) => x.id === s.id)) sources.push(s);
+  }
+  const bodies = [sun, ...planets, moon, ...moons, ...dwarfs.bodies, ...small.bodies];
+  if (inputs.exhibit) {
+    for (const body of bodies) {
+      const ref = inputs.exhibit.bodies[body.id];
+      if (ref) body.exhibit = ref;
+    }
+    for (const id of Object.keys(inputs.exhibit.bodies)) {
+      if (!bodies.some(body => body.id === id)) throw Error(`Exhibit index contains unknown body "${id}"`);
+    }
+  }
 
   return {
     regions: { schemaVersion: 1, regions: [SOLAR_SYSTEM_REGION] },
     sources: { schemaVersion: 1, sources },
-    bodies: { schemaVersion: 1, regionId: SOLAR_SYSTEM_REGION.id, generatedAt, bodies: [sun, ...planets, moon] },
+    bodies: { schemaVersion: 1, regionId: SOLAR_SYSTEM_REGION.id, generatedAt, bodies },
   };
 }

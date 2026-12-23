@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "neptune",
-  "generatedAt": "2026-11-14T12:43:12.320Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": {
     "radiusKm": {
       "value": 24622,
@@ -111,7 +111,8 @@
     },
     "tiltLongitudeDeg": {
       "value": 288,
-      "sourceId": "nssdca-neptune-fact-sheet"
+      "sourceId": "nssdca-neptune-fact-sheet",
+      "stated": "288 (IAU convention)"
     },
     "dipolePole": null,
     "offsetRadii": {
@@ -125,8 +126,18 @@
     "surfaceFieldGauss": {
       "min": 0.1,
       "max": 0.9,
-      "sourceId": "nssdca-neptune-fact-sheet"
+      "sourceId": "nssdca-neptune-fact-sheet",
+      "about": true
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": {
+      "text": "For the first time, NASA’s James Webb Space Telescope has captured bright auroral activity on Neptune.",
+      "sourceId": "nasa-webb-neptune-auroras"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {
@@ -148,5 +159,7 @@
     "method": "telescopic search at a mathematically predicted position",
     "sourceId": "nssdca-neptune-fact-sheet"
   },
-  "features": null
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
 }

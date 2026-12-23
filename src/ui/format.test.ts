@@ -61,6 +61,14 @@ describe('short formats', () => {
     expect(formatDuration(48)).toBe('2 days');
     expect(formatDuration(-5832.5)).toBe('243 days');
   });
+  it.each([[59.94, '59.9 s'], [59.96, '1.0 min'], [597.6, '10 min'], [7176, '2.0 h']] as const)(
+    'rounds %d seconds before choosing the display unit', (seconds, expected) => {
+      expect(formatLightTimeShort(seconds)).toBe(expected);
+    });
+  it.each([[1, '1 hour'], [1.04, '1 hour'], [2, '2 hours'], [47.96, '2 days']] as const)(
+    'rounds %d hours before choosing the unit and plural', (hours, expected) => {
+      expect(formatDuration(hours)).toBe(expected);
+    });
   it('formatPeriodDays switches from days to years at 730 d', () => {
     expect(formatPeriodDays(687)).toBe('687 days');
     expect(formatPeriodDays(729.9)).toBe('729.9 days');

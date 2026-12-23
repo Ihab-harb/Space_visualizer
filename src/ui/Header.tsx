@@ -1,3 +1,8 @@
+import { CatalogSearch } from './CatalogSearch';
+import { ObjectCard } from './ObjectCard';
+import { SpacecraftCard } from './SpacecraftCard';
+import { isCraft } from '../state/spacecraftStore';
+import { usePopulations } from '../state/populationStore';
 import { useEffect, useRef, useState } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import type { BodyCategory } from '../core/catalog/schema';
@@ -12,7 +17,8 @@ import { useViewStore } from '../state/viewStore';
 import { citationModel } from './citations';
 import { formatAu, formatDuration, formatKm, formatLightTimeShort, formatNumber } from './format';
 import { radarShown } from './imagery';
-import { liveStats } from './liveStats';
+import { StylizedTag } from './StylizedTag';
+import { liveStats, outOfRangeNote } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 import { buildNarrative } from './narrative';
 
@@ -39,23 +45,44 @@ export function Header({ catalog }: { catalog: Catalog }) {
   }, []);
   const selectedId = useSelectionStore((s) => s.selectedId);
   const select = useSelectionStore((s) => s.select);
+  const objectId = useSelectionStore((s) => s.objectId);
+  const population = usePopulations((s) => s.data);
   const jdTdb = useThrottledJd();
   const scaleMode = useViewStore((s) => s.scaleMode);
   const view = useViewStore((s) => s.view);
   const venusRadar = useViewStore((s) => s.venusRadar);
+  const style = useViewStore((s) => s.style);
   const requestFocus = useViewStore((s) => s.requestFocus);
   const inView = useSceneStatsStore((s) => s.bodiesInView);
   const revealSource = useUiStore((s) => s.revealSource);
   const enterExplore = useExploreStore((s) => s.enter);
   const toggleDrawer = useUiStore((s) => s.toggleDrawer);
   const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
-  const detailsEntry = useBodyDetails(body?.id);
+  const detailsEntry = useBodyDetails(isCraft(body) ? undefined : body?.id);
 
+  if (objectId !== null && population) {
+    return (
+      <header ref={ref} className="glass header" aria-label="Selected object">
+        <CatalogSearch catalog={catalog} />
+        <ObjectCard catalog={catalog} data={population} object={objectId} />
+      </header>
+    );
+  }
+  if (isCraft(body)) {
+    return (
+      <header ref={ref} className="glass header" aria-label="Selected spacecraft" style={{ ['--body-accent' as string]: body.display.color }}>
+        <CatalogSearch catalog={catalog} />
+        <SpacecraftCard catalog={catalog} body={body} />
+      </header>
+    );
+  }
   if (!body) {
     return (
       <header ref={ref} className="glass header" aria-label="Overview">
+        <CatalogSearch catalog={catalog} />
         <p className="header__subtitle">Overview</p>
         <h1 className="header__headline">Solar System</h1>
+        <StylizedTag />
         <ul className="chips">
           <li className="chip"><span className="chip__label">Date (UTC)</span><span className="num">{formatUtc(tdbToUtc(jdTdb))}</span></li>
           <li className="chip"><span className="chip__label">Scale</span><span>{scaleMode === 'true' ? 'True scale' : 'Readable'}</span></li>
@@ -84,8 +111,8 @@ export function Header({ catalog }: { catalog: Catalog }) {
   );
   const distanceKm = stats.fromEarthKm ?? stats.fromSunKm;
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
-  const ofEarth = parent?.id === 'earth' && stats.fromParentKm !== null;
-  const showDistance = (km: number) => (ofEarth ? formatKm(km) : formatAu(km));
+  // A body that orbits something other than the Sun is measured in km; the planets are measured in AU.
+  const showDistance = (km: number) => (parent && parent.category !== 'star' ? formatKm(km) : formatAu(km));
   const distanceLabel = stats.fromEarthKm !== null ? 'From Earth' : 'From the Sun';
   const dayFact = body.facts.lengthOfDayHours;
   const tempFact = body.facts.meanTemperatureC;
@@ -93,19 +120,25 @@ export function Header({ catalog }: { catalog: Catalog }) {
   const temp = tempFact && typeof tempFact.value === 'number' ? { value: tempFact.value, sourceId: tempFact.sourceId } : null;
   const narrative = buildNarrative(body, stats, { details, parent });
   const expanded = expandedFor === body.id;
+  const hasMoons = catalog.bodies.some(child => child.parentId === body.id && child.category === 'moon');
 
   return (
-    <header ref={ref} className="glass header" aria-label="Selected body" style={{ ['--body-accent' as string]: body.display.color }}>
+    <header ref={ref} className="glass header" aria-label="Selected body" data-has-moons={hasMoons || undefined} style={{ ['--body-accent' as string]: body.display.color }}>
+      <CatalogSearch catalog={catalog} />
       <p className="header__subtitle">
-        {stats.fromParentKm !== null && parent
+        {!stats.inRange
+          ? outOfRangeNote(body)
+          : stats.fromParentKm !== null && parent
           ? `${CATEGORY[body.category]} of ${parent.name} · ${formatKm(stats.fromParentKm)}`
           : <>
               {CATEGORY[body.category]}
+              {body.orbit.type === 'table' && body.orbit.smallBody && ' · Illustrative sphere'}
               {distanceKm !== null ? ` · ${formatAu(distanceKm)} ${stats.fromEarthKm !== null ? 'from Earth' : 'from the Sun'}` : ''}
             </>}
       </p>
-      <h1 key={body.id} className="header__headline">{body.name}</h1>
-      {radarShown(body, venusRadar) && <p className="header__radar-tag">Radar view · not visible light</p>}
+      <h1 key={body.id} className="header__headline" data-small-body={body.orbit.type === 'table' && body.orbit.smallBody ? true : undefined}>{body.name}</h1>
+      <StylizedTag body={body} />
+      {radarShown(body, venusRadar, style) && <p className="header__radar-tag">Radar view · not visible light</p>}
       <ul className="chips">
         {distanceKm !== null && stats.sourceId && (
           <li className="chip"><span className="chip__label">{distanceLabel}</span><span className="num">{showDistance(distanceKm)}</span>{cite(stats.sourceId)}</li>
@@ -137,9 +170,10 @@ export function Header({ catalog }: { catalog: Catalog }) {
         {expanded ? 'Show less' : 'Show more'}
       </button>
       <div className="header__actions">
-        <button type="button" onClick={toggleDrawer} title="Facts & sources (key F)">Facts &amp; sources</button>
-        <button type="button" aria-keyshortcuts="X" title="Open the inside of this body (key X)" onClick={() => enterExplore(body.id)}>Explore <kbd>(X)</kbd></button>
-        {view === 'orbit' && <button type="button" onClick={() => requestFocus(body.id)}>Centre view</button>}
+        <button type="button" aria-keyshortcuts="F" onClick={toggleDrawer} title="Facts & sources (key F)">Facts &amp; sources <kbd>(F)</kbd></button>
+        <button type="button" aria-keyshortcuts="X" aria-disabled={stats.inRange ? undefined : 'true'}
+          title={stats.inRange ? 'Open the inside of this body (key X)' : 'This body has no known position at this date'} onClick={() => enterExplore(body.id)}>Explore <kbd>(X)</kbd></button>
+        {view === 'orbit' && stats.inRange && <button type="button" onClick={() => requestFocus(body.id)}>Centre view</button>}
         <button type="button" aria-label="Deselect" onClick={() => select(null)}>×</button>
       </div>
     </header>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "bodyId": "saturn",
-  "generatedAt": "2026-11-14T12:43:12.320Z",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
   "interior": {
     "radiusKm": {
       "value": 58232,
@@ -42,7 +42,8 @@
           "stated": {
             "min": 60,
             "max": 60
-          }
+          },
+          "about": true
         },
         "innerRadiusKm": {
           "min": 0,
@@ -136,7 +137,8 @@
     },
     "tiltDeg": {
       "value": 0,
-      "sourceId": "nssdca-saturn-fact-sheet"
+      "sourceId": "nssdca-saturn-fact-sheet",
+      "stated": "0.0"
     },
     "tiltLongitudeDeg": null,
     "dipolePole": null,
@@ -153,6 +155,15 @@
       "max": 0.84,
       "sourceId": "nssdca-saturn-fact-sheet"
     }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": {
+      "text": "Cassini showed that at least some of Saturn's aurorae are like Jupiter's and are largely unaffected by the solar wind.",
+      "sourceId": "nasa-science-saturn-facts"
+    },
+    "auroraLatitude": null,
+    "note": null
   },
   "missions": [
     {
@@ -204,5 +215,7 @@
     "kind": "antiquity",
     "sourceId": "nasa-science-saturn-facts"
   },
-  "features": null
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
 }

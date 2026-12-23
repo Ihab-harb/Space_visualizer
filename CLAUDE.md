@@ -19,7 +19,7 @@ The Obsidian vault in `Space_visualizer/` is the project documentation and the r
 
 ## Commands
 - `npm test` (Vitest), `npm run typecheck`
-- `npx playwright test [file]` (end-to-end, SwiftShader; full run about 8–10 min)
+- `npx playwright test [file]` (end-to-end, SwiftShader; full run about 45 min with `--workers=3`)
 - `npm run data` (rebuild data from official sources; needs network) · `npm run data:offline` (from the `pipeline/raw/` cache)
 - `npm run textures*` and `npm run perf`: local machine only (GB-sized downloads; real GPU)
 

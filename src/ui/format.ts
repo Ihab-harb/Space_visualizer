@@ -48,14 +48,20 @@ export function formatKm(km: number): string {
 }
 
 export function formatLightTimeShort(seconds: number): string {
-  if (seconds < 60) return `${seconds.toFixed(1)} s`;
+  const secondsText = seconds.toFixed(1);
+  if (Number(secondsText) < 60) return `${secondsText} s`;
   const min = seconds / 60;
-  return min < 10 ? `${min.toFixed(1)} min` : min < 120 ? `${Math.round(min)} min` : `${(min / 60).toFixed(1)} h`;
+  const minutesText = min.toFixed(1);
+  if (Number(minutesText) < 10) return `${minutesText} min`;
+  const wholeMinutes = Math.round(min);
+  return wholeMinutes < 120 ? `${wholeMinutes} min` : `${(min / 60).toFixed(1)} h`;
 }
 
 export function formatDuration(hours: number): string {
   const h = Math.abs(hours);
-  return h < 48 ? `${formatNumber(Number(h.toFixed(1)))} hours` : `${formatNumber(Number((h / 24).toFixed(1)))} days`;
+  const roundedHours = Number(h.toFixed(1));
+  if (roundedHours < 48) return `${formatNumber(roundedHours)} ${roundedHours === 1 ? 'hour' : 'hours'}`;
+  return `${formatNumber(Number((h / 24).toFixed(1)))} days`;
 }
 
 export function formatPeriodDays(days: number): string {

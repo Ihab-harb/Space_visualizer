@@ -41,7 +41,7 @@ const radiiStop = (b: Body): TourStop => ({ targetId: b.id, selectId: b.id, dist
 
 export function buildTour(bodies: readonly Body[]): TourStop[] {
   const sun = bodies.find((b) => b.category === 'star');
-  if (!sun) return [];
+  if (!sun) return bodies.map(radiiStop);
   const planets = bodies.filter((b) => b.category === 'planet').sort((a, b) => semiMajorAxis(a) - semiMajorAxis(b));
   return [
     { targetId: sun.id, selectId: sun.id, distanceKm: sun.shape.equatorialRadiusKm * TOUR.sunDistanceRadii, elevationRad: TOUR.elevationRad },
@@ -50,13 +50,26 @@ export function buildTour(bodies: readonly Body[]): TourStop[] {
   ];
 }
 
-export function tourPhase(stopCount: number, elapsedS: number): { index: number; phase: 'flight' | 'dwell'; t: number } | null {
+interface TourProgress {
+  phase: 'flight' | 'dwell';
+  t: number;
+}
+
+export function tourPhase(stopCount: number, elapsedS: number): (TourProgress & { index: number }) | null {
   const per = TOUR.flightS + TOUR.dwellS;
   const e = Math.max(0, elapsedS);
   const index = Math.floor(e / per);
   if (index >= stopCount) return null;
   const local = e - index * per;
   return local < TOUR.flightS ? { index, phase: 'flight', t: local / TOUR.flightS } : { index, phase: 'dwell', t: (local - TOUR.flightS) / TOUR.dwellS };
+}
+
+export function tourDwellOffsetRad(phase: TourProgress, reducedMotion: boolean): number {
+  return phase.phase === 'dwell' && !reducedMotion ? phase.t * TOUR.dwellS * TOUR.orbitRadPerS : 0;
+}
+
+export function tourExitStopIndex(index: number, phase: TourProgress | null): number {
+  return index > 0 && phase?.phase === 'flight' && phase.t < 0.5 ? index - 1 : Math.max(0, index);
 }
 
 /** Camera azimuth on the sunlit side of a body (toward the Sun, offset so the terminator shows). */

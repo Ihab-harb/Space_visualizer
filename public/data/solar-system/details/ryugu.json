@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "ryugu",
+  "generatedAt": "2026-12-16T14:47:28.156Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
+}

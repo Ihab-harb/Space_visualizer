@@ -1,7 +1,119 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-29T22:10:58.941Z",
+  "generatedAt": "2026-12-15T13:46:21.247Z",
   "sources": [
+    {
+      "id": "usgs-io-ssi-voyager-color",
+      "title": "Io GalileoSSI-Voyager Global Mosaic ClrMerge 1km",
+      "publisher": "USGS Astrogeology Science Center (NASA Galileo and Voyager data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-europa-voyager-ssi",
+      "title": "Europa Voyager GalileoSSI global mosaic 500m",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-ganymede-voyager-ssi-color",
+      "title": "Ganymede Voyager GalileoSSI Global ClrMosaic 1435m",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-callisto-voyager-ssi",
+      "title": "Callisto Voyager GalileoSSI global mosaic 1km",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager and Galileo data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-mimas-cassini-dlr",
+      "title": "Cassini DLR Mimas basemap (MI_170630_DLR_basemap)",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data, DLR processing)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Mimas/Cassini_DLR_Mimas.zip",
+      "retrievedAt": "2026-12-11",
+      "license": "NASA/JPL image use policy. Credit NASA/JPL-Caltech/Space Science Institute. Basemap processed by DLR."
+    },
+    {
+      "id": "usgs-enceladus-cassini-iss-hpf",
+      "title": "Enceladus Cassini ISS Global Mosaic 100m HPF",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Enceladus_Cassini_ISS_Global_Mosaic_100m_HPF.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-titan-cassini-iss",
+      "title": "Titan ISS P19658 Mosaic Global 4km (PIA19658)",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-iapetus-cassini-voyager",
+      "title": "Iapetus Cassini Voyager mosaic global 783m",
+      "publisher": "USGS Astrogeology Science Center (NASA Cassini and Voyager data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Iapetus_Cassini_Voyager_mosaic_global_783m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-triton-voyager2-color",
+      "title": "Triton Voyager2 ClrMosaic GlobalFill 600m (PIA18668)",
+      "publisher": "USGS Astrogeology Science Center (NASA Voyager 2 data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-phobos-viking",
+      "title": "Phobos Viking Mosaic 40ppd DLRcontrol",
+      "publisher": "USGS Astrogeology Science Center (NASA Viking data)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif",
+      "retrievedAt": "2026-12-11",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-pluto-new-horizons",
+      "title": "Pluto New Horizons global mosaic, 300 m, July 2017",
+      "publisher": "USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-charon-new-horizons",
+      "title": "Charon New Horizons global mosaic, 300 m, July 2017",
+      "publisher": "USGS Astrogeology Science Center (NASA, Johns Hopkins APL, SwRI and LPI)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-ceres-dawn-fc",
+      "title": "Ceres Dawn Framing Camera global mosaic, October 2015",
+      "publisher": "USGS Astrogeology Science Center (NASA Dawn and DLR)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
+    {
+      "id": "usgs-vesta-dawn-fc-hamo",
+      "title": "Vesta Dawn Framing Camera HAMO global mosaic, 60 m",
+      "publisher": "USGS Astrogeology Science Center (NASA Dawn and DLR)",
+      "url": "https://planetarymaps.usgs.gov/mosaic/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif",
+      "retrievedAt": "2026-12-15",
+      "license": "USGS public domain (U.S. Government work)"
+    },
     {
       "id": "nasa-blue-marble-ng",
       "title": "Blue Marble: Next Generation, July 2004 (R. Stöckli)",
@@ -124,6 +236,159 @@
     }
   ],
   "bodies": {
+    "io": {
+      "color": {
+        "tiers": {
+          "1k": "textures/io/color_1k.webp",
+          "2k": "textures/io/color_2k.webp",
+          "4k": "textures/io/color_4k.webp"
+        },
+        "sourceId": "usgs-io-ssi-voyager-color",
+        "derivation": "Galileo and Voyager colour mosaic."
+      }
+    },
+    "europa": {
+      "color": {
+        "tiers": {
+          "1k": "textures/europa/color_1k.webp",
+          "2k": "textures/europa/color_2k.webp",
+          "4k": "textures/europa/color_4k.webp"
+        },
+        "sourceId": "usgs-europa-voyager-ssi",
+        "derivation": "Voyager and Galileo greyscale mosaic."
+      }
+    },
+    "ganymede": {
+      "color": {
+        "tiers": {
+          "1k": "textures/ganymede/color_1k.webp",
+          "2k": "textures/ganymede/color_2k.webp",
+          "4k": "textures/ganymede/color_4k.webp"
+        },
+        "sourceId": "usgs-ganymede-voyager-ssi-color",
+        "derivation": "Voyager and Galileo colour mosaic."
+      }
+    },
+    "callisto": {
+      "color": {
+        "tiers": {
+          "1k": "textures/callisto/color_1k.webp",
+          "2k": "textures/callisto/color_2k.webp",
+          "4k": "textures/callisto/color_4k.webp"
+        },
+        "sourceId": "usgs-callisto-voyager-ssi",
+        "derivation": "Voyager and Galileo greyscale mosaic."
+      }
+    },
+    "mimas": {
+      "color": {
+        "tiers": {
+          "1k": "textures/mimas/color_1k.webp",
+          "2k": "textures/mimas/color_2k.webp",
+          "4k": "textures/mimas/color_4k.webp"
+        },
+        "sourceId": "usgs-mimas-cassini-dlr",
+        "derivation": "Cassini ISS greyscale basemap assembled by DLR."
+      }
+    },
+    "enceladus": {
+      "color": {
+        "tiers": {
+          "1k": "textures/enceladus/color_1k.webp",
+          "2k": "textures/enceladus/color_2k.webp",
+          "4k": "textures/enceladus/color_4k.webp"
+        },
+        "sourceId": "usgs-enceladus-cassini-iss-hpf",
+        "derivation": "High-pass filtered Cassini mosaic. Brightness emphasizes relief."
+      }
+    },
+    "titan": {
+      "color": {
+        "tiers": {
+          "1k": "textures/titan/color_1k.webp",
+          "2k": "textures/titan/color_2k.webp"
+        },
+        "sourceId": "usgs-titan-cassini-iss",
+        "derivation": "Cassini ISS near-infrared mosaic through the haze."
+      }
+    },
+    "iapetus": {
+      "color": {
+        "tiers": {
+          "1k": "textures/iapetus/color_1k.webp",
+          "2k": "textures/iapetus/color_2k.webp",
+          "4k": "textures/iapetus/color_4k.webp"
+        },
+        "sourceId": "usgs-iapetus-cassini-voyager",
+        "derivation": "Cassini and Voyager greyscale mosaic."
+      }
+    },
+    "triton": {
+      "color": {
+        "tiers": {
+          "1k": "textures/triton/color_1k.webp",
+          "2k": "textures/triton/color_2k.webp",
+          "4k": "textures/triton/color_4k.webp"
+        },
+        "sourceId": "usgs-triton-voyager2-color",
+        "derivation": "Voyager 2 observed about half of Triton. The mosaic fills gaps in coverage."
+      }
+    },
+    "phobos": {
+      "color": {
+        "tiers": {
+          "1k": "textures/phobos/color_1k.webp",
+          "2k": "textures/phobos/color_2k.webp",
+          "4k": "textures/phobos/color_4k.webp"
+        },
+        "sourceId": "usgs-phobos-viking",
+        "derivation": "Viking greyscale mosaic with DLR control."
+      }
+    },
+    "pluto": {
+      "color": {
+        "tiers": {
+          "1k": "textures/pluto/color_1k.webp",
+          "2k": "textures/pluto/color_2k.webp",
+          "4k": "textures/pluto/color_4k.webp"
+        },
+        "sourceId": "usgs-pluto-new-horizons",
+        "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+      }
+    },
+    "charon": {
+      "color": {
+        "tiers": {
+          "1k": "textures/charon/color_1k.webp",
+          "2k": "textures/charon/color_2k.webp",
+          "4k": "textures/charon/color_4k.webp"
+        },
+        "sourceId": "usgs-charon-new-horizons",
+        "derivation": "New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south."
+      }
+    },
+    "ceres": {
+      "color": {
+        "tiers": {
+          "1k": "textures/ceres/color_1k.webp",
+          "2k": "textures/ceres/color_2k.webp",
+          "4k": "textures/ceres/color_4k.webp"
+        },
+        "sourceId": "usgs-ceres-dawn-fc",
+        "derivation": "Dawn Framing Camera greyscale mosaic by DLR. Flat grey marks gaps near the poles."
+      }
+    },
+    "vesta": {
+      "color": {
+        "tiers": {
+          "1k": "textures/vesta/color_1k.webp",
+          "2k": "textures/vesta/color_2k.webp",
+          "4k": "textures/vesta/color_4k.webp"
+        },
+        "sourceId": "usgs-vesta-dawn-fc-hamo",
+        "derivation": "Dawn Framing Camera greyscale mosaic from high altitude mapping orbit. The north polar region is very dark in the source."
+      }
+    },
     "earth": {
       "color": {
         "tiers": {

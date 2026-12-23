@@ -57,11 +57,11 @@ function splitEntries(joined: string): string[] {
   return parts.map((p) => p.trim()).filter((p) => p !== '');
 }
 
-function parseEntry(entry: string): { name: string; formula: string; amount: number; uncertainty: number | null } {
+function parseEntry(entry: string): { name: string; formula: string; amount: number; uncertainty: number | null; stated?: string } {
   let m = /^([\d.]+)%\s+(.+?)\s*\(([^)]+)\)$/.exec(entry);
   if (m) return { name: m[2]!, formula: m[3]!, amount: num(m[1]!), uncertainty: null };
-  m = /^(.+?)\s*\(([^)]+)\)\s*-?\s*([\d.,]+)\s*%?\s*(?:\(([\d.]+)%?\))?(?:\s*\(varies[^)]*\))?$/.exec(entry);
-  if (m) return { name: m[1]!, formula: m[2]!, amount: num(m[3]!), uncertainty: m[4] === undefined ? null : num(m[4]) };
+  m = /^(.+?)\s*\(([^)]+)\)\s*-?\s*([\d.,]+)\s*%?\s*(?:\(([\d.]+)%?\))?(?:\s*\((varies[^)]*)\))?$/.exec(entry);
+  if (m) return { name: m[1]!, formula: m[2]!, amount: num(m[3]!), uncertainty: m[4] === undefined ? null : num(m[4]), ...(m[5] === undefined ? {} : { stated: m[5] }) };
   m = /^([A-Z][A-Za-z0-9]*)\s*-\s*([\d.,]+)\s*%?$/.exec(entry);
   if (m) return { name: NAMES[m[1]!] ?? m[1]!, formula: m[1]!, amount: num(m[2]!), uncertainty: null };
   throw new Error(`Unrecognised atmosphere entry "${entry}"`);
@@ -146,29 +146,45 @@ export function parseMagnetosphere(text: string, sourceId: string): Dipole | nul
   }
   const joined = block.join('\n');
   const find = (re: RegExp): RegExpExecArray | null => re.exec(joined);
-  const value = (m: RegExpExecArray | null) => (m ? { value: num(m[1]!), sourceId } : null);
+  // The sheet's own text is kept in `stated` when it says more than the number does ("4.30", "~0.1", "288 (IAU convention)").
+  const numberValue = (text: string, qualifier = ''): { value: number; sourceId: string; stated?: string } => {
+    const v = num(text.replace(/^~/, ''));
+    const stated = `${text}${qualifier}`;
+    return { value: v, sourceId, ...(stated === String(v) ? {} : { stated }) };
+  };
+  const value = (m: RegExpExecArray | null) => (m ? numberValue(m[1]!) : null);
 
   const strength = value(find(/Dipole field strength:\s*([\d.]+)/i));
   if (!strength) throw new Error('Magnetosphere block has no dipole field strength');
   const radius = find(/defined\s+(?:here\s+)?to\s+be\s+([\d,]+)\s*km/i);
   if (!radius) throw new Error('Magnetosphere block has no reference radius');
-  const field = find(/Surface\s*\(1\s*R\S*\)\s*field strength:\s*~?([\d.]+)\s*-\s*~?([\d.]+)\s*Gauss/i);
-  const pole = find(/Geocentric Dipole:\s*([\d.]+)\s*([NS])\s*,\s*([\d.]+)\s*([EW])/i);
+  // A label that is in the block but whose value does not read is an error, not a silent null.
+  const optional = (label: RegExp, valueRe: RegExp): RegExpExecArray | null => {
+    const line = block.find((l) => label.test(l));
+    if (line === undefined) return null;
+    const m = valueRe.exec(line.replace(label, ''));
+    if (!m) throw new Error(`Magnetosphere line not understood: "${line}"`);
+    return m;
+  };
+  const angle = /^:\s*(\d*\.?\d+)(?:\s+degrees)?(\s+\(IAU convention\))?$/i;
+  const field = optional(/^Surface\s*\(1\s*R\S*\)\s*field strength/i, /^:\s*(~?)(\d*\.?\d+)\s*-\s*(~?)(\d*\.?\d+)\s*Gauss$/i);
+  const angleValue = (m: RegExpExecArray | null) => (m ? numberValue(m[1]!, m[2]) : null);
+  const pole = optional(/^Geocentric Dipole/i, /^:\s*(\d*\.?\d+)\s*([NS])\s*,\s*(\d*\.?\d+)\s*([EW])$/i);
   return {
     kind: 'dipole',
     strengthGaussR3: strength,
-    tiltDeg: value(find(/Dipole tilt to rotational axis:\s*([\d.]+)/i)),
-    tiltLongitudeDeg: value(find(/Longitude of tilt:\s*([\d.]+)/i)),
+    tiltDeg: angleValue(optional(/^Dipole tilt to rotational axis/i, angle)),
+    tiltLongitudeDeg: angleValue(optional(/^Longitude of tilt/i, angle)),
     dipolePole: pole
       ? {
-          latDeg: pole[2] === 'S' ? -num(pole[1]!) : num(pole[1]!),
-          lonDegE: pole[4] === 'W' ? round(360 - num(pole[3]!)) : num(pole[3]!),
+          latDeg: pole[2]!.toUpperCase() === 'S' ? -num(pole[1]!) : num(pole[1]!),
+          lonDegE: pole[4]!.toUpperCase() === 'W' ? round(360 - num(pole[3]!)) : num(pole[3]!),
           sourceId,
         }
       : null,
-    offsetRadii: value(find(/Dipole offset:\s*([\d.]+)\s*R/i)),
+    offsetRadii: value(optional(/^Dipole offset/i, /^:\s*(~?\d*\.?\d+)\s*R[a-z]?$/i)),
     referenceRadiusKm: { value: num(radius[1]!), sourceId },
-    surfaceFieldGauss: field ? { min: num(field[1]!), max: num(field[2]!), sourceId } : null,
+    surfaceFieldGauss: field ? { min: num(field[2]!), max: num(field[4]!), sourceId, ...(field[1] || field[3] ? { about: true } : {}) } : null,
   };
 }
 

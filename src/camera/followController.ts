@@ -29,6 +29,26 @@ export function followPose(state: FollowState, targetPositionKm: Vec3, orientati
   };
 }
 
+/**
+ * The Follow state a shared link opens on: the link's target, its distance (else the default four radii) and the azimuth and
+ * elevation the orbit state took from az=, azSun= and el=. Co-rotation starts off, so the angles are ecliptic ones.
+ */
+export function followFromLink(
+  current: FollowState,
+  link: { targetId: string; distanceKm?: number },
+  orbit: { azimuthRad: number; elevationRad: number },
+  ctx: Pick<ControllerContext, 'bodyRadiusKm' | 'viewDistanceKm'>,
+): FollowState {
+  return {
+    ...current,
+    targetId: link.targetId,
+    distanceKm: link.distanceKm ?? ctx.viewDistanceKm?.(link.targetId) ?? ctx.bodyRadiusKm(link.targetId) * FOLLOW_DISTANCE_RADII,
+    azimuthRad: orbit.azimuthRad,
+    elevationRad: orbit.elevationRad,
+    coRotate: false,
+  };
+}
+
 export function createFollowController(initial: FollowState) {
   let state = initial;
   const setDirection = (worldDir: Vec3, orientation: Mat3 | undefined) => {
@@ -44,7 +64,7 @@ export function createFollowController(initial: FollowState) {
       state = saved;
     },
     setTarget(bodyId: string, ctx: ControllerContext) {
-      state = { ...state, targetId: bodyId, distanceKm: ctx.bodyRadiusKm(bodyId) * FOLLOW_DISTANCE_RADII };
+      state = { ...state, targetId: bodyId, distanceKm: ctx.viewDistanceKm?.(bodyId) ?? ctx.bodyRadiusKm(bodyId) * FOLLOW_DISTANCE_RADII };
     },
     enter(from: CameraPose | null, ctx: ControllerContext, targetId: string) {
       this.setTarget(targetId, ctx);

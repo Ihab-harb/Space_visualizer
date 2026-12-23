@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Atmosphere, BodyDetails, Gas, InteriorLayer, Magnetosphere, Mission } from '../core/details/schema';
 import { useDetailsStore, type DetailsEntry } from '../state/detailsStore';
 import { formatNumber, subscripts } from './format';
+import { unstatedFieldText } from './explore/fieldsModel';
 import { layerExtent, layerLabelText } from './interiorText';
 
 type Cite = (sourceId: string) => ReactNode;
@@ -10,6 +11,14 @@ const MAX_FEATURES = 10;
 const rangeText = (min: number, max: number) => (min === max ? formatNumber(min) : `${formatNumber(min)}–${formatNumber(max)}`);
 /** Uncertainties: percent values are written to one decimal in the sheets; ppm values are whole numbers as written. */
 const uncertaintyText = (gas: Gas) => (gas.unit === '%' ? gas.uncertainty!.toFixed(1) : formatNumber(gas.uncertainty!));
+/**
+ * A cited number as the page writes it. The unit goes after the number and before any bracketed qualifier:
+ * "288 (IAU convention)" with "°" reads "288° (IAU convention)". Without `stated`, `fallback` is the number.
+ */
+function statedText(n: { stated?: string }, fallback: string, unit: string): string {
+  const m = /^(.*?)(\s*\([^)]*\))?$/.exec(n.stated ?? fallback)!;
+  return `${m[1]}${unit}${m[2] ?? ''}`;
+}
 const latText = (lat: number) => `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}`;
 const uniq = (ids: string[]) => [...new Set(ids)];
 
@@ -54,6 +63,7 @@ function AtmosphereBlock({ atmosphere, cite }: { atmosphere: Atmosphere; cite: C
         {formatNumber(g.amount)}
         {g.unit === '%' ? '%' : ` ${g.unit}`}
         {g.uncertainty !== null && ` ± ${uncertaintyText(g)}`}
+        {g.stated && ` (${g.stated})`}
       </span>
       {cite(g.sourceId)}
     </li>
@@ -96,7 +106,8 @@ function AtmosphereBlock({ atmosphere, cite }: { atmosphere: Atmosphere; cite: C
   );
 }
 
-function MagneticField({ field, cite }: { field: Magnetosphere; cite: Cite }) {
+function MagneticField({ field, name, cite }: { field: Magnetosphere; name: string; cite: Cite }) {
+  if (field.kind === 'unstated') return <p className="details-row">{unstatedFieldText(name)}</p>;
   if (field.kind === 'none') {
     return (
       <p className="details-row">
@@ -113,12 +124,12 @@ function MagneticField({ field, cite }: { field: Magnetosphere; cite: Cite }) {
       </p>
     );
   }
-  const rows: Array<[string, string, string]> = [['Dipole strength', `${formatNumber(field.strengthGaussR3.value)} G·R³`, field.strengthGaussR3.sourceId]];
-  if (field.tiltDeg) rows.push(['Tilt from spin axis', `${field.tiltDeg.value}°`, field.tiltDeg.sourceId]);
-  if (field.tiltLongitudeDeg) rows.push(['Tilt longitude', `${field.tiltLongitudeDeg.value}°`, field.tiltLongitudeDeg.sourceId]);
+  const rows: Array<[string, string, string]> = [['Dipole strength', statedText(field.strengthGaussR3, formatNumber(field.strengthGaussR3.value), ' G·R³'), field.strengthGaussR3.sourceId]];
+  if (field.tiltDeg) rows.push(['Tilt from spin axis', statedText(field.tiltDeg, String(field.tiltDeg.value), '°'), field.tiltDeg.sourceId]);
+  if (field.tiltLongitudeDeg) rows.push(['Tilt longitude', statedText(field.tiltLongitudeDeg, String(field.tiltLongitudeDeg.value), '°'), field.tiltLongitudeDeg.sourceId]);
   if (field.dipolePole) rows.push(['Dipole pole', `${latText(field.dipolePole.latDeg)}, ${field.dipolePole.lonDegE}° E`, field.dipolePole.sourceId]);
-  if (field.offsetRadii) rows.push(['Dipole offset', `${field.offsetRadii.value} R`, field.offsetRadii.sourceId]);
-  if (field.surfaceFieldGauss) rows.push(['Surface field', `${rangeText(field.surfaceFieldGauss.min, field.surfaceFieldGauss.max)} G`, field.surfaceFieldGauss.sourceId]);
+  if (field.offsetRadii) rows.push(['Dipole offset', statedText(field.offsetRadii, String(field.offsetRadii.value), ' R'), field.offsetRadii.sourceId]);
+  if (field.surfaceFieldGauss) rows.push(['Surface field', `${field.surfaceFieldGauss.about ? 'about ' : ''}${rangeText(field.surfaceFieldGauss.min, field.surfaceFieldGauss.max)} G`, field.surfaceFieldGauss.sourceId]);
   return (
     <>
       <dl className="facts">
@@ -165,7 +176,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
+function Ready({ details, name, cite }: { details: BodyDetails; name: string; cite: Cite }) {
   const { interior, atmosphere, missions, discovery, features } = details;
   const shown = features ? [...features.items].sort((a, b) => b.diameterKm - a.diameterKm).slice(0, MAX_FEATURES) : [];
   return (
@@ -181,7 +192,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
         </Section>
       )}
       <Section id="magnetosphere" title="Magnetic field">
-        <MagneticField field={details.magnetosphere} cite={cite} />
+        <MagneticField field={details.magnetosphere} name={name} cite={cite} />
       </Section>
       {missions.length > 0 && (
         <Section id="missions" title="Key missions">
@@ -197,7 +208,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
       {discovery && (
         <Section id="discovery" title="Discovery">
           <p className="details-row">
-            {discovery.kind === 'antiquity' ? 'Known since antiquity' : `Discovered by ${discovery.by} on ${discovery.date}`}
+            {discovery.kind === 'antiquity' ? 'Known since antiquity' : discovery.kind === 'reported' ? discovery.text : `Discovered by ${discovery.by} on ${discovery.date}`}
             {cite(discovery.sourceId)}
           </p>
         </Section>
@@ -206,7 +217,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
         <Section id="features" title="Named features">
           <ul className="details-list">
             {shown.map((f) => (
-              <li key={`${f.name}-${f.latDeg}-${f.lonDegE}`} className="details-row">
+              <li key={f.id} className="details-row">
                 <strong>{f.name}</strong> · {f.type} · <span className="num">{formatNumber(f.diameterKm)} km</span> ·{' '}
                 <span className="num">
                   {latText(f.latDeg)}, {f.lonDegE}° E
@@ -226,7 +237,7 @@ function Ready({ details, cite }: { details: BodyDetails; cite: Cite }) {
 }
 
 /** The drawer's per-body details: loading, unavailable-with-retry, or the cited sections. A null part of the data renders no section. */
-export function DetailsSections({ body, entry, cite }: { body: { id: string }; entry: DetailsEntry | undefined; cite: Cite }) {
+export function DetailsSections({ body, entry, cite }: { body: { id: string; name: string }; entry: DetailsEntry | undefined; cite: Cite }) {
   if (!entry || entry.status === 'loading') {
     return (
       <p role="status" className="info-panel__note">
@@ -244,5 +255,5 @@ export function DetailsSections({ body, entry, cite }: { body: { id: string }; e
       </section>
     );
   }
-  return <Ready details={entry.details} cite={cite} />;
+  return <Ready details={entry.details} name={body.name} cite={cite} />;
 }

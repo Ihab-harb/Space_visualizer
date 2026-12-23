@@ -1,5 +1,6 @@
 import type { Body } from '../../core/catalog/schema';
 import type { InteriorLayer } from '../../core/details/schema';
+import { hexToLinear } from '../../core/math/colour';
 
 /**
  * Interior colours (spec §6). ILLUSTRATIVE: they follow temperature and state, not a measurement, and the layer card says so.
@@ -37,8 +38,6 @@ const CRUST_DEPTH = 0.05;
 /** How much of the ramp a layer spans across its thickness (1 = the full depth range; less steps layers apart). */
 const LAYER_GRADIENT = 0.4;
 
-const srgbToLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-const hexToLinear = (hex: string): [number, number, number] => [1, 3, 5].map((i) => srgbToLinear(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
 const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 
 function sample(ramp: Ramp, depth: number): InteriorColour {

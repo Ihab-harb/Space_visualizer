@@ -37,7 +37,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export function SkyBackground() {
+export function SkyBackground({ hidden = false }: { hidden?: boolean }) {
   const frame = useFrameState();
   const ref = useSkyStore((s) => s.ref);
   const tier = useMaxTier();
@@ -64,5 +64,5 @@ export function SkyBackground() {
   });
   material.uniforms.uSky!.value = texture;
   if (!texture) return null;
-  return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={-1000} raycast={() => null} />;
+  return <mesh name="Star sky" visible={!hidden} geometry={geometry} material={material} frustumCulled={false} renderOrder={-1000} raycast={() => null} />;
 }

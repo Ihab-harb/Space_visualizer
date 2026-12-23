@@ -6,11 +6,16 @@ import type { BodyDetails } from '../../core/details/schema';
 import { drawnLayers, explodeOffsets, type DrawnLayer } from '../../core/interior/geometry';
 import { apply, transpose, type Mat3 } from '../../core/math/mat3';
 import { scale, type Vec3 } from '../../core/math/vec3';
+import { fieldsFrame } from '../../camera/explore';
+import { stageOf } from '../../state/exhibitStage';
+import { useViewStore } from '../../state/viewStore';
+import { stageFraming } from '../exhibit/standParts';
 import { useDetailsStore } from '../../state/detailsStore';
 import { useExploreSession, useExploreStore } from '../../state/exploreStore';
 import { useFrameState } from '../FrameStateContext';
-import { cutAmounts, drawnExtent, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
-import { CLOSED, easeInOut, stepTransition, type TransitionState } from './exploreTransition';
+import { cutAmounts, drawnExtent, exploreHalfHeight, sectionNormal, SECTION_YAW_RAD } from './exploreFrame';
+import { CLOSED, easeInOut, shouldStoreProgress, stepTransition, type TransitionState } from './exploreTransition';
+import { prefersReducedMotion } from '../../state/reducedMotion';
 
 /** After CameraSystem (-1), so the camera's capture is current; before BodyMesh (-0.5) and the body uniforms (-0.4). */
 export const EXPLORE_PRIORITY = -0.9;
@@ -44,7 +49,6 @@ export function drawnForDetails(body: Body, details: BodyDetails | null): DrawnL
   return drawn;
 }
 
-const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /**
  * Drives Explore in the scene each frame: steps the transition, freezes the explored body's orientation, captures the
@@ -66,12 +70,10 @@ export function useExploreTransition(catalog: Catalog): void {
     const ex = useExploreStore.getState();
     const detailsEntry = ex.bodyId ? useDetailsStore.getState().entries[ex.bodyId] : undefined;
     if (ex.active && ex.bodyId && !detailsEntry) void useDetailsStore.getState().load(ex.bodyId);
-    const activeBody = ex.bodyId ? catalog.bodyById.get(ex.bodyId) : undefined;
-    const activeDrawn = activeBody && detailsEntry?.status === 'ready' ? drawnForDetails(activeBody, detailsEntry.details) : [];
     const prev = state.current;
     const next = stepTransition(
       prev,
-      { active: ex.active, bodyId: ex.bodyId, view: ex.view, sectionSeq: ex.sectionSeq, reducedMotion: prefersReducedMotion(), ready: activeDrawn.length > 0 },
+      { active: ex.active, bodyId: ex.bodyId, view: ex.view, sectionSeq: ex.sectionSeq, reducedMotion: prefersReducedMotion(), ready: detailsEntry?.status === 'ready' },
       delta,
     );
     state.current = next;
@@ -108,7 +110,8 @@ export function useExploreTransition(catalog: Catalog): void {
     const normalWorld = next.view === 'section' ? s.sectionNormal : scale(s.up, -1);
     const toObj = s.frozen ? transpose(s.frozen) : null;
     const obj = (v: Vec3): Vec3 => (toObj ? apply(toObj, v) : v);
-    const extent = next.view === 'exploded' ? drawnExtent(drawn, offsets, cut) : { bottom: -1, top: 1 };
+    const bodyExtent = next.view === 'exploded' ? drawnExtent(drawn, offsets, cut) : { bottom: -1, top: 1 };
+    const extent = stageFraming(stageOf(useViewStore.getState().style, ex), bodyExtent);
     frame.explore = {
       bodyId: s.bodyId,
       view: next.view,
@@ -123,10 +126,10 @@ export function useExploreTransition(catalog: Catalog): void {
       planeOffset: cut > 0 ? 1 - cut : 2,
       cutsInnermost: next.view === 'section',
       shiftRadii: (extent.bottom + extent.top) / 2,
-      halfHeightRadii: (extent.top - extent.bottom) / 2,
+      halfHeightRadii: exploreHalfHeight(next.view, progress, (extent.top - extent.bottom) / 2, entry?.status === 'ready' ? fieldsFrame(entry.details).frame : 1),
       selectedLayerId: ex.active && ex.bodyId === s.bodyId ? ex.selectedLayerId : null,
     };
-    if (ex.active && ex.bodyId === s.bodyId && Math.abs(ex.progress - progress) > 1e-4) ex.setProgress(progress);
+    if (ex.active && ex.bodyId === s.bodyId && shouldStoreProgress(ex.progress, progress)) ex.setProgress(progress);
   }, EXPLORE_PRIORITY);
 }
 

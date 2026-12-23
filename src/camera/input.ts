@@ -12,7 +12,7 @@ export function pinchToZoom(previousDistancePx: number, currentDistancePx: numbe
   return (previousDistancePx - currentDistancePx) * 4;
 }
 
-export function createPointerInput() {
+export function createPointerInput(flying: () => boolean = () => false) {
   let acc: InputDeltas = { ...NO_INPUT };
   const pointers = new Map<number, { x: number; y: number }>();
   let pinchDistance: number | null = null;
@@ -42,7 +42,8 @@ export function createPointerInput() {
       }
     } else if (pointers.size === 2) {
       const current = spread();
-      if (current !== null && pinchDistance !== null) acc.zoom += pinchToZoom(pinchDistance, current);
+      if (flying()) acc.zoom += dy;
+      else if (current !== null && pinchDistance !== null) acc.zoom += pinchToZoom(pinchDistance, current);
       pinchDistance = current;
     }
   };
@@ -75,7 +76,12 @@ export function createPointerInput() {
         el.removeEventListener('pointercancel', onPointerUp);
         el.removeEventListener('contextmenu', onContextMenu);
         wheelEl.removeEventListener('wheel', onWheel);
+        pointers.clear();
+        pinchDistance = null;
       };
+    },
+    pointerDown(): boolean {
+      return pointers.size > 0;
     },
     consume(): InputDeltas {
       const out = acc;

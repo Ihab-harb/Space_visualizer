@@ -13,8 +13,10 @@ describe('parseMetaDescription', () => {
 });
 
 describe('source registry', () => {
-  it('covers the Sun and eight planets, with Earth on its facts page', () => {
-    expect(Object.keys(DESCRIPTION_PAGES)).toEqual(['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']);
+  it('covers the Sun, the eight planets, the Moon and the eleven major moons, with Earth on its facts page', () => {
+    expect(Object.keys(DESCRIPTION_PAGES)).toEqual(['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune',
+      'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'iapetus', 'triton']);
+    expect(DESCRIPTION_PAGES.triton).toBe('https://science.nasa.gov/neptune/moons/triton/');
     expect(DESCRIPTION_PAGES.earth).toBe('https://science.nasa.gov/earth/facts/');
   });
   it('builds Source records with a retrieval date', () => {

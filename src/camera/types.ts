@@ -26,5 +26,7 @@ export const NO_INPUT: InputDeltas = { rotateX: 0, rotateY: 0, panX: 0, panY: 0,
 export interface ControllerContext {
   bodyPosition(id: string): Vec3 | undefined;
   bodyRadiusKm(id: string): number;
+  /** The distance a view opens on, for targets with no useful radius. Others open a few radii away. */
+  viewDistanceKm?(id: string): number | undefined;
   bodyOrientation(id: string): Mat3 | undefined;
 }

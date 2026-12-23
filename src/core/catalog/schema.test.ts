@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCatalogFiles, makeMoon } from '../../test/fixtures';
-import { BodiesFileSchema, BodySchema, ImageryFileSchema, RegionsFileSchema, SourcesFileSchema, TextureRefSchema } from './schema';
+import { makeCatalogFiles, makeEllipseMoon, makeEllipseTable, makeMoon, makeTableBody } from '../../test/fixtures';
+import { BodiesFileSchema, BodySchema, EllipseSegmentsFileSchema, ImageryFileSchema, RegionsFileSchema, SourcesFileSchema, TextureRefSchema } from './schema';
 import { collectSourceIds, findUnresolvedSources, formatIssues } from './references';
 
 describe('catalogue schema', () => {
@@ -91,6 +91,26 @@ describe('imagery schema', () => {
 });
 
 describe('satellite bodies', () => {
+  it('supplies the default type for a legacy table', () => {
+    const moon = makeMoon();
+    const { kind: _kind, ...table } = moon.orbit.table;
+    const legacy = { ...moon, orbit: { ...moon.orbit, table } };
+    expect(BodySchema.parse(legacy).orbit).toHaveProperty('table.kind', 'chebyshev');
+  });
+  it('parses a Sun-orbiting table and requires a positive numeric osculating GM', () => {
+    const body = makeTableBody();
+    expect(BodySchema.parse(body).orbit).toEqual(body.orbit);
+    for (const value of [0, -1, '1']) {
+      const orbit = { ...body.orbit, osculatingGm: { ...body.orbit.osculatingGm, value } };
+      expect(BodySchema.safeParse({ ...body, orbit }).success).toBe(false);
+    }
+  });
+  it('accepts three positive triaxial radii', () => {
+    const body = makeMoon();
+    const shape = { ...body.shape, triaxialRadiiKm: [13, 11.4, 9.1] };
+    expect(BodySchema.parse({ ...body, shape }).shape).toEqual(shape);
+    expect(BodySchema.safeParse({ ...body, shape: { ...shape, triaxialRadiiKm: [13, -1, 9] } }).success).toBe(false);
+  });
   it('accepts the fixture Moon', () => {
     expect(BodySchema.safeParse(makeMoon()).success).toBe(true);
   });
@@ -104,5 +124,42 @@ describe('satellite bodies', () => {
   });
   it('rejects a satellite without a parent', () => {
     expect(BodySchema.safeParse({ ...makeMoon(), parentId: null }).success).toBe(false);
+  });
+});
+
+it('accepts legacy bodies and validates the optional Exhibit reference', () => {
+  const body = makeMoon();
+  const ref = {
+    file: 'solar-system/exhibit/moon.json', sha256: '0'.repeat(64), bytes: 51000, paletteSize: 8,
+    reliefExaggeration: 4, elevation: { sourceId: 'moon-dem', derivation: 'Sampled heights.' },
+    colour: { sourceId: 'moon-map', derivation: 'Quantized to eight colours.' }, illustrative: false, noData: null,
+  };
+  expect(BodySchema.parse(body)).not.toHaveProperty('exhibit');
+  expect(BodySchema.parse({ ...body, exhibit: ref })).toHaveProperty('exhibit', ref);
+  expect(BodySchema.safeParse({ ...body, exhibit: { ...ref, file: '../external.json' } }).success).toBe(false);
+});
+
+describe('EllipseSegmentsFileSchema', () => {
+  it('accepts a table of finite elliptic elements and secular rates', () => {
+    const table = makeEllipseTable(3);
+    expect(EllipseSegmentsFileSchema.parse(table)).toEqual(table);
+  });
+
+  it('preserves an optional ecliptic unit normal and rejects malformed fit poles', () => {
+    const file = { ...makeEllipseTable(), fitPole: [0, 0.6, 0.8] };
+    expect(EllipseSegmentsFileSchema.parse(file)).toEqual(file);
+    for (const fitPole of [[0, 0], [0, 1, 0, 0], [0, 0, 0], [0, 0, 0.99], [NaN, 0, 1], [Infinity, 0, 0]]) {
+      expect(EllipseSegmentsFileSchema.safeParse({ ...file, fitPole }).success).toBe(false);
+    }
+  });
+
+  it.each([
+    ['nine values', [1, 0, 0, 0, 0, 0, 0, 0, 1]],
+    ['parabolic orbit', [1, 1, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['negative eccentricity', [1, -0.1, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['zero axis', [0, 0, 0, 0, 0, 0, 0, 0, 1, 0]],
+    ['nonfinite rate', [1, 0, 0, 0, 0, 0, 0, 0, Infinity, 0]],
+  ])('rejects an invalid segment with %s', (_, segment) => {
+    expect(EllipseSegmentsFileSchema.safeParse({ ...makeEllipseTable(), segments: [segment] }).success).toBe(false);
   });
 });

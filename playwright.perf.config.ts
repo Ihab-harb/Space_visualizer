@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /** Real-GPU frame-time probe (spec §7). Not part of `npx playwright test`. */
 export default defineConfig({
   testDir: 'e2e-perf',
+  testMatch: '**/*.spec.ts',
   timeout: 180_000,
   workers: 1,
   use: { baseURL: 'http://127.0.0.1:5173', viewport: { width: 1600, height: 900 } },

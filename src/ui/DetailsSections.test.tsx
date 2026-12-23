@@ -9,7 +9,7 @@ import { DetailsSections } from './DetailsSections';
 
 const cite = (id: string) => <sup>[{id}]</sup>;
 const ready = (details: BodyDetails): DetailsEntry => ({ status: 'ready', details });
-const show = (id: string, entry: DetailsEntry | undefined) => render(<DetailsSections body={{ id }} entry={entry} cite={cite} />);
+const show = (id: string, entry: DetailsEntry | undefined, name = id) => render(<DetailsSections body={{ id, name }} entry={entry} cite={cite} />);
 const heading = (name: string) => screen.queryByRole('heading', { name });
 
 afterEach(() => vi.restoreAllMocks());
@@ -30,6 +30,13 @@ describe('DetailsSections', () => {
     expect(screen.getByText('Details unavailable')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(retry).toHaveBeenCalledWith('mars');
+  });
+
+  it('says plainly that no source states whether a moon has a magnetic field', () => {
+    show('deimos', ready({ ...makeMarsDetails(), bodyId: 'deimos', interior: null, atmosphere: null, magnetosphere: { kind: 'unstated' } }), 'Deimos');
+    expect(heading('Magnetic field')).toBeInTheDocument();
+    expect(screen.getByText('No official source used here says whether Deimos has a magnetic field.')).toBeInTheDocument();
+    expect(screen.queryByText('No global magnetic field')).not.toBeInTheDocument();
   });
 
   it('renders every Mars section with cited values', () => {
@@ -125,6 +132,21 @@ describe('DetailsSections', () => {
     expect(screen.getByText('0.002 G·R³')).toBeInTheDocument();
     expect(screen.getByText('3,000 ppm ± 1,000')).toBeInTheDocument();
     expect(screen.getByText('18 ppm ± 4')).toBeInTheDocument();
+  });
+
+  it('shows the stated text of a dipole number, a "~" range and a gas qualifier (rows 112, 145, 147)', () => {
+    const details = makeJupiterDetails();
+    if (details.magnetosphere.kind !== 'dipole') throw new Error('fixture');
+    const m = details.magnetosphere;
+    m.strengthGaussR3 = { ...m.strengthGaussR3, stated: '4.30' };
+    m.tiltLongitudeDeg = { value: 288, sourceId: m.strengthGaussR3.sourceId, stated: '288 (IAU convention)' };
+    m.surfaceFieldGauss = { min: 0.1, max: 1, sourceId: m.strengthGaussR3.sourceId, about: true };
+    details.atmosphere = { basis: 'b', major: [], note: null, minor: [{ name: 'Water', formula: 'H2O', amount: 4, unit: 'ppm', uncertainty: null, sourceId: 'x', stated: 'varies with pressure' }] };
+    show('jupiter', ready(details));
+    expect(screen.getByText('4.30 G·R³')).toBeInTheDocument();
+    expect(screen.getByText(/288° \(IAU convention\)/)).toBeInTheDocument();
+    expect(screen.getByText(/about 0\.1–1 G/)).toBeInTheDocument();
+    expect(screen.getByText(/4 ppm \(varies with pressure\)/)).toBeInTheDocument();
   });
 
   it('shows the Earth dipole pole', () => {

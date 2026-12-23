@@ -1,0 +1,75 @@
+{
+  "retrievedAt": "2026-12-14",
+  "query": {
+    "CENTER": "'500@10'",
+    "REF_PLANE": "'ECLIPTIC'",
+    "REF_SYSTEM": "'ICRF'",
+    "EPHEM_TYPE": "'VECTORS'",
+    "VEC_TABLE": "'1'",
+    "OUT_UNITS": "'KM-S'",
+    "TIME_TYPE": "'TDB'",
+    "CSV_FORMAT": "'YES'"
+  },
+  "samples": [
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2385000.5,
+      "positionKm": [
+        6429143464.842624,
+        -347090121.0451912,
+        -1822190203.280672
+      ]
+    },
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2415020,
+      "positionKm": [
+        1540592128.7226,
+        6753687522.878741,
+        -1168987036.147383
+      ]
+    },
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2433282.5,
+      "positionKm": [
+        -3969439885.04866,
+        3632852603.737282,
+        759125613.424372
+      ]
+    },
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2451545,
+      "positionKm": [
+        -1477330922.306794,
+        -4182574867.536495,
+        875215480.7950007
+      ]
+    },
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2461317.5,
+      "positionKm": [
+        2987809221.105582,
+        -4393210117.912583,
+        -394029149.1729701
+      ]
+    },
+    {
+      "body": "pluto-centre",
+      "command": "999",
+      "jdTdb": 2469807.5,
+      "positionKm": [
+        5603181455.468499,
+        -2263843240.112405,
+        -1378502489.467521
+      ]
+    }
+  ]
+}

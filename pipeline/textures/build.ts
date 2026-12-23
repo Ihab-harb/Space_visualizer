@@ -1,3 +1,4 @@
+import { extractZipEntry } from '../lib/zip';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +15,8 @@ import { decodeStarMapExr, linearToSrgb8, verifySkyOrientation } from './stars';
 export const TIER_WIDTH: Record<Tier, number> = { '1k': 1024, '2k': 2048, '4k': 4096, '8k': 8192 };
 export const COMMITTED_TIERS: Tier[] = ['1k', '2k'];
 const ALL_TIERS: Tier[] = ['1k', '2k', '4k', '8k'];
+// Match the Exhibit missing-coverage grey (#4a4a4a). Apply only to empty cells.
+const GAP_GRAY = 0x4a;
 export const BUDGET_BYTES = 60 * 1024 * 1024;
 
 type Layer = 'color' | 'night' | 'clouds' | 'normal' | 'specular' | 'radar';
@@ -31,6 +34,20 @@ export interface LayerJob {
 }
 
 export const LAYER_JOBS: LayerJob[] = [
+  { body: 'io', layer: 'color', product: 'io-color', kind: 'color', maxTier: '4k', derivation: 'Galileo and Voyager colour mosaic.' },
+  { body: 'europa', layer: 'color', product: 'europa-color', kind: 'gray', maxTier: '4k', derivation: 'Voyager and Galileo greyscale mosaic.' },
+  { body: 'ganymede', layer: 'color', product: 'ganymede-color', kind: 'color', maxTier: '4k', derivation: 'Voyager and Galileo colour mosaic.' },
+  { body: 'callisto', layer: 'color', product: 'callisto-color', kind: 'gray', maxTier: '4k', derivation: 'Voyager and Galileo greyscale mosaic.' },
+  { body: 'mimas', layer: 'color', product: 'mimas-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini ISS greyscale basemap assembled by DLR.' },
+  { body: 'enceladus', layer: 'color', product: 'enceladus-color', kind: 'gray', maxTier: '4k', derivation: 'High-pass filtered Cassini mosaic. Brightness emphasizes relief.' },
+  { body: 'titan', layer: 'color', product: 'titan-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini ISS near-infrared mosaic through the haze.' },
+  { body: 'iapetus', layer: 'color', product: 'iapetus-color', kind: 'gray', maxTier: '4k', derivation: 'Cassini and Voyager greyscale mosaic.' },
+  { body: 'triton', layer: 'color', product: 'triton-color', kind: 'color', maxTier: '4k', derivation: 'Voyager 2 observed about half of Triton. The mosaic fills gaps in coverage.' },
+  { body: 'phobos', layer: 'color', product: 'phobos-color', kind: 'gray', maxTier: '4k', derivation: 'Viking greyscale mosaic with DLR control.' },
+  { body: 'pluto', layer: 'color', product: 'pluto-color', kind: 'gray', maxTier: '4k', derivation: 'New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south.' },
+  { body: 'charon', layer: 'color', product: 'charon-color', kind: 'gray', maxTier: '4k', derivation: 'New Horizons greyscale mosaic. Detail varies across the globe. Flat grey marks missing coverage in the south.' },
+  { body: 'ceres', layer: 'color', product: 'ceres-color', kind: 'gray', maxTier: '4k', derivation: 'Dawn Framing Camera greyscale mosaic by DLR. Flat grey marks gaps near the poles.' },
+  { body: 'vesta', layer: 'color', product: 'vesta-color', kind: 'gray', maxTier: '4k', derivation: 'Dawn Framing Camera greyscale mosaic from high altitude mapping orbit. The north polar region is very dark in the source.' },
   { body: 'earth', layer: 'color', product: 'earth-day', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'night', product: 'earth-night', kind: 'color', maxTier: '8k' },
   { body: 'earth', layer: 'clouds', product: 'earth-clouds', kind: 'gray', maxTier: '8k', derivation: 'Static cloud composite; its slow drift in the app is illustrative.' },
@@ -49,13 +66,13 @@ export const LAYER_JOBS: LayerJob[] = [
   { body: 'neptune', layer: 'color', product: 'neptune-opal', kind: 'color', maxTier: '4k', derivation: 'Hubble OPAL 2025 global map (F467M/F547M/F657N composite); longitude alignment approximate.' },
 ];
 
-const EARTH_LAND: LonLat[] = [
+export const EARTH_LAND: LonLat[] = [
   { lonDeg: 13, latDeg: 23 },
   { lonDeg: 100, latDeg: 60 },
   { lonDeg: -55, latDeg: -10 },
   { lonDeg: 133, latDeg: -25 },
 ];
-const EARTH_WATER: LonLat[] = [
+export const EARTH_WATER: LonLat[] = [
   { lonDeg: -160, latDeg: 0 },
   { lonDeg: -40, latDeg: 30 },
   { lonDeg: 75, latDeg: -20 },
@@ -158,9 +175,10 @@ async function processLayer(job: LayerJob, file: string, tier: Tier, tmpDir: str
     if (tier === '1k') validate(job, rgb, w, h);
     await writeWebp(rgb, w, h, 3, out, { quality: 90 });
   } else if (job.kind === 'gray') {
-    const v = rollColumns(await readBandFloat(file, w, h), w, h, 1, lon);
+    const noData = PRODUCTS[job.product].grayNoData;
+    const v = rollColumns(await readBandFloat(file, w, h, 0, { noData }), w, h, 1, lon);
     if (tier === '1k') validate(job, v, w, h);
-    await writeWebp(Uint8Array.from(v, (x) => Math.max(0, Math.min(255, Math.round(x)))), w, h, 1, out, { quality: 90 });
+    await writeWebp(Uint8Array.from(v, (x) => Number.isNaN(x) ? GAP_GRAY : Math.max(0, Math.min(255, Math.round(x)))), w, h, 1, out, { quality: 90 });
   } else if (job.kind === 'normal') {
     const height = rollColumns(await readBandFloat(file, w, h, 0, { unsigned16: job.product === 'moon-dem' }), w, h, 1, lon);
     if (tier === '1k') validate(job, height, w, h);
@@ -216,6 +234,10 @@ async function buildRings(planet: 'saturn' | 'uranus', file: string, tmpDir: str
   };
 }
 
+export function assertTextureBudget(bytes: number): void {
+  if (bytes > BUDGET_BYTES) throw new Error(`committed textures are ${(bytes / 1048576).toFixed(1)} MB, over the 60 MB budget`);
+}
+
 export async function committedBytes(outDir: string): Promise<number> {
   let total = 0;
   const walk = async (dir: string) => {
@@ -242,12 +264,22 @@ export async function buildTextures(opts: { hd: boolean; offline: boolean; rawDi
   try {
     const bodies: Record<string, Imagery> = {};
     for (const job of LAYER_JOBS) {
-      const file = await fetchProduct(job.product);
-      const { width } = await imageInfo(file);
+      const product = PRODUCTS[job.product];
+      let file = await fetchProduct(job.product);
+      if (product.zipEntry) {
+        const raster = path.join(tmpDir, path.basename(product.zipEntry));
+        await extractZipEntry(await readFile(file), product.zipEntry, raster);
+        file = raster;
+      }
+      const { width, height } = await imageInfo(file);
+      if ((product.label || product.zipEntry) && Math.abs(width - 2 * height) > 1) {
+        throw Error(`${job.product}: expected a global 2:1 mosaic, got ${width} x ${height}`);
+      }
       for (const tier of tiersFor(job, { hd: opts.hd, sourceWidth: width })) {
         opts.log(`${job.body}/${job.layer} ${tier}`);
         await processLayer(job, file, tier, tmpDir);
       }
+      if (product.zipEntry) await rm(file);
       (bodies[job.body] ??= {})[job.layer] = textureRef({ ...job, sourceId: PRODUCTS[job.product].sourceId }, width);
     }
     bodies.saturn!.rings = await buildRings('saturn', await fetchProduct('saturn-ring-sheet'), tmpDir);
@@ -263,7 +295,7 @@ export async function buildTextures(opts: { hd: boolean; offline: boolean; rawDi
 
     // Budget check on the new committed tiers before anything is promoted.
     const bytes = await committedBytes(tmpDir);
-    if (bytes > BUDGET_BYTES) throw new Error(`committed textures are ${(bytes / 1048576).toFixed(1)} MB, over the 60 MB budget`);
+    assertTextureBudget(bytes);
     opts.log(`committed texture size ${(bytes / 1048576).toFixed(1)} MB`);
     // Promote: copy new tiers over the old ones (local HD tiers from earlier runs are kept), then write imagery.json.
     await mkdir(opts.outDir, { recursive: true });

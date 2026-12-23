@@ -1,17 +1,21 @@
+import { isCraft } from '../state/spacecraftStore';
 import { useEffect, useRef } from 'react';
 import type { Catalog } from '../core/catalog/catalog';
 import { FACT_DEFS, FACT_KEYS, type FactGroup } from '../core/catalog/facts';
 import type { BodyCategory } from '../core/catalog/schema';
 import { useSelectionStore } from '../state/selectionStore';
 import { readyDetails, useBodyDetails } from '../state/detailsStore';
+import { prefersReducedMotion } from '../state/reducedMotion';
 import { useViewStore } from '../state/viewStore';
+import { useExhibitStore } from '../state/exhibitStore';
 import { useUiStore } from '../state/uiStore';
 import { accuracyLines } from './accuracy';
+import { ShapeButton } from './MissionShape';
 import { DetailsSections } from './DetailsSections';
 import { citationModel } from './citations';
 import { formatDistanceKm, formatFact, formatLightTime } from './format';
-import { illustrativeNotes, imageryLines } from './imagery';
-import { liveStats } from './liveStats';
+import { EXHIBIT_PLACEHOLDER, exhibitLines, exhibitListState, illustrativeNotes, imageryLines } from './imagery';
+import { liveStats, outOfRangeNote } from './liveStats';
 import { useThrottledJd } from './useThrottledJd';
 
 const CATEGORY_LABELS: Record<BodyCategory, string> = {
@@ -24,26 +28,60 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
   const open = useUiStore((s) => s.drawerOpen);
   const setOpen = useUiStore((s) => s.setDrawerOpen);
   const venusRadar = useViewStore((s) => s.venusRadar);
+  const style = useViewStore((s) => s.style);
+  const exhibit = useExhibitStore(s => selectedId ? s.entries[selectedId] : undefined);
   const setVenusRadar = useViewStore((s) => s.setVenusRadar);
   const focusSource = useUiStore((s) => s.focusSource);
   const clearFocusSource = useUiStore((s) => s.clearFocusSource);
   const ref = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<Element | null>(null);
+  const clearHighlight = useRef<(() => void) | null>(null);
+  const visible = open && selectedId !== null;
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (visible === wasVisible.current) return;
+    wasVisible.current = visible;
+    const active = document.activeElement;
+    if (visible) {
+      opener.current = active;
+      if (!focusSource) heading.current?.focus({ preventScroll: true });
+    } else {
+      // Opening another control can close the drawer. Keep focus there when it has already moved.
+      const needsFocus = !active || active === document.body || ref.current?.contains(active);
+      if (needsFocus && opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
+      opener.current = null;
+    }
+  }, [visible, focusSource]);
+
+  // A consumed source request clears immediately. Its highlight lasts until the timeout, close or body change.
+  useEffect(() => () => clearHighlight.current?.(), [open, selectedId]);
   useEffect(() => {
     if (!open || !focusSource) return;
     // jsdom has no CSS.escape; source ids are kebab-case so the raw id is safe there.
     const id = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(focusSource) : focusSource;
     const el = ref.current?.querySelector<HTMLElement>(`#source-${id}`);
     if (el) {
-      el.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      clearHighlight.current?.();
+      el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       el.classList.add('is-highlighted');
-      window.setTimeout(() => el.classList.remove('is-highlighted'), 1500);
+      const finish = () => {
+        el.classList.remove('is-highlighted');
+        clearHighlight.current = null;
+      };
+      const timer = window.setTimeout(finish, 1500);
+      clearHighlight.current = () => {
+        window.clearTimeout(timer);
+        finish();
+      };
     }
     clearFocusSource();
   }, [open, focusSource, clearFocusSource]);
   const jdTdb = useThrottledJd();
   const body = selectedId ? catalog.bodyById.get(selectedId) : undefined;
-  const detailsEntry = useBodyDetails(body?.id);
-  if (!body) return null;
+  const detailsEntry = useBodyDetails(isCraft(body) ? undefined : body?.id);
+  // A spacecraft tells its whole story in the header card.
+  if (!body || isCraft(body)) return null;
 
   const { order, numbers } = citationModel(catalog, body, readyDetails(detailsEntry));
   const cite = (sourceId: string) => (
@@ -54,6 +92,10 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
     </sup>
   );
   const parent = body.parentId ? catalog.bodyById.get(body.parentId) : undefined;
+  const shape = body.shape.model;
+  const shapeSource = shape && catalog.sources.get(shape.sourceId);
+  const maps = shape?.mapsSourceId ? catalog.sources.get(shape.mapsSourceId) : undefined;
+  const modelState = exhibitListState(body, style, exhibit);
   const live = liveStats(catalog, body, jdTdb);
   const liveSource = live.sourceId;
 
@@ -61,7 +103,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
     <aside ref={ref} className={open ? 'glass drawer is-open' : 'glass drawer'} aria-label="Body information" aria-hidden={!open} inert={!open} role="complementary">
       <header className="info-panel__header">
         <div>
-          <h2>{body.name}</h2>
+          <h2 ref={heading} tabIndex={-1}>{body.name}</h2>
           <p className="info-panel__kind">
             {CATEGORY_LABELS[body.category]}
             {parent ? ` · orbits the ${parent.name}` : ''}
@@ -71,6 +113,13 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
           ×
         </button>
       </header>
+
+      {open && shape && shapeSource && (
+        <div className="shape-launch">
+          <span>{shape.instrument}{cite(shape.sourceId)}</span>
+          <ShapeButton key={body.id} name={body.name} model={shape} source={shapeSource} maps={maps} />
+        </div>
+      )}
 
       {body.description && (
         <blockquote className="info-panel__description">
@@ -94,6 +143,7 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
                     <dd>
                       {formatFact(FACT_DEFS[key], fact.value)}
                       {cite(fact.sourceId)}
+                      {fact.conversionSourceId && cite(fact.conversionSourceId)}
                       {fact.note && <span className="facts__note">{fact.note}</span>}
                     </dd>
                   </div>
@@ -103,6 +153,13 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
           </section>
         );
       })}
+
+      {!live.inRange && (
+        <section>
+          <h3>At the simulation time</h3>
+          <p className="facts__note">{outOfRangeNote(body)}</p>
+        </section>
+      )}
 
       {liveSource && (live.fromSunKm !== null || live.fromEarthKm !== null) && (
         <section>
@@ -158,6 +215,11 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
 
       <section>
         <h3>Imagery</h3>
+        {maps && (
+          <p>
+            <a href={maps.url} target="_blank" rel="noreferrer">{maps.title} ↗</a>{cite(maps.id)}
+          </p>
+        )}
         {imageryLines(body).length > 0 && (
           <ul className="info-panel__imagery">
             {imageryLines(body).map((l) => (
@@ -170,13 +232,30 @@ export function FactsDrawer({ catalog }: { catalog: Catalog }) {
             ))}
           </ul>
         )}
-        {body.imagery?.radar && (
+        <h4 id="exhibit-model-heading">Exhibit model (stylized)</h4>
+        {modelState === 'lines' ? (
+          <ul className="info-panel__imagery" aria-labelledby="exhibit-model-heading">
+            {exhibitLines(body).map(line => (
+              <li key={line.label}>
+                <strong>{line.label}</strong>
+                <span className="tag">stylized</span>
+                {line.illustrative && <span className="tag">illustrative</span>}
+                {line.sourceId && cite(line.sourceId)}
+                <span className="info-panel__derivation"> — {line.derivation}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <>
+          {modelState === 'none' && <p>No stylized model</p>}
+          {style === 'exhibit' && <p>{EXHIBIT_PLACEHOLDER[modelState]}</p>}
+        </>}
+        {style === 'realistic' && body.imagery?.radar && (
           <label className="toggle">
             <input type="checkbox" checked={venusRadar} onChange={(e) => setVenusRadar(e.target.checked)} />
             Show Magellan radar (surface under the clouds)
           </label>
         )}
-        {illustrativeNotes(body, { venusRadar, ...(parent ? { parent } : {}) }).map((note) => (
+        {illustrativeNotes(body, { venusRadar, style, modelState, ...(parent ? { parent } : {}) }).map((note) => (
           <p key={note} className="info-panel__note">
             {note}
           </p>

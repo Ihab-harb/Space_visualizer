@@ -1,6 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
+test('the style controls support keyboard navigation and activation', async ({ page }) => {
+  await page.goto('/?pause=1&quality=low');
+  const realistic = page.getByRole('button', { name: 'Realistic' });
+  const exhibit = page.getByRole('button', { name: 'Exhibit' });
+  await realistic.focus();
+  await page.keyboard.press('Tab');
+  await expect(exhibit).toBeFocused();
+  await expect(exhibit).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(exhibit).toHaveAttribute('aria-pressed', 'true');
+  await expect(realistic).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('opening and closing the facts drawer returns keyboard focus to the opener', async ({ page }) => {
+  await page.goto('/?pause=1&quality=low&target=mars');
+  const opener = page.getByRole('button', { name: /Facts & sources/ });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const drawer = page.getByRole('complementary', { name: 'Body information' });
+  await expect(drawer.getByRole('heading', { name: 'Mars', exact: true })).toBeFocused();
+  await drawer.getByRole('button', { name: 'Close facts' }).click();
+  await expect(opener).toBeFocused();
+});
+
 test('overview labels never overlap and the selected label always shows', async ({ page }) => {
   await page.goto('/?jd=2461317.5&pause=1&quality=low');
   await page.waitForTimeout(1500);

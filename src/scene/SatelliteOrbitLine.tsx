@@ -1,9 +1,14 @@
+import { useViewStore } from '../state/viewStore';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial } from 'three';
 import type { Catalog } from '../core/catalog/catalog';
 import type { Body, SatelliteOrbit } from '../core/catalog/schema';
+import { orbitPolylineInto } from '../core/ephemeris/conic';
+import { ellipseAt } from '../core/ephemeris/ellipseSegments';
 import { satelliteOrbitPathKm } from '../core/ephemeris/system';
+import { isEllipseSegments } from '../core/ephemeris/tables';
+import { sub } from '../core/math/vec3';
 import { useFrameState } from './FrameStateContext';
 
 const POINTS = 180;
@@ -11,11 +16,11 @@ const POINTS = 180;
 const RESAMPLE_DAYS = 0.25;
 
 /**
- * The satellite's real path around its parent over one sidereal period around now, sampled with the one model in force at the current date (no kink at the table edge).
- * Stored parent-relative (km); placed around the parent's current position, minus the camera, every frame.
+ * Draw the current segment's ellipse or a sampled path relative to the parent's centre.
  */
 export function SatelliteOrbitLine({ body, catalog }: { body: Body & { orbit: SatelliteOrbit }; catalog: Catalog }) {
   const frame = useFrameState();
+  const top = useViewStore(s => s.view === 'top');
   const positions = useMemo(() => new Float32Array(POINTS * 3), []);
   const path = useMemo(() => new Float64Array(POINTS * 3), []);
   const sampledAt = useRef(Number.NaN);
@@ -23,23 +28,39 @@ export function SatelliteOrbitLine({ body, catalog }: { body: Body & { orbit: Sa
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     const l = new Line(geometry, new LineBasicMaterial({ color: body.display.color, transparent: true, opacity: 0.45 }));
+    l.name = `moon-orbit-${body.id}`;
     l.frustumCulled = false;
     return l;
-  }, [positions, body.display.color]);
+  }, [positions, body.id, body.display.color]);
   useEffect(() => () => {
     line.geometry.dispose();
     (line.material as LineBasicMaterial).dispose();
   }, [line]);
 
   useFrame(() => {
+    line.material.opacity = top ? 0.8 : 0.45;
     const parentPos = body.parentId ? frame.bodyPositionsKm.get(body.parentId) : undefined;
-    if (!parentPos) return;
-    // Explore hides orbit lines (spec §3.2).
-    const hidden = frame.bodyHidden.has(body.id) || frame.explore !== null;
-    line.visible = !hidden;
-    if (hidden) return;
+    line.visible = !!parentPos && !frame.bodyHidden.has(body.id) && !frame.bodyUnknown.has(body.id) && frame.explore === null;
+    if (!parentPos || !line.visible) return;
+    const { validFromJdTdb, validToJdTdb } = body.orbit.table;
+    const file = catalog.ephemerisTables.get(body.id);
+    if (file && isEllipseSegments(file) && frame.jdTdb >= validFromJdTdb && frame.jdTdb <= validToJdTdb) {
+      const at = ellipseAt(file, frame.jdTdb);
+      if (at) {
+        orbitPolylineInto(at.conic, at.eccentricAnomalyRad, POINTS - 1, positions, sub(frame.cameraPositionKm, parentPos));
+        line.geometry.attributes.position!.needsUpdate = true;
+        return;
+      }
+    }
     if (!(Math.abs(frame.jdTdb - sampledAt.current) <= RESAMPLE_DAYS)) {
-      const sampled = satelliteOrbitPathKm(body.orbit, catalog.ephemerisTables, body.id, frame.jdTdb, POINTS);
+      const period = body.facts.orbitalPeriodDays?.value;
+      const sampled = satelliteOrbitPathKm(body.orbit, catalog.ephemerisTables, body.id, frame.jdTdb, POINTS,
+        typeof period === 'number' && period > 0 ? period : undefined);
+      if (sampled.length === 0) {
+        line.visible = false;
+        sampledAt.current = Number.NaN;
+        return;
+      }
       for (let i = 0; i < POINTS; i++) {
         path[i * 3] = sampled[i]![0];
         path[i * 3 + 1] = sampled[i]![1];

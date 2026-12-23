@@ -1,0 +1,41 @@
+{
+  "eris": {
+    "description": "Eris, like Pluto, is a little smaller than Earth's Moon.",
+    "diameter": "With an equatorial diameter of about 1,500 miles (2,400 kilometers), Eris is about 1/5 the width of Earth.",
+    "distance": "From an average distance of 6.3 billion miles (10 billion kilometers), Eris is about 68 astronomical units away from the Sun.",
+    "year": "Eris takes 557 Earth years to make one trip around the Sun.",
+    "rotation": "As Eris orbits the Sun, it completes one rotation every 25.9 hours, making its day length similar to ours.",
+    "moons": "Eris has a very small moon called Dysnomia.",
+    "rings": "Eris has no known rings."
+  },
+  "makemake": {
+    "description": "In 2016, NASA’s Hubble Space Telescope spotted a small, dark moon orbiting Makemake.",
+    "diameter": "With a diameter of approximately 888 miles (1,430 kilometers), Makemake is 1/9 the radius of Earth.",
+    "distance": "From an average distance of 4.3 billion miles (6.8 billion kilometers), Makemake is 45.8 astronomical units away from the Sun.",
+    "year": "Makemake takes 305 Earth years to make one trip around the Sun.",
+    "rotation": "As Makemake orbits the Sun, it completes one rotation every 22 and a half hours, making its day length similar to Earth and Mars.",
+    "moons": "Makemake has one provisional moon, S/2015 (136472) 1, and it's nicknamed MK 2.",
+    "rings": "There are no known rings around Makemake."
+  },
+  "haumea": {
+    "description": "Haumea is an oval-shaped dwarf planet that is one of the fastest rotating large objects in our solar system.",
+    "diameter": "With an equatorial diameter of about 1,080 miles (about 1,740 kilometers), Haumea is about 1/7 the width of Earth.",
+    "distance": "From an average distance of 4 billion miles (6.5 billion kilometers), Haumea is 43 astronomical units away from the Sun.",
+    "year": "Haumea takes 285 Earth years to make one trip around the Sun.",
+    "rotation": "As Haumea orbits the Sun, it completes one rotation every 4 hours, making it one of the fastest rotating large objects in our solar system.",
+    "moons": "Haumea has two known moons: Namaka is the inner moon, and Hi'iaka is the outer moon.",
+    "rings": "Haumea is the first known Kuiper Belt Object to have rings."
+  },
+  "pluto": {
+    "description": "Pluto is a dwarf planet located in a distant region of our solar system beyond Neptune known as the Kuiper Belt."
+  },
+  "charon": {
+    "description": "Charon is the largest of Pluto's five moons."
+  },
+  "ceres": {
+    "description": "Dwarf planet Ceres is the largest object in the asteroid belt between Mars and Jupiter."
+  },
+  "vesta": {
+    "description": "Vesta is the second most massive body in the main asteroid belt, accounting for almost 9% of the total mass of all asteroids."
+  }
+}

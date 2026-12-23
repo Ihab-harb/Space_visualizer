@@ -63,11 +63,11 @@ describe('readZipEntry', () => {
   });
 
   it('throws for a truncated archive', () => {
-    expect(() => readZipEntry(zip.subarray(0, zip.length - 30), 'a.txt')).toThrow(/zip/);
+    expect(() => readZipEntry(zip.subarray(0, zip.length - 30), 'a.txt')).toThrow('zip: end of central directory not found');
     const one = makeZip([{ name: 'a.txt', data: stored, deflate: false }]);
-    // cut the stored data short but keep the central directory intact
+    // cut the stored data short: the central directory's offsets no longer line up
     const cut = Buffer.concat([one.subarray(0, 30 + 5 + 4 + 3), one.subarray(30 + 5 + 4 + stored.length)]);
-    expect(() => readZipEntry(cut, 'a.txt')).toThrow(/zip: /);
+    expect(() => readZipEntry(cut, 'a.txt')).toThrow('zip: bad central directory entry');
   });
 
   it('throws for stored data that runs past the end of the buffer', () => {
@@ -96,6 +96,6 @@ describe('readZipEntry', () => {
   });
 
   it('throws for a buffer that is not a zip', () => {
-    expect(() => readZipEntry(Buffer.from('nope'), '.dbf')).toThrow(/zip/);
+    expect(() => readZipEntry(Buffer.from('nope'), '.dbf')).toThrow('zip: end of central directory not found');
   });
 });

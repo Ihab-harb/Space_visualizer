@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_INTERIOR_LAYERS } from '../../core/details/checks';
 import type { InteriorLayer } from '../../core/details/schema';
 import { drawnLayers, GRADUAL_BAND } from '../../core/interior/geometry';
+import { createCutawayDepth } from './CutawayDepth';
 import { createInteriorMaterial, createSharedUniforms, INTERIOR_LOOK, MAX_LAYERS, writeLayerTable } from './interiorMaterial';
 
 describe('interior materials', () => {
@@ -38,3 +39,46 @@ describe('interior materials', () => {
 
 const r = (v: number) => ({ min: v, max: v, sourceId: 's', from: 'percent', stated: { min: v, max: v } });
 const illus = (id: string) => ({ id, name: id, from: 'percent', sizeKind: 'illustrative', state: 'unknown', composition: null, uncertain: false });
+
+it('shares the full simplex gradient table across interior parts and preserves all five octaves', () => {
+  const shared = createSharedUniforms();
+  const texture = shared.uGradients!.value;
+  const data = texture.image.data as Float32Array;
+  expect(data.length).toBe(578 * 4);
+  for (let i = 0; i < 289; i++) {
+    const gradient = data.subarray(i * 4, i * 4 + 3);
+    expect(gradient).toEqual(data.subarray((i + 289) * 4, (i + 289) * 4 + 3));
+    expect(Math.hypot(...gradient)).toBeGreaterThan(0.65);
+    expect(Math.hypot(...gradient)).toBeLessThanOrEqual(1.001);
+  }
+  for (const part of ['face', 'shell', 'hollow'] as const) {
+    const material = createInteriorMaterial(part, shared, 0);
+    expect(material.uniforms.uGradients!.value).toBe(texture);
+    expect(material.fragmentShader).toContain('texelFetch(uGradients');
+    expect(material.fragmentShader).toContain('i < 5');
+    // Octaves finer than a pixel are left out. The pixel size needs derivatives, so it is taken before any discard.
+    const main = material.fragmentShader.split('void main() {')[1]!;
+    expect(main.indexOf('float pixel = pixelSize(p);')).toBeGreaterThan(-1);
+    expect(main.indexOf('float pixel = pixelSize(p);')).toBeLessThan(main.indexOf('discard'));
+    expect(main).toContain('r, g, pixel)');
+    material.dispose();
+  }
+  texture.dispose();
+});
+
+it('cuts a body with three different axes to its own outline', () => {
+  const shared = createSharedUniforms();
+  expect(shared.uEquatorialRatio!.value).toBe(1);
+  for (const part of ['face', 'shell', 'hollow'] as const) {
+    const material = createInteriorMaterial(part, shared, 0);
+    expect(material.fragmentShader).toContain('length(vec3(p.x, p.y / uEquatorialRatio, p.z / uFlattening))');
+    if (part !== 'face') expect(material.fragmentShader).toContain('p.y / (uEquatorialRatio * uEquatorialRatio)');
+    material.dispose();
+  }
+  const depth = createCutawayDepth('face', shared);
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <clipping_planes_fragment>' };
+  depth.onBeforeCompile(shader as never, null as never);
+  expect(shader.fragmentShader).toContain('uniform float uEquatorialRatio;');
+  depth.dispose();
+  shared.uGradients!.value.dispose();
+});

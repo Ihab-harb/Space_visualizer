@@ -11,7 +11,37 @@ export interface SourceSpec {
 const NASA_PUBLIC_DOMAIN = 'NASA public domain (NASA media usage guidelines)';
 const JPL_CONTENT = 'NASA/JPL public web content (JPL Image Use Policy, https://www.jpl.nasa.gov/jpl-image-use-policy)';
 
+export function sbdbSpec(command: string): SourceSpec {
+  const designation = /^(\d+);$/.exec(command)?.[1];
+  if (!designation) throw new Error(`Expected a numbered small-body command, got ${command}`);
+  return {
+    id: `jpl-sbdb-${designation}`,
+    title: `Small-Body Database orbit for object ${designation}`,
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: `https://ssd-api.jpl.nasa.gov/sbdb.api?des=${designation}`,
+    license: JPL_CONTENT,
+  };
+}
+
+export function smallBodySpec(des: string): SourceSpec {
+  if (!/^\d+P?$/.test(des)) throw new Error('Invalid curated designation');
+  return {
+    id: `jpl-sbdb-${des.toLowerCase()}`,
+    title: `Small-Body Database orbit and physical data for ${des}`,
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: `https://ssd-api.jpl.nasa.gov/sbdb.api?des=${des}&full-prec=true&phys-par=true`,
+    license: JPL_CONTENT,
+  };
+}
+
 export const SOURCE_SPECS = {
+  jplAstroParameters: {
+    id: 'jpl-astro-parameters',
+    title: 'Astrodynamic Parameters (Newtonian constant of gravitation)',
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: 'https://ssd.jpl.nasa.gov/astro_par.html',
+    license: JPL_CONTENT,
+  },
   jplApproxPos: {
     id: 'jpl-approx-pos',
     title: 'Approximate Positions of the Planets (E. M. Standish and J. G. Williams)',
@@ -54,11 +84,18 @@ export const SOURCE_SPECS = {
     url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc',
     license: NASA_PUBLIC_DOMAIN,
   },
-  jplSatElem: {
-    id: 'jpl-sats-elem',
-    title: 'Planetary Satellite Mean Elements',
+  sbdbQuery: {
+    id: 'jpl-sbdb-query',
+    title: 'Small-Body Database Query: orbital elements by orbit class',
     publisher: 'NASA/JPL Solar System Dynamics',
-    url: 'https://ssd.jpl.nasa.gov/sats/elem/',
+    url: 'https://ssd-api.jpl.nasa.gov/sbdb_query.api',
+    license: JPL_CONTENT,
+  },
+  jplSatPhys: {
+    id: 'jpl-sats-phys',
+    title: 'Planetary Satellite Physical Parameters',
+    publisher: 'NASA/JPL Solar System Dynamics',
+    url: 'https://ssd.jpl.nasa.gov/sats/phys_par/',
     license: JPL_CONTENT,
   },
 } satisfies Record<string, SourceSpec>;
@@ -77,6 +114,38 @@ export function planetSheetSpec(id: string, name: string): SourceSpec {
     title: `${name} Fact Sheet (D. R. Williams)`,
     publisher: 'NASA Goddard Space Flight Center, NSSDCA',
     url: planetSheetUrl(id),
+    license: NASA_PUBLIC_DOMAIN,
+  };
+}
+
+/** The NSSDCA page that holds each planet's satellite table. Mars shares its planet sheet. */
+export const SATELLITE_SHEETS = {
+  mars: 'marsfact.html',
+  jupiter: 'joviansatfact.html',
+  saturn: 'saturniansatfact.html',
+  neptune: 'neptuniansatfact.html',
+} as const;
+export type SatelliteSheetId = keyof typeof SATELLITE_SHEETS;
+
+export function satelliteSheetUrl(id: SatelliteSheetId): string {
+  return `https://nssdc.gsfc.nasa.gov/planetary/factsheet/${SATELLITE_SHEETS[id]}`;
+}
+
+const SATELLITE_SHEET_NAMES = {
+  jupiter: { adjective: 'jovian', title: 'Jovian' },
+  saturn: { adjective: 'saturnian', title: 'Saturnian' },
+  neptune: { adjective: 'neptunian', title: 'Neptunian' },
+} as const;
+
+/** Mars reuses the planet sheet's source (one page, one source). The others get a satellite fact sheet source. The id comes from the table, not from `title`. */
+export function satelliteSheetSpec(id: SatelliteSheetId, title: string): SourceSpec {
+  if (id === 'mars') return planetSheetSpec('mars', title);
+  const names = SATELLITE_SHEET_NAMES[id];
+  return {
+    id: `nssdca-${names.adjective}-satellite-fact-sheet`,
+    title: `${names.title} Satellite Fact Sheet (D. R. Williams)`,
+    publisher: 'NASA Goddard Space Flight Center, NSSDCA',
+    url: satelliteSheetUrl(id),
     license: NASA_PUBLIC_DOMAIN,
   };
 }

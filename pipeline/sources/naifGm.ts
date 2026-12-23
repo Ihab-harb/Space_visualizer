@@ -9,3 +9,12 @@ export function parseGmKernel(text: string): Map<number, number> {
   }
   return out;
 }
+
+/** A satellite's share of the GM of the system whose barycentre the parent table represents. */
+export function systemMassRatio(gm: ReadonlyMap<number, number>, bodyNaifId: number, systemNaifId: number): number {
+  const body = gm.get(bodyNaifId);
+  const system = gm.get(systemNaifId);
+  if (body === undefined) throw new Error(`GM kernel: BODY${bodyNaifId}_GM missing`);
+  if (system === undefined) throw new Error(`GM kernel: BODY${systemNaifId}_GM missing`);
+  return body / system;
+}

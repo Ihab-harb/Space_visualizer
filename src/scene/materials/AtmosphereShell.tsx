@@ -99,16 +99,13 @@ void main() {
       scatter = max(scatter, 0.0);
     }
     vec3 att = exp(-scatter * (uInvWavelength * uKr4PI + uKm4PI));
-    front += att * depth * segLen * fScale;
+    front += att * depth * segLen * fScale * eclipseFactor(sp);
   }
   float cosA = dot(uSunDirObj, -rd);
   float g2 = uG * uG;
   float rayleighPhase = 0.75 * (1.0 + cosA * cosA);
   float miePhase = 1.5 * ((1.0 - g2) / (2.0 + g2)) * (1.0 + cosA * cosA) / pow(1.0 + g2 - 2.0 * uG * cosA, 1.5);
-  // Air in another body's shadow scatters no sunlight (the Moon's shadow on Earth). One sample at the path midpoint: the
-  // shadow is thousands of km across, the shell a few percent of a radius thick.
-  float shade = eclipseFactor(start + rd * 0.5 * (tFar - tNear));
-  vec3 color = (rayleighPhase * front * uInvWavelength * uKrESun + miePhase * front * uKmESun) * uIntensity * uSunIntensity * shade;
+  vec3 color = (rayleighPhase * front * uInvWavelength * uKrESun + miePhase * front * uKmESun) * uIntensity * uSunIntensity;
   gl_FragColor = vec4(color, 1.0);
   ${FRAG_OUTRO}
 }`;
@@ -140,6 +137,6 @@ export function AtmosphereShell({ body, bodies }: { body: Body; bodies: readonly
   }, [material, samples]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
-  useBodyUniforms(body, [material], bodies);
+  useBodyUniforms(body, [material], bodies, preset.outer);
   return <mesh geometry={geometry} material={material} scale={preset.outer} raycast={() => null} renderOrder={2} />;
 }

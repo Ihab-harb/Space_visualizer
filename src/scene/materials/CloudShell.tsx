@@ -10,12 +10,14 @@ import { createBodyMaterial } from './createBodyMaterial';
 import { CLOUD_DRIFT_PER_DAY } from './EarthMaterial';
 import { useBodyUniforms } from './useBodyUniforms';
 
+const CLOUD_RADIUS = 1.006;
+
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uCloudMap;
 uniform sampler2D uNightMap;
 uniform float uCloudDrift;
 void main() {
-  vec3 s = surfacePoint(vUnit) * 1.006;
+  vec3 s = surfacePoint(vUnit) * ${CLOUD_RADIUS};
   vec3 n = surfaceNormal(vUnit);
   vec3 v = normalize(uCamObj - s);
   float geo = dot(n, uSunDirObj);
@@ -24,7 +26,7 @@ void main() {
   vec3 lit = vec3(1.0) * max(geo, 0.0) * sunColor * uSunIntensity * eclipseFactor(s);
   float night = 1.0 - smoothstep(-0.18, 0.06, geo);
   vec3 glow = texture2D(uNightMap, vUv).rgb * night * 0.25 * vec3(1.0, 0.8, 0.55);
-  vec3 color = lit + glow + cinematicFill(vec3(1.0), n, v) * 0.6;
+  vec3 color = lit + glow + cinematicFill(vec3(1.0), n, v) * 0.6 + featureLight(vec3(1.0), vUnit, n, geo);
   gl_FragColor = vec4(color, a * (0.25 + 0.75 * smoothstep(-0.25, 0.1, geo)));
   ${FRAG_OUTRO}
 }`;
@@ -40,14 +42,14 @@ export function CloudShell({ body, bodies }: { body: Body; bodies: readonly Body
     return g;
   }, [widthSegments, heightSegments]);
   const material = useMemo(
-    () => createBodyMaterial({ fragment: FRAGMENT, uniforms: { uCloudMap: { value: null }, uNightMap: { value: null }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY } }, transparent: true, depthWrite: false, clipScale: 1.006 }),
+    () => createBodyMaterial({ fragment: FRAGMENT, uniforms: { uCloudMap: { value: null }, uNightMap: { value: null }, uCloudDrift: { value: CLOUD_DRIFT_PER_DAY } }, transparent: true, depthWrite: false, clipScale: CLOUD_RADIUS }),
     [],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
   material.uniforms.uCloudMap!.value = clouds;
   material.uniforms.uNightMap!.value = night;
-  useBodyUniforms(body, [material], bodies);
+  useBodyUniforms(body, [material], bodies, CLOUD_RADIUS);
   if (!clouds) return null;
-  return <mesh geometry={geometry} material={material} scale={1.006} raycast={() => null} renderOrder={1} />;
+  return <mesh geometry={geometry} material={material} scale={CLOUD_RADIUS} raycast={() => null} renderOrder={1} />;
 }

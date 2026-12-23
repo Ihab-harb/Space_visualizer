@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "phobos",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [
+    {
+      "id": "mariner-9",
+      "name": "Mariner 9",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "1971-05-30",
+      "arrivalDate": null,
+      "endDate": "1972-10-27",
+      "outcome": "success",
+      "sourceId": "nasa-mission-mariner-9"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Asaph Hall",
+    "date": "1877-08-17",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-phobos"
+  },
+  "features": {
+    "totalApproved": {
+      "value": 20,
+      "sourceId": "usgs-gazetteer-phobos"
+    },
+    "thresholdKm": 1.5,
+    "sourceId": "usgs-gazetteer-phobos",
+    "items": [
+      {
+        "id": "kepler-dorsum",
+        "name": "Kepler Dorsum",
+        "type": "Dorsum",
+        "latDeg": -45,
+        "lonDegE": 4,
+        "diameterKm": 15,
+        "origin": "Johannes; German astronomer (1571-1630).",
+        "approvedYear": 1987
+      },
+      {
+        "id": "laputa-regio",
+        "name": "Laputa Regio",
+        "type": "Regio",
+        "latDeg": 0,
+        "lonDegE": 95,
+        "diameterKm": 14,
+        "origin": "Fictional flying island in Jonathan Swift's Gulliver's Travels.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "stickney",
+        "name": "Stickney",
+        "type": "Crater",
+        "latDeg": 1,
+        "lonDegE": 311,
+        "diameterKm": 9,
+        "origin": "Angeline; wife of American astronomer A. Hall (1830-1892).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "gulliver",
+        "name": "Gulliver",
+        "type": "Crater",
+        "latDeg": 62,
+        "lonDegE": 197,
+        "diameterKm": 5.5,
+        "origin": "Lemuel Gulliver, surgeon, captain, and voyager in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "hall",
+        "name": "Hall",
+        "type": "Crater",
+        "latDeg": -80,
+        "lonDegE": 150,
+        "diameterKm": 5.4,
+        "origin": "Asaph; American astronomer, discoverer of Phobos and Deimos (1829-1907).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "drunlo",
+        "name": "Drunlo",
+        "type": "Crater",
+        "latDeg": 36.5,
+        "lonDegE": 268,
+        "diameterKm": 4.2,
+        "origin": "Character in Lilliput who informed Flimnap that his wife had visited Gulliver privately in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "lagado-planitia",
+        "name": "Lagado Planitia",
+        "type": "Planitia",
+        "latDeg": 19,
+        "lonDegE": 129,
+        "diameterKm": 4,
+        "origin": "Fictional city in Jonathan Swift's Gulliver's Travels, ruled by a tyrannical king from the flying island Laputa.",
+        "approvedYear": 2011
+      },
+      {
+        "id": "clustril",
+        "name": "Clustril",
+        "type": "Crater",
+        "latDeg": 60,
+        "lonDegE": 269,
+        "diameterKm": 3.4,
+        "origin": "Character in Lilliput who informed Flimnap that his wife had visited Gulliver privately in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "reldresal",
+        "name": "Reldresal",
+        "type": "Crater",
+        "latDeg": 41,
+        "lonDegE": 321,
+        "diameterKm": 2.9,
+        "origin": "Secretary for Private Affairs in Lilliput; Gulliver's friend in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "grildrig",
+        "name": "Grildrig",
+        "type": "Crater",
+        "latDeg": 81,
+        "lonDegE": 165,
+        "diameterKm": 2.6,
+        "origin": "Name given to Gulliver by the farmer's daughter in the giants’ country Brobdingnag in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "todd",
+        "name": "Todd",
+        "type": "Crater",
+        "latDeg": -9,
+        "lonDegE": 207,
+        "diameterKm": 2.6,
+        "origin": "David; American astronomer (1855-1939).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "roche",
+        "name": "Roche",
+        "type": "Crater",
+        "latDeg": 53,
+        "lonDegE": 177,
+        "diameterKm": 2.3,
+        "origin": "Edouard; French astronomer (1820-1883).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "d-arrest",
+        "name": "D Arrest",
+        "type": "Crater",
+        "latDeg": -39,
+        "lonDegE": 181,
+        "diameterKm": 2.1,
+        "origin": "Heinrich L.; German/Danish astronomer (1822-1875).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "limtoc",
+        "name": "Limtoc",
+        "type": "Crater",
+        "latDeg": -11,
+        "lonDegE": 306,
+        "diameterKm": 2,
+        "origin": "General in Lilliput who prepared articles of impeachment against Gulliver in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "opik",
+        "name": "Opik",
+        "type": "Crater",
+        "latDeg": -7,
+        "lonDegE": 63,
+        "diameterKm": 2,
+        "origin": "Ernst J., Estonian astronomer (1893-1985).",
+        "approvedYear": 2011
+      },
+      {
+        "id": "shklovsky",
+        "name": "Shklovsky",
+        "type": "Crater",
+        "latDeg": 24,
+        "lonDegE": 112,
+        "diameterKm": 2,
+        "origin": "Iosif S., Soviet astronomer (1916-1985).",
+        "approvedYear": 2011
+      },
+      {
+        "id": "sharpless",
+        "name": "Sharpless",
+        "type": "Crater",
+        "latDeg": -27.5,
+        "lonDegE": 206,
+        "diameterKm": 1.8,
+        "origin": "Bevan P.; American astronomer (1904-1950).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "wendell",
+        "name": "Wendell",
+        "type": "Crater",
+        "latDeg": -1,
+        "lonDegE": 228,
+        "diameterKm": 1.7,
+        "origin": "Oliver C.; American astronomer (1845-1912).",
+        "approvedYear": 1973
+      },
+      {
+        "id": "flimnap",
+        "name": "Flimnap",
+        "type": "Crater",
+        "latDeg": 60,
+        "lonDegE": 10,
+        "diameterKm": 1.5,
+        "origin": "Treasurer of Lilliput in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      },
+      {
+        "id": "skyresh",
+        "name": "Skyresh",
+        "type": "Crater",
+        "latDeg": 52.5,
+        "lonDegE": 40,
+        "diameterKm": 1.5,
+        "origin": "Skyresh Bolgolam, High Admiral of the Lilliput council who opposed Gulliver’s plea for freedom and accused him of being a traitor in Jonathan Swift's novel \"Gulliver's Travels.\"",
+        "approvedYear": 2006
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "stickney",
+      "name": "Stickney",
+      "type": "Crater",
+      "latDeg": 1,
+      "lonDegE": 311,
+      "diameterKm": 9,
+      "origin": "Angeline; wife of American astronomer A. Hall (1830-1892).",
+      "approvedYear": 1973,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-phobos",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-phobos",
+      "quote": {
+        "text": "The most prominent feature on Mars' moon Phobos is Stickney crater.",
+        "sourceId": "nasa-science-phobos"
+      }
+    }
+  ],
+  "featureTypes": {
+    "Dorsum": {
+      "meaning": "Ridge",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Planitia": {
+      "meaning": "Low plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

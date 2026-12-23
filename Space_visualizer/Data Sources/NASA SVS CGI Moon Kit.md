@@ -24,3 +24,5 @@ Back to [[Home]]
 - **Cache:** about 265 MB in `pipeline/raw/textures/` (git-ignored). Committed Moon textures total 17.5 MB.
 - **How it is refreshed:** `npm run textures` (add `--offline` to rebuild from the cache), then `npm run data`.
 - **Built by:** `pipeline/textures/build.ts` and `pipeline/textures/manifest.ts`
+
+The Exhibit pipeline uses this source for the Moon’s heights and face colours. [[2026-11-28-m2c1-stylized-data]]

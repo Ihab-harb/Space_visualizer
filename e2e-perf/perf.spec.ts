@@ -1,9 +1,32 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { analyseAutoLevels } from '../src/render/analyseAutoLevels';
+import type { FrameCostSummary } from '../src/render/frameCost';
+import { frameStats, type FrameStats } from '../src/render/frameStats';
+import { autoRecordedOnly, disableGpuTimer, openView, PERF_VIEWS, recordFrameTimes, recordSceneFrames, removeEffects, t4Applies, type PerfViewId } from './perfViews';
 
-const VIEW = '/?jd=2461317.5&pause=1&target=earth&dist=36000&azSun=90&el=12&fx=1';
-const results: Record<string, unknown> = {};
+const VIEW = PERF_VIEWS[0]!.url;
+interface PerfResults {
+  gpu?: string;
+  software: boolean;
+  hitch?: unknown;
+  views: Partial<Record<PerfViewId, Record<string, FrameStats & { cost?: FrameCostSummary; maxSubmissionGapMs?: number }>>>;
+  perPass: Partial<Record<PerfViewId, Record<string, Record<string, number>>>>;
+  auto: Partial<Record<PerfViewId, unknown>>;
+  breakdown: Record<string, Record<string, FrameStats>>;
+  timerOff: Partial<Record<PerfViewId, Partial<Record<'high' | 'medium', FrameStats & { rendered: number; submissions: FrameStats; maxSubmissionGapMs: number }>>>>;
+}
+
+let results: PerfResults;
+let resultFile: string;
+test.beforeAll(({}, info) => {
+  // Playwright clears this project's output directory at launch and restarts its single GPU worker after a failure.
+  resultFile = path.join(info.project.outputDir, 'perf', 'perf.json');
+  results = existsSync(resultFile)
+    ? JSON.parse(readFileSync(resultFile, 'utf8')) as PerfResults
+    : { software: false, views: {}, perPass: {}, auto: {}, breakdown: {}, timerOff: {} };
+});
 const SOFTWARE = /swiftshader|llvmpipe|software|unknown/i;
 
 function requireRealGpu(gpu: string): void {
@@ -19,37 +42,77 @@ async function gpuName(page: Page): Promise<string> {
   });
 }
 
-async function frameTimes(page: Page, ms: number) {
-  return page.evaluate(async (duration) => {
-    const times: number[] = [];
-    let last = performance.now();
-    const end = last + duration;
-    await new Promise<void>((resolve) => {
-      const tick = (t: number) => {
-        times.push(t - last);
-        last = t;
-        if (t < end) requestAnimationFrame(tick);
-        else resolve();
-      };
-      requestAnimationFrame(tick);
+const QUALITIES = ['high', 'medium', 'low'] as const;
+for (const view of PERF_VIEWS) {
+  for (const q of QUALITIES) {
+    test(`frame time ${view.id} at ${q}`, async ({ page }) => {
+      await openView(page, view, q);
+      const gpu = await gpuName(page);
+      requireRealGpu(gpu);
+      results.gpu = gpu;
+      await page.evaluate(() => window.__svFrameCost!({ reset: true }));
+      const checkSubmissions = t4Applies(view.id) && q !== 'low';
+      const sample = checkSubmissions ? await recordSceneFrames(page, 6000) : null;
+      const stats = frameStats(sample?.callbacks ?? await recordFrameTimes(page, 6000));
+      const maxSubmissionGapMs = sample ? Math.max(...sample.submissionGaps) : undefined;
+      const cost = await page.evaluate(() => window.__svFrameCost?.());
+      (results.views[view.id] ??= {})[q] = { ...stats, cost, maxSubmissionGapMs };
+      console.log(`perf ${view.id} ${q}: ${JSON.stringify(stats)}`);
+      console.log(`perf cost ${view.id} ${q}: ${JSON.stringify(cost)}`);
+      test.info().annotations.push({ type: 'gpu', description: gpu });
+      expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
+      expect(cost!.source, 'the real GPU must report through the GPU timer').toBe('gpu-timer');
+      // T4: no frame over 250 ms in the 6 s window (Explore views and chapters, at the two presets Auto settles on).
+      if (sample) {
+        console.log(`perf submissions ${view.id} ${q}: ${sample.rendered} frames, max gap ${maxSubmissionGapMs} ms`);
+        expect(sample.rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
+        expect(maxSubmissionGapMs, 'longest gap between scene submissions').toBeLessThanOrEqual(250);
+        expect(stats.over250, `T4: ${stats.over250} frames over 250 ms in ${view.id} at ${q}`).toBe(0);
+      }
     });
-    times.sort((a, b) => a - b);
-    return { medianMs: times[times.length >> 1]!, p95Ms: times[Math.floor(times.length * 0.95)]!, frames: times.length };
-  }, ms);
+  }
 }
 
-for (const q of ['high', 'medium', 'low'] as const) {
-  test(`frame time at ${q}`, async ({ page }) => {
-    await page.goto(`${VIEW}&quality=${q}`);
-    await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
-    await page.waitForTimeout(3000);
-    const gpu = await gpuName(page);
-    requireRealGpu(gpu);
-    const r = await frameTimes(page, 5000);
-    results[q] = { gpu, ...r };
-    console.log(`perf ${q}: ${JSON.stringify(results[q])}`);
-    test.info().annotations.push({ type: 'gpu', description: gpu });
-  });
+for (const view of PERF_VIEWS.filter(({ id }) => t4Applies(id))) {
+  for (const quality of ['high', 'medium'] as const) {
+    test(`frame time ${view.id} at ${quality}, timer off`, async ({ page }) => {
+      await disableGpuTimer(page);
+      await openView(page, view, quality);
+      const gpu = await gpuName(page);
+      requireRealGpu(gpu);
+      results.gpu = gpu;
+      const sample = await recordSceneFrames(page, 6000);
+      const stats = frameStats(sample.callbacks);
+      const submissions = frameStats(sample.submissionGaps);
+      const maxSubmissionGapMs = Math.max(...sample.submissionGaps);
+      const rendered = sample.rendered;
+      const cost = await page.evaluate(() => window.__svFrameCost!());
+      const result = { ...stats, rendered, submissions, maxSubmissionGapMs };
+      (results.timerOff[view.id] ??= {})[quality] = result;
+      console.log(`perf timer off ${view.id} ${quality}: ${JSON.stringify(result)}`);
+      expect(cost.source).toBe('cpu');
+      expect(rendered, 'scene frames submitted during the sample').toBeGreaterThan(1);
+      expect(stats.over250, 'animation callbacks over 250 ms without the timer').toBe(0);
+      expect(maxSubmissionGapMs, 'S1: longest gap between scene submissions, including window boundaries').toBeLessThanOrEqual(250);
+    });
+  }
+}
+
+/** GPU time per composer pass (spec 3.2): each pass wrapped in its own timer query for 8 s, at High and Medium. */
+for (const view of PERF_VIEWS) {
+  for (const q of ['high', 'medium'] as const) {
+    test(`gpu per pass at ${q} in ${view.id}`, async ({ page }) => {
+      await openView(page, view, q);
+      requireRealGpu(await gpuName(page));
+      await page.evaluate(() => window.__svFrameCost?.({ perPass: true, reset: true }));
+      await page.waitForTimeout(8000);
+      const cost = await page.evaluate(() => window.__svFrameCost?.({ perPass: false }));
+      expect(cost, 'window.__svFrameCost needs a dev build').toBeDefined();
+      expect(cost!.source, 'the browser has no GPU timer').toBe('gpu-timer');
+      ((results.perPass[view.id] ??= {})[q] = cost!.perPassMs);
+      console.log(`perf gpu per pass ${view.id} ${q}: total ${cost!.gpu?.medianMs}; ${JSON.stringify(cost!.perPassMs)}`);
+    });
+  }
 }
 
 /**
@@ -107,23 +170,91 @@ test('select and deselect hitch', async ({ page }) => {
   console.log(`perf hitch: ${JSON.stringify(results.hitch)}`);
 });
 
-test('Auto settles without oscillating', async ({ page }) => {
-  await page.goto(`${VIEW}&quality=auto`);
+/** Auto must not stay blocked after the overview probe: a new target is a new scene (final-review I1). */
+test('Auto recovers after the overview', async ({ page }) => {
+  test.setTimeout(180_000);
+  const overview = PERF_VIEWS.find((v) => v.id === 'overview')!;
+  await page.goto(`${overview.url}&quality=auto`);
   await page.waitForSelector('.scene[data-textures-ready="true"]', { timeout: 60_000 });
-  const levels: string[] = [];
-  for (let i = 0; i < 40; i++) {
-    levels.push((await page.locator('.scene').getAttribute('data-quality')) ?? '?');
-    await page.waitForTimeout(500);
-  }
-  const analysis = analyseAutoLevels(levels);
-  results.auto = { levels, ...analysis };
-  console.log(`perf auto: ${levels.join(' ')}`);
-  expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
-  expect(analysis.settled, 'Auto level still changing in the last 5 s').toBe(true);
+  const level = async () => (await page.locator('.scene').getAttribute('data-quality')) ?? '?';
+  // Give the overview time to settle and probe before changing scene. Its level depends on the GPU.
+  await page.waitForTimeout(30_000);
+  console.log(`Auto before selecting Earth: ${await level()}`);
+  // Earth's label is hidden at this distance and the canvas covers it, so click it in the page. No reload.
+  await page.locator('.body-label[data-label-id="earth"]').evaluate((el) => (el as HTMLButtonElement).click());
+  await expect.poll(level, { timeout: 30_000, intervals: [500] }).toMatch(/^(medium|high)$/);
+  await page.waitForTimeout(6000);
+  expect(await level(), 'Earth still holds Medium or High after a full cooldown').toMatch(/^(medium|high)$/);
 });
 
+for (const view of PERF_VIEWS) {
+  test(`Auto settles in ${view.id}`, async ({ page }) => {
+    await openView(page, view, 'auto', 0);
+    const levels: string[] = [];
+    for (let i = 0; i < 90; i++) {
+      levels.push((await page.locator('.scene').getAttribute('data-quality')) ?? '?');
+      await page.waitForTimeout(500);
+    }
+    const analysis = analyseAutoLevels(levels);
+    // What Auto was reading at the end of the trace (Task 8: explore-fields once stayed High for 45 s with no probe).
+    const reading = await page.evaluate(() => {
+      const c = window.__svFrameCost?.();
+      const e = window.__svExplore?.();
+      return { source: c?.source, gpuMedianMs: c?.gpu?.medianMs ?? null, latestGpuMs: c?.latestGpuMs ?? null, explore: e ? { view: e.view, progress: e.progress, focus: e.focus } : null };
+    });
+    results.auto[view.id] = { levels, ...analysis, reading };
+    console.log(`perf auto ${view.id}: final ${analysis.final}, probes ${analysis.probes}; ${levels.map((l) => l[0]).join('')}`);
+    console.log(`perf auto reading ${view.id}: ${JSON.stringify(reading)}`);
+    expect(analysis.reversed, 'Auto reversed direction within the window').toBe(false);
+    if (!autoRecordedOnly(view.id)) expect(['medium', 'high'], `Auto ended at ${analysis.final} in ${view.id}`).toContain(analysis.final);
+    expect(analysis.probes, 'Auto probed more than once').toBeLessThanOrEqual(1);
+    expect(analysis.settled, 'Auto level still changing in the last 5 s').toBe(true);
+  });
+}
+
+/** The twelve configurations of spec 4.1, in the Earth view. */
+const CONFIGS: Array<[string, string[], { msaa0?: boolean; allPassesOff?: boolean }]> = [
+  ['all', [], {}],
+  ['no-msaa', [], { msaa0: true }],
+  ['no-flare', ['LensFlareEffect', 'LowResFlareEffect'], {}],
+  ['no-rays', ['GodRaysEffect'], {}],
+  ['no-rays-flare', ['GodRaysEffect', 'LensFlareEffect', 'LowResFlareEffect'], {}],
+  ['no-dof', ['DepthOfFieldEffect'], {}],
+  ['no-streaks', ['AnamorphicStreakEffect'], {}],
+  ['no-bloom', ['BloomEffect'], {}],
+  ['no-rays-flare-dof-msaa', ['GodRaysEffect', 'LensFlareEffect', 'LowResFlareEffect', 'DepthOfFieldEffect'], { msaa0: true }],
+  ['scene-only', [], { allPassesOff: true }],
+  ['scene-only-no-msaa', [], { allPassesOff: true, msaa0: true }],
+];
+
+for (const q of ['high', 'medium'] as const) {
+  test(`effect breakdown at ${q}`, async ({ page }) => {
+    test.setTimeout(600_000);
+    const earth = PERF_VIEWS[0]!;
+    const out = (results.breakdown[q] ??= {});
+    for (const [label, names, opts] of CONFIGS) {
+      await openView(page, earth, q);
+      if (label === 'all') requireRealGpu(await gpuName(page));
+      // Medium builds no depth of field and no streaks (H1 Task 4): a config that removes only those is the same as 'all'
+      // there and is skipped; one that also removes other effects removes the ones the preset builds.
+      const built = new Set((await page.evaluate(() => window.__svPasses?.() ?? [])).flat());
+      expect(built.size, 'window.__svPasses needs a dev build').toBeGreaterThan(0);
+      const present = names.filter((n) => built.has(n));
+      if (names.length > 0 && present.length === 0) {
+        console.log(`perf breakdown ${q} ${label}: skipped, ${names.join(', ')} not built at ${q}`);
+        continue;
+      }
+      await removeEffects(page, present, opts);
+      out[label] = frameStats(await recordFrameTimes(page, 5000));
+      console.log(`perf breakdown ${q} ${label}: ${JSON.stringify(out[label])}`);
+    }
+    await openView(page, { url: earth.url.replace('fx=1', 'fx=0'), play: false }, q);
+    out['fx=0'] = frameStats(await recordFrameTimes(page, 5000));
+    console.log(`perf breakdown ${q} fx=0: ${JSON.stringify(out['fx=0'])}`);
+  });
+}
+
 test.afterAll(() => {
-  results.software ??= false;
-  mkdirSync('test-results/perf', { recursive: true });
-  writeFileSync('test-results/perf/perf.json', JSON.stringify(results, null, 2));
+  mkdirSync(path.dirname(resultFile), { recursive: true });
+  writeFileSync(resultFile, JSON.stringify(results, null, 2));
 });

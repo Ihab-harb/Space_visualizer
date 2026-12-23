@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "triton",
+  "generatedAt": "2026-12-11T00:55:45.782Z",
+  "interior": {
+    "radiusKm": {
+      "value": 1352.6,
+      "sourceId": "jpl-sats-phys"
+    },
+    "layers": [
+      {
+        "id": "crust",
+        "name": "Crust",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Frozen nitrogen",
+          "sourceId": "nasa-science-triton"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "mantle",
+        "name": "Icy mantle",
+        "from": "depth",
+        "state": "solid",
+        "composition": {
+          "text": "Ice",
+          "sourceId": "nasa-science-triton"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Core",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Rock and metal",
+          "sourceId": "nasa-science-triton"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Triton's thin atmosphere is composed mainly of nitrogen with small amounts of methane.",
+      "sourceId": "nasa-science-triton"
+    }
+  },
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "type": "flyby",
+      "launchDate": "1977-08-20",
+      "arrivalDate": null,
+      "endDate": null,
+      "outcome": "ongoing",
+      "sourceId": "nasa-mission-voyager-2"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "William Lassell",
+    "date": "1846-10-10",
+    "method": "telescopic observation",
+    "sourceId": "nasa-science-triton"
+  },
+  "features": {
+    "totalApproved": {
+      "value": 63,
+      "sourceId": "usgs-gazetteer-triton"
+    },
+    "thresholdKm": 9,
+    "sourceId": "usgs-gazetteer-triton",
+    "items": [
+      {
+        "id": "xuuch",
+        "name": "Xuuch",
+        "type": "Crater",
+        "latDeg": -6.43,
+        "lonDegE": 62.45,
+        "diameterKm": 14,
+        "origin": "Yukatek (Maya) word for “well that is formed in swampy soils”, referring to a human-made cistern built underground commonly found in the Yucatán Peninsula.",
+        "approvedYear": 2024
+      },
+      {
+        "id": "cay",
+        "name": "Cay",
+        "type": "Crater",
+        "latDeg": -6.15,
+        "lonDegE": 54.73,
+        "diameterKm": 11,
+        "origin": "Mayan deity.",
+        "approvedYear": 1991
+      },
+      {
+        "id": "yara",
+        "name": "Yara",
+        "type": "Crater",
+        "latDeg": -6.14,
+        "lonDegE": 54.74,
+        "diameterKm": 11,
+        "origin": "Tupi/Guarani (Brazil) beautiful mermaid in Amazon River.",
+        "approvedYear": 2024
+      },
+      {
+        "id": "unga",
+        "name": "Unga",
+        "type": "Crater",
+        "latDeg": -1.08,
+        "lonDegE": 40.03,
+        "diameterKm": 9,
+        "origin": "Subaquatic dwarf in Inuit myths of Quebec (Canada).",
+        "approvedYear": 2024
+      }
+    ]
+  },
+  "landmarks": [],
+  "featureTypes": {}
+}

@@ -24,3 +24,5 @@ Back to [[Home]]
 - **Cache:** about 800 MB and 530 MB downloads go to `pipeline/raw/textures/` (git-ignored).
 - **How it is refreshed:** `npm run textures` (add `--offline` to rebuild from the cache in `pipeline/raw/textures/`; `npm run textures -- --hd` also builds the git-ignored 4k/8k tiers), then `npm run data` to merge `public/textures/imagery.json` into `public/data`.
 - **Built by:** `pipeline/textures/build.ts` (jobs in `LAYER_JOBS`, products in `pipeline/textures/manifest.ts`)
+
+The Exhibit pipeline uses this source for Mercury’s heights and desaturated face colours. [[2026-11-28-m2c1-stylized-data]]

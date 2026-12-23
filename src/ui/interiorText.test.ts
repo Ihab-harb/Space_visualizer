@@ -85,3 +85,24 @@ describe('interiorNotes', () => {
     expect(notes('earth').notToScale).toBe(false);
   });
 });
+
+describe('qualifiers come from the data, not a table (row 163)', () => {
+  const rng = (min: number, from: 'depth' | 'radius' | 'percent', extra: Record<string, unknown> = {}) =>
+    ({ min, max: min, sourceId: 's', from, ...(from === 'radius' ? {} : { stated: { min, max: min } }), ...extra });
+  const mk = (id: string, outer: ReturnType<typeof rng>, inner: ReturnType<typeof rng>) =>
+    ({ id, name: id, from: 'depth', state: 'solid', composition: null, uncertain: false, outerRadiusKm: outer, innerRadiusKm: inner }) as unknown as BodyDetails['interior'] extends infer I ? (I extends { layers: (infer L)[] } ? L : never) : never;
+  it('prints "about" and the note a bound carries', () => {
+    const l = mk('crust', rng(0, 'depth'), { ...rng(20, 'depth', { about: true, note: 'global average' }), min: 6000, max: 6000 });
+    expect(layerExtent('anybody', l)).toBe('from the surface to about 20 km deep (global average)');
+  });
+  it('prints no qualifier for a bound that carries none, whatever the body and layer ids', () => {
+    const l = mk('crust', rng(0, 'depth'), { ...rng(20, 'depth'), min: 6000, max: 6000 });
+    expect(layerExtent('venus', l)).toBe('from the surface to 20 km deep');
+    const pct = mk('diffuse-core', rng(60, 'percent'), rng(0, 'percent'));
+    expect(layerExtent('saturn', pct)).toBe('from 60 % of the radius to the centre');
+  });
+  it('shows a percent bound with about from the data', () => {
+    const pct = mk('diffuse-core', rng(60, 'percent', { about: true }), rng(0, 'percent'));
+    expect(layerExtent('anybody', pct)).toBe('from about 60 % of the radius to the centre');
+  });
+});

@@ -26,7 +26,17 @@ async function fetchVector(command: string, jdTdb: number) {
 const samples: HorizonsReference['samples'] = [];
 for (const { body, command } of REFERENCE_BODIES) {
   for (const jdTdb of REFERENCE_JDS) {
-    const p = await fetchVector(command, jdTdb);
+    let p;
+    try {
+      p = await fetchVector(command, jdTdb);
+    } catch (error) {
+      // A planet centre (499 etc.) exists only where Horizons has a satellite kernel; the centre checks use 1800-2050 only.
+      if (body.endsWith('-centre') && /No ephemeris for target/.test(String(error))) {
+        console.warn(`${body} ${jdTdb} skipped: ${String(error)}`);
+        continue;
+      }
+      throw error;
+    }
     samples.push({ body, command, jdTdb, positionKm: [p[0], p[1], p[2]] });
     console.log(`${body} ${jdTdb} ok`);
   }

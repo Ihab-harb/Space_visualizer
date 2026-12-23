@@ -1,7 +1,7 @@
 import { Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { TextureRef } from '../../core/catalog/schema';
-import { loadBestTier, pendingTextures, TextureCache, tierChain, type TextureLoaderLike } from './useTieredTexture';
+import { loadBestTier, pendingTextures, TextureCache, textureWanted, tierChain, type TextureLoaderLike } from './useTieredTexture';
 
 const ref: TextureRef = { tiers: { '1k': 'a_1k', '2k': 'a_2k', '4k': 'a_4k', '8k': 'a_8k' }, sourceId: 'x' };
 const loader = (ok: string[]): TextureLoaderLike => ({
@@ -148,4 +148,12 @@ describe('texture cache', () => {
     await expect(cache.acquire('/x', { srgb: true })).resolves.toBeInstanceOf(Texture);
     expect(calls).toBe(2);
   });
+});
+
+it('wants a map at four drawn pixels or when selected or explored', () => {
+  const tiny = { drawnRadiusPx: 3.9, selected: false, exploring: false };
+  expect(textureWanted(tiny)).toBe(false);
+  expect(textureWanted({ ...tiny, drawnRadiusPx: 4 })).toBe(true);
+  expect(textureWanted({ ...tiny, selected: true })).toBe(true);
+  expect(textureWanted({ ...tiny, exploring: true })).toBe(true);
 });

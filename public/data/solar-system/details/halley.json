@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "halley",
+  "generatedAt": "2026-12-15T17:15:40.096Z",
+  "interior": null,
+  "atmosphere": null,
+  "magnetosphere": {
+    "kind": "unstated"
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": null,
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
+}

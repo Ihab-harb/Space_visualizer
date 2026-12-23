@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { assertValidImagery, COMMITTED_TIERS, LAYER_JOBS, texturePath, tiersFor, validate } from './build';
+import { assertTextureBudget, assertValidImagery, committedBytes, COMMITTED_TIERS, LAYER_JOBS, texturePath, tiersFor, validate } from './build';
 import { PRODUCTS } from './manifest';
 
 describe('texture recipes', () => {
@@ -7,6 +10,21 @@ describe('texture recipes', () => {
     const bodies = new Set(LAYER_JOBS.map((j) => j.body));
     for (const b of ['earth', 'mars', 'mercury', 'jupiter', 'saturn', 'uranus', 'neptune']) expect(bodies.has(b), b).toBe(true);
     for (const j of LAYER_JOBS) expect(PRODUCTS[j.product], j.product).toBeDefined();
+  });
+  it('builds a greyscale or colour layer for each verified moon mosaic', () => {
+    for (const body of ['io', 'europa', 'ganymede', 'callisto', 'enceladus', 'titan', 'iapetus', 'triton', 'phobos']) {
+      expect(LAYER_JOBS.find(job => job.body === body)).toMatchObject({ layer: 'color', product: body + '-color', maxTier: '4k' });
+    }
+  });
+  it('uses greyscale mission mosaics and keeps the three unmapped bodies illustrative', () => {
+    for (const body of ['pluto', 'charon', 'ceres', 'vesta']) {
+      const job = LAYER_JOBS.find(j => j.body === body);
+      expect(job, body).toMatchObject({ layer: 'color', kind: 'gray', product: body + '-color', maxTier: '4k' });
+      expect(job?.derivation, body).toMatch(/greyscale/i);
+    }
+    for (const body of ['eris', 'makemake', 'haumea']) {
+      expect(LAYER_JOBS.some(j => j.body === body), body).toBe(false);
+    }
   });
   it('produces only committed tiers without --hd, and never upsizes past the source in HD', () => {
     const earthColor = LAYER_JOBS.find((j) => j.body === 'earth' && j.layer === 'color')!;
@@ -86,5 +104,23 @@ describe('Moon validations', () => {
   });
   it('rejects a DEM whose range is clamped (signed/unsigned misread)', () => {
     expect(() => validate(dem, new Float32Array(W * H).fill(20000), W, H)).toThrow(/elevation range/);
+  });
+});
+
+describe('committedBytes', () => {
+  it('accepts exactly 60 MiB and rejects one more committed byte', () => {
+    const limit = 60 * 1024 * 1024;
+    expect(() => assertTextureBudget(limit)).not.toThrow();
+    expect(() => assertTextureBudget(limit + 1)).toThrow(/over the 60 MB budget/);
+  });
+  it('adds up the sizes of the files in a folder', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'sv-bytes-'));
+    try {
+      await writeFile(path.join(dir, 'a.bin'), Buffer.alloc(3));
+      await writeFile(path.join(dir, 'b.bin'), Buffer.alloc(5));
+      expect(await committedBytes(dir)).toBe(8);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

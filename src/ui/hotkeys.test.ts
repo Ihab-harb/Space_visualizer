@@ -3,18 +3,29 @@ import { fireEvent, renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useExploreStore } from '../state/exploreStore';
+import { useChapterStore } from '../state/chapterStore';
 import { useRenderStore } from '../state/renderStore';
 import { useSelectionStore } from '../state/selectionStore';
 import { useTourStore } from '../state/tourStore';
 import { useUiStore } from '../state/uiStore';
 import { useViewStore } from '../state/viewStore';
 import { hotkeyAction, isTypingTarget, useHotkeys } from './hotkeys';
+import { useCatalogStore } from '../state/catalogStore';
+import { createCatalog } from '../core/catalog/catalog';
+import { makeEarth, makeJupiter, makeSun, makeCatalogFiles } from '../test/fixtures';
 
 const key = (k: string, extra: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean; repeat: boolean; target: EventTarget | null }> = {}) => ({
   key: k, ctrlKey: false, metaKey: false, altKey: false, repeat: false, target: document.body, ...extra,
 });
 
-describe('hotkeyAction (spec ง4 keyboard)', () => {
+describe('hotkeyAction (spec ยง4 keyboard)', () => {
+  it('maps S in either view and preserves modified browser shortcuts', () => {
+    for (const active of [true, false]) {
+      expect(hotkeyAction(key('s'), { active })).toBe('style');
+      expect(hotkeyAction(key('S'), { active })).toBe('style');
+      expect(hotkeyAction(key('s', { ctrlKey: true }), { active })).toBeNull();
+    }
+  });
   it('maps the spec keys', () => {
     expect(['1', '2', 'Escape', 't', 'T', 'q', 'E', 'f'].map((k) => hotkeyAction(key(k)))).toEqual(['orbit', 'follow', 'orbit', 'tour', 'tour', 'quality', 'effects', 'drawer']);
     expect(hotkeyAction(key('x'))).toBe('explore');
@@ -221,6 +232,19 @@ describe('Explore keys', () => {
     expect(useViewStore.getState().view).toBe('follow');
   });
 
+  it('4 picks Fields in Explore only', () => {
+    renderHook(() => useHotkeys());
+    expect(hotkeyAction(key('4'))).toBe('ground');
+    expect(hotkeyAction(key('4'), { active: true })).toBe('exploreView4');
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useExploreStore.getState()).toMatchObject({ active: false, view: 'whole' });
+    useExploreStore.getState().enter('earth');
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useExploreStore.getState().view).toBe('fields');
+    fireEvent.keyDown(window, { key: '1' });
+    expect(useExploreStore.getState().view).toBe('whole');
+  });
+
   it('Esc steps back one thing at a time: the chart, then the layer card, then Explore', () => {
     renderHook(() => useHotkeys());
     useExploreStore.getState().enter('earth');
@@ -230,6 +254,28 @@ describe('Explore keys', () => {
     expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false, selectedLayerId: 'mantle' });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false, selectedLayerId: null });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
+  it('Esc closes the missions panel before the chart', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().toggleChart(true);
+    useExploreStore.getState().showMissions(true, 'apollo-11');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, missionsOpen: false, highlightedMissionId: null, chartOpen: true });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, chartOpen: false });
+  });
+
+  it('Esc on Fields closes the field card first, then leaves Explore', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('earth');
+    useExploreStore.getState().setView('fields');
+    expect(useExploreStore.getState().fieldsCardOpen).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, view: 'fields', fieldsCardOpen: false });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(useExploreStore.getState().active).toBe(false);
   });
@@ -254,5 +300,217 @@ describe('Explore keys', () => {
     fireEvent.keyDown(window, { key: 'f' });
     useExploreStore.getState().leave();
     expect(useUiStore.getState().drawerOpen).toBe(false);
+  });
+});
+
+describe('Explore keys with features', () => {
+  beforeEach(() => {
+    useExploreStore.getState().leave();
+    useSelectionStore.setState({ selectedId: 'mars' });
+  });
+
+  it('Esc closes the chart, then the layer card, then the feature card, then the list, then Explore', () => {
+    renderHook(() => useHotkeys());
+    const ex = useExploreStore.getState();
+    ex.enter('mars');
+    ex.toggleFeatureList(true);
+    ex.selectFeature('olympus-mons');
+    ex.toggleChart(true);
+    const esc = () => fireEvent.keyDown(window, { key: 'Escape' });
+    esc();
+    expect(useExploreStore.getState()).toMatchObject({ chartOpen: false, selectedFeatureId: 'olympus-mons' });
+    esc();
+    expect(useExploreStore.getState()).toMatchObject({ selectedFeatureId: null, featureListOpen: true, active: true });
+    esc();
+    expect(useExploreStore.getState()).toMatchObject({ featureListOpen: false, active: true });
+    esc();
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
+  it('keys 1, 2, 3 pick Surface, Exploded, Half-section', () => {
+    renderHook(() => useHotkeys());
+    useExploreStore.getState().enter('mars');
+    fireEvent.keyDown(window, { key: '3' });
+    expect(useExploreStore.getState().view).toBe('section');
+    fireEvent.keyDown(window, { key: '2' });
+    expect(useExploreStore.getState().view).toBe('exploded');
+    fireEvent.keyDown(window, { key: '1' });
+    expect(useExploreStore.getState().view).toBe('whole');
+  });
+});
+
+describe('chapter keys', () => {
+  beforeEach(() => {
+    useExploreStore.getState().leave();
+    useChapterStore.getState().stop();
+    useViewStore.setState({ view: 'orbit', style: 'realistic' });
+    useTourStore.setState({ active: false, seq: 0 });
+    useSelectionStore.setState({ selectedId: 'mars' });
+  });
+
+  it('S changes style during playback while preserving the open Surface feature', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    useExploreStore.getState().selectFeature('olympus-mons');
+    expect(useChapterStore.getState().playing).toBe(true);
+    fireEvent.keyDown(window, { key: 'S' });
+    expect(useViewStore.getState().style).toBe('exhibit');
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+    expect(useExploreStore.getState()).toMatchObject({ bodyId: 'mars', view: 'whole', selectedFeatureId: 'olympus-mons' });
+  });
+
+  it('maps c and C to chapters, in and out of Explore', () => {
+    expect(hotkeyAction(key('c'))).toBe('chapters');
+    expect(hotkeyAction(key('C'), { active: true })).toBe('chapters');
+    expect(hotkeyAction(key('c'), { active: true })).toBe('chapters');
+  });
+
+  it('C starts the chapters on the selection, then pauses and resumes them', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useExploreStore.getState()).toMatchObject({ active: true, bodyId: 'mars' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().active).toBe(true);
+    fireEvent.keyDown(window, { key: 'C' });
+    expect(useChapterStore.getState().playing).toBe(true);
+  });
+
+  it('C in Explore with no session starts one; with no selection outside Explore it does nothing', () => {
+    renderHook(() => useHotkeys());
+    useSelectionStore.setState({ selectedId: null });
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useExploreStore.getState().active).toBe(false);
+    expect(useChapterStore.getState().bodyId).toBeNull();
+    useExploreStore.getState().enter('mars');
+    fireEvent.keyDown(window, { key: 'c' });
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+  });
+
+  it('another key pauses while playing and still acts: 4 sets Fields', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().view).toBe('fields');
+  });
+
+  it('C stops a tour and starts chapters on the selected body', () => {
+    renderHook(() => useHotkeys());
+    useTourStore.getState().start();
+    fireEvent.keyDown(window, { key: 'C' });
+    expect(useTourStore.getState().active).toBe(false);
+    expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+  });
+
+  it('typing c neither starts nor pauses chapters', () => {
+    renderHook(() => useHotkeys());
+    const input = document.createElement('input');
+    document.body.append(input);
+    try {
+      fireEvent.keyDown(input, { key: 'c' });
+      expect(useChapterStore.getState()).toMatchObject({ bodyId: null, playing: false });
+      fireEvent.keyDown(window, { key: 'c' });
+      fireEvent.keyDown(input, { key: 'c' });
+      expect(useChapterStore.getState()).toMatchObject({ bodyId: 'mars', playing: true });
+    } finally {
+      input.remove();
+    }
+  });
+
+  it.each([false, true])('Tab within the bar leaves playback running (shift=%s)', (shiftKey) => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    const section = document.createElement('section');
+    section.setAttribute('data-chapter-control', '');
+    const button = document.createElement('button');
+    section.append(button);
+    document.body.append(section);
+    try {
+      fireEvent.keyDown(button, { key: 'Tab', shiftKey });
+      expect(useChapterStore.getState().playing).toBe(true);
+      fireEvent.keyDown(document.body, { key: 'Tab', shiftKey });
+      expect(useChapterStore.getState().playing).toBe(false);
+    } finally {
+      section.remove();
+    }
+  });
+
+  it('Esc only pauses while playing; a second Esc steps back', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    expect(useExploreStore.getState().active).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useExploreStore.getState().active).toBe(false);
+  });
+
+  it('Shift alone and Space on a chapter control do not pause', () => {
+    renderHook(() => useHotkeys());
+    fireEvent.keyDown(window, { key: 'c' });
+    fireEvent.keyDown(window, { key: 'Shift' });
+    expect(useChapterStore.getState().playing).toBe(true);
+    const button = document.createElement('button');
+    button.setAttribute('data-chapter-control', '');
+    document.body.append(button);
+    fireEvent.keyDown(button, { key: ' ' });
+    fireEvent.keyDown(button, { key: 'Enter' });
+    expect(useChapterStore.getState().playing).toBe(true);
+    fireEvent.keyDown(button, { key: 'ArrowLeft' });
+    expect(useChapterStore.getState().playing).toBe(false);
+    button.remove();
+  });
+});
+
+describe('M3.1 camera keys', () => {
+  beforeEach(() => {
+    const f = makeCatalogFiles();
+    const venus = { ...makeEarth(), id: 'venus', name: 'Venus', render: { ...makeEarth().render, shader: 'venus' as const } };
+    useCatalogStore.setState({ catalog: createCatalog(f.regions, f.sources, [{ ...f.bodies, bodies: [makeSun(), makeEarth(), makeJupiter(), venus] }]) });
+    useExploreStore.setState({ active: false });
+    useViewStore.setState({ view: 'orbit' });
+    useSelectionStore.setState({ selectedId: null });
+  });
+
+  it('3 opens Top-down and 5 opens Fly outside Explore', () => {
+    renderHook(() => useHotkeys());
+    expect(hotkeyAction(key('3'))).toBe('top');
+    expect(hotkeyAction(key('5'))).toBe('fly');
+    fireEvent.keyDown(window, { key: '3' });
+    expect(useViewStore.getState().view).toBe('top');
+    fireEvent.keyDown(window, { key: '5' });
+    expect(useViewStore.getState().view).toBe('fly');
+    // In Fly, S moves back: it does not switch the style.
+    const style = useViewStore.getState().style;
+    fireEvent.keyDown(window, { key: 's' });
+    expect(useViewStore.getState().style).toBe(style);
+  });
+
+  it('4 opens From-body on Earth but not on the Sun, a giant or Venus', () => {
+    renderHook(() => useHotkeys());
+    for (const id of ['sun', 'jupiter', 'venus']) {
+      useSelectionStore.setState({ selectedId: id });
+      fireEvent.keyDown(window, { key: '4' });
+      expect(useViewStore.getState().view, id).toBe('orbit');
+    }
+    useSelectionStore.setState({ selectedId: 'earth' });
+    fireEvent.keyDown(window, { key: '4' });
+    expect(useViewStore.getState().view).toBe('ground');
+  });
+
+  it('leaves every key to an open dialog, wherever the focus is', () => {
+    renderHook(() => useHotkeys());
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    useViewStore.setState({ view: 'follow' });
+    for (const k of ['Escape', '3', 't']) fireEvent.keyDown(window, { key: k });
+    expect(useViewStore.getState().view).toBe('follow');
+    expect(useTourStore.getState().active).toBe(false);
+    dialog.remove();
+    fireEvent.keyDown(window, { key: '3' });
+    expect(useViewStore.getState().view).toBe('top');
   });
 });

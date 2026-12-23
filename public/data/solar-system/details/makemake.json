@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "makemake",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "interior": null,
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Makemake may develop a very thin atmosphere, most likely made of nitrogen, near perihelion - when it is closest to the Sun.",
+      "sourceId": "nasa-science-makemake"
+    }
+  },
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "Scientists do not know if Makemake has a magnetosphere.",
+      "sourceId": "nasa-science-makemake"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [],
+  "discovery": {
+    "kind": "reported",
+    "text": "Makemake was first observed in March 2005 by M.E. Brown, C.A. Trujillo, and D.L. Rabinowitz at the Palomar Observatory, California.",
+    "sourceId": "nasa-science-makemake"
+  },
+  "features": null,
+  "landmarks": [],
+  "featureTypes": {}
+}

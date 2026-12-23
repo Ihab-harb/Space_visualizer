@@ -1,0 +1,88 @@
+{
+  "object": {
+    "des": "67P",
+    "spkid": "1000012",
+    "fullname": "67P/Churyumov-Gerasimenko",
+    "kind": "cn",
+    "neo": true,
+    "orbit_class": {
+      "name": "Jupiter-family Comet",
+      "code": "JFc"
+    },
+    "orbit_id": "K284/1"
+  },
+  "orbit": {
+    "epoch": "2457305.5",
+    "source": "JPL",
+    "orbit_id": "K284/1",
+    "equinox": "J2000",
+    "condition_code": "0",
+    "data_arc": "6229",
+    "first_obs": "2008-06-01",
+    "last_obs": "2025-06-21",
+    "elements": [
+      {
+        "name": "e",
+        "value": ".6409081308996354",
+        "units": null
+      },
+      {
+        "name": "a",
+        "value": "3.462249490129549",
+        "units": "au"
+      },
+      {
+        "name": "q",
+        "value": "1.243265640702404",
+        "units": "au"
+      },
+      {
+        "name": "i",
+        "value": "7.040294937543767",
+        "units": "deg"
+      },
+      {
+        "name": "om",
+        "value": "50.13557377155012",
+        "units": "deg"
+      },
+      {
+        "name": "w",
+        "value": "12.79824970228189",
+        "units": "deg"
+      },
+      {
+        "name": "ma",
+        "value": "8.859927425218402",
+        "units": "deg"
+      },
+      {
+        "name": "tp",
+        "value": "2457247.588657812098",
+        "units": "TDB"
+      },
+      {
+        "name": "per",
+        "value": "2353.076067903661",
+        "units": "d"
+      },
+      {
+        "name": "n",
+        "value": ".1529912291873851",
+        "units": "deg/d"
+      },
+      {
+        "name": "ad",
+        "value": "5.681233339556694",
+        "units": "au"
+      }
+    ]
+  },
+  "phys_par": [
+    {
+      "name": "diameter",
+      "value": "3.4",
+      "units": "km"
+    }
+  ]
+}

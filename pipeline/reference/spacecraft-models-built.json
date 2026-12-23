@@ -1,0 +1,50 @@
+{
+  "voyager": {
+    "file": "solar-system/spacecraft/models/voyager.glb",
+    "sha256": "ac95234cdbed6438ef1900030c047ab191be01406f9be86cea1b11f1ad8a5b8e",
+    "bytes": 367604,
+    "triangles": 20390,
+    "radiusM": 10.05,
+    "measuredM": 3.812
+  },
+  "cassini": {
+    "file": "solar-system/spacecraft/models/cassini.glb",
+    "sha256": "687e5f412fed6e1b20a33646154984420dcbb10ea94cc4fdb12136e193fbe412",
+    "bytes": 406128,
+    "triangles": 25736,
+    "radiusM": 10.76,
+    "measuredM": 4.009
+  },
+  "new-horizons": {
+    "file": "solar-system/spacecraft/models/new-horizons.glb",
+    "sha256": "9f540809b150c28061d9b9ebe6bf8b86fe4f4d2e05ae09fe4dd2361d58ebf463",
+    "bytes": 153352,
+    "triangles": 22214,
+    "radiusM": 2.19,
+    "measuredM": 2.1
+  },
+  "juno": {
+    "file": "solar-system/spacecraft/models/juno.glb",
+    "sha256": "481936f39178f538fd711caac940b1011de12f59da62cc81e97edcc0d18ce209",
+    "bytes": 1273496,
+    "triangles": 17124,
+    "radiusM": 11.92,
+    "measuredM": 20.167
+  },
+  "parker-solar-probe": {
+    "file": "solar-system/spacecraft/models/parker-solar-probe.glb",
+    "sha256": "7eb1d004f3f592e499e092854bd91791667c52b54d98f1b5614ce6aa387a32af",
+    "bytes": 495456,
+    "triangles": 39257,
+    "radiusM": 4.61,
+    "measuredM": 2.251
+  },
+  "webb": {
+    "file": "solar-system/spacecraft/models/webb.glb",
+    "sha256": "9a2a683a1a277bf79ca19435f1ebbf5c4d1bd8884b80530cf035df4285363ecd",
+    "bytes": 1356984,
+    "triangles": 99239,
+    "radiusM": 11.56,
+    "measuredM": 20.996
+  }
+}

@@ -1,5 +1,7 @@
 import { cross, dot, length, sub, type Vec3 } from '../math/vec3';
 
+const acosClamped = (cosine: number) => Math.acos(Math.max(-1, Math.min(1, cosine)));
+
 /** Fraction of the Sun's disc visible behind a spherical occluder (circle-overlap area; soft penumbra). */
 export function sunVisibleFraction(sunAngularRadius: number, occluderAngularRadius: number, separation: number): number {
   const rs = sunAngularRadius;
@@ -7,10 +9,10 @@ export function sunVisibleFraction(sunAngularRadius: number, occluderAngularRadi
   const d = separation;
   if (d >= rs + ro) return 1;
   if (d <= Math.abs(ro - rs)) return ro >= rs ? 0 : 1 - (ro * ro) / (rs * rs);
-  const a1 = rs * rs * Math.acos((d * d + rs * rs - ro * ro) / (2 * d * rs));
-  const a2 = ro * ro * Math.acos((d * d + ro * ro - rs * rs) / (2 * d * ro));
+  const a1 = rs * rs * acosClamped((d * d + rs * rs - ro * ro) / (2 * d * rs));
+  const a2 = ro * ro * acosClamped((d * d + ro * ro - rs * rs) / (2 * d * ro));
   const a3 = 0.5 * Math.sqrt((-d + rs + ro) * (d + rs - ro) * (d - rs + ro) * (d + rs + ro));
-  return 1 - (a1 + a2 - a3) / (Math.PI * rs * rs);
+  return Math.max(0, Math.min(1, 1 - (a1 + a2 - a3) / (Math.PI * rs * rs)));
 }
 
 /** Radius at which a ray meets the plane z = 0, or null if it never does going forward. */

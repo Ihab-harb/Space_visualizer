@@ -1,0 +1,61 @@
+Object = IsisCube
+  Object = Core
+    StartByte = 107456
+    Format    = BandSequential
+
+    Group = Dimensions
+      Samples = 26704
+      Lines   = 13352
+      Bands   = 1
+    End_Group
+
+    Group = Pixels
+      Type       = UnsignedByte
+      ByteOrder  = Lsb
+      Base       = 0.0
+      Multiplier = 1.0
+    End_Group
+    ^Core     = Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif
+  End_Object
+
+  Group = Archive
+    DataSetId               = Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd
+    ProducerInstitutionName = "German Aerospace Center (DLR)"
+    ProducerId              = DLR
+    ProducerFullName        = "German Aerospace Center (DLR), Institute of
+                               Planetary Research"
+    ProductId               = 20131210
+    ProductVersionId        = 1
+    InstrumentHostName      = DAWN
+    InstrumentName          = "Framing Camera"
+    InstrumentId            = FC
+    TargetName              = VESTA
+    MissionPhaseName        = "High Altitude Mapping Orbit"
+  End_Group
+
+  Group = Mapping
+    ProjectionName     = SimpleCylindrical
+    CenterLongitude    = 0.0
+    TargetName         = Vesta
+    EquatorialRadius   = 255000.0 <meters>
+    PolarRadius        = 255000.0 <meters>
+    LatitudeType       = Planetocentric
+    LongitudeDirection = PositiveEast
+    LongitudeDomain    = 180
+    MinimumLatitude    = -90.0
+    MaximumLatitude    = 90.0
+    MinimumLongitude   = -180.0
+    MaximumLongitude   = 180.0
+    UpperLeftCornerX   = -801106.126664999989 <meters>
+    UpperLeftCornerY   = 400553.063332999998 <meters>
+    PixelResolution    = 59.9989610000000013 <meters/pixel>
+    Scale              = 74.1778000000000048 <pixel/degree>
+    CenterLatitude     = 0.0
+  End_Group
+End_Object
+
+Object = Label
+  Bytes = 1779
+End_Object
+
+End

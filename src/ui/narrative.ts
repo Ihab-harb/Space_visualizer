@@ -62,6 +62,13 @@ export function buildNarrative(body: Body, stats: LiveStats, opts: { details?: B
     if (period && parentDistance) {
       sentences.push([t(`${body.name === 'Moon' ? 'The ' : ''}${body.name} orbits ${opts.parent.name} every `), v(formatPeriodDays(period.value), period.sourceId), t(' at an average '), v(formatKm(parentDistance.value), parentDistance.sourceId), t('. ')]);
     }
+  } else if (body.orbit.type === 'table' && body.orbit.smallBody && period) {
+    const diameter = numeric(f.diameterKm);
+    if (diameter) {
+      sentences.push([t(body.category === 'comet' ? 'The nucleus has a diameter of ' : 'This asteroid has a diameter of '),
+        v(`${formatNumber(diameter.value)} km`, diameter.sourceId), t('. Its orbital period at the cited epoch is '),
+        v(formatPeriodDays(period.value), period.sourceId), t('. ')]);
+    }
   } else if (period && sma) {
     const around = `${body.name} circles the Sun every `;
     sentences.push([t(around), v(formatPeriodDays(period.value), period.sourceId), t(' at an average '), v(`${sma.value.toFixed(2)} AU`, sma.sourceId), t('. ')]);
@@ -77,7 +84,7 @@ export function buildNarrative(body: Body, stats: LiveStats, opts: { details?: B
   if (stats.sourceId) {
     if (stats.fromEarthKm !== null && stats.lightTimeS !== null) {
       const light = body.category === 'star' ? 'sunlight' : 'its light';
-      sentences.push([t('Right now it is '), v(opts.parent?.id === 'earth' ? formatKm(stats.fromEarthKm) : formatAu(stats.fromEarthKm), stats.sourceId), t(` from Earth; ${light} takes `), v(formatLightTimeShort(stats.lightTimeS), stats.sourceId), t(' to reach us.')]);
+      sentences.push([t('Right now it is '), v(opts.parent && opts.parent.category !== 'star' ? formatKm(stats.fromEarthKm) : formatAu(stats.fromEarthKm), stats.sourceId), t(` from Earth; ${light} takes `), v(formatLightTimeShort(stats.lightTimeS), stats.sourceId), t(' to reach us.')]);
     } else if (stats.fromSunKm !== null) {
       sentences.push([t(`Right now ${body.name} is `), v(formatAu(stats.fromSunKm), stats.sourceId), t(' from the Sun.')]);
     }

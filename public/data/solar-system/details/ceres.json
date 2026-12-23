@@ -1,0 +1,1678 @@
+{
+  "schemaVersion": 1,
+  "bodyId": "ceres",
+  "generatedAt": "2026-12-15T09:59:49.056Z",
+  "interior": {
+    "radiusKm": {
+      "value": 487.3,
+      "sourceId": "naif-pck00011"
+    },
+    "layers": [
+      {
+        "id": "crust",
+        "name": "Crust",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Rock, dust and salts",
+          "sourceId": "nasa-ceres-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "mantle",
+        "name": "Mantle",
+        "from": "depth",
+        "state": "unknown",
+        "composition": {
+          "text": "Water ice (probable)",
+          "sourceId": "nasa-ceres-facts"
+        },
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      },
+      {
+        "id": "core",
+        "name": "Core",
+        "from": "depth",
+        "state": "solid",
+        "stateSourceId": "nasa-ceres-facts",
+        "composition": null,
+        "uncertain": true,
+        "sizeKind": "illustrative"
+      }
+    ]
+  },
+  "atmosphere": {
+    "basis": "quoted",
+    "kind": "atmosphere",
+    "major": [],
+    "minor": [],
+    "note": {
+      "text": "Ceres has a very thin atmosphere, and there is evidence it contains water vapor.",
+      "sourceId": "nasa-ceres-facts"
+    }
+  },
+  "magnetosphere": {
+    "kind": "other",
+    "note": {
+      "text": "Scientists don't think Ceres has a magnetosphere.",
+      "sourceId": "nasa-ceres-facts"
+    }
+  },
+  "fields": {
+    "magnetopause": null,
+    "aurora": null,
+    "auroraLatitude": null,
+    "note": null
+  },
+  "missions": [
+    {
+      "id": "dawn",
+      "name": "Dawn",
+      "agency": "NASA",
+      "type": "orbiter",
+      "launchDate": "2007-09-27",
+      "arrivalDate": "2015-03-06",
+      "endDate": "2018-11-01",
+      "outcome": "success",
+      "sourceId": "nasa-dawn-quick"
+    }
+  ],
+  "discovery": {
+    "kind": "discovered",
+    "by": "Giuseppe Piazzi",
+    "date": "1801-01-01",
+    "method": "using a Ramsden Circle",
+    "sourceId": "nasa-ceres-history"
+  },
+  "features": {
+    "totalApproved": {
+      "value": 149,
+      "sourceId": "usgs-gazetteer-ceres"
+    },
+    "thresholdKm": 0.4,
+    "sourceId": "usgs-gazetteer-ceres",
+    "items": [
+      {
+        "id": "vendimia-planitia",
+        "name": "Vendimia Planitia",
+        "type": "Planitia",
+        "latDeg": 23,
+        "lonDegE": 135,
+        "diameterKm": 750,
+        "origin": "Grape harvest festival in Mendoza (Argentina) during the first week of March. It is one of the most important festivals in the country.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "samhain-catenae",
+        "name": "Samhain Catenae",
+        "type": "Catena",
+        "latDeg": -2.7466,
+        "lonDegE": 252.8525,
+        "diameterKm": 715,
+        "origin": "Gaelic festival at the end of the harvest season. It was observed in Ireland and Scotland during 7 days in October and November, nearly halfway between the autumn equinox and the winter solstice.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "hanami-planum",
+        "name": "Hanami Planum",
+        "type": "Planum",
+        "latDeg": 15,
+        "lonDegE": 230,
+        "diameterKm": 555,
+        "origin": "Japanese cherry blossom festival.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "uhola-catenae",
+        "name": "Uhola Catenae",
+        "type": "Catena",
+        "latDeg": -10.65,
+        "lonDegE": 286.66,
+        "diameterKm": 400,
+        "origin": "Nigerian (Zuru Emirate, Kebbi State) harvest festival.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "homowo-regio",
+        "name": "Homowo Regio",
+        "type": "Regio",
+        "latDeg": 19.49,
+        "lonDegE": 249.78,
+        "diameterKm": 360,
+        "origin": "Ga people (Ghana) harvest festival to celebrate all local crops. Celebrations begin in May and culminate in August.",
+        "approvedYear": 2020
+      },
+      {
+        "id": "kerwan",
+        "name": "Kerwan",
+        "type": "Crater",
+        "latDeg": -10.7666,
+        "lonDegE": 123.9873,
+        "diameterKm": 280,
+        "origin": "Hopi spirit of the sprouting maize (Arizona, SW USA).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "junina-catenae",
+        "name": "Junina Catenae",
+        "type": "Catena",
+        "latDeg": 26.0486,
+        "lonDegE": 214.9431,
+        "diameterKm": 263,
+        "origin": "Brazilian festival with a rural theme held in June at end of rainy season to give thanks for fertile rain.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "yalode",
+        "name": "Yalode",
+        "type": "Crater",
+        "latDeg": -42.583,
+        "lonDegE": 292.4824,
+        "diameterKm": 260,
+        "origin": "Dahomey goddess worshipped by women at the harvest rites.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "urvara",
+        "name": "Urvara",
+        "type": "Crater",
+        "latDeg": -45.6592,
+        "lonDegE": 249.2402,
+        "diameterKm": 170,
+        "origin": "Indian and Iranian deity of plants and fields.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "nabanna-fossa",
+        "name": "Nabanna Fossa",
+        "type": "Fossa",
+        "latDeg": 1.7139,
+        "lonDegE": 284.0537,
+        "diameterKm": 168,
+        "origin": "Bengal region (Bangladesh and West Bengal state in India) “new rice” harvest festival.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "duginavi",
+        "name": "Duginavi",
+        "type": "Crater",
+        "latDeg": 39.1992,
+        "lonDegE": 4.2891,
+        "diameterKm": 155,
+        "origin": "Kogi (N. Colombia) god, who taught people agriculture.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "vinotonus",
+        "name": "Vinotonus",
+        "type": "Crater",
+        "latDeg": 43.0225,
+        "lonDegE": 95.1152,
+        "diameterKm": 140,
+        "origin": "Celtic Briton god of vines.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "coniraya",
+        "name": "Coniraya",
+        "type": "Crater",
+        "latDeg": 39.9023,
+        "lonDegE": 65.729,
+        "diameterKm": 135,
+        "origin": "Inca god who was responsible for the system of agricultural terracing and irrigation.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "zadeni",
+        "name": "Zadeni",
+        "type": "Crater",
+        "latDeg": -70.3564,
+        "lonDegE": 38.3379,
+        "diameterKm": 129.277,
+        "origin": "Ancient Georgian god of bountiful harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "dantu",
+        "name": "Dantu",
+        "type": "Crater",
+        "latDeg": 24.3018,
+        "lonDegE": 138.2256,
+        "diameterKm": 126,
+        "origin": "Ghanan god associated with the planting of the corn.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "mondamin",
+        "name": "Mondamin",
+        "type": "Crater",
+        "latDeg": -62.24,
+        "lonDegE": 354,
+        "diameterKm": 126,
+        "origin": "Ojibwe/Chippewa corn (maize) god (Lake Superior area, Canada and USA).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "chaminuka",
+        "name": "Chaminuka",
+        "type": "Crater",
+        "latDeg": -58.5791,
+        "lonDegE": 131.2031,
+        "diameterKm": 122,
+        "origin": "Shona (Zimbabwe) spirit who provides rains in times of droughts.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ezinu",
+        "name": "Ezinu",
+        "type": "Crater",
+        "latDeg": 43.2422,
+        "lonDegE": 195.6973,
+        "diameterKm": 116,
+        "origin": "Sumerian goddess of the grain.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kirnis",
+        "name": "Kirnis",
+        "type": "Crater",
+        "latDeg": 4.8999,
+        "lonDegE": 264.2959,
+        "diameterKm": 115,
+        "origin": "Lithuanian spirit, guardian of cherry trees.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "meanderi",
+        "name": "Meanderi",
+        "type": "Crater",
+        "latDeg": -40.8032,
+        "lonDegE": 194.1899,
+        "diameterKm": 103,
+        "origin": "Ngaing (New Guinea) goddess of taro, sugar cane, and other foods.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "begbalel",
+        "name": "Begbalel",
+        "type": "Crater",
+        "latDeg": 17.71,
+        "lonDegE": 325.3535,
+        "diameterKm": 102,
+        "origin": "Yap Islands (Caroline Islands, Micronesia) guardian of the taro fields who controls the yield of the crops.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "gerber-catena",
+        "name": "Gerber Catena",
+        "type": "Catena",
+        "latDeg": -38.2983,
+        "lonDegE": 215.499,
+        "diameterKm": 100,
+        "origin": "Udmurt (Volga-Ural Region, Russia) agricultural festival after the spring sowing (June).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kumitoga",
+        "name": "Kumitoga",
+        "type": "Crater",
+        "latDeg": -10.0854,
+        "lonDegE": 178.8311,
+        "diameterKm": 96,
+        "origin": "Polynesian goddess of plant life.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "pongal-catena",
+        "name": "Pongal Catena",
+        "type": "Catena",
+        "latDeg": -37.37,
+        "lonDegE": 267.6621,
+        "diameterKm": 95.5,
+        "origin": "Tamil (Sri Lanka and S. India) harvest festival observed in mid-January. It is a time for giving thanks to nature.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "darzamat",
+        "name": "Darzamat",
+        "type": "Crater",
+        "latDeg": -44.209,
+        "lonDegE": 76.4033,
+        "diameterKm": 92,
+        "origin": "Darzamate, Dārza-māte; Latvian spirit, \"Mother of the garden.\"",
+        "approvedYear": 2015
+      },
+      {
+        "id": "occator",
+        "name": "Occator",
+        "type": "Crater",
+        "latDeg": 19.8193,
+        "lonDegE": 239.335,
+        "diameterKm": 92,
+        "origin": "Roman agricultural deity of the harrowing.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "liberalia-mons",
+        "name": "Liberalia Mons",
+        "type": "Mons",
+        "latDeg": 6.0205,
+        "lonDegE": 311.0054,
+        "diameterKm": 90,
+        "origin": "Ancient Roman festival to honor Liber and Libera, deities of the vine, worshiped, along with Ceres as fertility gods, held on March 17.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "toharu",
+        "name": "Toharu",
+        "type": "Crater",
+        "latDeg": -48.3179,
+        "lonDegE": 155.9487,
+        "diameterKm": 86,
+        "origin": "Pawnee (Nebraska, Central USA) god of food and vegetation.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "baltay-catena",
+        "name": "Baltay Catena",
+        "type": "Catena",
+        "latDeg": -49.3396,
+        "lonDegE": 274.4868,
+        "diameterKm": 83.5,
+        "origin": "Mordvinian (Volga River Region, Russia) agricultural festival.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "aymuray-tholi",
+        "name": "Aymuray Tholi",
+        "type": "Tholus",
+        "latDeg": 28.781,
+        "lonDegE": 335.606,
+        "diameterKm": 81,
+        "origin": "Quechua (Peru) harvest festival (in May). Aymuray means “the song of the harvest”.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "gaue",
+        "name": "Gaue",
+        "type": "Crater",
+        "latDeg": 30.8057,
+        "lonDegE": 86.1636,
+        "diameterKm": 80,
+        "origin": "Germanic goddess to whom offerings are made in harvesting the rye.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "geshtin",
+        "name": "Geshtin",
+        "type": "Crater",
+        "latDeg": 56.9971,
+        "lonDegE": 258.8115,
+        "diameterKm": 80,
+        "origin": "Sumerian/Babylonian goddess of the vine.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "megwomets",
+        "name": "Megwomets",
+        "type": "Crater",
+        "latDeg": 36.5405,
+        "lonDegE": 146.2236,
+        "diameterKm": 78.7,
+        "origin": "Yurok (California, USA) dwarf god of acorns and the distributor of vegetal abundance.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "nawish",
+        "name": "Nawish",
+        "type": "Crater",
+        "latDeg": 18.2812,
+        "lonDegE": 193.7856,
+        "diameterKm": 77,
+        "origin": "Acoma (New Mexico, SW USA) guardian of the field.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "omonga",
+        "name": "Omonga",
+        "type": "Crater",
+        "latDeg": 58.0298,
+        "lonDegE": 71.6704,
+        "diameterKm": 77,
+        "origin": "Tomori/Mori (Celebes/Sulawesi, Indonesia) rice spirit who dwells in the Moon.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kaikara",
+        "name": "Kaikara",
+        "type": "Crater",
+        "latDeg": 42.8247,
+        "lonDegE": 222.4336,
+        "diameterKm": 72,
+        "origin": "Konjo and Banyoro/Nyoro (Uganda) goddess of harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "homshuk",
+        "name": "Homshuk",
+        "type": "Crater",
+        "latDeg": 11.228,
+        "lonDegE": 94.0605,
+        "diameterKm": 70,
+        "origin": "Popoluca (S. Mexico) spirit of corn (maize).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "jarimba",
+        "name": "Jarimba",
+        "type": "Crater",
+        "latDeg": -24.082,
+        "lonDegE": 21.252,
+        "diameterKm": 69,
+        "origin": "Arunta/Aranda (Australia) god of flowers and fruit.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "fejokoo",
+        "name": "Fejokoo",
+        "type": "Crater",
+        "latDeg": 29.1467,
+        "lonDegE": 312.1062,
+        "diameterKm": 68,
+        "origin": "Nigerian god who supplied the yams.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ghanan",
+        "name": "Ghanan",
+        "type": "Crater",
+        "latDeg": 76.5588,
+        "lonDegE": 30.7565,
+        "diameterKm": 68,
+        "origin": "Mayan god of maize.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "inamahari",
+        "name": "Inamahari",
+        "type": "Crater",
+        "latDeg": 14.1336,
+        "lonDegE": 89.2164,
+        "diameterKm": 68,
+        "origin": "Ancient Siouan (S. Carolina, USA) pair of male and female deities invoked for success at the sowing season.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "rongo",
+        "name": "Rongo",
+        "type": "Crater",
+        "latDeg": 3.208,
+        "lonDegE": 348.7148,
+        "diameterKm": 68,
+        "origin": "Maori (New Zealand) god of agriculture, of cultivated foods.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "jarovit",
+        "name": "Jarovit",
+        "type": "Crater",
+        "latDeg": 67.8955,
+        "lonDegE": 284.7393,
+        "diameterKm": 66,
+        "origin": "Slavic god of fertility and harvest, who comes down to the Underworld after every harvest and returns to a usual world every spring.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "consus",
+        "name": "Consus",
+        "type": "Crater",
+        "latDeg": -20.7,
+        "lonDegE": 200.5,
+        "diameterKm": 64,
+        "origin": "Italian agricultural god who watched over the harvested and stored crop.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "nar-sulcus",
+        "name": "Nar Sulcus",
+        "type": "Sulcus",
+        "latDeg": -41.8634,
+        "lonDegE": 280.1106,
+        "diameterKm": 63,
+        "origin": "Azerbaijani festival of pomegranate harvest. Held in October – November in Goychay\r\ncity, center of pomegranates cultivation in Azerbaijan.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "annona",
+        "name": "Annona",
+        "type": "Crater",
+        "latDeg": -48.1421,
+        "lonDegE": 8.4331,
+        "diameterKm": 60,
+        "origin": "Roman goddess of crops and of the harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "datan",
+        "name": "Datan",
+        "type": "Crater",
+        "latDeg": 59.502,
+        "lonDegE": 252.3076,
+        "diameterKm": 60,
+        "origin": "Polish god of the tilling of the soil.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "fluusa",
+        "name": "Fluusa",
+        "type": "Crater",
+        "latDeg": -31.311,
+        "lonDegE": 178.2246,
+        "diameterKm": 60,
+        "origin": "Oscan (ancient S. Italy) goddess of flowers, counterpart of Roman goddess Flora.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "hamori",
+        "name": "Hamori",
+        "type": "Crater",
+        "latDeg": -60.8643,
+        "lonDegE": 79.4355,
+        "diameterKm": 60,
+        "origin": "Japanese god, protector of tree leaves.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "sedana",
+        "name": "Sedana",
+        "type": "Crater",
+        "latDeg": 36.5,
+        "lonDegE": 314.7,
+        "diameterKm": 58,
+        "origin": "Indonesian (Bali and Java Islands) god of agriculture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "sintana",
+        "name": "Sintana",
+        "type": "Crater",
+        "latDeg": -48.0652,
+        "lonDegE": 46.2041,
+        "diameterKm": 58,
+        "origin": "Columbian deity who produced the fertile black earth for sowing.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "asari",
+        "name": "Asari",
+        "type": "Crater",
+        "latDeg": 83.0274,
+        "lonDegE": 319.8848,
+        "diameterKm": 56,
+        "origin": "Syrian god of agriculture.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ernutet",
+        "name": "Ernutet",
+        "type": "Crater",
+        "latDeg": 52.9321,
+        "lonDegE": 45.5229,
+        "diameterKm": 53.403,
+        "origin": "Egyptian cobra-headed goddess of the harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "cosecha-tholus",
+        "name": "Cosecha Tholus",
+        "type": "Tholus",
+        "latDeg": 42.15,
+        "lonDegE": 10.38,
+        "diameterKm": 50,
+        "origin": "Colombian harvest festival, Fiestas de La Cosecha, held in August at Pereira. (Cosecha means ‘harvest’ in Spanish).",
+        "approvedYear": 2016
+      },
+      {
+        "id": "ikapati",
+        "name": "Ikapati",
+        "type": "Crater",
+        "latDeg": 33.8379,
+        "lonDegE": 45.6108,
+        "diameterKm": 50,
+        "origin": "Philippine goddess of the cultivated lands.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "wangala-tholus",
+        "name": "Wangala Tholus",
+        "type": "Tholus",
+        "latDeg": -21.6211,
+        "lonDegE": 6.6401,
+        "diameterKm": 50,
+        "origin": "Garo people (Meghalaya and Assam states, NE India, and Bangladesh) post-harvest three-day festival that marks the end of the agricultural year (in November).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "azacca",
+        "name": "Azacca",
+        "type": "Crater",
+        "latDeg": -6.6577,
+        "lonDegE": 218.4038,
+        "diameterKm": 49.911,
+        "origin": "Haitian god of agriculture.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kwanzaa-tholus",
+        "name": "Kwanzaa Tholus",
+        "type": "Tholus",
+        "latDeg": 32.06,
+        "lonDegE": 326.68,
+        "diameterKm": 48,
+        "origin": "African-American festival (\"First Fruits\") based on ancient African harvest festivals (from December 26 to January 1).",
+        "approvedYear": 2016
+      },
+      {
+        "id": "shakaema",
+        "name": "Shakaema",
+        "type": "Crater",
+        "latDeg": -3.6584,
+        "lonDegE": 33.9302,
+        "diameterKm": 47,
+        "origin": "Jivaro (Ecuador and Peru) god of vegetation invoked in the planting and cultivation of bananas.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "niman-rupes",
+        "name": "Niman Rupes",
+        "type": "Rupes",
+        "latDeg": -28.5645,
+        "lonDegE": 60.0513,
+        "diameterKm": 45,
+        "origin": "Hopi (SW USA) ritual ending the katsina (spiritual beings) season, celebrates the katsinas’ return to their spiritual home in July and their part in the blossoming of plant life.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kondos",
+        "name": "Kondos",
+        "type": "Crater",
+        "latDeg": -19.3359,
+        "lonDegE": 17.3101,
+        "diameterKm": 44,
+        "origin": "Finnish agricultural deity.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "mlezi",
+        "name": "Mlezi",
+        "type": "Crater",
+        "latDeg": 75.9,
+        "lonDegE": 223.2,
+        "diameterKm": 41.5,
+        "origin": "Name of god Tilo as “Food-Giver” (Tonga tribes of Malawi and Zambia).",
+        "approvedYear": 2017
+      },
+      {
+        "id": "achita",
+        "name": "Achita",
+        "type": "Crater",
+        "latDeg": 25.8179,
+        "lonDegE": 65.9575,
+        "diameterKm": 40,
+        "origin": "Nigerian god of agriculture.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "hatipowa",
+        "name": "Hatipowa",
+        "type": "Crater",
+        "latDeg": -16.084,
+        "lonDegE": 357.7104,
+        "diameterKm": 40,
+        "origin": "Indian god of agriculture.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "inkosazana",
+        "name": "Inkosazana",
+        "type": "Crater",
+        "latDeg": 31.8,
+        "lonDegE": 155.1,
+        "diameterKm": 40,
+        "origin": "Zulu (South Africa) agricultural goddess.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "messor",
+        "name": "Messor",
+        "type": "Crater",
+        "latDeg": 49.9329,
+        "lonDegE": 233.7275,
+        "diameterKm": 40,
+        "origin": "Roman god of harvesting, of cutting of the grain.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ninsar",
+        "name": "Ninsar",
+        "type": "Crater",
+        "latDeg": 30.3003,
+        "lonDegE": 263.2588,
+        "diameterKm": 40,
+        "origin": "Sumerian goddess of plants and vegetation.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "sekhet",
+        "name": "Sekhet",
+        "type": "Crater",
+        "latDeg": -66.4233,
+        "lonDegE": 255.0542,
+        "diameterKm": 40,
+        "origin": "Egyptian name of Isis as goddess of cultivated lands and fields.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "heneb",
+        "name": "Heneb",
+        "type": "Crater",
+        "latDeg": 10.8655,
+        "lonDegE": 191.0369,
+        "diameterKm": 39,
+        "origin": "Egyptian god of grain, produce, and vineyards.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "razeka",
+        "name": "Razeka",
+        "type": "Crater",
+        "latDeg": -3.208,
+        "lonDegE": 61.6289,
+        "diameterKm": 38.376,
+        "origin": "Arabian tribal god worshipped as the provider of food.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "lociyo",
+        "name": "Lociyo",
+        "type": "Crater",
+        "latDeg": -6.5259,
+        "lonDegE": 228.8276,
+        "diameterKm": 37.8,
+        "origin": "Zapotec (Mexico) deity to whom a ceremony is performed when the first chili plant is cut.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "anura",
+        "name": "Anura",
+        "type": "Crater",
+        "latDeg": -13.9197,
+        "lonDegE": 11.7949,
+        "diameterKm": 37,
+        "origin": "Arawakan (Guyana) spirit of the tobacco seeds.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "mikeli-tholus",
+        "name": "Mikeli Tholus",
+        "type": "Tholus",
+        "latDeg": 38.62,
+        "lonDegE": 293.38,
+        "diameterKm": 37,
+        "origin": "Mikeldiena; Latvian harvest festival. Held at the end of September.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "belun",
+        "name": "Belun",
+        "type": "Crater",
+        "latDeg": -33.7061,
+        "lonDegE": 356.2471,
+        "diameterKm": 36.043,
+        "origin": "Belarus god of the fields.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "tibong",
+        "name": "Tibong",
+        "type": "Crater",
+        "latDeg": -29.8169,
+        "lonDegE": 352.2041,
+        "diameterKm": 36,
+        "origin": "Land Dayaks (Borneo/Kalimantan, Indonesia) malevolent spirit who devours and depletes the rice.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "tupo",
+        "name": "Tupo",
+        "type": "Crater",
+        "latDeg": -32.3547,
+        "lonDegE": 88.3762,
+        "diameterKm": 36,
+        "origin": "Polynesian god of turmeric.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "lughnasa-tholus",
+        "name": "Lughnasa Tholus",
+        "type": "Tholus",
+        "latDeg": 20.2,
+        "lonDegE": 326.3,
+        "diameterKm": 35.868,
+        "origin": "Celtic harvest festival, traditionally celebrated on August 1.",
+        "approvedYear": 2018
+      },
+      {
+        "id": "aristaeus",
+        "name": "Aristaeus",
+        "type": "Crater",
+        "latDeg": 23.4338,
+        "lonDegE": 97.6838,
+        "diameterKm": 35.8,
+        "origin": "Greek god of agriculture.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "haulani",
+        "name": "Haulani",
+        "type": "Crater",
+        "latDeg": 5.8008,
+        "lonDegE": 10.7732,
+        "diameterKm": 34,
+        "origin": "Hau-lani; Hawaiian plant goddess.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kokopelli",
+        "name": "Kokopelli",
+        "type": "Crater",
+        "latDeg": 18.3,
+        "lonDegE": 124.5,
+        "diameterKm": 34,
+        "origin": "Pueblo (SW USA) fertility deity, who presides over agriculture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "tafakula",
+        "name": "Tafakula",
+        "type": "Crater",
+        "latDeg": -19.8193,
+        "lonDegE": 88.5872,
+        "diameterKm": 34,
+        "origin": "Tongan (Polynesia) goddess invoked for favorable seasons for the crops.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "shennong",
+        "name": "Shennong",
+        "type": "Crater",
+        "latDeg": 69,
+        "lonDegE": 28.1,
+        "diameterKm": 32.5,
+        "origin": "Shen Nong; Chinese buffalo-headed agricultural deity, who taught humans the use of the plow together with other aspects of basic agriculture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "abellio",
+        "name": "Abellio",
+        "type": "Crater",
+        "latDeg": 33.2007,
+        "lonDegE": 293.0867,
+        "diameterKm": 32,
+        "origin": "Gaul god of the apple tree.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "victa",
+        "name": "Victa",
+        "type": "Crater",
+        "latDeg": 36.2329,
+        "lonDegE": 301.043,
+        "diameterKm": 32,
+        "origin": "Roman goddess of food and nourishment.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kaneki",
+        "name": "Kaneki",
+        "type": "Crater",
+        "latDeg": 23.8,
+        "lonDegE": 294.6,
+        "diameterKm": 31.5,
+        "origin": "Micronesian (Pohnpei/Ponape Island, Caroline Islands) god of the coconut palm.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "bonsu",
+        "name": "Bonsu",
+        "type": "Crater",
+        "latDeg": 1.7358,
+        "lonDegE": 93.2124,
+        "diameterKm": 31,
+        "origin": "Bateg/Batek (Malaysia) god who watches over the fruits and flowers.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "hosil-tholus",
+        "name": "Hosil Tholus",
+        "type": "Tholus",
+        "latDeg": 43.31,
+        "lonDegE": 320.71,
+        "diameterKm": 31,
+        "origin": "Hosil bayrami; Uzbek (Central Asia) cotton harvest festival.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "jacheongbi",
+        "name": "Jacheongbi",
+        "type": "Crater",
+        "latDeg": -69.2,
+        "lonDegE": 2.3,
+        "diameterKm": 31,
+        "origin": "Korean Earth goddess who brought 5 grains to Jeju island, and began agriculture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "piuku",
+        "name": "Piuku",
+        "type": "Crater",
+        "latDeg": -15.3699,
+        "lonDegE": 36.9866,
+        "diameterKm": 31,
+        "origin": "Barama River Caribs (Guyana) god of the manioc.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "telepinu",
+        "name": "Telepinu",
+        "type": "Crater",
+        "latDeg": 23.2,
+        "lonDegE": 335.6,
+        "diameterKm": 31,
+        "origin": "Hittite (Asia Minor) god of fertility and vegetation.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "laukumate",
+        "name": "Laukumate",
+        "type": "Crater",
+        "latDeg": 65.03,
+        "lonDegE": 159.42,
+        "diameterKm": 29.7,
+        "origin": "Latvian spirit, “Mother of the fields.”",
+        "approvedYear": 2016
+      },
+      {
+        "id": "hakumyi",
+        "name": "Hakumyi",
+        "type": "Crater",
+        "latDeg": 51.416,
+        "lonDegE": 27.7471,
+        "diameterKm": 29.2,
+        "origin": "Paraguay, Brazil, and Bolivia spirit helpful in gardening.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "oltagon",
+        "name": "Oltagon",
+        "type": "Crater",
+        "latDeg": -25.9497,
+        "lonDegE": 37.9622,
+        "diameterKm": 28,
+        "origin": "Philippine agricultural goddess.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "nepen",
+        "name": "Nepen",
+        "type": "Crater",
+        "latDeg": 6.1853,
+        "lonDegE": 220.5417,
+        "diameterKm": 26.4,
+        "origin": "Egyptian god of rain.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "insitor",
+        "name": "Insitor",
+        "type": "Crater",
+        "latDeg": -10.7117,
+        "lonDegE": 124.8728,
+        "diameterKm": 26,
+        "origin": "Roman agricultural deity in charge of the sowing.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "kupalo",
+        "name": "Kupalo",
+        "type": "Crater",
+        "latDeg": -39.4409,
+        "lonDegE": 173.2039,
+        "diameterKm": 26,
+        "origin": "Russian god of vegetation and of the harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "tahu",
+        "name": "Tahu",
+        "type": "Crater",
+        "latDeg": -6.5918,
+        "lonDegE": 44.7935,
+        "diameterKm": 25,
+        "origin": "Maori (New Zealand) personification of all food.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "cozobi",
+        "name": "Cozobi",
+        "type": "Crater",
+        "latDeg": 45.3296,
+        "lonDegE": 287.3079,
+        "diameterKm": 24,
+        "origin": "Zapotec (S. Mexico) god of maize and of abundant food.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "dankdag-labes",
+        "name": "Dankdag Labes",
+        "type": "Labes",
+        "latDeg": 78.38,
+        "lonDegE": 39.21,
+        "diameterKm": 23.5,
+        "origin": "Dutch (The Netherlands) day of thanksgiving for the crop (1st Wednesday of November).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "liber",
+        "name": "Liber",
+        "type": "Crater",
+        "latDeg": 42.5559,
+        "lonDegE": 37.8022,
+        "diameterKm": 23,
+        "origin": "Roman god of agriculture.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "xochipilli",
+        "name": "Xochipilli",
+        "type": "Crater",
+        "latDeg": 56.6565,
+        "lonDegE": 93.2069,
+        "diameterKm": 22.7,
+        "origin": "Aztec fertility god, associated with maize and flowers; patron of music and dance.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "attis",
+        "name": "Attis",
+        "type": "Crater",
+        "latDeg": -73.0724,
+        "lonDegE": 257.8394,
+        "diameterKm": 22,
+        "origin": "Greek/Phrygian god of vegetation and of fertility.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "jaja",
+        "name": "Jaja",
+        "type": "Crater",
+        "latDeg": 52.0862,
+        "lonDegE": 125.2705,
+        "diameterKm": 22,
+        "origin": "Abkhazian (Transcaucasia) harvest goddess.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "makahiki-labyrinthus",
+        "name": "Makahiki Labyrinthus",
+        "type": "Labyrinthus",
+        "latDeg": 17.49,
+        "lonDegE": 237.84,
+        "diameterKm": 22,
+        "origin": "Hawaiian harvest festival in honor of Lono, a god of fertility, agriculture, and rainfall (lasts four months, from October through February).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "nunghui",
+        "name": "Nunghui",
+        "type": "Crater",
+        "latDeg": -54,
+        "lonDegE": 272.3,
+        "diameterKm": 22,
+        "origin": "Canelos Quichua (Ecuador) female spirit of the garden soil and of pottery clay.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "roskva",
+        "name": "Roskva",
+        "type": "Crater",
+        "latDeg": 58.8977,
+        "lonDegE": 333.022,
+        "diameterKm": 22,
+        "origin": "Teutonic goddess who symbolizes the ripe fields of harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "takel",
+        "name": "Takel",
+        "type": "Crater",
+        "latDeg": 50.7568,
+        "lonDegE": 280.4766,
+        "diameterKm": 22,
+        "origin": "Malaysian goddess in charge of the tuber harvest.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "dikhan",
+        "name": "Dikhan",
+        "type": "Crater",
+        "latDeg": 81.8,
+        "lonDegE": 78.1,
+        "diameterKm": 21,
+        "origin": "Dikhan baba; Kazakh preislamic deity of farming.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "ahuna-mons",
+        "name": "Ahuna Mons",
+        "type": "Mons",
+        "latDeg": -10.4778,
+        "lonDegE": 316.1996,
+        "diameterKm": 20,
+        "origin": "Sumi tribe (Nagaland, NE India) traditional post-harvest festival, signifies the celebration of the seasons harvest’s thanksgiving.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "dalien-tholus",
+        "name": "Dalien Tholus",
+        "type": "Tholus",
+        "latDeg": 3.8232,
+        "lonDegE": 5.2141,
+        "diameterKm": 20,
+        "origin": "Bon Dalien; Khmer (Cambodia) festival at the end of the rice harvest (January – February).",
+        "approvedYear": 2015
+      },
+      {
+        "id": "emesh",
+        "name": "Emesh",
+        "type": "Crater",
+        "latDeg": 11.1,
+        "lonDegE": 158.2,
+        "diameterKm": 20,
+        "origin": "Sumerian god of vegetation, agriculture.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "halki",
+        "name": "Halki",
+        "type": "Crater",
+        "latDeg": 25.9,
+        "lonDegE": 334.6,
+        "diameterKm": 20,
+        "origin": "Hittite (Asia Minor) goddess of grain.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "juling",
+        "name": "Juling",
+        "type": "Crater",
+        "latDeg": -35.9033,
+        "lonDegE": 168.4775,
+        "diameterKm": 20,
+        "origin": "Sakai/Orang Asli (Malaysia) spirit of the crops.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "lono",
+        "name": "Lono",
+        "type": "Crater",
+        "latDeg": -36.6064,
+        "lonDegE": 304.3674,
+        "diameterKm": 20,
+        "origin": "Hawaiian god of agriculture.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ratumaibulu",
+        "name": "Ratumaibulu",
+        "type": "Crater",
+        "latDeg": -67.3,
+        "lonDegE": 77.5,
+        "diameterKm": 20,
+        "origin": "Fijian serpent god of agriculture and the underworld. He makes the breadfruit and other fruit trees blossom and yield fruit.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "vinalia-faculae",
+        "name": "Vinalia Faculae",
+        "type": "Facula",
+        "latDeg": 20.2,
+        "lonDegE": 242,
+        "diameterKm": 19,
+        "origin": "Roman wine festivals, celebrated twice a year: on April 23 when the new wine was tasted and August 19 when the new wine was opened for all.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "kiriamma",
+        "name": "Kiriamma",
+        "type": "Crater",
+        "latDeg": 50.3229,
+        "lonDegE": 126.3274,
+        "diameterKm": 18.7,
+        "origin": "Veddan (Sri Lanka) goddess, provider of food (“Milk mother”).",
+        "approvedYear": 2016
+      },
+      {
+        "id": "cachimana",
+        "name": "Cachimana",
+        "type": "Crater",
+        "latDeg": 85.3,
+        "lonDegE": 213.2,
+        "diameterKm": 18,
+        "origin": "Atabapo and Inirida tribes' (Upper Orinoco River region, Venezuela) vegetation god who ripens the crops and controls the seasons.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "besua",
+        "name": "Besua",
+        "type": "Crater",
+        "latDeg": -42.3468,
+        "lonDegE": 300.2091,
+        "diameterKm": 17,
+        "origin": "Egyptian grain god.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "ialonus",
+        "name": "Ialonus",
+        "type": "Crater",
+        "latDeg": 48.1531,
+        "lonDegE": 168.5314,
+        "diameterKm": 16.5,
+        "origin": "British god of the cultivated field and of the meadows.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "binayo",
+        "name": "Binayo",
+        "type": "Crater",
+        "latDeg": 86.4,
+        "lonDegE": 145.2,
+        "diameterKm": 16,
+        "origin": "Philippine (Hanunoo/Mangyan, Mindoro Island) female spirit, caretaker of the rice spirits.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "yamor-mons",
+        "name": "Yamor Mons",
+        "type": "Mons",
+        "latDeg": 85.5,
+        "lonDegE": 12,
+        "diameterKm": 16,
+        "origin": "Ecuadorian corn/maize festival (held in September).",
+        "approvedYear": 2016
+      },
+      {
+        "id": "doliku",
+        "name": "Doliku",
+        "type": "Crater",
+        "latDeg": -40.7867,
+        "lonDegE": 5.8821,
+        "diameterKm": 15,
+        "origin": "Dahomey (Benin) god of the fields.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "jumis",
+        "name": "Jumis",
+        "type": "Crater",
+        "latDeg": 51.6,
+        "lonDegE": 316.4,
+        "diameterKm": 15,
+        "origin": "Latvian god of fertility of the field.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "cerealia-facula",
+        "name": "Cerealia Facula",
+        "type": "Facula",
+        "latDeg": 19.7,
+        "lonDegE": 239.6,
+        "diameterKm": 14,
+        "origin": "The major festival in Ancient Rome to celebrate for the grain goddess Ceres (8 days in mid- to late April).",
+        "approvedYear": 2016
+      },
+      {
+        "id": "cacaguat",
+        "name": "Cacaguat",
+        "type": "Crater",
+        "latDeg": -1.1865,
+        "lonDegE": 143.6067,
+        "diameterKm": 13.6,
+        "origin": "Nicaraguan god of cacao.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "dada",
+        "name": "Dada",
+        "type": "Crater",
+        "latDeg": 58.6285,
+        "lonDegE": 336.7573,
+        "diameterKm": 12,
+        "origin": "Nigerian god of vegetables.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "rao",
+        "name": "Rao",
+        "type": "Crater",
+        "latDeg": 8.1024,
+        "lonDegE": 119.0138,
+        "diameterKm": 12,
+        "origin": "Polynesian god of turmeric.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "peko",
+        "name": "Peko",
+        "type": "Crater",
+        "latDeg": 39.7,
+        "lonDegE": 331.4,
+        "diameterKm": 11,
+        "origin": "Seto (SE Estonia) fertility god.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "sukkot-labes",
+        "name": "Sukkot Labes",
+        "type": "Labes",
+        "latDeg": 50.55,
+        "lonDegE": 26.81,
+        "diameterKm": 11,
+        "origin": "Jewish autumn festival of double thanksgiving, celebrated for 8 days in September – October.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "oxo",
+        "name": "Oxo",
+        "type": "Crater",
+        "latDeg": 42.2149,
+        "lonDegE": 359.6,
+        "diameterKm": 10,
+        "origin": "God of agriculture in Afro-Brazilian beliefs of Yoruba derivation.",
+        "approvedYear": 2015
+      },
+      {
+        "id": "enkimdu",
+        "name": "Enkimdu",
+        "type": "Crater",
+        "latDeg": 78.9,
+        "lonDegE": 259.1,
+        "diameterKm": 9,
+        "origin": "Sumerian god of farming.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "tawals",
+        "name": "Tawals",
+        "type": "Crater",
+        "latDeg": -39.0578,
+        "lonDegE": 238.0202,
+        "diameterKm": 8.8,
+        "origin": "Polish god of the fields, of the tilling.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "xevioso",
+        "name": "Xevioso",
+        "type": "Crater",
+        "latDeg": 0.7,
+        "lonDegE": 310.6,
+        "diameterKm": 8.5,
+        "origin": "Fon (Benin/Dahomey) god of thunder and fertility.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "braciaca",
+        "name": "Braciaca",
+        "type": "Crater",
+        "latDeg": -22.7747,
+        "lonDegE": 84.3739,
+        "diameterKm": 8,
+        "origin": "Celtic god of malt.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "thrud",
+        "name": "Thrud",
+        "type": "Crater",
+        "latDeg": -71.3,
+        "lonDegE": 31,
+        "diameterKm": 7.8,
+        "origin": "Scandinavian goddess who “Signifies the seed.”",
+        "approvedYear": 2017
+      },
+      {
+        "id": "bilwis",
+        "name": "Bilwis",
+        "type": "Crater",
+        "latDeg": 86.2,
+        "lonDegE": 79.6,
+        "diameterKm": 7,
+        "origin": "German corn spirit.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "damia",
+        "name": "Damia",
+        "type": "Crater",
+        "latDeg": 81.7,
+        "lonDegE": 315.5,
+        "diameterKm": 7,
+        "origin": "Greek goddess of the cornfield and of crops.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "kahukura",
+        "name": "Kahukura",
+        "type": "Crater",
+        "latDeg": 61.4,
+        "lonDegE": 221.4,
+        "diameterKm": 6.3,
+        "origin": "Maori (New Zealand) god of kumara (sweet potato) crops.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "centeotl",
+        "name": "Centeotl",
+        "type": "Crater",
+        "latDeg": 18.9542,
+        "lonDegE": 141.2185,
+        "diameterKm": 6,
+        "origin": "Mexican god/goddess of maize and agriculture.",
+        "approvedYear": 2016
+      },
+      {
+        "id": "axomama",
+        "name": "Axomama",
+        "type": "Crater",
+        "latDeg": 22.8,
+        "lonDegE": 131.9,
+        "diameterKm": 5,
+        "origin": "Incan goddess of potato, \"Potato-Mother.\"",
+        "approvedYear": 2017
+      },
+      {
+        "id": "onam-labes",
+        "name": "Onam Labes",
+        "type": "Labes",
+        "latDeg": 51.23,
+        "lonDegE": 316.02,
+        "diameterKm": 4.8,
+        "origin": "Harvest festival in Kerala, India, held in August-September.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "kekri-tholus",
+        "name": "Kekri Tholus",
+        "type": "Tholus",
+        "latDeg": 19.85,
+        "lonDegE": 240.59,
+        "diameterKm": 4.6,
+        "origin": "Finnish harvest festival (first Saturday of November).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "bagach-tholus",
+        "name": "Bagach Tholus",
+        "type": "Tholus",
+        "latDeg": 20.04,
+        "lonDegE": 238.91,
+        "diameterKm": 4.3,
+        "origin": "Belarusian harvest festival (21 September).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "zatik",
+        "name": "Zatik",
+        "type": "Crater",
+        "latDeg": 69.9,
+        "lonDegE": 114,
+        "diameterKm": 4,
+        "origin": "Ancient Armenian god of fertility and vegetation.",
+        "approvedYear": 2017
+      },
+      {
+        "id": "lohri-tholus",
+        "name": "Lohri Tholus",
+        "type": "Tholus",
+        "latDeg": 19.66,
+        "lonDegE": 238.66,
+        "diameterKm": 3.8,
+        "origin": "Punjabi (Pakistan, NW India) harvest festival. Held on January 13.",
+        "approvedYear": 2019
+      },
+      {
+        "id": "cerealia-tholus",
+        "name": "Cerealia Tholus",
+        "type": "Tholus",
+        "latDeg": 19.61,
+        "lonDegE": 239.65,
+        "diameterKm": 3.2,
+        "origin": "The major festival in Ancient Rome to celebrate for the grain goddess Ceres (8 days in mid- to late April).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "pasola-facula",
+        "name": "Pasola Facula",
+        "type": "Facula",
+        "latDeg": 19.47,
+        "lonDegE": 239.22,
+        "diameterKm": 2.9,
+        "origin": "Festival of rice planting season at Sumba Island (Lesser Sunda Islands, E. Indonesia). (February – March).",
+        "approvedYear": 2019
+      },
+      {
+        "id": "kait",
+        "name": "Kait",
+        "type": "Crater",
+        "latDeg": -2.1,
+        "lonDegE": 0,
+        "diameterKm": 0.4,
+        "origin": "Hattic goddess of grain (Asia Minor).",
+        "approvedYear": 2015
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "occator",
+      "name": "Occator",
+      "type": "Crater",
+      "latDeg": 19.8193,
+      "lonDegE": 239.335,
+      "diameterKm": 92,
+      "origin": "Roman agricultural deity of the harrowing.",
+      "approvedYear": 2015,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-ceres",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-ceres",
+      "quote": {
+        "text": "Occator Crater and Ahuna Mons appear together in this view obtained by NASA's Dawn spacecraft on February 11, 2017.",
+        "sourceId": "nasa-ceres-features"
+      }
+    },
+    {
+      "id": "ahuna-mons",
+      "name": "Ahuna Mons",
+      "type": "Mons",
+      "latDeg": -10.4778,
+      "lonDegE": 316.1996,
+      "diameterKm": 20,
+      "origin": "Sumi tribe (Nagaland, NE India) traditional post-harvest festival, signifies the celebration of the seasons harvest’s thanksgiving.",
+      "approvedYear": 2015,
+      "position": {
+        "kind": "gazetteer",
+        "sourceId": "usgs-gazetteer-ceres",
+        "text": null
+      },
+      "sizeSourceId": "usgs-gazetteer-ceres",
+      "quote": {
+        "text": "Ahuna Mons, on the limb at right, is a mountain 2.5 miles (4 kilometers) tall.",
+        "sourceId": "nasa-ceres-features"
+      }
+    }
+  ],
+  "featureTypes": {
+    "Planitia": {
+      "meaning": "Low plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Catena": {
+      "meaning": "Chain of craters",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Planum": {
+      "meaning": "Plateau or high plain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Regio": {
+      "meaning": "A large area marked by reflectivity or color distinctions from adjacent areas, or a broad geographic region",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Fossa": {
+      "meaning": "Long, narrow depression",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Mons": {
+      "meaning": "Mountain",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Tholus": {
+      "meaning": "Small domical mountain or hill",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Sulcus": {
+      "meaning": "Subparallel furrows and ridges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Rupes": {
+      "meaning": "Scarp",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Labyrinthus": {
+      "meaning": "Complex of intersecting valleys or ridges",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    },
+    "Facula": {
+      "meaning": "Bright spot",
+      "sourceId": "usgs-gazetteer-descriptor-terms"
+    }
+  }
+}

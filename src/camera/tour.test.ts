@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { length, sub, type Vec3 } from '../core/math/vec3';
 import { makeEarth, makeJupiter, makeMoon, makeSun } from '../test/fixtures';
-import { buildTour, litAzimuth, stopPose, TOUR, tourPhase } from './tour';
+import { buildTour, litAzimuth, stopPose, TOUR, tourDwellOffsetRad, tourExitStopIndex, tourPhase } from './tour';
 import type { ControllerContext } from './types';
 
 const bodies = [makeJupiter(), makeSun(), makeEarth()];
 
 describe('tour', () => {
+  it('rotates during a dwell only when motion is enabled', () => {
+    const dwell = { phase: 'dwell', t: 0.5 } as const;
+    expect(tourDwellOffsetRad(dwell, false)).toBe(0.5 * TOUR.dwellS * TOUR.orbitRadPerS);
+    expect(tourDwellOffsetRad(dwell, true)).toBe(0);
+    expect(tourDwellOffsetRad({ phase: 'flight', t: 0.5 }, false)).toBe(0);
+  });
+  it('pivots around the nearer stop when a flight is interrupted', () => {
+    expect(tourExitStopIndex(3, { phase: 'flight', t: 0.2 })).toBe(2);
+    expect(tourExitStopIndex(3, { phase: 'flight', t: 0.5 })).toBe(3);
+    expect(tourExitStopIndex(3, { phase: 'flight', t: 0.8 })).toBe(3);
+    expect(tourExitStopIndex(0, { phase: 'flight', t: 0.2 })).toBe(0);
+    expect(tourExitStopIndex(3, { phase: 'dwell', t: 0.2 })).toBe(3);
+    expect(tourExitStopIndex(3, null)).toBe(3);
+    expect(tourExitStopIndex(-1, null)).toBe(0);
+  });
   it('visits the Sun, the planets outward, then the overview', () => {
     const stops = buildTour(bodies);
     expect(stops.map((s) => s.selectId)).toEqual(['sun', 'earth', 'jupiter', null]);
@@ -19,6 +34,10 @@ describe('tour', () => {
     const stops = buildTour([moon, ...bodies]);
     expect(stops.map((s) => s.selectId)).toEqual(['sun', 'earth', 'moon', 'jupiter', null]);
     expect(stops[2]!.distanceKm).toBeCloseTo(1737.4 * TOUR.distanceRadii, 6);
+  });
+  it('can tour a filtered selection with its parent and the Sun hidden', () => {
+    expect(buildTour([makeMoon()]).map(s => s.selectId)).toEqual(['moon']);
+    expect(buildTour([])).toEqual([]);
   });
   it('alternates flight and dwell for each stop, then ends', () => {
     const per = TOUR.flightS + TOUR.dwellS;
