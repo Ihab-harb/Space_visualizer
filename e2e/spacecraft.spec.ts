@@ -128,3 +128,100 @@ test('on a phone the card stays small and the moments scroll sideways', async ({
   await card(page).getByRole('button', { name: /Closest to Neptune/ }).click();
   await expect(card(page)).toContainText('From Neptune');
 });
+
+/** The model of a craft: whether it is drawn, and whether a named part of it is. */
+const model = (page: Page, id: string, part = '') => page.evaluate(([name, wanted]) => {
+  const { scene } = (window.__svComposer!() as { passes: { scene: Scene }[] }).passes[0]!;
+  const group = scene.getObjectByName(name!);
+  if (!group) return null;
+  const parts: boolean[] = [];
+  group.traverse(o => { if (wanted && o.name.startsWith(wanted)) parts.push(o.visible); });
+  return { visible: group.visible, parts };
+}, [`model-${id}`, part]);
+
+test('a close-up loads the model once it is needed, and Centre view brings the marker back', async ({ page }) => {
+  const { errors } = collectConsoleErrors(page);
+  const models: string[] = [];
+  page.on('request', r => { if (r.url().endsWith('.glb')) models.push(r.url().split('/').at(-1)!); });
+  await open(page, '/?date=2015-07-14T11:48:00&pause=1&quality=low&fx=0&target=new-horizons');
+  await expect(card(page).getByRole('button', { name: 'Close-up' })).toBeEnabled();
+  await page.waitForTimeout(500);
+  expect(models).toEqual([]);
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect.poll(() => model(page, 'new-horizons'), { timeout: 20_000 }).toMatchObject({ visible: true });
+  expect(models).toEqual(['new-horizons.glb']);
+  expect((await camera(page)).distanceKm).toBeLessThan(0.05);
+  await expect(label(page, 'new-horizons')).toHaveCount(0);
+  // As near as the wheel goes, the camera stays outside the model.
+  await page.mouse.move(900, 400);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -600);
+  await expect.poll(async () => (await camera(page)).distanceKm).toBeLessThan(0.0035);
+  expect((await camera(page)).distanceKm).toBeGreaterThan(0.0022);
+  await card(page).getByRole('button', { name: 'Centre view' }).click();
+  await expect(label(page, 'new-horizons')).toBeVisible();
+  await expect.poll(() => model(page, 'new-horizons')).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('Cassini carries Huygens until its release', async ({ page }) => {
+  for (const [date, aboard] of [['2004-12-20', true], ['2005-06-01', false]] as const) {
+    await open(page, `/?date=${date}&pause=1&quality=low&fx=0&target=cassini`);
+    await card(page).getByRole('button', { name: 'Close-up' }).click();
+    await expect.poll(() => model(page, 'cassini', 'huygens'), { timeout: 20_000 }).toEqual({ visible: true, parts: [aboard, aboard] });
+  }
+});
+
+test('a model that fails leaves the marker, says so and loads on Retry', async ({ page }) => {
+  let broken = true;
+  await page.route('**/*.glb', route => (broken ? route.fulfill({ status: 404, body: '' }) : route.continue()));
+  await open(page, '/?date=1989-08-25T04:00:00&pause=1&quality=low&fx=0&target=voyager-2');
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect(card(page).getByRole('alert')).toContainText('Could not load the 3D model.');
+  await expect(label(page, 'voyager-2')).toBeAttached();
+  broken = false;
+  await card(page).getByRole('button', { name: 'Retry' }).click();
+  await expect.poll(() => model(page, 'voyager-2'), { timeout: 20_000 }).toMatchObject({ visible: true });
+  await expect(card(page).getByRole('alert')).toHaveCount(0);
+});
+
+test('leaving before the model has arrived ends the message about it', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>(done => { release = done; });
+  await page.route('**/*.glb', async route => { await held; await route.continue(); });
+  await open(page, '/?date=1989-08-25T04:00:00&pause=1&quality=low&fx=0&target=voyager-2');
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect(card(page)).toContainText('Loading the 3D model');
+  await card(page).getByRole('button', { name: 'Centre view' }).click();
+  await expect(card(page)).not.toContainText('Loading the 3D model');
+  release();
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect.poll(() => model(page, 'voyager-2'), { timeout: 20_000 }).toMatchObject({ visible: true });
+  await expect(card(page)).not.toContainText('Loading the 3D model');
+});
+
+test('switching a craft off in its close-up gives the lines back', async ({ page }) => {
+  await open(page, '/?date=1989-08-25T04:00:00&pause=1&quality=low&fx=0&target=voyager-2&craft=voyager-2,cassini');
+  /** Whether the group that holds every orbit and flight line is drawn. */
+  const linesDrawn = () => page.evaluate(() => {
+    const { scene } = (window.__svComposer!() as { passes: { scene: Scene }[] }).passes[0]!;
+    return scene.getObjectByName('flight-cassini')?.parent?.visible;
+  });
+  await expect.poll(linesDrawn).toBe(true);
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect.poll(linesDrawn, { timeout: 20_000 }).toBe(false);
+  await page.getByText('Layers', { exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Voyager 2' }).uncheck();
+  await expect.poll(linesDrawn).toBe(true);
+});
+
+test('a close-up stays on its craft while time runs fast', async ({ page }) => {
+  await open(page, '/?date=2005-06-01&pause=1&quality=low&fx=0&target=cassini');
+  await card(page).getByRole('button', { name: 'Close-up' }).click();
+  await expect.poll(() => model(page, 'cassini'), { timeout: 20_000 }).toMatchObject({ visible: true });
+  const before = (await camera(page)).distanceKm;
+  await page.getByLabel('Speed').selectOption({ index: 3 });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.waitForTimeout(1500);
+  expect(await model(page, 'cassini')).toMatchObject({ visible: true });
+  expect(await camera(page)).toMatchObject({ targetId: 'cassini', distanceKm: before });
+});

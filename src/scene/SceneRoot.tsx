@@ -12,7 +12,7 @@ import { ExhibitStage } from './exhibit/ExhibitStage';
 import { useStage } from '../state/exhibitStage';
 import { EffectsStack } from '../render/EffectsStack';
 import { FrameDriver } from './FrameDriver';
-import { CAMERA_FAR_KM, CAMERA_NEAR_KM } from './cameraRange';
+import { CAMERA_FAR_KM, CAMERA_FOV_DEG, CAMERA_NEAR_KM } from './cameraRange';
 import { FrameStateProvider } from './FrameStateContext';
 import { LabelLayerContext } from './LabelLayerContext';
 import { OrbitLine } from './OrbitLine';
@@ -33,7 +33,7 @@ import { useLabelDeclutter } from '../ui/useLabelDeclutter';
 import { ExploreDriver } from './interior/useExploreTransition';
 import { createLabelBridge, InteriorLabelProjector, InteriorLabels } from './interior/InteriorLabels';
 import { clearFeatureOnEmptyClick, clearLayerOnEmptyClick } from '../state/exploreStore';
-import { isCraft } from '../state/spacecraftStore';
+import { isCraft, useSpacecraft } from '../state/spacecraftStore';
 import { CraftMarker } from './spacecraft/CraftMarker';
 import { FlightPath } from './spacecraft/FlightPath';
 import { createPinBridge, FeaturePinProjector, FeaturePins } from './surface/FeaturePins';
@@ -79,6 +79,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
   const hidden = useLayers(s => s.hidden);
   const view = useViewStore(s => s.view);
   const lines = orbitLinesShown(hidden, view);
+  const closeUp = useSpacecraft(s => s.closeUpId !== null);
   const level = useRenderStore((s) => s.level);
   const pixelRatio = useDevicePixelRatio();
   const labelLayer = useRef<HTMLDivElement>(null);
@@ -100,7 +101,7 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
         shadows="percentage"
         // The composer multisamples its own buffers; an MSAA backbuffer would cost memory and a resolve for nothing.
         gl={{ logarithmicDepthBuffer: true, antialias: false }}
-        camera={{ fov: 50, near: CAMERA_NEAR_KM, far: CAMERA_FAR_KM, position: [0, 0, 0] }}
+        camera={{ fov: CAMERA_FOV_DEG, near: CAMERA_NEAR_KM, far: CAMERA_FAR_KM, position: [0, 0, 0] }}
         dpr={canvasDpr(level, pixelRatio)}
         onPointerMissed={event => { onEmptyClick(); dotClick.current?.(event); }}
       >
@@ -119,16 +120,19 @@ export function SceneRoot({ catalog, visible = catalog }: { catalog: Catalog; vi
             {natural.map((body) => (
               <BodyMesh key={body.id} body={body} bodies={catalog.bodies} parentVisible={!body.parentId || visible.bodyById.has(body.parentId)} />
             ))}
-            {craft.map(body => <CraftMarker key={body.id} body={body} sunId={sunId} />)}
-            {lines.orbits && !stage && craft.map(body => body.orbit.path && <FlightPath key={`flight-${body.id}`} body={body} catalog={catalog} />)}
+            {craft.map(body => <CraftMarker key={body.id} body={body} bodies={natural} sunId={sunId} />)}
+            {/* Beside a spacecraft the lines would be broad bars across the view. */}
+            <group visible={!closeUp}>
+              {lines.orbits && !stage && craft.map(body => body.orbit.path && <FlightPath key={`flight-${body.id}`} body={body} catalog={catalog} />)}
+              {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
+                <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
+              ))}
+              {lines.moonOrbits && visible.bodies.filter(hasSatelliteOrbit).map((body) => (
+                <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
+              ))}
+            </group>
             <ExhibitStage catalog={catalog} />
             <PopulationPoints onClick={dotClick} visible={visible} />
-            {lines.orbits && visible.bodies.filter(hasSolarOrbit).map((body) => (
-              <OrbitLine key={`orbit-${body.id}`} body={body} tables={catalog.ephemerisTables} />
-            ))}
-            {lines.moonOrbits && visible.bodies.filter(hasSatelliteOrbit).map((body) => (
-              <SatelliteOrbitLine key={`orbit-${body.id}`} body={body} catalog={catalog} />
-            ))}
             <EffectsStack bodies={natural} />
           </FrameStateProvider>
         </LabelLayerContext.Provider>

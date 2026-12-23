@@ -7,7 +7,7 @@ import { useCatalogStore } from './catalogStore';
 import { useExploreStore } from './exploreStore';
 import { capturePreset, writePresetLink } from './filterPresets';
 import { useSelectionStore } from './selectionStore';
-import { craftOf, parseSpacecraft, pathPending, showMoment, useSpacecraft } from './spacecraftStore';
+import { craftOf, parseSpacecraft, pathPending, showCloseUp, showMoment, useSpacecraft } from './spacecraftStore';
 import { useTimeStore } from './timeStore';
 import { applyUrlOverrides, parseUrlOverrides } from './urlParams';
 import { useViewStore } from './viewStore';
@@ -136,5 +136,35 @@ describe('links and presets', () => {
     const p = new URLSearchParams('craft=old');
     writePresetLink(p, preset);
     expect(p.get('craft')).toBe('probe');
+  });
+});
+
+describe('close-up', () => {
+  const model = { file: 'solar-system/spacecraft/models/probe.glb', sha256: '0'.repeat(64), radiusM: 10, facing: 'earth', sourceId: 'only-for-craft', sizeSourceId: 'only-for-craft' };
+  const withModel = () => { const f = file(); f.bodies[0]!.mission = { ...f.bodies[0]!.mission!, model } as never; return { [INDEX]: f }; };
+  it('waits for the path, then puts the camera some reaches of the model away', async () => {
+    vi.stubGlobal('fetch', paths());
+    await open(withModel());
+    useTimeStore.setState({ jdTdb: PROBE_RANGE.from + 100, playing: false });
+    await showCloseUp('probe');
+    const view = useViewStore.getState().cameraOverride!;
+    expect(view.targetId).toBe('probe');
+    expect(view.distanceKm).toBeGreaterThan(0.011);
+    expect(view.distanceKm).toBeLessThan(0.1);
+    expect(useViewStore.getState().focusRequest).toBeNull();
+  });
+  it('leaves the camera alone without a model, on a date without a position, or when the reader has moved on', async () => {
+    vi.stubGlobal('fetch', paths());
+    useTimeStore.setState({ jdTdb: PROBE_RANGE.from + 100, playing: false });
+    await showCloseUp('probe');
+    await open(withModel());
+    useTimeStore.setState({ jdTdb: PROBE_RANGE.from - 100 });
+    await showCloseUp('probe');
+    await open(withModel());
+    useTimeStore.setState({ jdTdb: PROBE_RANGE.from + 100 });
+    const going = showCloseUp('probe');
+    useSelectionStore.getState().select('jupiter');
+    await going;
+    expect(useViewStore.getState().cameraOverride).toBeNull();
   });
 });

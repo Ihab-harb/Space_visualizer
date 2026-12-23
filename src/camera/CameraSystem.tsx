@@ -1,5 +1,6 @@
 import { enterFly, flyPose, groundPose, hasGround, heldKey, turn, type FlyState, type LookAngles, type Obstacle } from './navigation';
 import { labelSafeRect, largestFreeRect, panelRects, topSystemFit, topPose, type TopState } from './topDown';
+import { freeArea, freeCentre, shiftPose } from './closeUp';
 import { useLayers } from '../state/layers';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -19,7 +20,7 @@ import { AU_KM } from '../core/units';
 import { CRAFT_VIEW_FACTOR } from '../core/spacecraft/view';
 import { nearCentre } from '../core/spacecraft/path';
 import { subsetCatalog } from '../core/catalog/smallBodyFilter';
-import { isCraft, pathPending } from '../state/spacecraftStore';
+import { isCraft, pathPending, useSpacecraft } from '../state/spacecraftStore';
 import { inShownDates, objectPivot, pivotObject, usePopulations } from '../state/populationStore';
 import { advanceTurn, approachInset, chapterDriftRad, closedExhibitFitScale, EXPLORE_CAMERA, exploreBottomInset, exploreEntryAzimuth, exploreFitScale, exploreFrameRadii, exploreInput, featureTurnPlan, featureView, fieldsAzimuth, fieldsFitScale, fieldsFrame, fieldsInsetOffset, fieldsMaxOrbitRadii, fieldsTurnKept, fieldsZoomFit, orbitUp, reframeDistanceKm, stagedDriftRad, studioEntryView, studioOrbitView, studioTurnRad, STUDIO_CAMERA, type FeatureTurn } from './explore';
 import { apply } from '../core/math/mat3';
@@ -93,6 +94,8 @@ interface Rig {
   lastSelectedId: string | null;
   lastCoRotate: boolean;
   lastOverrideSeq: number;
+  /** How far a spacecraft in close-up stands from the middle of the view, in pixels right and down, and where it should be. */
+  closeUp: { px: [number, number]; goal: [number, number]; readAt: number };
   tour: { seq: number; startedAt: number; stops: TourStop[]; lastPhase: ReturnType<typeof tourPhase>; flightFrom: CameraPose | null } | null;
   /**
    * Explore: the pose found on entry (restored on leave) and the explode axis captured then. `fieldsTurned` is true once
@@ -162,6 +165,7 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       lastOverrideSeq: 0,
       tour: null,
       explore: null,
+      closeUp: { px: [0, 0], goal: [0, 0], readAt: -Infinity },
     };
   }
 
@@ -519,6 +523,22 @@ export function CameraSystem({ catalog, visible = catalog }: { catalog: Catalog;
       pose = topPose(r.top, ctx.bodyPosition(id) ?? [0, 0, 0], deltas, frame.fovRad, gl.domElement.clientHeight, ctx.bodyRadiusKm(id) * 1.2);
     } else {
       pose = (view === 'follow' ? r.follow : r.orbit).update(deltas, ctx);
+    }
+    // In a close-up the spacecraft stands in the part of the screen that no panel covers.
+    const closeId = (view === 'orbit' || view === 'follow') && useSpacecraft.getState().closeUpId;
+    const c = r.closeUp;
+    if (closeId && closeId === (view === 'follow' ? r.follow : r.orbit).getState().targetId) {
+      if (now - c.readAt > 0.25) {
+        const { free, viewport } = freeArea(gl.domElement);
+        c.goal = freeCentre(free, viewport);
+        c.readAt = now;
+      }
+    } else c.goal = [0, 0];
+    const step = prefersReducedMotion() || overrideNow ? 1 : 1 - Math.exp(-delta * 6);
+    c.px = [c.px[0] + (c.goal[0] - c.px[0]) * step, c.px[1] + (c.goal[1] - c.px[1]) * step];
+    const centreKm = (view === 'orbit' || view === 'follow') && ctx.bodyPosition((view === 'follow' ? r.follow : r.orbit).getState().targetId);
+    if (centreKm && Math.hypot(...c.px) > 0.5) {
+      pose = shiftPose(pose, centreKm, c.px, { width: gl.domElement.clientWidth, height: gl.domElement.clientHeight }, frame.fovRad);
     }
     if (view === 'ground' || view === 'fly') r.transition = null;
     if (r.transition) {
