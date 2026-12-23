@@ -70,3 +70,5 @@ Orbit and Follow can centre on a population object. Its pivot id is `object:<num
 ## Spacecraft (M6)
 
 Orbit and Follow open at 2.4 times the spacecraft's distance from its planet, or from the Sun between planets. While a path is loading the camera stays where it is and turns once the path arrives. Top-down centres on the planet or the Sun. Fly, the tour and Top-down's fit leave spacecraft out.
+
+**Close-ups (M6.2).** `closeUp.ts` finds the distance at which the spacecraft fills the part of the screen that no panel covers. It then moves the camera and its aim sideways together, so that the spacecraft stands in the middle of that part and still turns about its own centre. The panels are read four times a second, not every frame. The camera stops one metre outside the model, which is also the nearest it can draw.

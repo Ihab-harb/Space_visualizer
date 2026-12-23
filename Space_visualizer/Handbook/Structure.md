@@ -36,7 +36,7 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 |---|---|---|
 | `src/core/` | Pure TypeScript: maths, time scales, ephemerides, rotation, catalogue and details schemas, interior geometry, eclipse geometry, regions, population orbits, picking and names, spacecraft paths | No React, three.js or stores (rule C2) |
 | `src/state/` | Zustand stores: time, selection, view, render quality, tour, UI, Explore, chapters, details loading, Exhibit models and stage, layers, filters and presets, sky, URL parameters, feature light, populations and the picked object, spacecraft | Each store owns one concern |
-| `src/scene/` | React Three Fiber components: bodies, orbit lines, labels, materials and shaders, sky, interior cutaway, surface pins, fields, the Exhibit showroom, the 3D shape viewer, the population dots, spacecraft markers and paths | Floating origin: the camera stays at (0,0,0) |
+| `src/scene/` | React Three Fiber components: bodies, orbit lines, labels, materials and shaders, sky, interior cutaway, surface pins, fields, the Exhibit showroom, the 3D shape viewer, the population dots, spacecraft markers, paths and models | Floating origin: the camera stays at (0,0,0) |
 | `src/render/` | Quality presets and the Auto controller, the post-processing stack, exposure, depth of field | Pure models plus the React pieces that apply them |
 | `src/camera/` | Camera rig, Orbit, Follow, Top-down, From-body and Fly views, transitions, Tour, Explore framing and turn-to-feature | Pure maths where possible |
 | `src/ui/` | Header, control panel, facts drawer, bottom bar, hotkeys, citations, catalogue search, filter window and presets, Explore overlay, feature card and list, chapters, shape window | `hotkeys.ts` is the single owner of keys |
@@ -45,13 +45,13 @@ official sources ──fetch──▶ pipeline/raw/ (cache, git-ignored)
 | `pipeline/sources/` | One fetcher or parser per source: JPL, NAIF, NSSDCA, NASA Science, Gazetteer, names databases, SBDB, mission shapes, quoted references | `registry.ts` holds the `SourceSpec`s |
 | `pipeline/build/` | Assembles `bodies.json`, the details files and `sources.json`; validation | Writes nothing if anything fails |
 | `pipeline/exhibit/` | Builds the 35 Exhibit models and their index | Reads the texture rasters |
-| `pipeline/scripts/` | Separate fetch and fit commands: ephemerides, small bodies, populations, spacecraft, the Moon, shapes, the Eros map | Run on demand, see `docs/SETUP.md` §6 |
+| `pipeline/scripts/` | Separate fetch and fit commands: ephemerides, small bodies, populations, spacecraft paths and models, the Moon, shapes, the Eros map | Run on demand, see `docs/SETUP.md` §6 |
 | `pipeline/lib/` | Cached fetching, HTML to text, zip and dBASE readers, Chebyshev, ellipse and harmonic fitting | No new dependencies for these |
-| `pipeline/reference/` | Curated, quoted data: `interiors.json`, `missions.json`, `landmarks.json`, `spacecraft.json`; `fields.json`, `dwarf-facts.json`; Horizons reference vectors and fit reports; the curation rules (`README.md`) | The only hand-written data, beside generated references |
+| `pipeline/reference/` | Curated, quoted data: `interiors.json`, `missions.json`, `landmarks.json`, `spacecraft.json`, `spacecraft-models.json`; `fields.json`, `dwarf-facts.json`; Horizons reference vectors and fit reports; the curation rules (`README.md`) | The only hand-written data, beside generated references |
 | `pipeline/textures/` | Download, reproject, derive normal maps, masks and ring profiles, tier to WebP, validate | Large downloads, local machine only |
 | `pipeline/fixtures/` | Real recorded responses used by tests | Never hand-made |
 | `pipeline/raw/` | The download cache | Git-ignored |
-| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map), `populations/` (100,695 objects: orbits and names), `spacecraft/` (seven paths and their index) | Generated, committed |
+| `public/data/` | `sources.json`, `regions.json`, `solar-system/bodies.json`, `search.json`, `details/<body>.json`, `ephemeris/<body>.json` (26 tables), `exhibit/` (35 models), `shapes/` (three shapes and the Eros map), `populations/` (100,695 objects: orbits and names), `spacecraft/` (seven paths, six models and their index) | Generated, committed |
 | `public/textures/` | 1k and 2k WebP tiers per body, `imagery.json` | 4k and 8k local only |
 | `e2e/` | 354 Playwright tests in 22 files, from app load to golden views | SwiftShader WebGL2 |
 | `e2e-perf/` | Frame-time probe, startup check and report on a real GPU (`npm run perf`) | Local machine only |

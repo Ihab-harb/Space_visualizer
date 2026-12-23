@@ -8,13 +8,13 @@ generated: true
 
 Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision register#3. Data and sources]]
 
-**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the spacecraft index, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (338 on 2026-12-22), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
+**Generated** by `node scripts/sources-register.mjs` from `public/data/sources.json`, `bodies.json`, the spacecraft index, the Exhibit model inputs, details files and `public/textures/imagery.json`. Do not edit by hand: rerun it after `npm run data`. It lists every source the app cites (349 on 2026-12-23), grouped by family, with **why the family is trusted** and **what each source supplies** (the data fields that cite it). Per-source research, licences and caveats are in the `Data Sources/` notes ([[Home#Data Sources]]).
 
 | Family | Sources |
 |---|---|
 | [[#NASA JPL and NAIF (ephemerides, constants, rotation)]] | 27 |
-| [[#NASA NSSDCA fact sheets and archive]] | 31 |
-| [[#NASA science and mission pages]] | 194 |
+| [[#NASA NSSDCA fact sheets and archive]] | 33 |
+| [[#NASA science and mission pages]] | 203 |
 | [[#NASA PDS shape models]] | 2 |
 | [[#USGS Astrogeology maps]] | 21 |
 | [[#ISAS/JAXA Hayabusa2]] | 2 |
@@ -97,6 +97,8 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `nssdca-curiosity` | [Mars Science Laboratory (MSL) (NSSDCA Master Catalog)](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-070A) | NASA NSSDCA | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · mars: landmarks.quote |
 | `nssdc-imgcat-maxwell-montes` | [Western Maxwell Montes and Cleopatra Crater, Venus (NSSDC Photo Gallery)](https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/mgn_c260n033_2.html) | NASA NSSDCA | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · venus: landmarks.quote |
 | `nssdc-imgcat-mead-crater` | [Mead Crater, Venus (NSSDC Photo Gallery)](https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/mgn_c115n060_1.html) | NASA NSSDCA | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · venus: landmarks.quote |
+| `nssdca-parker-solar-probe` | [Parker Solar Probe (NSSDCA Master Catalog)](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A) | NASA NSSDCA | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · parker-solar-probe: mission.model |
+| `nssdca-new-horizons` | [New Horizons (NSSDCA Master Catalog)](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A) | NASA NSSDCA | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · new-horizons: mission.model |
 
 ## NASA science and mission pages
 
@@ -178,11 +180,11 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `nasa-mission-voyager-1` | [Voyager 1 (NASA Science mission page)](https://science.nasa.gov/mission/voyager-1/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · jupiter: missions; details · saturn: missions; spacecraft · voyager-1: description, mission.moments |
 | `nasa-mission-voyager-2` | [Voyager 2 (NASA Science mission page)](https://science.nasa.gov/mission/voyager-2/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · callisto: missions; details · enceladus: missions; details · europa: missions; details · ganymede: missions; details · iapetus: missions; details · io: missions; details · jupiter: missions; details · neptune: missions; details · saturn: missions; details · triton: missions; details · uranus: missions; spacecraft · voyager-2: description, mission.moments |
 | `nasa-mission-galileo` | [Galileo (NASA Science mission page)](https://science.nasa.gov/mission/galileo/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · callisto: missions; details · europa: missions; details · ganymede: missions; details · io: missions; details · jupiter: missions |
-| `nasa-mission-juno` | [Juno (NASA Science mission page)](https://science.nasa.gov/mission/juno/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · europa: missions; details · ganymede: missions; details · io: missions; details · jupiter: missions; spacecraft · juno: description |
+| `nasa-mission-juno` | [Juno (NASA Science mission page)](https://science.nasa.gov/mission/juno/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · europa: missions; details · ganymede: missions; details · io: missions; details · jupiter: missions; spacecraft · juno: description, mission.model |
 | `nasa-mission-juice` | [Juice (NASA Science mission page)](https://science.nasa.gov/mission/juice/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · callisto: missions; details · europa: missions; details · ganymede: missions; details · jupiter: missions |
 | `nasa-mission-europa-clipper` | [Europa Clipper (NASA Science mission page)](https://science.nasa.gov/mission/europa-clipper/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · europa: missions; details · jupiter: missions |
 | `nasa-mission-pioneer-11` | [Pioneer 11 (NASA Science mission page)](https://science.nasa.gov/mission/pioneer-11/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · saturn: missions; details · titan: missions |
-| `nasa-jpl-cassini` | [Cassini-Huygens (NASA JPL mission page)](https://www.jpl.nasa.gov/missions/cassini-huygens/) | NASA Jet Propulsion Laboratory | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · saturn: missions; details · titan: missions; spacecraft · cassini: description |
+| `nasa-jpl-cassini` | [Cassini-Huygens (NASA JPL mission page)](https://www.jpl.nasa.gov/missions/cassini-huygens/) | NASA Jet Propulsion Laboratory | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · saturn: missions; details · titan: missions; spacecraft · cassini: description, mission.model |
 | `nasa-mission-helios-1` | [Helios 1 (NASA Science mission page)](https://science.nasa.gov/mission/helios-1/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · sun: missions |
 | `nasa-mission-ulysses` | [Ulysses (NASA Science mission page)](https://science.nasa.gov/mission/ulysses/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · sun: missions |
 | `nasa-mission-soho` | [SOHO (NASA Science mission page)](https://science.nasa.gov/mission/soho/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · sun: missions |
@@ -298,6 +300,15 @@ Back to [[Handbook]] · Rules: [[Rules#1. Sources]] · Decisions: [[Decision reg
 | `nasa-image-earths-magnetosphere` | [Earth's Magnetosphere](https://www.nasa.gov/image-article/earths-magnetosphere/) | NASA | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · earth: fields.magnetopause |
 | `nasa-webb-neptune-auroras` | [NASA's Webb Captures Neptune's Auroras For First Time](https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-11 | details · neptune: fields.aurora |
 | `nasa-mission-webb` | [James Webb Space Telescope (NASA Science mission page)](https://science.nasa.gov/mission/webb/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · webb: description, mission.moments |
+| `nasa-3d-voyager` | [Voyager Probe (B), 3D model](https://science.nasa.gov/3d-resources/voyager-probe-b/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · voyager-1: mission.model; spacecraft · voyager-2: mission.model |
+| `nasa-3d-cassini` | [Cassini-Huygens (A), 3D model](https://science.nasa.gov/3d-resources/cassini-huygens-a/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · cassini: mission.model |
+| `nasa-3d-juno` | [Juno (A), 3D model](https://science.nasa.gov/3d-resources/juno-a/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · juno: mission.model |
+| `nasa-3d-parker-solar-probe` | [Parker Solar Probe, 3D model](https://science.nasa.gov/3d-resources/parker-solar-probe/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · parker-solar-probe: mission.model |
+| `nasa-3d-webb` | [James Webb Space Telescope (B), 3D model](https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · webb: mission.model |
+| `nasa-3d-new-horizons` | [New Horizons, parts for 3D printing](https://science.nasa.gov/3d-resources/new-horizons/) | NASA 3D Resources | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · new-horizons: mission.model |
+| `nasa-voyager-spacecraft` | [Voyager spacecraft](https://science.nasa.gov/mission/voyager/spacecraft/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · voyager-1: mission.model; spacecraft · voyager-2: mission.model |
+| `jpl-press-kit-cassini` | [Cassini Launch Press Kit](https://www.jpl.nasa.gov/news/press_kits/cassini.pdf) | NASA/JPL | NASA public domain (NASA media usage guidelines) | 2026-12-23 | spacecraft · cassini: mission.model |
+| `nasa-webb-sunshield` | [Webb's Sunshield](https://science.nasa.gov/mission/webb/webbs-sunshield/) | NASA Science | NASA public domain (NASA media usage guidelines) | 2026-12-22 | spacecraft · webb: mission.model |
 
 ## NASA PDS shape models
 

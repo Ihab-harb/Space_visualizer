@@ -94,3 +94,5 @@ The query uses `cat`, `parent`, `radius`, `distance`, `period`, `year` and `unkn
 ## Spacecraft (M6)
 
 `spacecraftStore.ts` holds which spacecraft are shown and how each path file is doing. `loadCatalog` adds the seven from `spacecraft/index.json`, and the app still opens without that file. A path that arrives replaces the catalogue through `withBody`. Selecting a spacecraft in any way also shows it. `showMoment` pauses the clock, sets the date and turns the camera. `craft=` in a link and `spacecraft` in a preset set the switches. Presets from before M6 leave them unchanged. Body filters never hide a spacecraft.
+
+**Close-ups (M6.2).** The store also holds how each model file is doing and which spacecraft is in close-up (`closeUpId`). `showCloseUp` waits for the path, then sends the camera there. A model that is left before it arrives has no status, so the card says nothing about it.

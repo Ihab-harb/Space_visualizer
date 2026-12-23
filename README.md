@@ -28,9 +28,9 @@ The Solar System is the first "region" of a project designed to grow outward lat
 - **Surface maps** include ten moon colour maps and greyscale maps for Pluto, Charon, Ceres and Vesta. Gaps in the imagery appear grey. Deimos, Eris, Makemake and Haumea use illustrative colours.
 
 - **Populations (M5):** 100,695 more real objects as dots, each on its own JPL orbit: near-Earth asteroids, the main belt, the Jupiter trojans, the centaurs, the Kuiper belt and 1,168 comets. They are off until you switch them on. Click a dot or search for a name to see what it is.
-- **Spacecraft (M6):** Voyager 1 and 2, New Horizons, Cassini, Juno, Parker Solar Probe and the James Webb Space Telescope on their real paths from JPL Horizons. Choose a moment, such as Voyager 1 passing Jupiter, to go there.
+- **Spacecraft (M6):** Voyager 1 and 2, New Horizons, Cassini, Juno, Parker Solar Probe and the James Webb Space Telescope on their real paths from JPL Horizons. Choose a moment, such as Voyager 1 passing Jupiter, to go there. **Close-up** shows NASA's 3D model of the spacecraft at real size.
 
-Planned additions include close-up spacecraft models and regions beyond the Solar System.
+Planned additions include regions beyond the Solar System.
 
 ## Quick start
 
@@ -160,6 +160,8 @@ Open **Layers** and switch on a mission under **Spacecraft**, or type its name i
 
 The line is bright where the spacecraft has been, faint where it will go, and dashed where JPL predicts it. Near a planet it shows the path round that planet. The diamond is a symbol, not drawn to scale. Each path downloads when you first show its spacecraft.
 
+Choose **Close-up** on the card to stand a few metres from the spacecraft. You then see NASA's own 3D model, lit by the Sun. Drag to turn round it, scroll to move, and choose **Centre view** to go back. Cassini carries the Huygens probe until 24 December 2004. The path data does not say which way a spacecraft was turned, so its direction is illustrative. So are the colours of New Horizons.
+
 Try `?date=1979-03-05T12:00:00&pause=1&target=voyager-1` for Voyager 1 at Jupiter, or `?craft=all&cam=top&target=sun&dist=2600000000` for all seven from above.
 
 ### Asteroids and comets
@@ -195,6 +197,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 | `npm run small-bodies` | Rebuilds the seven corrected orbit tables and validation reports. Append `-- --offline` to use cached responses. |
 | `npm run populations` | Rebuilds the population orbits, names and accuracy check from JPL. |
 | `npm run spacecraft` | Rebuilds the seven spacecraft paths and their accuracy check from JPL. |
+| `npm run spacecraft:models` | Rebuilds the spacecraft models from NASA's files. |
 | `npm run data` | Re-downloads and validates the official source data (needs internet; optional) |
 
 **[docs/SETUP.md](docs/SETUP.md)** has the full guide: installation, every command, how to use the app, refreshing the data, and troubleshooting.
@@ -205,6 +208,7 @@ Search for **Ryugu** or **162173**. Its shape viewer links to [JAXA’s separate
 |---|---|
 | [JPL Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planet orbits and published accuracy |
 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Satellite, dwarf planet, asteroid and comet positions, the orbits of the 1,168 comets in the populations, the paths of the seven spacecraft, and separate samples to measure errors |
+| [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) | The 3D models of the seven spacecraft |
 | ISAS/JAXA · [Hayabusa2 Shape Model Team via JPL/NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/hyb2/hyb2_spice/spice_kernels/dsk/) | Hirata, Tanaka and Nishikawa’s Ryugu SPC 49K v20200323 model. Converted to single-precision coordinates and reindexed with all original triangles. |
 | USGS Astrogeology · [NEAR MSI albedo mosaics](https://astrogeology.usgs.gov/search/map/near_msi_albedo_mosaics) | D. R. Golish, J. I. Brodbeck, C. Webber, K. J. Becker, C. A. Bennett and D. N. DellaGiustina (2023). Filter 4, resampled, masked and contrast stretched for display. |
 | NASA PDS and JPL/NAIF · [Eros](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/eros/) and [Itokawa](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/dsk/asteroids/itokawa/) | Gaskell and collaborators’ 64Q mission shapes for the independent 3D viewer |

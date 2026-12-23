@@ -356,3 +356,7 @@ Reduced the cost of lighting and interior textures. Surface, Exploded, Section a
 
 ## 2026-12-23 — Neptune's far north
 - North of about 32° Hubble's map of Neptune is empty and showed black with coloured streaks, right under Voyager 2's path. It now takes the colour of the nearest mapped latitude in every Realistic view. Facts & sources says so. [[2026-12-22-session-m6-spacecraft#Open for the user]]
+
+## 2026-12-23 — M6.2 Spacecraft models
+- **Close-up** on a spacecraft's card shows NASA's own 3D model at real size, lit by the Sun, for all seven. The files load only when needed. [[2026-12-23-m6-2-spacecraft-models]] · [[NASA 3D Resources]]
+- Cassini carries Huygens until 24 December 2004. Directions, and New Horizons' colours, are illustrative and labelled. 349 sources.

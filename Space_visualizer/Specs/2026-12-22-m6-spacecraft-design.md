@@ -148,3 +148,14 @@ Made by the builder on 2026-12-22, each for the reason given.
 7. **Webb's arrival at L2 uses the time of the burn** in the Horizons page.
 8. **Flyby moments use the closest approach on the path,** on the date the NASA page states. Two pages also state a time that does not match. For Voyager 2 at Saturn the page says 01:21 UT and the path gives 03:24 TDB. For Cassini's arrival the page says "9:12 p.m. UTC" on 1 July 2004 and the path is closest at 02:39 TDB that day.
 9. **JPL's paths contain small steps** where two of its own solutions meet. The app keeps them, because a smoother curve would be ours and not JPL's. The builder lists each one. The accuracy check does not sample inside them, because no curve fits a jump.
+
+## 11. Amendments while building M6.2
+
+Made by the builder on 2026-12-23, each for the reason given.
+
+1. **All seven have a model.** NASA's three print parts of New Horizons fit together well, so it does not keep its marker. Its colours are illustrative.
+2. **A Close-up button** on the card. The way from a planet view to 20 m is far too long to scroll.
+3. **Antennas face Earth and Sun shields face the Sun.** Both are labelled illustrative.
+4. **Orbit lines, flight lines and the spacecraft's own label are hidden in a close-up.** Beside a spacecraft the lines would be broad bars.
+5. **Cassini carries Huygens** until 24 December 2004, the day NASA says it was released.
+6. **Files stay under 5 MB together.** They load only when the camera is near.

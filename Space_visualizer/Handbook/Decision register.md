@@ -244,3 +244,11 @@ Every dot is a real object with a well known orbit. The error is measured and sh
 ## Spacecraft paths
 
 A path from the Sun would miss the planets, because the app places those with approximate elements. During a flyby the path is measured from the planet as drawn. JPL Horizons is the only source of positions, and its small steps stay in. [[0016-spacecraft-paths-from-the-planet]]
+
+## Neptune's far north
+
+The user approved this on 2026-12-23. Hubble's map does not reach it, so it takes the colour of the nearest mapped latitude in every Realistic view and is labelled illustrative. Uranus's far south keeps its raw map outside Explore. [[2026-12-22-session-m6-spacecraft#Open for the user]]
+
+## Spacecraft models
+
+NASA's own files, checked by digest and by one published size, and not redrawn. Where NASA gives no answer (direction, New Horizons' colours), the app chooses and says so. [[NASA 3D Resources]] · [[2026-12-22-m6-spacecraft-design#11. Amendments while building M6.2]]

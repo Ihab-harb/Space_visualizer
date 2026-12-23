@@ -62,4 +62,4 @@ M6.1 was built the same day on `m6-spacecraft`. The results, and what went wrong
 
 ## Handoff
 
-M6.1 is finished and committed on `m6-spacecraft`. The branch is not pushed. M6.2, NASA's 3D models for a close look, is next and gets its own branch. PRs #9 to #12 are open, and later branches have no PR.
+M6.1 is finished and committed on `m6-spacecraft`. It was pushed on December 23. M6.2, NASA's 3D models for a close look, followed on its own branch. [[2026-12-23-session-m6-2-models]] PRs #9 to #12 are open, and later branches have no PR.

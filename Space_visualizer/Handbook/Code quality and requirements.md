@@ -42,6 +42,7 @@ What the app must do, how well, and the standards the code is held to.
 - **M5.1.** 99,527 real small bodies as switchable dots, with a measured error and a date window. [[2026-12-19-m5-1-populations]]
 - **M5.2.** 1,168 comets, and a name, card, search and link for each of the 100,695 objects. [[2026-12-20-m5-2-comets-and-picking]]
 - **M6.1.** Seven spacecraft on their JPL paths, with flybys measured from the planet, cited moments and no download before a spacecraft is shown. [[2026-12-22-m6-1-spacecraft-paths]]
+- **M6.2.** NASA's 3D models of the seven, at real size within 5% of a published one, loaded only when near. What is illustrative is labelled. [[2026-12-23-m6-2-spacecraft-models]]
 
 ### 1.3 Non-functional requirements
 | Area | Requirement | Where stated |
@@ -84,13 +85,13 @@ What the app must do, how well, and the standards the code is held to.
 
 ## 3. Testing
 
-| Layer | Tool | What it covers | Size (2026-12-20) |
+| Layer | Tool | What it covers | Size (2026-12-23) |
 |---|---|---|---|
-| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,468 tests in 224 files |
+| Unit | Vitest (`npm test`) | Core maths and ephemerides against Horizons, time scales, Kepler edge cases, parsers on fixtures, quote checks, build checks, stores, camera and layout maths, UI components with Testing Library, placement guards on the committed maps | 2,539 tests in 233 files |
 | Type | `tsc --noEmit` (`npm run typecheck`) | The whole repo | Clean |
-| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 338 sources, 35 bodies, 35 details files, seven spacecraft |
-| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 345 tests in 21 spec files. The full run of 2026-12-20 passed 345 first time, in 42.7 minutes |
-| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (21 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
+| Data | `npm run data:offline` (and `npm run data` online) | Every value sourced, every quote on its page, every record found and in its country | 349 sources, 35 bodies, 35 details files, seven spacecraft |
+| End-to-end | Playwright with SwiftShader (`npx playwright test`) | App load, selection, views, quality presets, effects toggle, Tour, drawer, details, Explore, pins, layout at five viewports, golden views; fails on any page or shader error | 360 tests in 22 spec files. The full run of 2026-12-23 passed 359 in 48.2 minutes. The other passed after a fix to the test |
+| Performance | `npm run perf` (real GPU, local only) | Frame time and GPU time per view and preset (24 views), GPU time per pass, Auto settling per view over 45 s, the effect breakdown, cold startup | 162 checks on the Intel UHD, all passed on 2026-12-18. The longest timer-off submission gap was 103.0 ms. [[2026-12-16-m4-2-regression#GPU medians on December 18]] |
 | Visual | Golden screenshots in `Assets/` | The look checklist | Reviewed per visual task |
 
 **Practices:** test first; a failing test for every fix; fixtures from real responses; no pixel diffs; one Playwright run at a time; Vitest from PowerShell on Windows.

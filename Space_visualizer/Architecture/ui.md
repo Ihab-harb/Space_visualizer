@@ -164,3 +164,5 @@ The bar has up to two notes in one status block. The first comes from `validityS
 ## Spacecraft (M6)
 
 `SpacecraftControls` sits in Layers with one switch per mission. `SpacecraftCard` fills the header for a selected spacecraft: distances and speed, the moments as buttons, then the notes, accuracy and sources. `craftFacts.ts` works out the numbers and says why there are none outside the mission. The Missions list in Explore has a "See it" button for these seven. The drawer, Explore and Chapters are switched off for a spacecraft.
+
+**Close-ups (M6.2).** The card has a **Close-up** button beside Centre view. It says when the model is loading, offers Retry when it failed, and notes what is illustrative. The model's page and the source of its size are in the source list.

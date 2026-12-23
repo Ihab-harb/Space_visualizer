@@ -105,3 +105,5 @@ The six M3 Chebyshev tables give the positions of the Pluto system barycentre, C
 `spacecraft/path.ts` reads a path file: a date and position in 64 bits and a velocity in 32 bits per point. `arcState` joins two points with a cubic curve. `centreWeights` says how much each centre counts at a date, and `trajectoryPositionKm` adds the parts to the Sun or to the planet as drawn. `nearCentre` names the planet when only its part counts. `systemState` places a spacecraft last, after the planets.
 
 `spacecraft/flightLine.ts` turns a path into straight pieces for drawing: the whole journey round the Sun, or the part round one planet with the angle travelled, which picks out one turn either side of now. `spacecraft/view.ts` chooses where the camera stands for a moment. [[0016-spacecraft-paths-from-the-planet]]
+
+**Close-ups (M6.2).** `spacecraft/facing.ts` turns a model so that its +Z points at Earth or the Sun, with +Y towards ecliptic north. `closeView` in `view.ts` picks the side to look from: lit by the Sun, with the front in sight, and a nearby planet behind the spacecraft in the free part of the screen.
